@@ -22,12 +22,11 @@ import {
 import { useStore } from "../../store/useStore";
 import { useDashboardInsights } from "../../hooks/useDashboardInsights";
 import { InsightsStrip } from "./InsightsStrip";
-import { BalanceTrendChart } from "../charts/BalanceTrendChart";
 import { SpendingDonut } from "../charts/SpendingDonut";
 import { RecentTransactions } from "./RecentTransactions";
 import { UpcomingBillsWidget } from "./UpcomingBillsWidget";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
-import { formatCurrency, getFinancialCycle, amountInBase, cn } from "../../lib/utils";
+import { formatCurrency, getFinancialCycle, cn } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
 
@@ -111,33 +110,12 @@ function ProgressRing({
   );
 }
 
-// ── Mini Sparkline (14 bars) ─────────────────────────────────────
-
-function SpendingSparkline({ data }: { data: number[] }) {
-  if (data.length < 2) return null;
-  const max = Math.max(...data, 1);
-  return (
-    <div className="flex items-end gap-[2px] h-8">
-      {data.map((v, i) => (
-        <div
-          key={i}
-          className="w-[4px] rounded-full bg-gradient-to-t from-blue-500/60 to-blue-400/40 transition-all duration-300"
-          style={{ height: `${Math.max(8, (v / max) * 100)}%` }}
-        />
-      ))}
-    </div>
-  );
-}
-
 // ── Main Dashboard Component ─────────────────────────────────────
 
 export function DashboardBentoView({ onNavigate }: Props) {
   const {
     getNetWorthBreakdown,
     getSafeToSpend,
-    transactions,
-    accounts,
-    exchangeRates,
     privacyMode,
     isDemoData,
     dismissDemoMode,
@@ -155,7 +133,15 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const { dailyAllowance, remainingDays, daysInMonth, currentDay, status } = safeData;
 
   const greeting = getGreeting();
-  const safeStatusConfig = SAFE_STATUS[status];
+  const hasNoBaseYet = safeData.monthlyBase <= 0 && safeData.monthToDateExpenses === 0;
+  const safeStatusConfig = hasNoBaseYet
+    ? {
+        label: "Set Target",
+        badgeClass: "bg-white/[0.06] text-white/60 border-white/15",
+        icon: <Sparkles size={13} className="text-blue-400" />,
+        ringColor: "#3b82f6",
+      }
+    : SAFE_STATUS[status];
 
   const cycle = useMemo(
     () => getFinancialCycle(new Date(), settings.monthStartsOnDay ?? 1),
@@ -165,34 +151,8 @@ export function DashboardBentoView({ onNavigate }: Props) {
   // Month-to-date cashflow (converted to base currency & matching insights)
   const mtdIncome = stats.income;
   const mtdExpenses = stats.expenses;
-  const savingsRate = stats.savingsRate;
-  const isSavingsPositive = mtdIncome >= mtdExpenses;
-
-  // 14-day spending sparkline (converted to base currency, excluding IOUs & reconciliations)
-  const sparklineData = useMemo(() => {
-    const accMap = new Map(accounts.map((a) => [a.id, a]));
-    const bars: number[] = [];
-    for (let i = 13; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
-      const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      const total = transactions
-        .filter(
-          (tx) =>
-            tx.type === "expense" &&
-            tx.date === ds &&
-            !tx.isIou &&
-            !tx.isReconciliation,
-        )
-        .reduce(
-          (s, tx) =>
-            s + amountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates),
-          0,
-        );
-      bars.push(total);
-    }
-    return bars;
-  }, [transactions, accounts, exchangeRates]);
+  const mtdNet = mtdIncome - mtdExpenses;
+  const netIou = breakdown.receivables - breakdown.payables;
 
   // Budget progress percent
   const monthDayPercent = Math.min(100, Math.round((currentDay / daysInMonth) * 100));
@@ -273,36 +233,25 @@ export function DashboardBentoView({ onNavigate }: Props) {
       </div>
 
       {/* ═══════════════════════════════════════════════════════════
-          HERO ROW: Net Worth · Safe-to-Spend · Cashflow
+          HERO ROW: Net Worth + Cashflow · Safe-to-Spend
           ═══════════════════════════════════════════════════════════ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
-        {/* ─── Card 1: Net Worth Hero ─── */}
-        <div className="lg:col-span-5 rounded-2xl bg-gradient-to-br from-[#12192B]/95 via-[#0D121F]/95 to-[#0A0E17]/95 border border-blue-500/25 p-4 sm:p-5 shadow-xl relative overflow-hidden flex flex-col justify-between group">
+        {/* ─── Card 1: Net Worth + Cycle Cashflow ─── */}
+        <div className="lg:col-span-6 rounded-2xl bg-gradient-to-br from-[#12192B]/95 via-[#0D121F]/95 to-[#0A0E17]/95 border border-blue-500/25 p-4 sm:p-5 shadow-xl relative overflow-hidden flex flex-col justify-between gap-3">
           <div className="absolute -top-16 -right-16 w-52 h-52 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
 
           {/* Header */}
-          <div className="flex items-center gap-2 relative z-10">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
-              <Wallet size={16} />
+          <div className="flex items-center justify-between gap-2 relative z-10">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+                <Wallet size={16} />
+              </div>
+              <span className="text-[11px] font-semibold text-blue-300/90 tracking-wider uppercase">
+                Total Net Worth
+              </span>
             </div>
-            <span className="text-[11px] font-semibold text-blue-300/90 tracking-wider uppercase">
-              Total Net Worth
-            </span>
-          </div>
-
-          {/* Big Number */}
-          <div className="my-3 relative z-10 min-w-0">
-            <p
-              className={cn(
-                "text-2xl xs:text-3xl sm:text-[36px] font-black font-mono tracking-tight tabular-nums text-white drop-shadow-md leading-tight truncate",
-                privacyMode && "privacy-blur",
-              )}
-            >
-              {formatCurrency(breakdown.totalNetWorth, "EGP")}
-            </p>
-            {/* 30-day delta pill */}
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-1.5">
               <span
                 className={cn(
                   "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border font-mono",
@@ -311,50 +260,98 @@ export function DashboardBentoView({ onNavigate }: Props) {
                     : "bg-rose-500/15 text-rose-300 border-rose-500/25",
                   privacyMode && "privacy-blur",
                 )}
+                title="30-day change"
               >
                 {nwDeltaPositive ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
-                {nwDeltaPositive ? "+" : ""}
+                {nwDeltaPositive ? "+" : "-"}
                 {formatCurrency(nwDelta30d, "EGP")}
               </span>
-              <span className="text-[10px] text-white/30">30 days</span>
             </div>
           </div>
 
-          {/* Breakdown Pills */}
-          <div className="pt-3 border-t border-white/[0.06] flex flex-wrap items-center gap-2 relative z-10">
-            <div
+          {/* Big Number + pills */}
+          <div className="relative z-10 min-w-0">
+            <p
               className={cn(
-                "px-2.5 py-1 rounded-xl bg-blue-500/10 border border-blue-500/20 text-[11px] font-mono font-medium text-blue-300 flex items-center gap-1.5",
+                "text-2xl xs:text-3xl sm:text-[34px] font-black font-mono tracking-tight tabular-nums text-white drop-shadow-md leading-tight truncate",
                 privacyMode && "privacy-blur",
               )}
             >
-              <Coins size={11} className="text-blue-400" />
-              Liquid {formatCurrency(breakdown.liquidCash, "EGP")}
-            </div>
-            <div
-              className={cn(
-                "px-2.5 py-1 rounded-xl bg-amber-500/10 border border-amber-500/20 text-[11px] font-mono font-medium text-amber-300 flex items-center gap-1.5",
-                privacyMode && "privacy-blur",
-              )}
-            >
-              <Sparkles size={11} className="text-amber-400" />
-              Assets {formatCurrency(breakdown.hardAssets, "EGP")}
-            </div>
-            {(breakdown.receivables > 0 || breakdown.payables > 0) && (
-              <div
+              {breakdown.totalNetWorth < 0 ? "-" : ""}
+              {formatCurrency(breakdown.totalNetWorth, "EGP")}
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <span
                 className={cn(
-                  "px-2.5 py-1 rounded-xl bg-purple-500/10 border border-purple-500/20 text-[11px] font-mono font-medium text-purple-300 flex items-center gap-1.5",
+                  "px-2 py-0.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[11px] font-mono text-blue-300 flex items-center gap-1",
                   privacyMode && "privacy-blur",
                 )}
               >
-                Net IOU {formatCurrency(breakdown.receivables - breakdown.payables, "EGP")}
-              </div>
-            )}
+                <Coins size={11} className="text-blue-400" />
+                Cash {breakdown.liquidCash < 0 ? "-" : ""}
+                {formatCurrency(breakdown.liquidCash, "EGP")}
+              </span>
+              {breakdown.hardAssets !== 0 && (
+                <span
+                  className={cn(
+                    "px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300",
+                    privacyMode && "privacy-blur",
+                  )}
+                >
+                  Savings {breakdown.hardAssets < 0 ? "-" : ""}
+                  {formatCurrency(breakdown.hardAssets, "EGP")}
+                </span>
+              )}
+              {(breakdown.receivables > 0 || breakdown.payables > 0) && (
+                <span
+                  className={cn(
+                    "px-2 py-0.5 rounded-lg bg-purple-500/10 border border-purple-500/20 text-[11px] font-mono text-purple-300",
+                    privacyMode && "privacy-blur",
+                  )}
+                >
+                  Net IOU {netIou >= 0 ? "+" : "-"}
+                  {formatCurrency(netIou, "EGP")}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Built-in Cycle Cashflow Strip */}
+          <div className="pt-3 border-t border-white/[0.06] grid grid-cols-3 gap-2 relative z-10 text-xs">
+            <div className="min-w-0">
+              <span className="text-[10px] text-white/45 flex items-center gap-1">
+                <ArrowDownLeft size={11} className="text-emerald-400" /> Inflow
+              </span>
+              <p className={cn("font-mono font-bold text-emerald-400 truncate mt-0.5", privacyMode && "privacy-blur")}>
+                +{formatCurrency(mtdIncome, "EGP")}
+              </p>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] text-white/45 flex items-center gap-1">
+                <ArrowUpRight size={11} className="text-rose-400" /> Outflow
+              </span>
+              <p className={cn("font-mono font-bold text-rose-400 truncate mt-0.5", privacyMode && "privacy-blur")}>
+                -{formatCurrency(mtdExpenses, "EGP")}
+              </p>
+            </div>
+            <div className="min-w-0 text-right">
+              <span className="text-[10px] text-white/45 block">Cycle Net</span>
+              <p
+                className={cn(
+                  "font-mono font-bold truncate mt-0.5",
+                  mtdNet >= 0 ? "text-white" : "text-rose-400",
+                  privacyMode && "privacy-blur",
+                )}
+              >
+                {mtdNet >= 0 ? "+" : "-"}
+                {formatCurrency(mtdNet, "EGP")}
+              </p>
+            </div>
           </div>
         </div>
 
         {/* ─── Card 2: Safe-to-Spend ─── */}
-        <div className="lg:col-span-4 rounded-2xl bg-gradient-to-br from-[#131A26]/95 to-[#0E131E]/95 border border-white/[0.08] p-5 shadow-xl relative overflow-hidden flex flex-col justify-between group">
+        <div className="lg:col-span-6 rounded-2xl bg-gradient-to-br from-[#131A26]/95 to-[#0E131E]/95 border border-white/[0.08] p-4 sm:p-5 shadow-xl relative overflow-hidden flex flex-col justify-between gap-3">
           {/* Header */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -376,6 +373,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
                 {safeStatusConfig.label}
               </div>
               <button
+                type="button"
                 onClick={() => {
                   setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
                   setIsEditingTarget(!isEditingTarget);
@@ -392,7 +390,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
           {isEditingTarget && (
             <form
               onSubmit={handleSaveBudget}
-              className="my-2 p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2 animate-fade-in"
+              className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2 animate-fade-in"
             >
               <span className="text-[10px] text-white/50 font-medium whitespace-nowrap">Target (EGP):</span>
               <input
@@ -412,11 +410,11 @@ export function DashboardBentoView({ onNavigate }: Props) {
           )}
 
           {/* Ring + Daily Allowance */}
-          <div className="flex items-center gap-4 my-3">
+          <div className="flex items-center gap-4">
             <ProgressRing
               percent={spendPercent}
-              size={80}
-              stroke={5}
+              size={84}
+              stroke={6}
               color={safeStatusConfig.ringColor}
             >
               <div className="text-center">
@@ -439,9 +437,13 @@ export function DashboardBentoView({ onNavigate }: Props) {
                 </span>
                 <span className="text-[10px] font-medium text-white/30">/ day</span>
               </div>
-              {stats.projectedSpend > 0 && (
-                <p className={cn("text-[10px] text-white/35 mt-0.5", privacyMode && "privacy-blur")}>
-                  Projected: {formatCurrency(Math.round(stats.projectedSpend), "EGP")} this cycle
+              {stats.projectedSpend > 0 ? (
+                <p className={cn("text-[11px] text-white/40 mt-0.5", privacyMode && "privacy-blur")}>
+                  Projected cycle spend: {formatCurrency(Math.round(stats.projectedSpend), "EGP")}
+                </p>
+              ) : (
+                <p className="text-[11px] text-white/40 mt-0.5">
+                  Log income or set a monthly ceiling to calculate daily pace.
                 </p>
               )}
             </div>
@@ -450,9 +452,10 @@ export function DashboardBentoView({ onNavigate }: Props) {
           {/* Cycle Progress */}
           <div className="pt-3 border-t border-white/[0.06] space-y-1.5">
             <div className="flex items-center justify-between text-[11px]">
-              <span className="text-white/40">
-                <Calendar size={10} className="inline mr-1 text-blue-400" />
-                {safeData.cycleLabel || "Cycle"}
+              <span className="text-white/45">
+                {safeData.fixedUpcomingBills > 0
+                  ? `${formatCurrency(safeData.fixedUpcomingBills, "EGP")} reserved for upcoming bills`
+                  : safeData.cycleLabel || "Cycle"}
               </span>
               <span className="text-white/70 font-mono">
                 <strong className="text-white">{remainingDays}d</strong> left of {daysInMonth}
@@ -464,106 +467,24 @@ export function DashboardBentoView({ onNavigate }: Props) {
                 style={{ width: `${monthDayPercent}%` }}
               />
             </div>
-            {!monthlyBudgetTarget && (
-              <button
-                onClick={() => {
-                  setTempBudget("");
-                  setIsEditingTarget(true);
-                }}
-                className="text-[10px] text-blue-400/70 hover:text-blue-400 transition-colors"
-              >
-                💡 Set a monthly target for better insights
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* ─── Card 3: Cashflow ─── */}
-        <div className="lg:col-span-3 rounded-2xl bg-gradient-to-br from-[#131A26]/95 to-[#0E131E]/95 border border-white/[0.08] p-5 shadow-xl relative overflow-hidden flex flex-col justify-between">
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-teal-500/20 text-teal-400 border border-teal-500/30 flex items-center justify-center">
-                <TrendingUp size={16} />
-              </div>
-              <div>
-                <span className="text-[11px] font-semibold text-white/80 tracking-wider uppercase block">
-                  {settings.monthStartsOnDay > 1 ? "Cycle Flow" : "Cashflow"}
-                </span>
-                <span className="text-[10px] text-teal-300/70 font-mono">{cycle.cycleLabel}</span>
-              </div>
-            </div>
-            <span
-              className={cn(
-                "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border",
-                isSavingsPositive
-                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                  : "bg-rose-500/15 text-rose-300 border-rose-500/30",
-              )}
-            >
-              {savingsRate >= 0 ? "+" : ""}{savingsRate}%
-            </span>
-          </div>
-
-          {/* Sparkline */}
-          <div className="my-3 flex items-end justify-center">
-            <SpendingSparkline data={sparklineData} />
-          </div>
-
-          {/* Inflow / Outflow */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.04]">
-              <div className="flex items-center gap-1.5 text-[11px] text-white/50">
-                <ArrowDownLeft size={12} className="text-emerald-400" /> Inflow
-              </div>
-              <span className={cn("text-xs font-bold font-mono text-emerald-400 tabular-nums", privacyMode && "privacy-blur")}>
-                +{formatCurrency(mtdIncome, "EGP")}
-              </span>
-            </div>
-            <div className="flex items-center justify-between bg-white/[0.02] p-2.5 rounded-xl border border-white/[0.04]">
-              <div className="flex items-center gap-1.5 text-[11px] text-white/50">
-                <ArrowUpRight size={12} className="text-rose-400" /> Outflow
-              </div>
-              <span className={cn("text-xs font-bold font-mono text-rose-400 tabular-nums", privacyMode && "privacy-blur")}>
-                -{formatCurrency(mtdExpenses, "EGP")}
-              </span>
-            </div>
-          </div>
-
-          {/* Net Flow Footer */}
-          <div className="pt-2 border-t border-white/[0.06] text-[10px] text-white/40 flex items-center justify-between mt-auto">
-            <span>Net {settings.monthStartsOnDay > 1 ? "cycle" : "month"}</span>
-            <span
-              className={cn(
-                "font-mono font-bold",
-                mtdIncome - mtdExpenses >= 0 ? "text-emerald-400" : "text-rose-400",
-                privacyMode && "privacy-blur",
-              )}
-            >
-              {mtdIncome - mtdExpenses >= 0 ? "+" : ""}
-              {formatCurrency(mtdIncome - mtdExpenses, "EGP")}
-            </span>
           </div>
         </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════
-          INSIGHTS STRIP
+          ACTIONABLE ALERTS (Only rendered when present)
           ═══════════════════════════════════════════════════════════ */}
       <InsightsStrip insights={insights} onNavigate={onNavigate} />
 
       {/* ═══════════════════════════════════════════════════════════
-          CHARTS + RECENT ACTIVITY
+          RECENT ACTIVITY + CATEGORY BREAKDOWN
           ═══════════════════════════════════════════════════════════ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:auto-rows-[300px]">
-        <div className="lg:col-span-4 min-h-[270px]">
-          <BalanceTrendChart />
-        </div>
-        <div className="lg:col-span-3 min-h-[270px]">
-          <SpendingDonut />
+        <div className="lg:col-span-7 min-h-[270px]">
+          <RecentTransactions onViewAll={() => onNavigate("transactions")} />
         </div>
         <div className="lg:col-span-5 min-h-[270px]">
-          <RecentTransactions onViewAll={() => onNavigate("transactions")} />
+          <SpendingDonut />
         </div>
       </div>
 

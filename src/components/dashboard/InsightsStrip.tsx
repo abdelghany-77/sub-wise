@@ -77,19 +77,7 @@ export function InsightsStrip({ insights, onNavigate }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   if (insights.length === 0) {
-    return (
-      <div className="flex items-center gap-3 rounded-2xl bg-emerald-500/[0.06] border border-emerald-500/20 px-4 py-3.5">
-        <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center flex-shrink-0">
-          <Lightbulb size={17} />
-        </div>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-white">All Clear</p>
-          <p className="text-[11px] text-white/40 leading-snug">
-            No actionable insights right now — your finances are on track!
-          </p>
-        </div>
-      </div>
-    );
+    return null;
   }
 
   return (
@@ -98,19 +86,9 @@ export function InsightsStrip({ insights, onNavigate }: Props) {
         <div className="flex items-center gap-2">
           <Lightbulb size={14} className="text-amber-400" />
           <span className="text-xs font-semibold text-white/70 uppercase tracking-wider">
-            Smart Insights
-          </span>
-          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-white/[0.06] text-white/50 border border-white/[0.08]">
-            {insights.length}
+            Alerts & Insights
           </span>
         </div>
-        <button
-          onClick={() => onNavigate("reports")}
-          className="flex items-center gap-1 text-[11px] font-semibold text-white/40 hover:text-white/70 transition-colors"
-        >
-          Full Reports
-          <ChevronRight size={12} />
-        </button>
       </div>
 
       {/* Mobile: horizontal snap scroll */}

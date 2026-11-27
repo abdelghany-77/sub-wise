@@ -114,7 +114,7 @@ export const INITIAL_IOUS: Iou[] = [
     id: "iou-1",
     personName: "Ahmed Tarek",
     amount: 2500,
-    type: "lent", // Owed to user (ليا بره)
+    type: "lent", // Owed to user
     accountId: "acc-1",
     dueDate: addDaysISO(10),
     note: "Emergency weekend loan",
@@ -125,7 +125,7 @@ export const INITIAL_IOUS: Iou[] = [
     id: "iou-2",
     personName: "Mohamed Samir",
     amount: 1400,
-    type: "borrowed", // User owes (عليا)
+    type: "borrowed", // User owes
     accountId: "acc-1",
     dueDate: addDaysISO(15),
     note: "Group dinner split contribution",
@@ -340,7 +340,9 @@ function checkBudgetAlerts(
 
   for (const b of budgets) {
     if (b.category !== category) continue;
-    const spent = spending[b.category] ?? 0;
+    const spentBase = spending[b.category] ?? 0;
+    const rate = b.currency !== "EGP" ? (exchangeRates[b.currency] || 1) : 1;
+    const spent = spentBase / rate;
     const pct = b.limit > 0 ? (spent / b.limit) * 100 : 0;
     if (pct >= 100) {
       addToast({
@@ -525,7 +527,7 @@ export const useStore = create<WealthState>()(
           type: isPositive ? "income" : "expense",
           amount: Math.abs(diff),
           category: "Adjustment",
-          note: note || "Balance Reconciliation / تسوية رصيد",
+          note: note || "Balance Reconciliation",
           date: today,
           accountId,
           isReconciliation: true,
@@ -967,7 +969,9 @@ export const useStore = create<WealthState>()(
         }
         set((s) => ({
           recurring: s.recurring.map((r) =>
-            r.id === id ? { ...r, nextDueDate: nextDate, anchorDay } : r,
+            r.id === id
+              ? { ...r, nextDueDate: nextDate, lastPaidDate: date, anchorDay }
+              : r,
           ),
         }));
 
@@ -1070,6 +1074,7 @@ export const useStore = create<WealthState>()(
                   ...item,
                   paidMonths: nextPaid,
                   nextDueDate: nextDate,
+                  lastPaidDate: date,
                   anchorDay,
                   status: isDone ? "completed" : "active",
                 }
@@ -1105,7 +1110,7 @@ export const useStore = create<WealthState>()(
             get().addTransaction({
               type: "expense",
               amount: iou.amount,
-              category: "Lent / دين مستحق",
+              category: "Lent",
               note: `Lent to ${iou.personName}${iou.note ? ` - ${iou.note}` : ""}`,
               date: today,
               accountId: iou.accountId,
@@ -1192,9 +1197,9 @@ export const useStore = create<WealthState>()(
           get().addTransaction({
             type: "income",
             amount: payAmount,
-            category: "Settlement / سداد دين",
+            category: "Settlement",
             note: isFull
-              ? `Settlement from ${iou.personName} / استرداد سلفة`
+              ? `Settlement from ${iou.personName}`
               : `Partial settlement from ${iou.personName} (${remaining.toLocaleString()} left)`,
             date: today,
             accountId: settleAccountId,
@@ -1211,9 +1216,9 @@ export const useStore = create<WealthState>()(
           get().addTransaction({
             type: "expense",
             amount: payAmount,
-            category: "Settlement / سداد دين",
+            category: "Settlement",
             note: isFull
-              ? `Repaid debt to ${iou.personName} / سداد دين`
+              ? `Repaid debt to ${iou.personName}`
               : `Partial repayment to ${iou.personName} (${remaining.toLocaleString()} left)`,
             date: today,
             accountId: settleAccountId,
@@ -1367,12 +1372,14 @@ export const useStore = create<WealthState>()(
           monthlyBase - fixedUpcomingBills - monthToDateExpenses;
         const dailyAllowance = Math.round(totalRemaining / cycle.remainingDays);
 
-        // Status classification
+        // Status classification (avoid showing "overpace" when neither target nor income/spend exists yet)
         let status: "safe" | "caution" | "overpace" = "safe";
         const benchmarkDaily =
           monthlyBase > 0 ? monthlyBase / cycle.totalDays : 0;
 
-        if (totalRemaining <= 0 || dailyAllowance <= 0) {
+        if (monthlyBase <= 0 && monthToDateExpenses === 0) {
+          status = "safe";
+        } else if (totalRemaining <= 0 || dailyAllowance <= 0) {
           status = "overpace";
         } else if (
           benchmarkDaily > 0 &&
@@ -1489,8 +1496,10 @@ export const useStore = create<WealthState>()(
         const committedBudgets = budgets
           .filter((b) => b.deductFromNetWorth)
           .reduce((sum, b) => {
+            const rate = b.currency !== "EGP" ? (exchangeRates[b.currency] || 1) : 1;
+            const limitBase = b.limit * rate;
             const spent = spentByCategory[b.category] ?? 0;
-            const remaining = Math.max(0, b.limit - spent);
+            const remaining = Math.max(0, limitBase - spent);
             return sum + remaining;
           }, 0);
 

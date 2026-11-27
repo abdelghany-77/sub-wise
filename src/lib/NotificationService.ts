@@ -161,8 +161,8 @@ class NotificationServiceManager {
       return false;
     }
 
-    const title = "تذكير بموعد فاتورة غداً 🔔";
-    const body = `غداً موعد استحقاق "${bill.name}" بقيمة ${bill.amount.toLocaleString()} ${currency}`;
+    const title = "Bill Due Tomorrow 🔔";
+    const body = `"${bill.name}" (${bill.amount.toLocaleString()} ${currency}) is due tomorrow`;
 
     if (Capacitor.isNativePlatform()) {
       try {
@@ -254,9 +254,9 @@ class NotificationServiceManager {
     if (!hasPerm) return false;
 
     const testId = 999999;
-    const title = "تجربة إشعارات Walleteer 🔔";
+    const title = "Walleteer Notification Test 🔔";
     const body =
-      "تم تفعيل إشعارات الفواتير والاشتراكات بنجاح! ستصلك التنبيهات دائماً قبل موعد الاستحقاق بـ 24 ساعة.";
+      "Bill and subscription reminders are active! You will be alerted 24 hours before due dates.";
 
     if (Capacitor.isNativePlatform()) {
       try {

@@ -7,15 +7,12 @@ import {
   Search,
   Command,
   Lock,
-  Languages,
 } from "lucide-react";
 import { DashboardBentoView } from "../dashboard/DashboardBentoView";
 import { AccountsPanel } from "../accounts/AccountsPanel";
-import { TransactionHistory } from "../transactions/TransactionHistory";
+import { TransactionsHubPanel } from "../transactions/TransactionsHubPanel";
 import { CommitmentsPanel } from "../commitments/CommitmentsPanel";
-import { BudgetsPanel } from "../budgets/BudgetsPanel";
-import { SavingsGoalsPanel } from "../goals/SavingsGoalsPanel";
-import { ReportsPanel } from "../reports/ReportsPanel";
+import { PlanningPanel } from "../planning/PlanningPanel";
 import { SettingsPanel } from "../settings/SettingsPanel";
 import { CommandPalette } from "../ui/CommandPalette";
 import type { Page } from "./Sidebar";
@@ -49,9 +46,9 @@ export function MainContent({
   onOpenQuickAdd,
   onLockApp,
 }: Props) {
-  const { privacyMode, togglePrivacyMode, settings, updateSettings } =
+  const { privacyMode, togglePrivacyMode, settings } =
     useStore();
-  const { t, lang } = useT();
+  const { t } = useT();
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
   // Global Cmd+K / Ctrl+K listener
@@ -112,20 +109,6 @@ export function MainContent({
             <span>{t("nav.addTransaction")}</span>
           </button>
 
-          {/* Language Toggle */}
-          <button
-            type="button"
-            onClick={() =>
-              updateSettings({ language: lang === "ar" ? "en" : "ar" })
-            }
-            aria-label="Toggle language"
-            title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-            className="min-h-[40px] min-w-[40px] px-2 rounded-xl text-white/50 hover:text-white hover:bg-white/10 transition-all flex items-center justify-center gap-1 text-[11px] font-bold"
-          >
-            <Languages size={15} className="hidden xs:inline" />
-            <span>{lang === "ar" ? "EN" : "ع"}</span>
-          </button>
-
           {/* Quick Lock App Button (only shown if PIN is configured) */}
           {settings.pinHash && onLockApp && (
             <button
@@ -165,16 +148,17 @@ export function MainContent({
           <DashboardBentoView onNavigate={onChangePage} />
         )}
         {page === "accounts" && <AccountsPanel />}
-        {page === "transactions" && <TransactionHistory />}
+        {page === "transactions" && <TransactionsHubPanel initialTab="history" />}
+        {page === "reports" && <TransactionsHubPanel initialTab="reports" />}
         {page === "commitments" && <CommitmentsPanel />}
         {page === "subscriptions" && (
           <CommitmentsPanel initialTab="subscriptions" />
         )}
         {page === "ious" && <CommitmentsPanel initialTab="ious" />}
-        {page === "budgets" && <BudgetsPanel />}
-        {page === "goals" && <SavingsGoalsPanel />}
-        {page === "reports" && <ReportsPanel />}
-        {(page === "settings" || page === "data") && <SettingsPanel />}
+        {page === "budgets" && <PlanningPanel initialTab="budgets" />}
+        {page === "goals" && <PlanningPanel initialTab="goals" />}
+        {page === "settings" && <SettingsPanel initialTab="general" />}
+        {page === "data" && <SettingsPanel initialTab="data" />}
       </div>
 
       {/* Command Palette */}

@@ -135,7 +135,7 @@ export function SpendingDonut() {
 
       <div
         className={cn(
-          "flex-1 min-h-0 relative flex items-center justify-center transition-all duration-300 py-1",
+          "w-full flex-1 min-h-0 relative flex items-center justify-center transition-all duration-300 py-1",
           privacyMode && "privacy-blur pointer-events-none",
         )}
       >
@@ -151,6 +151,7 @@ export function SpendingDonut() {
               dataKey="value"
               labelLine={false}
               label={CustomLabel}
+              isAnimationActive={false}
             >
               {data.map((entry) => (
                 <Cell

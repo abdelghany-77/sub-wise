@@ -194,7 +194,7 @@ export function IousPanel() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingIou, setEditingIou] = useState<Iou | null>(null);
   const [filterType, setFilterType] = useState<TypeFilter>("all");
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("pending");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [personFilter, setPersonFilter] = useState<string | null>(null);
 
   const [personName, setPersonName] = useState("");
@@ -377,12 +377,12 @@ export function IousPanel() {
 
   const isFiltered =
     filterType !== "all" ||
-    statusFilter !== "pending" ||
+    statusFilter !== "all" ||
     activePersonFilter !== null;
 
   const resetFilters = () => {
     setFilterType("all");
-    setStatusFilter("pending");
+    setStatusFilter("all");
     setPersonFilter(null);
   };
 
@@ -410,7 +410,7 @@ export function IousPanel() {
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Kpi
           label="Lent"
-          hint="ليا بره"
+          hint="others owe you"
           icon={<ArrowUpRight size={14} />}
           iconClass="bg-emerald-500/20 text-emerald-400"
           borderClass="border-emerald-500/20"
@@ -423,7 +423,7 @@ export function IousPanel() {
         </Kpi>
         <Kpi
           label="Borrowed"
-          hint="عليا"
+          hint="you owe"
           icon={<ArrowDownLeft size={14} />}
           iconClass="bg-rose-500/20 text-rose-400"
           borderClass="border-rose-500/20"
@@ -495,7 +495,7 @@ export function IousPanel() {
             aria-label="Filter by status"
             className="flex items-center gap-1 bg-white/[0.04] p-0.5 rounded-xl border border-white/[0.06] flex-shrink-0"
           >
-            {(["pending", "settled", "all"] as const).map((s) => (
+            {(["all", "pending", "settled"] as const).map((s) => (
               <button
                 key={s}
                 type="button"
@@ -510,9 +510,9 @@ export function IousPanel() {
                 )}
               >
                 {s === "pending"
-                  ? "Active"
+                  ? "Unpaid"
                   : s === "settled"
-                    ? "Settled"
+                    ? "Paid / Settled"
                     : "All"}
               </button>
             ))}
@@ -653,10 +653,10 @@ export function IousPanel() {
                   "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border-l-[3px] transition-all duration-200 animate-fade-in",
                   "hover:bg-white/[0.07] focus-within:bg-white/[0.07]",
                   isSettled
-                    ? "opacity-60 hover:opacity-100 border-l-white/15"
+                    ? "opacity-75 hover:opacity-100 border-l-emerald-500/70 bg-emerald-500/[0.02]"
                     : isLent
-                      ? "border-l-emerald-500/70"
-                      : "border-l-rose-500/70",
+                      ? "border-l-amber-400"
+                      : "border-l-rose-500/80",
                   due?.tone === "overdue" && "ring-1 ring-rose-500/30",
                 )}
               >
@@ -674,8 +674,8 @@ export function IousPanel() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <h4 className="text-sm font-semibold text-white truncate">
+                    <div className="flex items-center flex-wrap gap-1.5 min-w-0">
+                      <h4 className="text-sm font-semibold text-white truncate max-w-full">
                         {iou.personName}
                       </h4>
                       <span
@@ -687,6 +687,16 @@ export function IousPanel() {
                         )}
                       >
                         {isLent ? "Lent" : "Borrowed"}
+                      </span>
+                      <span
+                        className={cn(
+                          "px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wide border flex-shrink-0",
+                          isSettled
+                            ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/35"
+                            : "bg-amber-500/20 text-amber-300 border-amber-400/35",
+                        )}
+                      >
+                        {isSettled ? "✓ Paid / Settled" : "● Unpaid"}
                       </span>
                     </div>
                     <p
@@ -776,8 +786,8 @@ export function IousPanel() {
                           onClick={() => openSettle(iou)}
                           aria-label={`Settle IOU with ${iou.personName}`}
                           className={cn(
-                            "px-2.5 min-h-[36px] rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1 transition-all",
-                            "focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60",
+                            "px-2.5 min-h-[36px] rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 active:bg-indigo-500/35 text-indigo-200 border border-indigo-400/35 text-xs font-semibold flex items-center gap-1 transition-all",
+                            "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60",
                           )}
                         >
                           <CheckCircle2 size={13} aria-hidden="true" />
@@ -823,7 +833,7 @@ export function IousPanel() {
           setShowAddModal(false);
           setEditingIou(null);
         }}
-        title={editingIou ? `Edit IOU · ${editingIou.personName}` : "Record IOU / سلفة أو دين"}
+        title={editingIou ? `Edit IOU · ${editingIou.personName}` : "Record IOU"}
         footer={
           <div className="flex items-center justify-end gap-3">
             <Button
@@ -865,7 +875,7 @@ export function IousPanel() {
                   : "text-white/50 hover:text-white",
               )}
             >
-              I Lent Money (ليا بره)
+              I Lent Money
             </button>
             <button
               type="button"
@@ -879,7 +889,7 @@ export function IousPanel() {
                   : "text-white/50 hover:text-white",
               )}
             >
-              I Borrowed Money (عليا)
+              I Borrowed Money
             </button>
           </div>
 
@@ -994,7 +1004,7 @@ export function IousPanel() {
       <Modal
         isOpen={!!settlingIou}
         onClose={() => setSettlingIouId(null)}
-        title="Settle IOU / تسوية السداد"
+        title="Settle IOU"
         size="sm"
         footer={
           <div className="flex items-center justify-end gap-3">

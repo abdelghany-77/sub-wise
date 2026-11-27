@@ -8,12 +8,10 @@ import {
   Coins,
   Plus,
   PieChart,
-  Target,
-  BarChart3,
   MoreHorizontal,
   X,
 } from "lucide-react";
-import { cn, todayISO, addDaysISO } from "../../lib/utils";
+import { cn, addDaysISO } from "../../lib/utils";
 import { useStore } from "../../store/useStore";
 import { registerBackHandler } from "../../lib/backButtonManager";
 import { useT } from "../../lib/i18n";
@@ -62,7 +60,7 @@ const PRIMARY_NAV: NavItem[] = [
   },
   {
     page: "transactions",
-    activeMatch: ["transactions"],
+    activeMatch: ["transactions", "reports"],
     labelKey: "nav.transactions",
     group: "Overview",
     icon: <ArrowLeftRight size={18} />,
@@ -71,29 +69,15 @@ const PRIMARY_NAV: NavItem[] = [
     page: "commitments",
     activeMatch: ["commitments", "subscriptions", "ious"],
     labelKey: "nav.commitments",
-    group: "Plan",
+    group: "Manage",
     icon: <CalendarClock size={18} />,
   },
   {
     page: "budgets",
-    activeMatch: ["budgets"],
+    activeMatch: ["budgets", "goals"],
     labelKey: "nav.budgets",
-    group: "Plan",
+    group: "Manage",
     icon: <PieChart size={18} />,
-  },
-  {
-    page: "goals",
-    activeMatch: ["goals"],
-    labelKey: "nav.goals",
-    group: "Plan",
-    icon: <Target size={18} />,
-  },
-  {
-    page: "reports",
-    activeMatch: ["reports"],
-    labelKey: "nav.reports",
-    group: "Plan",
-    icon: <BarChart3 size={18} />,
   },
   {
     page: "settings",
@@ -105,12 +89,12 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const MORE_NAV = PRIMARY_NAV.filter((n) =>
-  ["commitments", "budgets", "goals", "reports", "settings"].includes(n.page),
+  ["commitments", "budgets", "settings"].includes(n.page),
 );
 
 export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
   const { isBackupNeeded, recurring, ious, installments } = useStore();
-  const { t, lang } = useT();
+  const { t } = useT();
   const [moreOpen, setMoreOpen] = useState(false);
 
   // Close the "More" sheet whenever the page changes
@@ -134,22 +118,17 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
     };
   }, [moreOpen]);
 
-  // Upcoming bills & installments due within 7 days (local date safe)
+  // Overdue & upcoming bills & installments due within 7 days (local date safe)
   const upcomingBillsCount = useMemo(() => {
-    const today = todayISO();
     const in7Days = addDaysISO(7);
     const billsDue = recurring.filter(
       (r) =>
         r.type === "expense" &&
         r.status !== "paused" &&
-        r.nextDueDate >= today &&
         r.nextDueDate <= in7Days,
     ).length;
     const installmentsDue = (installments ?? []).filter(
-      (inst) =>
-        inst.status === "active" &&
-        inst.nextDueDate >= today &&
-        inst.nextDueDate <= in7Days,
+      (inst) => inst.status === "active" && inst.nextDueDate <= in7Days,
     ).length;
     return billsDue + installmentsDue;
   }, [recurring, installments]);
@@ -254,14 +233,7 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
           {PRIMARY_NAV.map(({ page, activeMatch, labelKey, icon, group }, i) => {
             const isActive = activeMatch.includes(current);
             const showGroup = i === 0 || PRIMARY_NAV[i - 1].group !== group;
-            const groupLabel =
-              lang === "ar"
-                ? group === "Overview"
-                  ? "نظرة عامة"
-                  : group === "Plan"
-                    ? "التخطيط"
-                    : "النظام"
-                : group;
+            const groupLabel = group;
 
             return (
               <div key={page}>
@@ -409,6 +381,7 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
             "transactions",
             t("nav.activity"),
             <ArrowLeftRight size={20} />,
+            ["transactions", "reports"],
           )}
 
           {/* More Tab */}

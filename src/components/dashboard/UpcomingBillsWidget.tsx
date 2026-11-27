@@ -205,11 +205,11 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
                         ? markBillAsPaid(item.id)
                         : payInstallment(item.id)
                     }
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold flex items-center gap-1 transition-all flex-shrink-0"
+                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 active:scale-95 text-blue-300 border border-blue-500/35 text-[11px] font-semibold flex items-center gap-1 transition-all flex-shrink-0"
                     title="Logs payment into account and advances due date"
                   >
                     <CheckCircle2 size={12} />
-                    <span>Pay</span>
+                    <span>Mark Paid</span>
                   </button>
                 </div>
               </div>

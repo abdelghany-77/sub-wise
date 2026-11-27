@@ -16,7 +16,6 @@ import {
   Coins,
   ArrowUpRight,
   ArrowDownLeft,
-  Languages,
   Lock,
   Layers,
   Users,
@@ -70,7 +69,6 @@ export function CommandPalette({
     privacyMode,
     togglePrivacyMode,
     settings,
-    updateSettings,
     getAccountById,
   } = useStore();
 
@@ -144,8 +142,8 @@ export function CommandPalette({
       },
       {
         id: "nav-bud",
-        title: "Go to Budgets",
-        subtitle: "Monthly spending limits",
+        title: "Go to Budgets & Goals",
+        subtitle: "Spending limits, targets & savings milestones",
         icon: <PieChart size={16} />,
         action: () => onNavigate("budgets"),
         category: "Navigation",
@@ -160,7 +158,7 @@ export function CommandPalette({
       },
       {
         id: "nav-rep",
-        title: "Go to Reports",
+        title: "Go to Reports & Analytics",
         subtitle: "Income vs expense analysis",
         icon: <BarChart3 size={16} />,
         action: () => onNavigate("reports"),
@@ -169,7 +167,7 @@ export function CommandPalette({
       {
         id: "nav-set",
         title: "Go to Settings & Backup",
-        subtitle: "Budget target, PIN lock, language & backup",
+        subtitle: "Preferences, PIN lock & backup",
         icon: <Settings size={16} />,
         action: () => onNavigate("settings"),
         category: "Navigation",
@@ -209,22 +207,6 @@ export function CommandPalette({
         },
         category: "Actions",
       },
-      {
-        id: "act-lang",
-        title:
-          settings.language === "ar"
-            ? "Switch to English (LTR)"
-            : "التبديل إلى العربية (RTL)",
-        subtitle: "Change interface language and layout direction",
-        icon: <Languages size={16} className="text-indigo-400" />,
-        action: () => {
-          updateSettings({
-            language: settings.language === "ar" ? "en" : "ar",
-          });
-          onClose();
-        },
-        category: "Actions",
-      },
     ];
 
     if (settings.pinHash && onLockApp) {
@@ -244,9 +226,7 @@ export function CommandPalette({
   }, [
     privacyMode,
     togglePrivacyMode,
-    settings.language,
     settings.pinHash,
-    updateSettings,
     onClose,
     onOpenAddModal,
     onLockApp,
@@ -267,7 +247,7 @@ export function CommandPalette({
           id: `acc-${a.id}`,
           title: a.name,
           subtitle: a.type.replace("_", " "),
-          amountText: formatCurrency(a.balance, cur),
+          amountText: `${a.balance < 0 ? "-" : ""}${formatCurrency(a.balance, cur)}`,
           icon: <CreditCard size={16} className="text-blue-400" />,
           action: () => onNavigate("accounts"),
           category: "Accounts",

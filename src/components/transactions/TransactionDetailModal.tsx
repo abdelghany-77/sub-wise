@@ -101,6 +101,7 @@ function AccountChip({
             privacyMode && "privacy-blur",
           )}
         >
+          {account.balance < 0 ? "-" : ""}
           {formatCurrency(account.balance, accountCurrency(account))}
         </p>
       )}

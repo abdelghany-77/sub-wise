@@ -9,13 +9,13 @@ export type AccountType =
 export type TransactionType = "income" | "expense" | "transfer";
 
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
-  bank: "Bank Account (حساب بنكي)",
-  wallet: "Digital Wallet (محفظة إلكترونية)",
-  debit_card: "Debit Card (بطاقة خصم مباشر)",
-  card: "Credit Card (بطاقة ائتمان)",
-  cash: "Cash (نقدي)",
-  savings: "Savings (مدخرات)",
-  investment: "Investment (استثمار)",
+  bank: "Bank Account",
+  wallet: "Digital Wallet",
+  debit_card: "Debit Card",
+  card: "Credit Card",
+  cash: "Cash",
+  savings: "Savings",
+  investment: "Investment",
 };
 
 export type AssetType =
@@ -224,9 +224,9 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Sadaqah: "#059669",
   Transfer: "#0ea5e9",
   Adjustment: "#a855f7",
-  "Balance Reconciliation / تسوية رصيد": "#8b5cf6",
-  "Lent / دين مستحق": "#f59e0b",
-  "Settlement / سداد دين": "#10b981",
+  "Balance Reconciliation": "#8b5cf6",
+  "Lent": "#f59e0b",
+  "Settlement": "#10b981",
 };
 
 export const PRESET_COLORS = [
@@ -317,6 +317,7 @@ export interface RecurringBill {
   icon?: string;
   createdAt: string;
   status?: "active" | "paused";
+  lastPaidDate?: string; // YYYY-MM-DD of latest recorded payment
   /** Preferred day of month, so Jan 31 -> Feb 28 -> Mar 31 doesn't drift. */
   anchorDay?: number;
 }
@@ -329,7 +330,7 @@ export interface Iou {
   personName: string;
   amount: number; // Remaining unsettled amount
   originalAmount?: number; // Initial amount before partial settlements
-  type: IouType; // "lent" = owed to user (ليا بره) | "borrowed" = user owes (عليا)
+  type: IouType; // "lent" = owed to you | "borrowed" = you owe
   accountId: string;
   dueDate?: string;
   note?: string;
@@ -349,6 +350,7 @@ export interface Installment {
   totalMonths: number;
   paidMonths: number;
   nextDueDate: string; // YYYY-MM-DD
+  lastPaidDate?: string; // YYYY-MM-DD of latest installment payment
   accountId: string;
   category: string;
   status: InstallmentStatus;
@@ -364,7 +366,7 @@ export interface CustomCategory {
   color: string;
 }
 
-export type AppLanguage = "en" | "ar";
+export type AppLanguage = "en";
 
 export interface ExchangeRates {
   USD: number;

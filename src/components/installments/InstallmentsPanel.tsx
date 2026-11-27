@@ -50,44 +50,65 @@ const formatDueDate = (dateStr: string) => {
 function getDueBadge(plan: Installment, today: Date) {
   if (plan.status === "completed") {
     return {
-      label: "Paid off",
-      tone: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+      label: "✓ Paid Off",
+      tone: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
       isOverdue: false,
       urgent: false,
+      isPaidThisCycle: true,
     };
   }
   const days = Math.round(
     (parseLocalDate(plan.nextDueDate).getTime() - today.getTime()) / DAY_MS,
   );
+  const daysSincePaid = plan.lastPaidDate
+    ? Math.round(
+        (today.getTime() - parseLocalDate(plan.lastPaidDate).getTime()) / DAY_MS,
+      )
+    : Infinity;
+  const isPaidThisCycle = days > 7 && daysSincePaid >= 0 && daysSincePaid <= 31;
+
   if (days < 0) {
     return {
-      label: `Overdue ${Math.abs(days)}d`,
-      tone: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+      label: `Unpaid · Overdue ${Math.abs(days)}d`,
+      tone: "bg-rose-500/20 text-rose-300 border-rose-500/35",
       isOverdue: true,
       urgent: true,
+      isPaidThisCycle: false,
     };
   }
   if (days === 0) {
     return {
-      label: "Due today",
+      label: "Unpaid · Due today",
       tone: "bg-amber-500/20 text-amber-300 border-amber-500/35",
       isOverdue: false,
       urgent: true,
+      isPaidThisCycle: false,
+    };
+  }
+  if (isPaidThisCycle && plan.lastPaidDate) {
+    return {
+      label: `✓ Paid · ${formatDueDate(plan.lastPaidDate)}`,
+      tone: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
+      isOverdue: false,
+      urgent: false,
+      isPaidThisCycle: true,
     };
   }
   if (days <= 7) {
     return {
-      label: `In ${days}d`,
-      tone: "bg-blue-500/15 text-blue-300 border-blue-500/25",
+      label: `Unpaid · In ${days}d`,
+      tone: "bg-amber-500/15 text-amber-300 border-amber-500/25",
       isOverdue: false,
       urgent: days <= 2,
+      isPaidThisCycle: false,
     };
   }
   return {
-    label: `In ${days}d`,
-    tone: "bg-white/[0.05] text-white/55 border-white/10",
+    label: `Unpaid · In ${days}d`,
+    tone: "bg-white/[0.06] text-white/65 border-white/15",
     isOverdue: false,
     urgent: false,
+    isPaidThisCycle: false,
   };
 }
 
@@ -482,10 +503,15 @@ export function InstallmentsPanel() {
                       <button
                         type="button"
                         onClick={() => payInstallment(plan.id)}
-                        className="inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-all active:scale-95"
+                        className={cn(
+                          "inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg text-xs font-semibold border transition-all active:scale-95",
+                          due.isPaidThisCycle
+                            ? "bg-white/[0.05] hover:bg-white/[0.1] text-white/65 hover:text-white border-white/15"
+                            : "bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border-violet-400/35",
+                        )}
                       >
                         <CheckCircle2 size={14} />
-                        <span>Pay</span>
+                        <span>{due.isPaidThisCycle ? "Pay Next" : "Mark Paid"}</span>
                       </button>
                     )}
                     <button

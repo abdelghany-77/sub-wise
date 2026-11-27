@@ -7,6 +7,8 @@ import {
   AlertTriangle,
   Wallet,
   Coins,
+  Target,
+  Check,
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
@@ -126,7 +128,13 @@ export function BudgetsPanel() {
     deleteBudget,
     privacyMode,
     settings,
+    monthlyBudgetTarget,
+    setMonthlyBudgetTarget,
   } = useStore();
+  const [targetInput, setTargetInput] = useState(
+    monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "",
+  );
+  const [targetSaved, setTargetSaved] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
@@ -171,7 +179,8 @@ export function BudgetsPanel() {
 
   const rows = useMemo(() => {
     const list = budgets.map((b) => {
-      const spent = monthlySpending[b.category] ?? 0;
+      const rate = b.currency !== "EGP" ? (exchangeRates[b.currency] || 1) : 1;
+      const spent = (monthlySpending[b.category] ?? 0) / rate;
       const pct = b.limit > 0 ? (spent / b.limit) * 100 : 0;
       return { budget: b, spent, pct, remaining: b.limit - spent };
     });
@@ -181,7 +190,7 @@ export function BudgetsPanel() {
       if (sortBy === "limit") return b.budget.limit - a.budget.limit;
       return b.pct - a.pct;
     });
-  }, [budgets, monthlySpending, sortBy]);
+  }, [budgets, monthlySpending, exchangeRates, sortBy]);
 
   const openAdd = () => {
     setEditingBudget(null);
@@ -278,6 +287,49 @@ export function BudgetsPanel() {
           <span className="xs:hidden">Add</span>
         </Button>
       </div>
+
+      {/* Overall Monthly Spending Target (Safe-to-Spend baseline) */}
+      <Card padding="sm" className="!p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center flex-shrink-0">
+            <Target size={15} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-white">
+              Monthly Spending Ceiling (EGP)
+            </p>
+            <p className="text-[11px] text-white/45 truncate">
+              Used by Safe-to-Spend daily allowance (0 = auto from income)
+            </p>
+          </div>
+        </div>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const val = targetInput.trim() === "" ? 0 : Number(targetInput);
+            if (Number.isFinite(val) && val >= 0) {
+              setMonthlyBudgetTarget(val);
+              setTargetSaved(true);
+              setTimeout(() => setTargetSaved(false), 1800);
+            }
+          }}
+          className="flex items-center gap-2 flex-shrink-0"
+        >
+          <input
+            type="number"
+            min="0"
+            step="any"
+            placeholder="0 = auto"
+            value={targetInput}
+            onChange={(e) => setTargetInput(e.target.value)}
+            aria-label="Monthly spending ceiling in EGP"
+            className="input-base text-xs py-1.5 px-2.5 w-32 font-mono font-bold"
+          />
+          <Button type="submit" size="sm" variant="ghost" className="border-blue-500/30 text-blue-300">
+            {targetSaved ? <Check size={14} className="text-emerald-400" /> : "Set"}
+          </Button>
+        </form>
+      </Card>
 
       {budgets.length > 0 && (
         <Card padding="sm" className="space-y-2.5 !p-3 sm:!p-3.5">

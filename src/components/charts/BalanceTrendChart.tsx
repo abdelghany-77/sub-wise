@@ -30,6 +30,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
     <div className="bg-[#111827] border border-white/10 rounded-xl p-2.5 shadow-xl">
       <p className="text-white/50 text-[11px] mb-0.5">{label}</p>
       <p className="text-white font-bold font-mono text-xs tabular-nums">
+        {payload[0].value < 0 ? "-" : ""}
         {formatCurrency(payload[0].value)}
       </p>
     </div>
@@ -136,7 +137,7 @@ export function BalanceTrendChart() {
 
       <div
         className={cn(
-          "flex-1 min-h-0 pt-2 transition-all duration-300",
+          "w-full flex-1 min-h-[210px] pt-2 transition-all duration-300",
           privacyMode && "privacy-blur pointer-events-none",
         )}
       >

@@ -33,7 +33,7 @@ import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types";
 import type { RecurringBill } from "../../types";
 
 type TypeFilter = "all" | "expense" | "income";
-type StatusFilter = "all" | "active" | "paused";
+type StatusFilter = "all" | "unpaid" | "paid" | "paused";
 type BillStatus = "active" | "paused";
 
 const DAY_MS = 864e5;
@@ -70,9 +70,17 @@ interface DueInfo {
   days: number;
   urgent: boolean;
   isOverdue: boolean;
+  isPaidThisCycle: boolean;
 }
 
-function getDueInfo(dueDate: string, status: BillStatus, today: Date): DueInfo {
+function getDueInfo(
+  dueDate: string,
+  status: BillStatus,
+  today: Date,
+  frequency: "monthly" | "yearly",
+  lastPaidDate: string | undefined,
+  isIncome: boolean,
+): DueInfo {
   const days = Math.round(
     (parseLocalDate(dueDate).getTime() - today.getTime()) / DAY_MS,
   );
@@ -84,50 +92,74 @@ function getDueInfo(dueDate: string, status: BillStatus, today: Date): DueInfo {
       days,
       urgent: false,
       isOverdue: false,
+      isPaidThisCycle: false,
     };
   }
+
+  const daysSincePaid = lastPaidDate
+    ? Math.round((today.getTime() - parseLocalDate(lastPaidDate).getTime()) / DAY_MS)
+    : Infinity;
+  const maxPaidWindow = frequency === "monthly" ? 31 : 365;
+  const isPaidThisCycle =
+    days > 7 && daysSincePaid >= 0 && daysSincePaid <= maxPaidWindow;
+
   if (days < 0) {
     return {
-      label: `Overdue ${Math.abs(days)}d`,
-      badgeClass: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+      label: `Unpaid · Overdue ${Math.abs(days)}d`,
+      badgeClass: "bg-rose-500/20 text-rose-300 border-rose-500/35",
       days,
       urgent: true,
       isOverdue: true,
+      isPaidThisCycle: false,
     };
   }
   if (days === 0) {
     return {
-      label: "Due today",
+      label: "Unpaid · Due today",
       badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/35",
       days,
       urgent: true,
       isOverdue: false,
+      isPaidThisCycle: false,
     };
   }
   if (days === 1) {
     return {
-      label: "Tomorrow",
-      badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/25",
+      label: "Unpaid · Tomorrow",
+      badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30",
       days,
       urgent: true,
       isOverdue: false,
+      isPaidThisCycle: false,
+    };
+  }
+  if (isPaidThisCycle && lastPaidDate) {
+    return {
+      label: `${isIncome ? "✓ Received" : "✓ Paid"} · ${formatDueDate(lastPaidDate)}`,
+      badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
+      days,
+      urgent: false,
+      isOverdue: false,
+      isPaidThisCycle: true,
     };
   }
   if (days <= 7) {
     return {
-      label: `In ${days} days`,
-      badgeClass: "bg-blue-500/15 text-blue-300 border-blue-500/25",
+      label: `Unpaid · Due in ${days}d`,
+      badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/25",
       days,
       urgent: false,
       isOverdue: false,
+      isPaidThisCycle: false,
     };
   }
   return {
-    label: `In ${days} days`,
-    badgeClass: "bg-white/[0.05] text-white/55 border-white/10",
+    label: `Unpaid · In ${days}d`,
+    badgeClass: "bg-white/[0.06] text-white/65 border-white/15",
     days,
     urgent: false,
     isOverdue: false,
+    isPaidThisCycle: false,
   };
 }
 
@@ -247,6 +279,26 @@ export function SubscriptionsPanel() {
     [transactions],
   );
 
+  // Backfill latest paid date from logged recurring transactions for bills created prior to lastPaidDate
+  const inferredPaidByBillId = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const bill of recurring) {
+      if (bill.lastPaidDate) {
+        map.set(bill.id, bill.lastPaidDate);
+        continue;
+      }
+      const prefix = `Recurring: ${bill.name}`;
+      let latest = "";
+      for (const tx of transactions) {
+        if (tx.accountId === bill.accountId && tx.note.startsWith(prefix)) {
+          if (!latest || tx.date > latest) latest = tx.date;
+        }
+      }
+      if (latest) map.set(bill.id, latest);
+    }
+    return map;
+  }, [recurring, transactions]);
+
   const monthlyEgp = (bill: RecurringBill) => {
     const acc = accounts.find((a) => a.id === bill.accountId);
     const baseAmt = amountInBase(bill.amount, acc, exchangeRates);
@@ -262,10 +314,26 @@ export function SubscriptionsPanel() {
     const inflow = activeIncome.reduce((s, r) => s + monthlyEgp(r), 0);
 
     const dueSoon = activeExpenses.filter(
-      (r) => getDueInfo(r.nextDueDate, "active", t).days <= 7,
+      (r) =>
+        getDueInfo(
+          r.nextDueDate,
+          "active",
+          t,
+          r.frequency,
+          inferredPaidByBillId.get(r.id),
+          false,
+        ).days <= 7,
     );
     const overdue = dueSoon.filter(
-      (r) => getDueInfo(r.nextDueDate, "active", t).days < 0,
+      (r) =>
+        getDueInfo(
+          r.nextDueDate,
+          "active",
+          t,
+          r.frequency,
+          inferredPaidByBillId.get(r.id),
+          false,
+        ).days < 0,
     );
     const dueSoonTotal = dueSoon.reduce((s, r) => {
       const acc = accounts.find((a) => a.id === r.accountId);
@@ -283,7 +351,7 @@ export function SubscriptionsPanel() {
       dueSoonTotal,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recurring, accounts, exchangeRates, todayKey]);
+  }, [recurring, accounts, exchangeRates, todayKey, inferredPaidByBillId]);
 
   const typeCounts = {
     all: recurring.length,
@@ -292,11 +360,24 @@ export function SubscriptionsPanel() {
   };
 
   const filteredBills = useMemo(() => {
+    const t = new Date(todayKey);
     return recurring
       .filter((r) => {
         if (filterType !== "all" && r.type !== filterType) return false;
-        if (statusFilter !== "all" && (r.status ?? "active") !== statusFilter)
-          return false;
+        const st = r.status ?? "active";
+        if (statusFilter === "paused") return st === "paused";
+        if (statusFilter === "unpaid" || statusFilter === "paid") {
+          if (st === "paused") return false;
+          const info = getDueInfo(
+            r.nextDueDate,
+            st,
+            t,
+            r.frequency,
+            inferredPaidByBillId.get(r.id),
+            r.type === "income",
+          );
+          return statusFilter === "paid" ? info.isPaidThisCycle : !info.isPaidThisCycle;
+        }
         return true;
       })
       .sort((a, b) => {
@@ -305,7 +386,7 @@ export function SubscriptionsPanel() {
         if (aPaused !== bPaused) return aPaused - bPaused;
         return a.nextDueDate.localeCompare(b.nextDueDate);
       });
-  }, [recurring, filterType, statusFilter]);
+  }, [recurring, filterType, statusFilter, todayKey, inferredPaidByBillId]);
 
   const hasFilters = filterType !== "all" || statusFilter !== "all";
   const clearFilters = () => {
@@ -480,8 +561,9 @@ export function SubscriptionsPanel() {
         >
           {(
             [
-              ["all", "Any status"],
-              ["active", "Active"],
+              ["all", "All"],
+              ["unpaid", "Unpaid"],
+              ["paid", "Paid"],
               ["paused", "Paused"],
             ] as const
           ).map(([key, label]) => (
@@ -566,20 +648,30 @@ export function SubscriptionsPanel() {
             const billStatus: BillStatus = bill.status ?? "active";
             const isPaused = billStatus === "paused";
             const isIncome = bill.type === "income";
-            const due = getDueInfo(bill.nextDueDate, billStatus, today);
+            const lastPaidDate = inferredPaidByBillId.get(bill.id);
+            const due = getDueInfo(
+              bill.nextDueDate,
+              billStatus,
+              today,
+              bill.frequency,
+              lastPaidDate,
+              isIncome,
+            );
 
             return (
               <div
                 key={bill.id}
                 className={cn(
-                  "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border transition-colors duration-200 animate-fade-in",
+                  "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border border-l-[3px] transition-colors duration-200 animate-fade-in",
                   isPaused
-                    ? "border-white/[0.05] opacity-70"
-                    : due.isOverdue
-                      ? "border-rose-500/30 bg-rose-500/[0.04]"
-                      : due.urgent
-                        ? "border-amber-500/30"
-                        : "border-white/[0.08] hover:border-white/20",
+                    ? "border-white/[0.05] border-l-white/15 opacity-70"
+                    : due.isPaidThisCycle
+                      ? "border-emerald-500/25 border-l-emerald-500 bg-emerald-500/[0.03]"
+                      : due.isOverdue
+                        ? "border-rose-500/30 border-l-rose-500 bg-rose-500/[0.04]"
+                        : due.urgent
+                          ? "border-amber-500/30 border-l-amber-500"
+                          : "border-white/[0.08] border-l-amber-400/50 hover:border-white/20",
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -657,22 +749,24 @@ export function SubscriptionsPanel() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.06]">
-                  <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.06] flex-wrap sm:flex-nowrap">
+                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                     <span
                       className={cn(
-                        "px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap",
+                        "px-2 py-0.5 rounded-full text-[11px] font-semibold border whitespace-nowrap flex-shrink-0",
                         due.badgeClass,
                       )}
                     >
                       {due.label}
                     </span>
-                    <span className="text-[11px] text-white/45 font-mono truncate">
-                      {formatDueDate(bill.nextDueDate)}
+                    <span className="text-[11px] text-white/45 font-mono whitespace-nowrap">
+                      {due.isPaidThisCycle
+                        ? `Next ${formatDueDate(bill.nextDueDate)}`
+                        : formatDueDate(bill.nextDueDate)}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1 flex-shrink-0">
+                  <div className="flex items-center gap-1 flex-shrink-0 ml-auto">
                     <button
                       type="button"
                       onClick={() => markBillAsPaid(bill.id)}
@@ -688,15 +782,22 @@ export function SubscriptionsPanel() {
                           : "Log the transaction and move the due date to the next cycle"
                       }
                       className={cn(
-                        iconBtn,
-                        "w-auto px-2.5 gap-1.5 text-xs font-semibold",
+                        "inline-flex h-9 sm:h-8 items-center justify-center rounded-lg border px-2.5 gap-1.5 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
                         isPaused
                           ? "opacity-40 cursor-not-allowed bg-white/[0.03] text-white/40 border-white/5"
-                          : "bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border-emerald-500/30",
+                          : due.isPaidThisCycle
+                            ? "bg-white/[0.05] hover:bg-white/[0.1] text-white/65 hover:text-white border-white/15"
+                            : "bg-blue-600/20 hover:bg-blue-600/35 text-blue-300 border-blue-500/35",
                       )}
                     >
-                      <CheckCircle2 size={14} />
-                      <span>{isIncome ? "Received" : "Paid"}</span>
+                      <CheckCircle2 size={14} className="flex-shrink-0" />
+                      <span>
+                        {due.isPaidThisCycle
+                          ? "Pay next"
+                          : isIncome
+                            ? "Mark Received"
+                            : "Mark Paid"}
+                      </span>
                     </button>
 
                     <button

@@ -8,17 +8,14 @@ import {
   Trash2,
   ShieldCheck,
   ShieldAlert,
-  Target,
   Sliders,
   Database,
   CalendarDays,
   Sparkles,
-  Check,
   Coins,
   Bell,
   Smartphone,
   Lock,
-  Languages,
   Tags,
   Plus,
   Copy,
@@ -32,7 +29,6 @@ import { Select } from "../ui/FormFields";
 import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import {
-  formatCurrency,
   getAccountBalanceCurrency,
   getFinancialCycle,
   hashPin,
@@ -54,7 +50,7 @@ import {
   type ExchangeRates,
 } from "../../types";
 
-type TabId = "general" | "budget" | "data";
+type TabId = "general" | "data";
 
 interface ImportPayload {
   accounts: Account[];
@@ -71,9 +67,8 @@ interface ImportPayload {
 }
 
 const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
-  { id: "general", label: "General", icon: Sliders },
-  { id: "budget", label: "Budget", icon: Target },
-  { id: "data", label: "Data", icon: Database },
+  { id: "general", label: "Preferences", icon: Sliders },
+  { id: "data", label: "Backup & Data", icon: Database },
 ];
 
 const DATE_FORMATS = [
@@ -236,14 +231,13 @@ function ActionTile({
   );
 }
 
-export function SettingsPanel() {
+export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId } = {}) {
   const {
     privacyMode,
     togglePrivacyMode,
     settings,
     updateSettings,
     monthlyBudgetTarget,
-    setMonthlyBudgetTarget,
     accounts,
     transactions,
     budgets,
@@ -265,8 +259,12 @@ export function SettingsPanel() {
 
   const privacyLabelId = useId();
   const autoLockLabelId = useId();
-  const [activeTab, setActiveTab] = useState<TabId>("general");
+  const [activeTab, setActiveTab] = useState<TabId>(initialTab);
   const [permStatus, setPermStatus] = useState<"granted" | "denied" | "prompt">("prompt");
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   // PIN management state
   const [pinInput, setPinInput] = useState("");
@@ -283,21 +281,10 @@ export function SettingsPanel() {
   }, []);
 
   const monthStartsOnDay = settings.monthStartsOnDay ?? 1;
-  const currency = "EGP";
   const currentCycle = useMemo(
     () => getFinancialCycle(new Date(), monthStartsOnDay),
     [monthStartsOnDay],
   );
-
-  const [budgetTargetInput, setBudgetTargetInput] = useState(
-    monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "",
-  );
-
-  useEffect(() => {
-    setBudgetTargetInput(
-      monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "",
-    );
-  }, [monthlyBudgetTarget]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingImport, setPendingImport] = useState<ImportPayload | null>(
@@ -305,30 +292,7 @@ export function SettingsPanel() {
   );
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
-  const parsedTarget =
-    budgetTargetInput.trim() === "" ? 0 : Number(budgetTargetInput);
-  const targetValid = Number.isFinite(parsedTarget) && parsedTarget >= 0;
-  const targetDirty = targetValid && parsedTarget !== monthlyBudgetTarget;
-  const benchmarkBase = targetValid ? parsedTarget : monthlyBudgetTarget;
-  const dailyBenchmark = benchmarkBase / Math.max(1, currentCycle.totalDays);
-
   const backupNeeded = isBackupNeeded();
-
-  const handleSaveBudget = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!targetValid) {
-      addToast({ type: "error", message: "Enter a valid amount (0 or more)." });
-      return;
-    }
-    setMonthlyBudgetTarget(parsedTarget);
-    addToast({
-      type: "success",
-      message:
-        parsedTarget > 0
-          ? `Monthly target set to ${formatCurrency(parsedTarget, currency)}.`
-          : "Monthly target cleared. Using income as the base.",
-    });
-  };
 
   const buildBackupJson = () => {
     const now = new Date().toISOString();
@@ -534,12 +498,6 @@ export function SettingsPanel() {
               >
                 <Icon size={15} aria-hidden="true" />
                 <span>{label}</span>
-                {id === "budget" && monthlyBudgetTarget > 0 && (
-                  <span
-                    className="ml-auto w-1.5 h-1.5 rounded-full bg-blue-400"
-                    title="Budget target active"
-                  />
-                )}
                 {id === "data" && backupNeeded && (
                   <span
                     className="ml-auto w-2 h-2 rounded-full bg-amber-400"
@@ -567,40 +525,6 @@ export function SettingsPanel() {
                   description="Base currency and date display format"
                 />
                 <div className="space-y-3">
-                  {/* Language & RTL Switcher */}
-                  <div>
-                    <span className="label-base flex items-center gap-1.5">
-                      <Languages size={12} className="text-blue-400" />
-                      Language & Layout Direction
-                    </span>
-                    <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/[0.04] border border-white/[0.08]">
-                      <button
-                        type="button"
-                        onClick={() => updateSettings({ language: "en" })}
-                        className={cn(
-                          "py-2 rounded-lg text-xs font-semibold transition-all",
-                          (settings.language ?? "en") === "en"
-                            ? "bg-blue-600 text-white shadow-sm"
-                            : "text-white/55 hover:text-white",
-                        )}
-                      >
-                        English (LTR)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => updateSettings({ language: "ar" })}
-                        className={cn(
-                          "py-2 rounded-lg text-xs font-semibold transition-all",
-                          settings.language === "ar"
-                            ? "bg-blue-600 text-white shadow-sm"
-                            : "text-white/55 hover:text-white",
-                        )}
-                      >
-                        العربية (RTL)
-                      </button>
-                    </div>
-                  </div>
-
                   {/* Read-only currency info tile */}
                   <div className="p-3 rounded-xl bg-blue-500/[0.06] border border-blue-500/20 flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center flex-shrink-0">
@@ -1006,136 +930,9 @@ export function SettingsPanel() {
                     className="border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10 w-full sm:w-auto whitespace-nowrap"
                   >
                     <Bell size={14} className="mr-1.5" />
-                    تجربة الإشعارات (Test)
+                    Test Notifications
                   </Button>
                 </div>
-              </Card>
-            </div>
-          )}
-
-          {activeTab === "budget" && (
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 animate-fade-in">
-              <Card
-                padding="sm"
-                className="lg:col-span-3 space-y-4 bg-gradient-to-br from-[#121624] via-[#0E121E] to-[#111827] border-blue-500/20"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-blue-500/30 flex-shrink-0">
-                    <Target size={18} aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-white">
-                      Monthly Spending Limit
-                    </h3>
-                    <p className="text-xs text-white/50 leading-snug mt-0.5">
-                      Safe-to-Spend uses this as its baseline. Set it to 0 to
-                      use your cycle-to-date income instead.
-                    </p>
-                  </div>
-                </div>
-
-                <form
-                  onSubmit={handleSaveBudget}
-                  className="space-y-3"
-                  noValidate
-                >
-                  <div>
-                    <label
-                      htmlFor="monthly-budget-target"
-                      className="label-base"
-                    >
-                      Monthly Spending Ceiling ({currency})
-                    </label>
-                    <div className="relative">
-                      <input
-                        id="monthly-budget-target"
-                        type="number"
-                        inputMode="decimal"
-                        min="0"
-                        step="any"
-                        value={budgetTargetInput}
-                        onChange={(e) => setBudgetTargetInput(e.target.value)}
-                        placeholder="e.g. 25000 (0 = automatic)"
-                        aria-invalid={!targetValid}
-                        className={cn(
-                          "input-base text-lg font-mono font-bold pl-4 pr-16",
-                          !targetValid && "border-rose-500/50",
-                        )}
-                      />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono font-bold text-white/40 pointer-events-none">
-                        {currency}
-                      </span>
-                    </div>
-                    {!targetValid && (
-                      <p role="alert" className="mt-1.5 text-xs text-rose-400">
-                        Enter a valid amount (0 or more).
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-3">
-                    <Button
-                      type="submit"
-                      size="sm"
-                      icon={<Check size={15} aria-hidden="true" />}
-                      disabled={!targetDirty}
-                    >
-                      Save Target
-                    </Button>
-                    {targetDirty && (
-                      <span className="text-xs text-amber-300/80">
-                        Unsaved changes
-                      </span>
-                    )}
-                  </div>
-                </form>
-              </Card>
-
-              <Card padding="sm" className="lg:col-span-2 space-y-3">
-                <SectionHeader
-                  icon={CalendarDays}
-                  tint="sky"
-                  title="Current Cycle"
-                  description={currentCycle.cycleLabel}
-                />
-                <dl className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="col-span-2 p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                    <dt className="text-[10px] uppercase tracking-wider font-semibold text-white/40">
-                      Daily benchmark
-                    </dt>
-                    <dd
-                      className={cn(
-                        "mt-1 font-mono font-bold text-white text-base",
-                        privacyMode && "privacy-blur",
-                      )}
-                    >
-                      {benchmarkBase > 0
-                        ? `~${formatCurrency(Math.round(dailyBenchmark), currency)} / day`
-                        : "Automatic"}
-                    </dd>
-                    <dd className="text-[11px] text-white/40 mt-0.5">
-                      {benchmarkBase > 0
-                        ? `Spread over ${currentCycle.totalDays} days`
-                        : "Based on cycle income"}
-                    </dd>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.08]">
-                    <dt className="text-[10px] uppercase tracking-wider font-semibold text-white/40">
-                      Days left
-                    </dt>
-                    <dd className="mt-1 font-mono font-bold text-white text-sm">
-                      {currentCycle.remainingDays}
-                    </dd>
-                  </div>
-                  <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-                    <dt className="text-[10px] uppercase tracking-wider font-semibold text-white/40">
-                      Next payday
-                    </dt>
-                    <dd className="mt-1 font-mono font-bold text-emerald-400 text-sm">
-                      {formatShortDate(currentCycle.nextPaydayDate)}
-                    </dd>
-                  </div>
-                </dl>
               </Card>
             </div>
           )}

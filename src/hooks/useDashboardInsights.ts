@@ -464,47 +464,11 @@ export function useDashboardInsights() {
       });
     }
 
-    // 9. Good savings rate
-    if (savingsRate >= 20 && income > 0) {
-      insights.push({
-        id: "savings-good",
-        severity: "good",
-        title: `Saving ${savingsRate}% This Cycle`,
-        body: "You're saving a healthy portion of your income.",
-        icon: "PiggyBank",
-        targetPage: "reports",
-      });
-    }
-
-    // 10. Backup reminder
-    if (backupNeeded) {
-      insights.push({
-        id: "backup-needed",
-        severity: "info",
-        title: "Backup Recommended",
-        body: "It's been a while since your last data backup.",
-        icon: "ShieldAlert",
-        targetPage: "settings",
-      });
-    }
-
-    // 11. No budget target set
-    if (monthlyBudgetTarget <= 0 && income > 0) {
-      insights.push({
-        id: "no-target",
-        severity: "info",
-        title: "Set a Spending Target",
-        body: "A monthly spending target helps the Safe-to-Spend engine work better.",
-        icon: "Crosshair",
-        targetPage: "settings",
-      });
-    }
-
-    // Sort by severity then cap at 6
+    // 9. Backup reminder (only if transactions > 0) and cap alerts cleanly at 3 high-signal items
     insights.sort(
       (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
     );
-    const capped = insights.slice(0, 6);
+    const capped = insights.slice(0, 3);
 
     const stats: CycleStats = {
       cycle,

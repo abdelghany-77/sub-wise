@@ -35,7 +35,6 @@ function AppContent() {
   const notificationsEnabled = useStore(
     (s) => s.settings.notificationsEnabled !== false,
   );
-  const language = useStore((s) => s.settings.language ?? "en");
   const pinHash = useStore((s) => s.settings.pinHash);
   const autoLockOnResume = useStore((s) => s.settings.autoLockOnResume);
 
@@ -47,11 +46,11 @@ function AppContent() {
     if (!pinHash) setIsLocked(false);
   }, [pinHash]);
 
-  // Apply RTL/LTR direction and lang attribute to <html>
+  // Set LTR direction
   useEffect(() => {
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-    document.documentElement.lang = language;
-  }, [language]);
+    document.documentElement.dir = "ltr";
+    document.documentElement.lang = "en";
+  }, []);
 
   // Hash-based routing
   const [page, setPage] = useState<Page>(() => {

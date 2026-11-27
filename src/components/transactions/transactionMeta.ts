@@ -68,13 +68,21 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Refund: Undo2,
   Transfer: ArrowLeftRight,
   Adjustment: Scale,
-  "Balance Reconciliation / تسوية رصيد": Scale,
-  "Lent / دين مستحق": HandCoins,
-  "Settlement / سداد دين": HandCoins,
+  "Balance Reconciliation": Scale,
+  Lent: HandCoins,
+  Settlement: HandCoins,
 };
 
+function normalizeCategoryKey(category: string): string {
+  if (category.startsWith("Balance Reconciliation")) return "Balance Reconciliation";
+  if (category.startsWith("Lent")) return "Lent";
+  if (category.startsWith("Settlement")) return "Settlement";
+  return category;
+}
+
 export function getCategoryIcon(category: string, type: TransactionType): LucideIcon {
-  if (CATEGORY_ICONS[category]) return CATEGORY_ICONS[category];
+  const normalized = normalizeCategoryKey(category);
+  if (CATEGORY_ICONS[normalized]) return CATEGORY_ICONS[normalized];
   if (type === "transfer") return ArrowLeftRight;
   return type === "income" ? Wallet : CircleDollarSign;
 }
@@ -86,7 +94,8 @@ export function getCategoryColor(
   if (tx.type === "transfer") return CATEGORY_COLORS.Transfer;
   const custom = customCategories?.find((c) => c.name === tx.category);
   if (custom) return custom.color;
-  return CATEGORY_COLORS[tx.category] ?? "#94a3b8";
+  const normalized = normalizeCategoryKey(tx.category);
+  return CATEGORY_COLORS[normalized] ?? "#94a3b8";
 }
 
 export interface TxTypeMeta {

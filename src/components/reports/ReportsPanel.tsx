@@ -10,6 +10,7 @@ import {
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { IncomeExpenseChart } from "../charts/IncomeExpenseChart";
+import { BalanceTrendChart } from "../charts/BalanceTrendChart";
 import {
   amountInBase,
   formatCurrency,
@@ -300,8 +301,9 @@ export function ReportsPanel() {
 
       {/* Chart + category breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-7 space-y-4">
           <IncomeExpenseChart />
+          <BalanceTrendChart />
         </div>
 
         <Card padding="sm" className="lg:col-span-5 flex flex-col">
