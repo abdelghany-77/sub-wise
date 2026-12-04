@@ -339,10 +339,12 @@ export function useDashboardInsights() {
 
     const insights: Insight[] = [];
 
-    // 1. Projected overspend
+    // 1. Projected overspend (skip early-cycle noise before payday unless a budget target is set)
     if (
       (monthlyBudgetTarget > 0 && projectedSpend > monthlyBudgetTarget * 1.1) ||
-      (income > 0 && projectedSpend > income * 1.1)
+      (income > 0 &&
+        cycle.currentDayInCycle >= 7 &&
+        projectedSpend > income * 1.1)
     ) {
       const base = monthlyBudgetTarget > 0 ? monthlyBudgetTarget : income;
       const overPct = Math.round(((projectedSpend - base) / base) * 100);

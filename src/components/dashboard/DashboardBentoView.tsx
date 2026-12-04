@@ -133,11 +133,17 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const { dailyAllowance, remainingDays, daysInMonth, currentDay, status } = safeData;
 
   const greeting = getGreeting();
-  const hasNoBaseYet = safeData.monthlyBase <= 0 && safeData.monthToDateExpenses === 0;
+  const awaitingIncomeEarlyCycle =
+    monthlyBudgetTarget <= 0 &&
+    currentDay <= 7 &&
+    safeData.totalRemaining <= 0;
+  const hasNoBaseYet =
+    (safeData.monthlyBase <= 0 && safeData.monthToDateExpenses === 0) ||
+    awaitingIncomeEarlyCycle;
   const safeStatusConfig = hasNoBaseYet
     ? {
-        label: "Set Target",
-        badgeClass: "bg-white/[0.06] text-white/60 border-white/15",
+        label: awaitingIncomeEarlyCycle ? "Awaiting Income" : "Set Target",
+        badgeClass: "bg-blue-500/15 text-blue-300 border-blue-500/30",
         icon: <Sparkles size={13} className="text-blue-400" />,
         ringColor: "#3b82f6",
       }
@@ -437,7 +443,18 @@ export function DashboardBentoView({ onNavigate }: Props) {
                 </span>
                 <span className="text-[10px] font-medium text-white/30">/ day</span>
               </div>
-              {stats.projectedSpend > 0 ? (
+              {hasNoBaseYet ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
+                    setIsEditingTarget(true);
+                  }}
+                  className="text-[11px] text-blue-300/80 hover:text-blue-300 mt-0.5 text-left transition-colors"
+                >
+                  Log monthly income or set a monthly ceiling →
+                </button>
+              ) : stats.projectedSpend > 0 ? (
                 <p className={cn("text-[11px] text-white/40 mt-0.5", privacyMode && "privacy-blur")}>
                   Projected cycle spend: {formatCurrency(Math.round(stats.projectedSpend), "EGP")}
                 </p>

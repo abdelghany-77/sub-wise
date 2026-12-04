@@ -31,11 +31,11 @@ const PAGE_TITLE_KEYS: Record<Page, string> = {
   accounts: "nav.accounts",
   transactions: "nav.transactions",
   commitments: "nav.commitments",
-  subscriptions: "nav.bills",
-  ious: "nav.ious",
+  subscriptions: "nav.commitments",
+  ious: "nav.commitments",
   budgets: "nav.budgets",
-  goals: "nav.goals",
-  reports: "nav.reports",
+  goals: "nav.budgets",
+  reports: "nav.transactions",
   settings: "nav.settings",
   data: "nav.settings",
 };
@@ -64,9 +64,9 @@ export function MainContent({
   }, []);
 
   return (
-    <main className="flex-1 overflow-y-auto min-h-0 min-w-0">
+    <main className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.06),transparent_55%)]">
       {/* Top Bar — compact on mobile to stay well within 15% sticky cap */}
-      <header className="sticky top-0 z-20 bg-[#080B10]/90 backdrop-blur-xl border-b border-white/[0.08] px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.25rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-20 bg-[#080C14]/85 backdrop-blur-xl border-b border-white/[0.06] px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.25rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Mobile Logo */}
           <div className="md:hidden flex items-center flex-shrink-0">

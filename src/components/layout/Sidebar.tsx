@@ -9,6 +9,7 @@ import {
   Plus,
   PieChart,
   MoreHorizontal,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import { cn, addDaysISO } from "../../lib/utils";
@@ -190,44 +191,30 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
   return (
     <>
       {/* Desktop Sidebar (md: and up) */}
-      <aside className="hidden md:flex md:w-60 lg:w-64 flex-col bg-[#080B11] border-e border-white/[0.08] flex-shrink-0 z-30 select-none">
+      <aside className="hidden md:flex md:w-60 lg:w-64 flex-col bg-[#060910] border-e border-white/[0.06] flex-shrink-0 z-30 select-none">
         <div className="flex items-center px-5 h-16 border-b border-white/[0.06] flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-400 flex items-center justify-center shadow-lg shadow-blue-500/25 ring-1 ring-white/20">
-              <Coins size={22} className="text-white drop-shadow" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-sky-400 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-1 ring-white/20">
+              <Coins size={19} className="text-white drop-shadow" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-white font-extrabold text-lg tracking-tight">
+                <span className="text-white font-extrabold text-base tracking-tight">
                   Walleteer
                 </span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30">
-                  CFO
+                <span className="px-1.5 py-px rounded text-[9px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/25">
+                  PRO
                 </span>
               </div>
-              <span className="block text-[10px] text-white/40 font-medium tracking-wider uppercase">
-                Personal Wealth OS
+              <span className="block text-[10px] text-white/35 font-medium tracking-wider uppercase">
+                Personal Finance
               </span>
             </div>
           </div>
         </div>
 
-        <div className="px-4 pt-4 pb-2">
-          <button
-            type="button"
-            onClick={onOpenQuickAdd}
-            className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 active:scale-[0.98] text-white text-xs font-semibold shadow-lg shadow-blue-600/30 flex items-center justify-center gap-2 transition-all duration-200 border border-blue-400/25"
-          >
-            <Plus size={16} strokeWidth={2.5} />
-            <span>{t("nav.addTransaction")}</span>
-            <kbd className="ms-auto text-[10px] font-mono bg-black/30 px-1.5 py-0.5 rounded border border-white/10 text-white/70">
-              N
-            </kbd>
-          </button>
-        </div>
-
         <nav
-          className="flex-1 px-3 py-1 overflow-y-auto"
+          className="flex-1 px-3 py-3 overflow-y-auto space-y-0.5"
           aria-label="Main navigation"
         >
           {PRIMARY_NAV.map(({ page, activeMatch, labelKey, icon, group }, i) => {
@@ -280,11 +267,12 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
           })}
         </nav>
 
-        <div className="px-5 py-3 border-t border-white/[0.06] text-[10px] text-white/30 flex items-center justify-between">
-          <span>{t("nav.search")}</span>
-          <kbd className="font-mono bg-white/[0.06] px-1.5 py-0.5 rounded border border-white/10 text-white/50">
-            Ctrl K
-          </kbd>
+        <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/35">
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={13} className="text-emerald-400/75" />
+            Local &amp; Offline Ready
+          </span>
+          <span className="font-mono text-[10px] text-white/25">N = Add</span>
         </div>
       </aside>
 

@@ -267,16 +267,13 @@ export function BudgetsPanel() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="section-title leading-tight">Budgets</h2>
-          <p className="text-xs text-white/40 mt-0.5 truncate">
-            <span className="text-blue-300 font-medium font-mono">
-              {cycle.cycleLabel}
-            </span>{" "}
-            · {cycle.remainingDays} {cycle.remainingDays === 1 ? "day" : "days"}{" "}
-            left
-          </p>
-        </div>
+        <p className="text-xs text-white/50 min-w-0 truncate">
+          <span className="text-blue-300 font-medium font-mono">
+            {cycle.cycleLabel}
+          </span>{" "}
+          · {cycle.remainingDays} {cycle.remainingDays === 1 ? "day" : "days"}{" "}
+          left
+        </p>
         <Button
           size="sm"
           icon={<Plus size={16} />}

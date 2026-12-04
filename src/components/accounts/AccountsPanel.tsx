@@ -198,31 +198,38 @@ function SummaryTile({
   label,
   value,
   tone,
+  icon,
   privacyMode,
 }: {
   label: string;
   value: string;
   tone: string;
+  icon: React.ReactNode;
   privacyMode: boolean;
 }) {
   return (
-    <div className="bg-white/[0.03] px-2.5 py-2 rounded-xl border border-white/[0.06] min-w-0">
-      <span
-        className={cn(
-          "text-[10px] font-semibold uppercase tracking-wide block truncate",
-          tone,
-        )}
-      >
-        {label}
-      </span>
-      <span
-        className={cn(
-          "text-sm font-bold font-mono text-white tabular-nums block truncate",
-          privacyMode && "privacy-blur",
-        )}
-      >
-        {value}
-      </span>
+    <div className="glass-card px-3.5 py-3 min-w-0 flex items-center justify-between gap-2.5">
+      <div className="min-w-0">
+        <span
+          className={cn(
+            "text-[10px] font-semibold uppercase tracking-wider block truncate",
+            tone,
+          )}
+        >
+          {label}
+        </span>
+        <span
+          className={cn(
+            "text-sm sm:text-base font-bold font-mono text-white tabular-nums block truncate mt-0.5",
+            privacyMode && "privacy-blur",
+          )}
+        >
+          {value}
+        </span>
+      </div>
+      <div className="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/[0.07] flex items-center justify-center flex-shrink-0 text-white/60">
+        {icon}
+      </div>
     </div>
   );
 }
@@ -357,19 +364,22 @@ export function AccountsPanel() {
         <SummaryTile
           label="Total Account Balance"
           value={`${totalAssets < 0 ? "-" : ""}${formatCurrency(totalAssets, "EGP")}`}
-          tone="text-white"
+          tone="text-white/65"
+          icon={<Wallet size={15} className="text-blue-400" />}
           privacyMode={privacyMode}
         />
         <SummaryTile
           label="Liquid Cash & Cards"
           value={`${breakdown.liquidCash < 0 ? "-" : ""}${formatCurrency(breakdown.liquidCash, "EGP")}`}
           tone="text-blue-300"
+          icon={<CreditCard size={15} className="text-sky-400" />}
           privacyMode={privacyMode}
         />
         <SummaryTile
           label="Savings & Investments"
           value={`${breakdown.hardAssets < 0 ? "-" : ""}${formatCurrency(breakdown.hardAssets, "EGP")}`}
           tone="text-emerald-300"
+          icon={<PiggyBank size={15} className="text-emerald-400" />}
           privacyMode={privacyMode}
         />
       </div>

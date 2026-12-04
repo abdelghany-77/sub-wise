@@ -30,7 +30,8 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
           className="text-sm font-mono font-medium tabular-nums"
           style={{ color: p.color }}
         >
-          {p.name}: {formatCurrency(p.value)}
+          {p.name}: {p.value < 0 ? "-" : ""}
+          {formatCurrency(p.value)}
         </p>
       ))}
     </div>
@@ -75,35 +76,64 @@ export function IncomeExpenseChart() {
       }
     }
 
+    // Trim empty leading months if history only started recently (keep at least 3 months for visual balance)
+    const firstActiveIdx = months.findIndex((m) => m.income > 0 || m.expense > 0);
+    if (firstActiveIdx > 0) {
+      const startIdx = Math.min(firstActiveIdx, Math.max(0, months.length - 3));
+      return months.slice(startIdx);
+    }
     return months;
   }, [transactions, accounts, exchangeRates]);
 
   if (chartData.every((d) => d.income === 0 && d.expense === 0)) {
     return (
-      <Card>
-        <h3 className="section-title mb-6">Income vs Expenses</h3>
-        <div className="flex items-center justify-center h-48 text-white/30 text-sm">
+      <Card padding="sm" className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
+        <div>
+          <h3 className="text-sm font-semibold text-white">Income vs Expenses</h3>
+          <p className="text-[11px] text-white/40">Monthly cashflow comparison</p>
+        </div>
+        <div className="flex-1 flex items-center justify-center text-white/30 text-xs">
           No data for the last 6 months
         </div>
       </Card>
     );
   }
 
+  const totalRangeNet = chartData.reduce((s, d) => s + d.income - d.expense, 0);
+
   return (
-    <Card padding="sm" className="h-full">
-      <h3 className="text-sm font-semibold text-white">Income vs Expenses</h3>
-      <p className="text-[11px] text-white/40 mb-3">Last 6 months comparison</p>
+    <Card padding="sm" className="flex flex-col justify-between p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 className="text-sm font-semibold text-white">Income vs Expenses</h3>
+          <p className="text-[11px] text-white/40">
+            {chartData.length}-month cashflow comparison
+          </p>
+        </div>
+        <span
+          className={cn(
+            "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border",
+            totalRangeNet >= 0
+              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
+              : "bg-rose-500/15 text-rose-300 border-rose-500/25",
+            privacyMode && "privacy-blur",
+          )}
+        >
+          Net {totalRangeNet >= 0 ? "+" : "-"}
+          {formatCurrency(totalRangeNet)}
+        </span>
+      </div>
       <div
         className={cn(
-          "transition-all duration-300",
+          "w-full h-[240px] transition-all duration-300",
           privacyMode && "privacy-blur pointer-events-none",
         )}
       >
         <ResponsiveContainer width="100%" height={240}>
           <BarChart
             data={chartData}
-            margin={{ top: 4, right: 4, bottom: 0, left: 0 }}
-            barGap={4}
+            margin={{ top: 8, right: 6, bottom: 0, left: -10 }}
+            barGap={6}
           >
             <CartesianGrid
               strokeDasharray="3 3"
@@ -112,12 +142,12 @@ export function IncomeExpenseChart() {
             />
             <XAxis
               dataKey="label"
-              tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }}
+              tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }}
+              tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v: number) =>
@@ -127,23 +157,25 @@ export function IncomeExpenseChart() {
               }
               width={40}
             />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
             <Legend
-              wrapperStyle={{ fontSize: 11, color: "rgba(255,255,255,0.5)" }}
+              wrapperStyle={{ fontSize: 11, color: "rgba(255,255,255,0.55)" }}
             />
             <Bar
               dataKey="income"
               name="Income"
               fill="#34d399"
-              radius={[4, 4, 0, 0]}
-              maxBarSize={28}
+              radius={[5, 5, 0, 0]}
+              maxBarSize={34}
+              isAnimationActive={false}
             />
             <Bar
               dataKey="expense"
               name="Expenses"
               fill="#fb7185"
-              radius={[4, 4, 0, 0]}
-              maxBarSize={28}
+              radius={[5, 5, 0, 0]}
+              maxBarSize={34}
+              isAnimationActive={false}
             />
           </BarChart>
         </ResponsiveContainer>

@@ -6,7 +6,6 @@ import {
   Plus,
   Repeat,
   Check,
-  Calendar,
   Sparkles,
   AlertTriangle,
 } from "lucide-react";
@@ -605,15 +604,19 @@ export function AddTransactionModal({
                       type="button"
                       onClick={() => setForm({ ...form, category: cat })}
                       className={cn(
-                        "px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold transition-all border",
+                        "px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold transition-all border inline-flex items-center gap-1.5",
                         isSelected
-                          ? "bg-white text-black border-white shadow-md font-bold"
-                          : "bg-white/[0.04] text-white/70 hover:text-white border-white/[0.08]",
+                          ? "bg-white/[0.14] text-white shadow-sm ring-1 ring-white/25 font-bold"
+                          : "bg-white/[0.04] text-white/65 hover:text-white border-white/[0.08]",
                       )}
                       style={{
                         borderColor: isSelected ? catColor : undefined,
                       }}
                     >
+                      <span
+                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        style={{ backgroundColor: catColor }}
+                      />
                       {cat}
                     </button>
                   );
@@ -631,15 +634,12 @@ export function AddTransactionModal({
               <label className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-1">
                 Date
               </label>
-              <div className="flex items-center gap-2 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white min-h-[40px]">
-                <Calendar size={14} className="text-white/40 flex-shrink-0" />
-                <input
-                  type="date"
-                  value={form.date}
-                  onChange={(e) => setForm({ ...form, date: e.target.value })}
-                  className="bg-transparent text-white focus:outline-none w-full"
-                />
-              </div>
+              <input
+                type="date"
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                className="w-full min-h-[40px] bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
             </div>
 
             <div>

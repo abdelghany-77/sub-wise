@@ -112,7 +112,7 @@ export function BalanceTrendChart() {
 
   if (chartData.length < 2) {
     return (
-      <Card className="h-full min-h-[270px] flex flex-col justify-between p-4 sm:p-5">
+      <Card className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
         <div>
           <h3 className="text-sm font-semibold text-white">Balance Trend</h3>
           <p className="text-[11px] text-white/40">
@@ -126,22 +126,40 @@ export function BalanceTrendChart() {
     );
   }
 
+  const firstBal = chartData[0]?.balance ?? 0;
+  const lastBal = chartData[chartData.length - 1]?.balance ?? 0;
+  const periodDelta = lastBal - firstBal;
+
   return (
-    <Card className="h-full min-h-[270px] flex flex-col justify-between p-4 sm:p-5">
-      <div>
-        <h3 className="text-sm font-semibold text-white">Balance Trend</h3>
-        <p className="text-[11px] text-white/40">
-          Total portfolio progression (EGP)
-        </p>
+    <Card className="flex flex-col justify-between p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 className="text-sm font-semibold text-white">Portfolio Balance Trend</h3>
+          <p className="text-[11px] text-white/40">
+            Total balance across accounts (EGP)
+          </p>
+        </div>
+        <span
+          className={cn(
+            "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border",
+            periodDelta >= 0
+              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
+              : "bg-rose-500/15 text-rose-300 border-rose-500/25",
+            privacyMode && "privacy-blur",
+          )}
+        >
+          {periodDelta >= 0 ? "+" : "-"}
+          {formatCurrency(periodDelta)}
+        </span>
       </div>
 
       <div
         className={cn(
-          "w-full flex-1 min-h-[210px] pt-2 transition-all duration-300",
+          "w-full h-[240px] transition-all duration-300",
           privacyMode && "privacy-blur pointer-events-none",
         )}
       >
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height={240}>
           <AreaChart
             data={chartData}
             margin={{ top: 8, right: 8, bottom: 0, left: -10 }}
@@ -182,6 +200,7 @@ export function BalanceTrendChart() {
               stroke="#3B82F6"
               strokeWidth={2}
               fill="url(#balanceGradient)"
+              isAnimationActive={false}
               dot={false}
               activeDot={{
                 r: 4,

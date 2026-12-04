@@ -12,9 +12,7 @@ import {
   Database,
   CalendarDays,
   Sparkles,
-  Coins,
   Bell,
-  Smartphone,
   Lock,
   Tags,
   Plus,
@@ -461,15 +459,6 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
 
   return (
     <div className="space-y-4 max-w-5xl mx-auto">
-      <div className="flex items-baseline justify-between gap-3 flex-wrap">
-        <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-          Settings & Backup
-        </h2>
-        <p className="text-xs text-white/40">
-          Preferences, budget target and local data backups
-        </p>
-      </div>
-
       <div className="flex flex-col md:flex-row gap-4 md:gap-5 md:items-start">
         <div
           role="tablist"
@@ -521,35 +510,25 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 <SectionHeader
                   icon={Globe}
                   tint="blue"
-                  title="Localization"
-                  description="Base currency and date display format"
+                  title="Display & Localization"
+                  description="Date format and base EGP reporting"
                 />
-                <div className="space-y-3">
-                  {/* Read-only currency info tile */}
-                  <div className="p-3 rounded-xl bg-blue-500/[0.06] border border-blue-500/20 flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center flex-shrink-0">
-                      <Coins size={17} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-white">
-                        Base Currency: EGP
-                      </p>
-                      <p className="text-[11px] text-white/40 leading-snug">
-                        All totals are converted to Egyptian Pound. Multi-currency accounts use their exchange rates.
-                      </p>
-                    </div>
-                  </div>
-                  <Select
-                    label="Date Format"
-                    value={settings.dateFormat}
-                    onChange={(e) =>
-                      updateSettings({
-                        dateFormat: e.target.value as
-                          "MMM D, YYYY" | "MM/DD/YYYY" | "DD/MM/YYYY" | "YYYY-MM-DD",
-                      })
-                    }
-                    options={DATE_FORMATS}
-                  />
+                <Select
+                  label="Date Format"
+                  value={settings.dateFormat}
+                  onChange={(e) =>
+                    updateSettings({
+                      dateFormat: e.target.value as
+                        "MMM D, YYYY" | "MM/DD/YYYY" | "DD/MM/YYYY" | "YYYY-MM-DD",
+                    })
+                  }
+                  options={DATE_FORMATS}
+                />
+                <div className="pt-1 flex items-center justify-between text-xs text-white/45 border-t border-white/[0.06]">
+                  <span>Base reporting currency</span>
+                  <span className="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300 font-mono font-bold border border-blue-500/25">
+                    EGP
+                  </span>
                 </div>
               </Card>
 
@@ -860,78 +839,68 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <div className="min-w-0">
                     <p id="notif-toggle-label" className="text-sm font-semibold text-white">
                       1-Day-Prior Bill Due Alerts
                     </p>
                     <p className="text-xs text-white/45 leading-snug mt-0.5">
-                      Automatically schedules a reminder at 10:00 AM local time, exactly 1 day before any active bill or subscription is due.
+                      Reminds you at 10:00 AM one day before active bills are due.
                     </p>
                   </div>
-                  <Switch
-                    checked={settings.notificationsEnabled ?? true}
-                    onChange={async () => {
-                      const nextVal = !(settings.notificationsEnabled ?? true);
-                      if (nextVal) {
-                        const granted = await NotificationService.requestPermissions();
-                        setPermStatus(granted ? "granted" : "denied");
-                      }
-                      updateSettings({ notificationsEnabled: nextVal });
-                      const currencyByAccount: Record<string, string> = {};
-                      for (const acc of accounts) {
-                        currencyByAccount[acc.id] = getAccountBalanceCurrency(acc);
-                      }
-                      await NotificationService.syncAllBillReminders(
-                        recurring,
-                        nextVal,
-                        currencyByAccount,
-                      );
-                      addToast({
-                        type: nextVal ? "success" : "info",
-                        message: nextVal
-                          ? "Bill reminders enabled & synced."
-                          : "Bill reminders disabled.",
-                      });
-                    }}
-                    labelledBy="notif-toggle-label"
-                  />
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-500/[0.05] border border-emerald-500/20">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                      <Smartphone size={18} />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-white">Test Notification System</p>
-                      <p className="text-xs text-white/45">Verify alert sound, vibration, and banner on this device</p>
-                    </div>
+                  <div className="flex items-center gap-3 flex-shrink-0">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      onClick={async () => {
+                        const success = await NotificationService.sendTestNotification();
+                        if (success) {
+                          setPermStatus("granted");
+                          addToast({
+                            type: "success",
+                            message: "Test notification sent! Check your notification tray 🔔",
+                          });
+                        } else {
+                          addToast({
+                            type: "warning",
+                            message: "Notification permission denied or blocked in system settings.",
+                          });
+                        }
+                      }}
+                      className="text-xs"
+                    >
+                      <Bell size={13} />
+                      Test Alert
+                    </Button>
+                    <Switch
+                      checked={settings.notificationsEnabled ?? true}
+                      onChange={async () => {
+                        const nextVal = !(settings.notificationsEnabled ?? true);
+                        if (nextVal) {
+                          const granted = await NotificationService.requestPermissions();
+                          setPermStatus(granted ? "granted" : "denied");
+                        }
+                        updateSettings({ notificationsEnabled: nextVal });
+                        const currencyByAccount: Record<string, string> = {};
+                        for (const acc of accounts) {
+                          currencyByAccount[acc.id] = getAccountBalanceCurrency(acc);
+                        }
+                        await NotificationService.syncAllBillReminders(
+                          recurring,
+                          nextVal,
+                          currencyByAccount,
+                        );
+                        addToast({
+                          type: nextVal ? "success" : "info",
+                          message: nextVal
+                            ? "Bill reminders enabled & synced."
+                            : "Bill reminders disabled.",
+                        });
+                      }}
+                      labelledBy="notif-toggle-label"
+                    />
                   </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    onClick={async () => {
-                      const success = await NotificationService.sendTestNotification();
-                      if (success) {
-                        setPermStatus("granted");
-                        addToast({
-                          type: "success",
-                          message: "Test notification sent! Check your notification tray 🔔",
-                        });
-                      } else {
-                        addToast({
-                          type: "warning",
-                          message: "Notification permission denied or blocked in system settings.",
-                        });
-                      }
-                    }}
-                    className="border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/10 w-full sm:w-auto whitespace-nowrap"
-                  >
-                    <Bell size={14} className="mr-1.5" />
-                    Test Notifications
-                  </Button>
                 </div>
               </Card>
             </div>

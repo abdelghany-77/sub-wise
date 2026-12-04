@@ -1,4 +1,5 @@
 import React, { useId } from "react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
@@ -24,22 +25,29 @@ export function Select({
           {label}
         </label>
       )}
-      <select
-        id={inputId}
-        className={cn(
-          "input-base appearance-none",
-          "[&>option]:bg-[#111827] [&>option]:text-white",
-          error && "border-rose-500/50",
-          className,
-        )}
-        {...props}
-      >
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <div className="relative">
+        <select
+          id={inputId}
+          className={cn(
+            "input-base appearance-none pr-9 cursor-pointer truncate",
+            "[&>option]:bg-[#111827] [&>option]:text-white",
+            error && "border-rose-500/50",
+            className,
+          )}
+          {...props}
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          size={15}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/40"
+        />
+      </div>
       {error && <p className="mt-1 text-xs text-rose-400">{error}</p>}
     </div>
   );

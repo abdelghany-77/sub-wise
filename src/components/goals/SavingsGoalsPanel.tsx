@@ -296,14 +296,11 @@ export function SavingsGoalsPanel() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="section-title leading-tight">Savings Goals</h2>
-          {savingsGoals.length > 0 && (
-            <p className="text-xs text-white/40 mt-0.5">
-              {completedCount} of {savingsGoals.length} completed
-            </p>
-          )}
-        </div>
+        <p className="text-xs text-white/50 min-w-0 truncate">
+          {savingsGoals.length > 0
+            ? `${completedCount} of ${savingsGoals.length} goals completed`
+            : "Set targets and track milestones"}
+        </p>
         <Button
           size="sm"
           icon={<Plus size={16} />}
