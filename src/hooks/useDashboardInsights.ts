@@ -5,7 +5,8 @@ import {
   parseLocalDate,
   todayISO,
   addDaysISO,
-  amountInBase,
+  tryAmountInBase,
+  resolveExchangeRate,
   type FinancialCycle,
 } from "../lib/utils";
 
@@ -24,7 +25,7 @@ export interface Insight {
   targetPage?: Page;
 }
 
-export interface CycleStats {
+interface CycleStats {
   cycle: FinancialCycle;
   prevCycle: FinancialCycle;
   income: number;
@@ -105,7 +106,7 @@ export function useDashboardInsights() {
     // ── Currency conversion helper ───────────────────────────────
     const accMap = new Map(accounts.map((a) => [a.id, a]));
     const toBase = (amount: number, accountId: string) =>
-      amountInBase(amount, accMap.get(accountId), exchangeRates);
+      tryAmountInBase(amount, accMap.get(accountId), exchangeRates) ?? 0;
 
     // ── Filter transactions (excluding IOUs & balance reconciliations) ──
 
@@ -395,8 +396,11 @@ export function useDashboardInsights() {
 
     // 4. Budget thresholds
     for (const b of budgets) {
+      const rate = resolveExchangeRate(b.currency, exchangeRates);
+      if (rate === null) continue;
+      const limitInBase = b.limit * rate;
       const spent = catSpend[b.category] ?? 0;
-      const pct = b.limit > 0 ? (spent / b.limit) * 100 : 0;
+      const pct = limitInBase > 0 ? (spent / limitInBase) * 100 : 0;
       if (pct >= 100) {
         insights.push({
           id: `budget-over-${b.id}`,

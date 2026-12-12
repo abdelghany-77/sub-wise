@@ -18,7 +18,7 @@ import {
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
 import {
-  amountInBase,
+  tryAmountInBase,
   cn,
   formatCurrency,
   formatDayLabel,
@@ -150,11 +150,12 @@ export function TransactionHistory() {
     let expense = 0;
     for (const tx of filtered) {
       if (tx.isIou || tx.isReconciliation) continue;
-      const baseAmt = amountInBase(
+      const baseAmt = tryAmountInBase(
         tx.amount,
         getAccountById(tx.accountId),
         exchangeRates,
       );
+      if (baseAmt === null) continue;
       if (tx.type === "income") income += baseAmt;
       else if (tx.type === "expense") expense += baseAmt;
     }
@@ -185,11 +186,12 @@ export function TransactionHistory() {
       items,
       net: items.reduce((s, t) => {
         if (t.isIou || t.isReconciliation) return s;
-        const baseAmt = amountInBase(
+        const baseAmt = tryAmountInBase(
           t.amount,
           getAccountById(t.accountId),
           exchangeRates,
         );
+        if (baseAmt === null) return s;
         return t.type === "income"
           ? s + baseAmt
           : t.type === "expense"

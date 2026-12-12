@@ -23,10 +23,11 @@ import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Input, Select } from "../ui/FormFields";
 import {
-  amountInBase,
+  tryAmountInBase,
   formatCurrency,
   getAccountBalanceCurrency,
   parseLocalDate,
+  todayISO,
   cn,
 } from "../../lib/utils";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types";
@@ -37,9 +38,6 @@ type StatusFilter = "all" | "unpaid" | "paid" | "paused";
 type BillStatus = "active" | "paused";
 
 const DAY_MS = 864e5;
-
-const toLocalISO = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 const startOfToday = () => {
   const d = new Date();
@@ -191,7 +189,7 @@ export function SubscriptionsPanel() {
   const [frequency, setFrequency] = useState<"monthly" | "yearly">("monthly");
   const [type, setType] = useState<"expense" | "income">("expense");
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[0]);
-  const [nextDueDate, setNextDueDate] = useState(() => toLocalISO(new Date()));
+  const [nextDueDate, setNextDueDate] = useState(() => todayISO());
   const [accountId, setAccountId] = useState(accounts[0]?.id || "");
   const [status, setStatus] = useState<BillStatus>("active");
 
@@ -209,7 +207,7 @@ export function SubscriptionsPanel() {
     setFrequency("monthly");
     setType("expense");
     setCategory(EXPENSE_CATEGORIES[0]);
-    setNextDueDate(toLocalISO(new Date()));
+    setNextDueDate(todayISO());
     setAccountId(accounts[0]?.id || "");
     setStatus("active");
     setShowModal(true);
@@ -301,7 +299,7 @@ export function SubscriptionsPanel() {
 
   const monthlyEgp = (bill: RecurringBill) => {
     const acc = accounts.find((a) => a.id === bill.accountId);
-    const baseAmt = amountInBase(bill.amount, acc, exchangeRates);
+    const baseAmt = tryAmountInBase(bill.amount, acc, exchangeRates) ?? 0;
     return bill.frequency === "monthly" ? baseAmt : baseAmt / 12;
   };
 
@@ -337,7 +335,7 @@ export function SubscriptionsPanel() {
     );
     const dueSoonTotal = dueSoon.reduce((s, r) => {
       const acc = accounts.find((a) => a.id === r.accountId);
-      return s + amountInBase(r.amount, acc, exchangeRates);
+      return s + (tryAmountInBase(r.amount, acc, exchangeRates) ?? 0);
     }, 0);
 
     return {

@@ -52,7 +52,9 @@ export interface MarketQuoteCache {
 export interface GoldFxSnapshot {
   usdEgp: number;
   eurEgp: number;
+  gbpEgp?: number;
   sarEgp: number;
+  aedEgp?: number;
   goldOunceUsd: number;
   goldChangePercent: number;
   gold24kEgp: number;

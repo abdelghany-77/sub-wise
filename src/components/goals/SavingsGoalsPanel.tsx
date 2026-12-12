@@ -20,6 +20,8 @@ import {
   formatCurrency,
   formatDate,
   parseLocalDate,
+  convertTransferAmount,
+  getAccountBalanceCurrency,
   cn,
 } from "../../lib/utils";
 import { PRESET_COLORS } from "../../types";
@@ -128,6 +130,7 @@ export function SavingsGoalsPanel() {
     updateSavingsGoal,
     deleteSavingsGoal,
     contributeSavingsGoal,
+    exchangeRates,
     privacyMode,
   } = useStore();
 
@@ -257,9 +260,27 @@ export function SavingsGoalsPanel() {
     const source = contributeFrom
       ? accounts.find((a) => a.id === contributeFrom)
       : undefined;
-    if (source && amount > source.balance) {
-      setContributeError(`Insufficient funds in ${source.name}`);
-      return;
+    if (source && contributeGoal) {
+      const sourceCur = getAccountBalanceCurrency(source);
+      const requiredFromSource =
+        contributeGoal.currency === sourceCur
+          ? amount
+          : convertTransferAmount(
+              amount,
+              { currency: contributeGoal.currency },
+              { currency: sourceCur },
+              exchangeRates,
+            );
+      if (!Number.isFinite(requiredFromSource)) {
+        setContributeError(
+          `Missing exchange rate between ${contributeGoal.currency} and ${sourceCur}`,
+        );
+        return;
+      }
+      if (requiredFromSource > source.balance) {
+        setContributeError(`Insufficient funds in ${source.name}`);
+        return;
+      }
     }
     contributeSavingsGoal(
       contributeGoalId,

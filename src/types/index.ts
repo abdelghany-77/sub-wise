@@ -18,12 +18,12 @@ export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   investment: "Investment",
 };
 
-export type AssetType =
+type AssetType =
   "standard" | "foreign_currency" | "gold_24k" | "gold_21k";
 
 export const ASSET_TYPE_LABELS: Record<AssetType, string> = {
   standard: "Standard (EGP)",
-  foreign_currency: "Foreign Currency (USD, EUR, SAR)",
+  foreign_currency: "Foreign Currency (USD, EUR, GBP, SAR, AED)",
   gold_24k: "Gold 24K (Grams)",
   gold_21k: "Gold 21K (Grams)",
 };
@@ -179,9 +179,6 @@ export const INCOME_CATEGORIES = [
   "Other",
 ] as const;
 
-export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
-export type IncomeCategory = (typeof INCOME_CATEGORIES)[number];
-
 export const ACCOUNT_TYPE_COLORS: Record<AccountType, string> = {
   bank: "#7c3aed",
   wallet: "#0ea5e9",
@@ -323,7 +320,7 @@ export interface RecurringBill {
 }
 
 export type IouType = "lent" | "borrowed";
-export type IouStatus = "pending" | "settled";
+type IouStatus = "pending" | "settled";
 
 export interface Iou {
   id: string;
@@ -339,7 +336,7 @@ export interface Iou {
   createdAt: string;
 }
 
-export type InstallmentStatus = "active" | "completed";
+type InstallmentStatus = "active" | "completed";
 
 export interface Installment {
   id: string;
@@ -371,7 +368,9 @@ export type AppLanguage = "en";
 export interface ExchangeRates {
   USD: number;
   EUR: number;
+  GBP: number;
   SAR: number;
+  AED: number;
   GOLD_24K: number;
   GOLD_21K: number;
   [key: string]: number;
@@ -380,7 +379,9 @@ export interface ExchangeRates {
 export const DEFAULT_EXCHANGE_RATES: ExchangeRates = {
   USD: 50.0,
   EUR: 54.0,
+  GBP: 64.0,
   SAR: 13.3,
+  AED: 13.6,
   GOLD_24K: 4200,
   GOLD_21K: 3675,
 };
@@ -408,4 +409,5 @@ export interface NetWorthBreakdown {
   payables: number;
   committedBudgets: number;
   totalNetWorth: number;
+  unpricedCurrencies?: string[];
 }

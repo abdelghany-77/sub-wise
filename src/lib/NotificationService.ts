@@ -2,13 +2,13 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 import { Capacitor } from "@capacitor/core";
 import type { RecurringBill } from "../types";
 
-export const NOTIFICATION_CHANNEL_ID = "bill-reminders";
+const NOTIFICATION_CHANNEL_ID = "bill-reminders";
 
 /**
  * Converts any string ID into a deterministic positive 32-bit integer (1 to 2,147,483,646)
  * suitable for Android Notification IDs.
  */
-export function stringToNotificationId(str: string): number {
+function stringToNotificationId(str: string): number {
   let hash = 0;
   for (let i = 0; i < str.length; i++) {
     const char = str.charCodeAt(i);
@@ -26,7 +26,7 @@ export function stringToNotificationId(str: string): number {
  * schedules for 1 hour from now (or in 15 seconds if less than an hour remains).
  * If already past due, returns null.
  */
-export function calculateReminderDate(dueDateStr: string): Date | null {
+function calculateReminderDate(dueDateStr: string): Date | null {
   const parts = dueDateStr.split("-").map(Number);
   if (parts.length !== 3 || parts.some(isNaN)) return null;
 

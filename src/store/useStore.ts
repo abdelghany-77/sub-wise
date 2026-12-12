@@ -22,8 +22,9 @@ import {
   addDaysISO,
   nextRecurrenceDate,
   parseLocalDate,
-  accountBalanceInBase,
-  amountInBase,
+  tryAccountBalanceInBase,
+  tryAmountInBase,
+  resolveExchangeRate,
   convertTransferAmount,
   getAccountBalanceCurrency,
   setDateFormatPreference,
@@ -70,7 +71,7 @@ const DEFAULT_SETTINGS: AppSettings = {
   autoLockOnResume: false,
 };
 
-export const INITIAL_RECURRING: RecurringBill[] = [
+const INITIAL_RECURRING: RecurringBill[] = [
   {
     id: "rec-1",
     name: "Home Internet & Fiber",
@@ -109,7 +110,7 @@ export const INITIAL_RECURRING: RecurringBill[] = [
   },
 ];
 
-export const INITIAL_IOUS: Iou[] = [
+const INITIAL_IOUS: Iou[] = [
   {
     id: "iou-1",
     personName: "Ahmed Tarek",
@@ -200,10 +201,8 @@ interface WealthState {
   // Recurring & Subscriptions
   addRecurringBill: (bill: Omit<RecurringBill, "id" | "createdAt">) => void;
   updateRecurring: (id: string, updates: Partial<RecurringBill>) => void;
-  updateRecurringBill: (id: string, updates: Partial<RecurringBill>) => void;
   toggleRecurringStatus: (id: string) => void;
   deleteRecurringBill: (id: string) => void;
-  deleteRecurring: (id: string) => void;
   markBillAsPaid: (id: string, customDate?: string) => void;
 
   // Installments / BNPL
@@ -257,9 +256,7 @@ interface WealthState {
   clearAll: () => void;
 
   // Computed helpers
-  getNetWorth: () => number;
   getNetWorthBreakdown: () => NetWorthBreakdown;
-  getNetWorthByCurrency: () => Record<string, number>;
   getAccountById: (id: string) => Account | undefined;
   getAccount30DayNetFlow: (accountId: string) => number;
   processRecurringTransactions: () => void;
@@ -332,16 +329,19 @@ function checkBudgetAlerts(
         !tx.isReconciliation,
     )
     .forEach((tx) => {
-      const baseAmt = amountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
-      spending[tx.category] = (spending[tx.category] ?? 0) + baseAmt;
+      const baseAmt = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
+      if (baseAmt !== null) {
+        spending[tx.category] = (spending[tx.category] ?? 0) + baseAmt;
+      }
     });
 
   const { addToast } = useToastStore.getState();
 
   for (const b of budgets) {
     if (b.category !== category) continue;
+    const rate = resolveExchangeRate(b.currency, exchangeRates);
+    if (rate === null) continue;
     const spentBase = spending[b.category] ?? 0;
-    const rate = b.currency !== "EGP" ? (exchangeRates[b.currency] || 1) : 1;
     const spent = spentBase / rate;
     const pct = b.limit > 0 ? (spent / b.limit) * 100 : 0;
     if (pct >= 100) {
@@ -358,6 +358,48 @@ function checkBudgetAlerts(
       });
     }
   }
+}
+
+/** Pure migration function for persisted Walleteer wealth state (exported for unit tests). */
+export function migrateWealthState(persistedState: unknown, version: number): unknown {
+  if (!persistedState || typeof persistedState !== "object") {
+    return persistedState;
+  }
+  const state = persistedState as Record<string, unknown>;
+  const existingSettings =
+    (state.settings as Record<string, unknown>) ?? {};
+  const migrated: Record<string, unknown> = {
+    ...state,
+    recurring: Array.isArray(state.recurring) ? state.recurring : [],
+    ious: Array.isArray(state.ious) ? state.ious : [],
+    installments: Array.isArray(state.installments) ? state.installments : [],
+    customCategories: Array.isArray(state.customCategories)
+      ? state.customCategories
+      : [],
+    ratesUpdatedAt: state.ratesUpdatedAt ?? null,
+    exchangeRates: {
+      ...DEFAULT_EXCHANGE_RATES,
+      ...((state.exchangeRates as Record<string, number>) || {}),
+    },
+    monthlyBudgetTarget: state.monthlyBudgetTarget ?? 0,
+    lastBackupDate: state.lastBackupDate ?? null,
+    transactionsSinceLastBackup: state.transactionsSinceLastBackup ?? 0,
+    isDemoData: state.isDemoData ?? false,
+    settings: {
+      ...DEFAULT_SETTINGS,
+      ...existingSettings,
+    },
+  };
+  // v2 → v3: migrate date format default + defaultCurrency
+  if (version < 3) {
+    migrated.settings = {
+      ...DEFAULT_SETTINGS,
+      ...existingSettings,
+      dateFormat: "MMM D, YYYY",
+      defaultCurrency: "EGP",
+    };
+  }
+  return migrated;
 }
 
 export const useStore = create<WealthState>()(
@@ -549,11 +591,24 @@ export const useStore = create<WealthState>()(
 
         useToastStore.getState().addToast({
           type: "success",
-          message: `Balance reconciled for ${account.name} (Diff: ${diff > 0 ? "+" : ""}${diff.toFixed(2)} ${account.currency})`,
+          message: `Balance reconciled for ${account.name} (Diff: ${diff > 0 ? "+" : ""}${diff.toFixed(2)} ${getAccountBalanceCurrency(account)})`,
         });
       },
 
       addTransaction: (tx) => {
+        if (!Number.isFinite(tx.amount) || tx.amount < 0) return;
+
+        // Guard against self-transfers or missing destination account
+        if (tx.type === "transfer") {
+          if (!tx.toAccountId || tx.toAccountId === tx.accountId) {
+            useToastStore.getState().addToast({
+              type: "warning",
+              message: "Transfer source and destination accounts must be different.",
+            });
+            return;
+          }
+        }
+
         const stateBefore = get();
         let computedToAmount = tx.toAmount;
         if (tx.type === "transfer" && tx.toAccountId && computedToAmount === undefined) {
@@ -565,6 +620,14 @@ export const useStore = create<WealthState>()(
             toAcc,
             stateBefore.exchangeRates,
           );
+          if (!Number.isFinite(converted)) {
+            useToastStore.getState().addToast({
+              type: "error",
+              message:
+                "Missing exchange rate for cross-currency transfer. Update Exchange Rates or enter the destination amount manually.",
+            });
+            return;
+          }
           if (converted !== tx.amount) {
             computedToAmount = converted;
           }
@@ -644,6 +707,17 @@ export const useStore = create<WealthState>()(
         const { transactions, accounts: currentAccounts, exchangeRates } = get();
         const oldTx = transactions.find((t) => t.id === id);
         if (!oldTx) return;
+        if (!Number.isFinite(updates.amount) || updates.amount < 0) return;
+
+        if (updates.type === "transfer") {
+          if (!updates.toAccountId || updates.toAccountId === updates.accountId) {
+            useToastStore.getState().addToast({
+              type: "warning",
+              message: "Transfer source and destination accounts must be different.",
+            });
+            return;
+          }
+        }
 
         let nextToAmount = updates.toAmount;
         if (
@@ -659,6 +733,14 @@ export const useStore = create<WealthState>()(
             toAcc,
             exchangeRates,
           );
+          if (!Number.isFinite(converted)) {
+            useToastStore.getState().addToast({
+              type: "error",
+              message:
+                "Missing exchange rate for cross-currency transfer. Update Exchange Rates or enter the destination amount manually.",
+            });
+            return;
+          }
           if (converted !== updates.amount) {
             nextToAmount = converted;
           }
@@ -720,24 +802,35 @@ export const useStore = create<WealthState>()(
       },
 
       deleteTransaction: (id) => {
-        const { transactions } = get();
+        const { transactions, accounts, exchangeRates } = get();
         const tx = transactions.find((t) => t.id === id);
         if (!tx) return;
 
         set((s) => ({
           accounts: reverseTransactionEffect(s.accounts, tx),
           transactions: s.transactions.filter((t) => t.id !== id),
-          // Deleting a settlement entry re-opens / restores the IOU amount
+          // Deleting a settlement entry re-opens / restores ONLY the deleted settlement's portion
           ious:
             tx.iouId && isSettlementTx(tx)
               ? s.ious.map((i) => {
                   if (i.id !== tx.iouId) return i;
+                  const txAcc = accounts.find((a) => a.id === tx.accountId);
+                  const iouAcc = accounts.find((a) => a.id === i.accountId);
+                  const convertedBack = convertTransferAmount(
+                    tx.amount,
+                    txAcc,
+                    iouAcc,
+                    exchangeRates,
+                  );
+                  const deltaInIouCur = Number.isFinite(convertedBack)
+                    ? convertedBack
+                    : tx.amount;
                   const restored =
                     i.status === "settled"
-                      ? i.originalAmount ?? tx.amount
+                      ? Math.min(i.originalAmount ?? deltaInIouCur, deltaInIouCur)
                       : Math.min(
-                          i.originalAmount ?? i.amount + tx.amount,
-                          i.amount + tx.amount,
+                          i.originalAmount ?? i.amount + deltaInIouCur,
+                          Math.round((i.amount + deltaInIouCur) * 100) / 100,
                         );
                   return {
                     ...i,
@@ -817,29 +910,75 @@ export const useStore = create<WealthState>()(
 
       contributeSavingsGoal: (id, amount, fromAccountId) => {
         const goal = get().savingsGoals.find((g) => g.id === id);
-        if (!goal || !(amount > 0)) return;
-
-        set((s) => ({
-          savingsGoals: s.savingsGoals.map((g) =>
-            g.id === id ? { ...g, currentAmount: g.currentAmount + amount } : g,
-          ),
-        }));
+        if (!goal || !Number.isFinite(amount) || amount <= 0) return;
 
         if (
           fromAccountId &&
           goal.accountId &&
           fromAccountId !== goal.accountId
         ) {
+          const fromAcc = get().accounts.find((a) => a.id === fromAccountId);
+          const toAcc = get().accounts.find((a) => a.id === goal.accountId);
+          const rates = get().exchangeRates;
+          const fromCur = getAccountBalanceCurrency(fromAcc);
+          const toCur = getAccountBalanceCurrency(toAcc);
+
+          const transferFromAmount =
+            goal.currency === fromCur
+              ? amount
+              : convertTransferAmount(
+                  amount,
+                  { currency: goal.currency },
+                  { currency: fromCur },
+                  rates,
+                );
+          const transferToAmount =
+            goal.currency === toCur
+              ? amount
+              : convertTransferAmount(
+                  amount,
+                  { currency: goal.currency },
+                  { currency: toCur },
+                  rates,
+                );
+
+          if (
+            !Number.isFinite(transferFromAmount) ||
+            !Number.isFinite(transferToAmount)
+          ) {
+            useToastStore.getState().addToast({
+              type: "error",
+              message: `Missing exchange rate for ${goal.currency} savings contribution`,
+            });
+            return;
+          }
+
+          set((s) => ({
+            savingsGoals: s.savingsGoals.map((g) =>
+              g.id === id
+                ? { ...g, currentAmount: g.currentAmount + amount }
+                : g,
+            ),
+          }));
+
           get().addTransaction({
             type: "transfer",
-            amount,
+            amount: transferFromAmount,
+            toAmount: transferToAmount,
             category: "Transfer",
             note: `Savings goal: ${goal.name}`,
             date: todayISO(),
             accountId: fromAccountId,
             toAccountId: goal.accountId,
           });
+          return;
         }
+
+        set((s) => ({
+          savingsGoals: s.savingsGoals.map((g) =>
+            g.id === id ? { ...g, currentAmount: g.currentAmount + amount } : g,
+          ),
+        }));
       },
 
       // Recurring Bills & Subscriptions
@@ -891,10 +1030,6 @@ export const useStore = create<WealthState>()(
         });
       },
 
-      updateRecurringBill: (id, updates) => {
-        get().updateRecurring(id, updates);
-      },
-
       toggleRecurringStatus: (id) => {
         const bill = get().recurring.find((r) => r.id === id);
         if (!bill) return;
@@ -933,13 +1068,9 @@ export const useStore = create<WealthState>()(
         });
       },
 
-      deleteRecurring: (id) => {
-        get().deleteRecurringBill(id);
-      },
-
       markBillAsPaid: (id, customDate) => {
         const bill = get().recurring.find((r) => r.id === id);
-        if (!bill) return;
+        if (!bill || bill.status === "paused") return;
 
         const today = todayISO();
         const date = customDate || today;
@@ -1132,8 +1263,9 @@ export const useStore = create<WealthState>()(
           }
         }
 
-        const cur =
-          get().accounts.find((a) => a.id === iou.accountId)?.currency ?? "EGP";
+        const cur = getAccountBalanceCurrency(
+          get().accounts.find((a) => a.id === iou.accountId),
+        );
         useToastStore.getState().addToast({
           type: "success",
           message: `IOU record created for ${iou.personName} (${iou.amount.toLocaleString()} ${cur})`,
@@ -1157,25 +1289,46 @@ export const useStore = create<WealthState>()(
       },
 
       settleIou: (id, targetAccountId, partialAmount) => {
-        const iou = get().ious.find((i) => i.id === id);
+        const { ious, accounts, exchangeRates } = get();
+        const iou = ious.find((i) => i.id === id);
         if (!iou || iou.status === "settled") return;
 
-        const settleAccountId = targetAccountId || iou.accountId;
-        const today = todayISO();
-        const cur = getAccountBalanceCurrency(
-          get().accounts.find((a) => a.id === settleAccountId),
-        );
+        if (partialAmount !== undefined) {
+          if (!Number.isFinite(partialAmount) || partialAmount <= 0) return;
+        }
 
-        const payAmount =
-          partialAmount !== undefined && partialAmount > 0
+        const settleAccountId = targetAccountId || iou.accountId;
+        const iouAcc = accounts.find((a) => a.id === iou.accountId);
+        const settleAcc = accounts.find((a) => a.id === settleAccountId);
+        const today = todayISO();
+        const settleCur = getAccountBalanceCurrency(settleAcc);
+
+        const payAmountInIouCur =
+          partialAmount !== undefined
             ? Math.min(partialAmount, iou.amount)
             : iou.amount;
 
-        if (!(payAmount > 0)) return;
+        if (!(payAmountInIouCur > 0)) return;
+
+        // Convert into settlement account currency if settling in a different currency
+        const txAmount = convertTransferAmount(
+          payAmountInIouCur,
+          iouAcc,
+          settleAcc,
+          exchangeRates,
+        );
+        if (!Number.isFinite(txAmount) || txAmount <= 0) {
+          useToastStore.getState().addToast({
+            type: "error",
+            message:
+              "Missing exchange rate for cross-currency IOU settlement. Update Exchange Rates first.",
+          });
+          return;
+        }
 
         const remaining = Math.max(
           0,
-          Math.round((iou.amount - payAmount) * 100) / 100,
+          Math.round((iou.amount - payAmountInIouCur) * 100) / 100,
         );
         const isFull = remaining < 0.01;
 
@@ -1196,7 +1349,7 @@ export const useStore = create<WealthState>()(
         if (iou.type === "lent") {
           get().addTransaction({
             type: "income",
-            amount: payAmount,
+            amount: txAmount,
             category: "Settlement",
             note: isFull
               ? `Settlement from ${iou.personName}`
@@ -1209,13 +1362,13 @@ export const useStore = create<WealthState>()(
           useToastStore.getState().addToast({
             type: "success",
             message: isFull
-              ? `Settled! Received ${payAmount.toLocaleString()} ${cur} back from ${iou.personName}`
-              : `Partial payment received (${payAmount.toLocaleString()} ${cur}). Remaining: ${remaining.toLocaleString()} ${cur}`,
+              ? `Settled! Received ${txAmount.toLocaleString()} ${settleCur} back from ${iou.personName}`
+              : `Partial payment received (${txAmount.toLocaleString()} ${settleCur}). Remaining: ${remaining.toLocaleString()} ${getAccountBalanceCurrency(iouAcc)}`,
           });
         } else {
           get().addTransaction({
             type: "expense",
-            amount: payAmount,
+            amount: txAmount,
             category: "Settlement",
             note: isFull
               ? `Repaid debt to ${iou.personName}`
@@ -1228,40 +1381,47 @@ export const useStore = create<WealthState>()(
           useToastStore.getState().addToast({
             type: "success",
             message: isFull
-              ? `Settled! Repaid ${payAmount.toLocaleString()} ${cur} to ${iou.personName}`
-              : `Partial payment made (${payAmount.toLocaleString()} ${cur}). Remaining: ${remaining.toLocaleString()} ${cur}`,
+              ? `Settled! Repaid ${txAmount.toLocaleString()} ${settleCur} to ${iou.personName}`
+              : `Partial payment made (${txAmount.toLocaleString()} ${settleCur}). Remaining: ${remaining.toLocaleString()} ${getAccountBalanceCurrency(iouAcc)}`,
           });
         }
       },
 
       updateExchangeRates: (rates) => {
+        const sanitized: Record<string, number> = {};
+        for (const [k, v] of Object.entries(rates)) {
+          if (typeof v === "number" && Number.isFinite(v) && v > 0) {
+            sanitized[k.toUpperCase()] = v;
+          }
+        }
+        if (Object.keys(sanitized).length === 0) return;
+
         set((s) => {
           const newRates: ExchangeRates = {
             ...s.exchangeRates,
-            ...(rates as Record<string, number>),
+            ...sanitized,
           };
           // Recalculate accounts that have unitBalance and matching currency/gold rate
           const updatedAccounts = s.accounts.map((acc) => {
             if (acc.assetType === "standard" || !acc.assetType) return acc;
 
             let currentRate = acc.exchangeRateToBase;
-            if (acc.assetType === "gold_24k" && rates.GOLD_24K) {
-              currentRate = rates.GOLD_24K;
-            } else if (acc.assetType === "gold_21k" && rates.GOLD_21K) {
-              currentRate = rates.GOLD_21K;
-            } else if (acc.currency === "USD" && rates.USD) {
-              currentRate = rates.USD;
-            } else if (acc.currency === "EUR" && rates.EUR) {
-              currentRate = rates.EUR;
-            } else if (acc.currency === "SAR" && rates.SAR) {
-              currentRate = rates.SAR;
+            if (acc.assetType === "gold_24k" && sanitized.GOLD_24K) {
+              currentRate = sanitized.GOLD_24K;
+            } else if (acc.assetType === "gold_21k" && sanitized.GOLD_21K) {
+              currentRate = sanitized.GOLD_21K;
+            } else if (acc.assetType === "foreign_currency" && acc.currency) {
+              const curKey = acc.currency.toUpperCase();
+              if (sanitized[curKey]) {
+                currentRate = sanitized[curKey];
+              }
             }
 
             if (currentRate && acc.unitBalance !== undefined) {
               return {
                 ...acc,
                 exchangeRateToBase: currentRate,
-                balance: acc.unitBalance * currentRate,
+                balance: Math.round(acc.unitBalance * currentRate * 100) / 100,
               };
             }
             return acc;
@@ -1276,7 +1436,7 @@ export const useStore = create<WealthState>()(
 
         useToastStore.getState().addToast({
           type: "info",
-          message: "Live asset exchange rates updated successfully",
+          message: "Exchange rates & asset valuations updated",
         });
       },
 
@@ -1297,7 +1457,6 @@ export const useStore = create<WealthState>()(
         } = get();
         const now = new Date();
         const cycle = getFinancialCycle(now, settings.monthStartsOnDay || 1);
-        const todayStr = todayISO();
         const accMap = new Map(accounts.map((a) => [a.id, a]));
 
         // 1. Cycle-to-date variable expenses in base currency (excluding transfers, IOUs & reconciliations)
@@ -1309,11 +1468,10 @@ export const useStore = create<WealthState>()(
               !tx.isIou &&
               !tx.isReconciliation,
           )
-          .reduce(
-            (sum, tx) =>
-              sum + amountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates),
-            0,
-          );
+          .reduce((sum, tx) => {
+            const val = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
+            return val !== null ? sum + val : sum;
+          }, 0);
 
         // 2. Cycle-to-date income in base currency
         const monthToDateIncome = transactions
@@ -1324,44 +1482,38 @@ export const useStore = create<WealthState>()(
               !tx.isIou &&
               !tx.isReconciliation,
           )
-          .reduce(
-            (sum, tx) =>
-              sum + amountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates),
-            0,
-          );
+          .reduce((sum, tx) => {
+            const val = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
+            return val !== null ? sum + val : sum;
+          }, 0);
 
-        // 3. Fixed Upcoming Bills + Active Installments due between today and end of current cycle
+        // 3. Fixed Unpaid Bills + Active Installments due within the current cycle
         const upcomingRecurringBills = recurring
           .filter(
             (r) =>
               r.type === "expense" &&
               r.status !== "paused" &&
-              r.nextDueDate >= todayStr &&
-              r.nextDueDate <= cycle.endDate,
+              cycle.isDateInCycle(r.nextDueDate),
           )
-          .reduce(
-            (sum, r) =>
-              sum + amountInBase(r.amount, accMap.get(r.accountId), exchangeRates),
-            0,
-          );
+          .reduce((sum, r) => {
+            const val = tryAmountInBase(r.amount, accMap.get(r.accountId), exchangeRates);
+            return val !== null ? sum + val : sum;
+          }, 0);
 
         const upcomingInstallments = (installments ?? [])
           .filter(
             (inst) =>
               inst.status === "active" &&
-              inst.nextDueDate >= todayStr &&
-              inst.nextDueDate <= cycle.endDate,
+              cycle.isDateInCycle(inst.nextDueDate),
           )
-          .reduce(
-            (sum, inst) =>
-              sum +
-              amountInBase(
-                inst.monthlyAmount,
-                accMap.get(inst.accountId),
-                exchangeRates,
-              ),
-            0,
-          );
+          .reduce((sum, inst) => {
+            const val = tryAmountInBase(
+              inst.monthlyAmount,
+              accMap.get(inst.accountId),
+              exchangeRates,
+            );
+            return val !== null ? sum + val : sum;
+          }, 0);
 
         const fixedUpcomingBills = upcomingRecurringBills + upcomingInstallments;
 
@@ -1437,8 +1589,9 @@ export const useStore = create<WealthState>()(
           settings,
         } = get();
         const accMap = new Map(accounts.map((a) => [a.id, a]));
+        const unpriced = new Set<string>();
 
-        // 1. Liquid Cash vs Hard Assets
+        // 1. Liquid Cash vs Hard Assets (never default missing currency rates to 1:1)
         let liquidCash = 0;
         let hardAssets = 0;
 
@@ -1450,7 +1603,11 @@ export const useStore = create<WealthState>()(
             acc.assetType === "gold_21k" ||
             acc.assetType === "foreign_currency";
 
-          const baseBalance = accountBalanceInBase(acc, exchangeRates);
+          const baseBalance = tryAccountBalanceInBase(acc, exchangeRates);
+          if (baseBalance === null) {
+            unpriced.add((acc.currency || "UNKNOWN").toUpperCase());
+            continue;
+          }
           if (isHardAsset) {
             hardAssets += baseBalance;
           } else {
@@ -1461,20 +1618,28 @@ export const useStore = create<WealthState>()(
         // 2. Receivables: Pending Lent IOUs converted to base currency
         const receivables = ious
           .filter((i) => i.status === "pending" && i.type === "lent")
-          .reduce(
-            (sum, i) =>
-              sum + amountInBase(i.amount, accMap.get(i.accountId), exchangeRates),
-            0,
-          );
+          .reduce((sum, i) => {
+            const acc = accMap.get(i.accountId);
+            const val = tryAmountInBase(i.amount, acc, exchangeRates);
+            if (val === null) {
+              if (acc?.currency) unpriced.add(acc.currency.toUpperCase());
+              return sum;
+            }
+            return sum + val;
+          }, 0);
 
         // 3. Payables: Pending Borrowed IOUs converted to base currency
         const payables = ious
           .filter((i) => i.status === "pending" && i.type === "borrowed")
-          .reduce(
-            (sum, i) =>
-              sum + amountInBase(i.amount, accMap.get(i.accountId), exchangeRates),
-            0,
-          );
+          .reduce((sum, i) => {
+            const acc = accMap.get(i.accountId);
+            const val = tryAmountInBase(i.amount, acc, exchangeRates);
+            if (val === null) {
+              if (acc?.currency) unpriced.add(acc.currency.toUpperCase());
+              return sum;
+            }
+            return sum + val;
+          }, 0);
 
         // 4. Committed Budgets: deduct ONLY remaining unspent portion in current cycle
         // (money already spent has already reduced account balances!)
@@ -1487,16 +1652,26 @@ export const useStore = create<WealthState>()(
             !tx.isReconciliation &&
             cycle.isDateInCycle(tx.date)
           ) {
-            spentByCategory[tx.category] =
-              (spentByCategory[tx.category] ?? 0) +
-              amountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
+            const val = tryAmountInBase(
+              tx.amount,
+              accMap.get(tx.accountId),
+              exchangeRates,
+            );
+            if (val !== null) {
+              spentByCategory[tx.category] =
+                (spentByCategory[tx.category] ?? 0) + val;
+            }
           }
         }
 
         const committedBudgets = budgets
           .filter((b) => b.deductFromNetWorth)
           .reduce((sum, b) => {
-            const rate = b.currency !== "EGP" ? (exchangeRates[b.currency] || 1) : 1;
+            const rate = resolveExchangeRate(b.currency, exchangeRates);
+            if (rate === null) {
+              unpriced.add((b.currency || "UNKNOWN").toUpperCase());
+              return sum;
+            }
             const limitBase = b.limit * rate;
             const spent = spentByCategory[b.category] ?? 0;
             const remaining = Math.max(0, limitBase - spent);
@@ -1513,21 +1688,8 @@ export const useStore = create<WealthState>()(
           payables,
           committedBudgets,
           totalNetWorth,
+          ...(unpriced.size > 0 ? { unpricedCurrencies: Array.from(unpriced) } : {}),
         };
-      },
-
-      getNetWorth: () => {
-        return get().getNetWorthBreakdown().totalNetWorth;
-      },
-
-      getNetWorthByCurrency: () => {
-        const byCurrency: Record<string, number> = {};
-        for (const acc of get().accounts) {
-          if (acc.type === "savings") continue;
-          const cur = getAccountBalanceCurrency(acc);
-          byCurrency[cur] = (byCurrency[cur] ?? 0) + acc.balance;
-        }
-        return byCurrency;
       },
 
       getAccountById: (id) => {
@@ -1599,28 +1761,34 @@ export const useStore = create<WealthState>()(
         );
 
         for (const template of templates) {
-          const anchorDay = parseLocalDate(template.date).getDate();
+          const parsedTemplateDate = parseLocalDate(template.date);
+          if (Number.isNaN(parsedTemplateDate.getTime())) continue;
+          const anchorDay = parsedTemplateDate.getDate();
+
+          const existingGenerated = get()
+            .transactions.filter((t) => t.parentRecurringId === template.id)
+            .sort((a, b) => b.date.localeCompare(a.date));
+          let lastDate =
+            existingGenerated.length > 0
+              ? existingGenerated[0].date
+              : template.date;
 
           // Catch up on every missed occurrence, not just the next one
           for (let guard = 0; guard < 400; guard++) {
-            const generated = get()
-              .transactions.filter((t) => t.parentRecurringId === template.id)
-              .sort((a, b) => b.date.localeCompare(a.date));
-            const lastDate =
-              generated.length > 0 ? generated[0].date : template.date;
             const nextDate = nextRecurrenceDate(
               lastDate,
               template.recurrenceFrequency!,
               anchorDay,
             );
 
-            if (nextDate > today) break;
+            if (nextDate <= lastDate || nextDate > today) break;
             if (
               template.recurrenceEndDate &&
               nextDate > template.recurrenceEndDate
             )
               break;
 
+            const countBefore = get().transactions.length;
             get().addTransaction({
               type: template.type,
               amount: template.amount,
@@ -1632,6 +1800,8 @@ export const useStore = create<WealthState>()(
               toAccountId: template.toAccountId,
               parentRecurringId: template.id,
             });
+            lastDate = nextDate;
+            if (get().transactions.length === countBefore) break;
           }
         }
       },
@@ -1640,44 +1810,7 @@ export const useStore = create<WealthState>()(
       name: "walleteer-wealth-data",
       version: 4,
       storage: createJSONStorage(() => safeStorage),
-      migrate: (persistedState: unknown, version: number) => {
-        if (!persistedState || typeof persistedState !== "object") {
-          return persistedState;
-        }
-        const state = persistedState as Record<string, unknown>;
-        const existingSettings =
-          (state.settings as Record<string, unknown>) ?? {};
-        const migrated: Record<string, unknown> = {
-          ...state,
-          recurring: state.recurring || INITIAL_RECURRING,
-          ious: state.ious || INITIAL_IOUS,
-          installments: state.installments || [],
-          customCategories: state.customCategories || [],
-          ratesUpdatedAt: state.ratesUpdatedAt ?? null,
-          exchangeRates: {
-            ...DEFAULT_EXCHANGE_RATES,
-            ...((state.exchangeRates as Record<string, number>) || {}),
-          },
-          monthlyBudgetTarget: state.monthlyBudgetTarget ?? 0,
-          lastBackupDate: state.lastBackupDate ?? null,
-          transactionsSinceLastBackup: state.transactionsSinceLastBackup ?? 0,
-          isDemoData: state.isDemoData ?? false,
-          settings: {
-            ...DEFAULT_SETTINGS,
-            ...existingSettings,
-          },
-        };
-        // v2 → v3: migrate date format default + defaultCurrency
-        if (version < 3) {
-          migrated.settings = {
-            ...DEFAULT_SETTINGS,
-            ...existingSettings,
-            dateFormat: "MMM D, YYYY",
-            defaultCurrency: "EGP",
-          };
-        }
-        return migrated;
-      },
+      migrate: migrateWealthState,
     },
   ),
 );

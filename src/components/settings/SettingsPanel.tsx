@@ -20,11 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { NotificationService } from "../../lib/NotificationService";
-import { useStore, type AppSettings } from "../../store/useStore";
-import {
-  useInvestmentsStore,
-  type InvestmentsSnapshot,
-} from "../../store/useInvestmentsStore";
+import { useStore } from "../../store/useStore";
+import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useToastStore } from "../../store/useToastStore";
 import { Card } from "../ui/Card";
 import { Select } from "../ui/FormFields";
@@ -40,34 +37,12 @@ import {
   cn,
 } from "../../lib/utils";
 import {
-  PRESET_COLORS,
-  type Account,
-  type Transaction,
-  type Budget,
-  type SavingsGoal,
-  type RecurringBill,
-  type Iou,
-  type Installment,
-  type CustomCategory,
-  type ExchangeRates,
-} from "../../types";
+  validateBackupPayload,
+  type ImportPayload,
+} from "../../lib/importValidation";
+import { PRESET_COLORS } from "../../types";
 
 type TabId = "general" | "data";
-
-interface ImportPayload {
-  accounts: Account[];
-  transactions: Transaction[];
-  budgets?: Budget[];
-  savingsGoals?: SavingsGoal[];
-  recurring?: RecurringBill[];
-  ious?: Iou[];
-  installments?: Installment[];
-  customCategories?: CustomCategory[];
-  exchangeRates?: ExchangeRates;
-  monthlyBudgetTarget?: number;
-  settings?: Partial<AppSettings>;
-  investmentsPortfolio?: Partial<InvestmentsSnapshot>;
-}
 
 const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
   { id: "general", label: "Preferences", icon: Sliders },
@@ -128,10 +103,6 @@ function describeBackupAge(iso: string | null): string {
   if (days <= 0) return "Today";
   if (days === 1) return "Yesterday";
   return `${days} days ago`;
-}
-
-function isOptionalArray(value: unknown): boolean {
-  return value === undefined || Array.isArray(value);
 }
 
 function SectionHeader({
@@ -326,7 +297,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
 
   const handleExport = async () => {
     const json = buildBackupJson();
-    const filename = `subwise-backup-${todayISO()}.json`;
+    const filename = `walleteer-backup-${todayISO()}.json`;
     const result = await shareOrDownloadFile(json, filename, "application/json");
     recordBackup();
     addToast({
@@ -394,49 +365,16 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     const file = input.files?.[0];
     if (!file) return;
     try {
-      const data = JSON.parse(
-        await file.text(),
-      ) as Partial<ImportPayload> | null;
-      if (
-        !data ||
-        !Array.isArray(data.accounts) ||
-        !Array.isArray(data.transactions) ||
-        !isOptionalArray(data.budgets) ||
-        !isOptionalArray(data.savingsGoals) ||
-        !isOptionalArray(data.recurring) ||
-        !isOptionalArray(data.ious) ||
-        !isOptionalArray(data.installments) ||
-        !isOptionalArray(data.customCategories)
-      ) {
-        throw new Error("Invalid file format");
+      const parsed: unknown = JSON.parse(await file.text());
+      const result = validateBackupPayload(parsed);
+      if (!result.ok) {
+        addToast({
+          type: "error",
+          message: `Import rejected: ${result.error}`,
+        });
+        return;
       }
-      setPendingImport({
-        accounts: data.accounts,
-        transactions: data.transactions,
-        budgets: data.budgets,
-        savingsGoals: data.savingsGoals,
-        recurring: data.recurring,
-        ious: data.ious,
-        installments: data.installments,
-        customCategories: data.customCategories,
-        exchangeRates:
-          data.exchangeRates && typeof data.exchangeRates === "object"
-            ? data.exchangeRates
-            : undefined,
-        monthlyBudgetTarget:
-          typeof data.monthlyBudgetTarget === "number"
-            ? data.monthlyBudgetTarget
-            : undefined,
-        settings:
-          data.settings && typeof data.settings === "object"
-            ? data.settings
-            : undefined,
-        investmentsPortfolio:
-          data.investmentsPortfolio &&
-          typeof data.investmentsPortfolio === "object"
-            ? data.investmentsPortfolio
-            : undefined,
-      });
+      setPendingImport(result.payload);
     } catch {
       addToast({
         type: "error",

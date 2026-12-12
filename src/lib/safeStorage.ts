@@ -23,6 +23,7 @@ export const safeStorage: StateStorage = {
     }
 
     // 2. Read from localStorage (works on web and as migration source on native)
+    if (typeof localStorage === "undefined") return null;
     try {
       const local = localStorage.getItem(name);
       if (local && Capacitor.isNativePlatform()) {
@@ -38,10 +39,12 @@ export const safeStorage: StateStorage = {
 
   setItem: async (name: string, value: string): Promise<void> => {
     // Write to localStorage
-    try {
-      localStorage.setItem(name, value);
-    } catch (err) {
-      console.warn("[SafeStorage] localStorage.setItem failed:", err);
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(name, value);
+      } catch (err) {
+        console.warn("[SafeStorage] localStorage.setItem failed:", err);
+      }
     }
 
     // Also write to native Preferences on native platform
@@ -55,9 +58,11 @@ export const safeStorage: StateStorage = {
   },
 
   removeItem: async (name: string): Promise<void> => {
-    try {
-      localStorage.removeItem(name);
-    } catch {}
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.removeItem(name);
+      } catch {}
+    }
 
     if (Capacitor.isNativePlatform()) {
       try {

@@ -12,8 +12,8 @@ import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import {
   formatCurrency,
-  accountBalanceInBase,
-  amountInBase,
+  tryAccountBalanceInBase,
+  tryAmountInBase,
   todayISO,
   cn,
 } from "../../lib/utils";
@@ -47,7 +47,7 @@ export function BalanceTrendChart() {
 
     // Current total balance across ALL accounts expressed in base currency (EGP)
     const currentTotalBase = accounts.reduce(
-      (sum, acc) => sum + accountBalanceInBase(acc, exchangeRates),
+      (sum, acc) => sum + (tryAccountBalanceInBase(acc, exchangeRates) ?? 0),
       0,
     );
 
@@ -60,20 +60,24 @@ export function BalanceTrendChart() {
       dateSet.add(tx.date);
       let delta = 0;
       if (tx.type === "income") {
-        delta = amountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
+        delta =
+          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
+          0;
       } else if (tx.type === "expense") {
-        delta = -amountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
+        delta = -(
+          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
+          0
+        );
       } else if (tx.type === "transfer" && tx.toAccountId) {
-        const outBase = amountInBase(
-          tx.amount,
-          accMap.get(tx.accountId),
-          exchangeRates,
-        );
-        const inBase = amountInBase(
-          tx.toAmount ?? tx.amount,
-          accMap.get(tx.toAccountId),
-          exchangeRates,
-        );
+        const outBase =
+          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
+          0;
+        const inBase =
+          tryAmountInBase(
+            tx.toAmount ?? tx.amount,
+            accMap.get(tx.toAccountId),
+            exchangeRates,
+          ) ?? 0;
         delta = inBase - outBase;
       }
       dailyChange.set(tx.date, (dailyChange.get(tx.date) ?? 0) + delta);

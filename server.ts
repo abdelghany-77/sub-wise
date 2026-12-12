@@ -425,9 +425,11 @@ async function createServer() {
         fetchYahooChart("GC=F", "1y", force),
       ]);
 
-      let usdEgp = 50.0;
-      let eurEgp = 54.0;
-      let sarEgp = 13.3;
+      let usdEgp: number | null = null;
+      let eurEgp: number | null = null;
+      let gbpEgp: number | null = null;
+      let sarEgp: number | null = null;
+      let aedEgp: number | null = null;
 
       const rates = (fxResult as { rates?: Record<string, number> } | null)?.rates;
       if (rates && typeof rates.EGP === "number" && rates.EGP > 0) {
@@ -435,17 +437,38 @@ async function createServer() {
         if (typeof rates.EUR === "number" && rates.EUR > 0) {
           eurEgp = usdEgp / rates.EUR;
         }
+        if (typeof rates.GBP === "number" && rates.GBP > 0) {
+          gbpEgp = usdEgp / rates.GBP;
+        }
         if (typeof rates.SAR === "number" && rates.SAR > 0) {
           sarEgp = usdEgp / rates.SAR;
         }
-      } else {
-        // Fallback to Yahoo EGP=X
-        try {
-          const egpChart = await fetchYahooChart("EGP=X", "1mo", force);
-          if (egpChart.price > 0) usdEgp = egpChart.price;
-        } catch {
-          // Keep default fallback
+        if (typeof rates.AED === "number" && rates.AED > 0) {
+          aedEgp = usdEgp / rates.AED;
         }
+      } else {
+        // Fallback to Yahoo live FX pairs
+        const [egpRes, eurRes, gbpRes] = await Promise.allSettled([
+          fetchYahooChart("EGP=X", "1mo", force),
+          fetchYahooChart("EUREGP=X", "1mo", force),
+          fetchYahooChart("GBPEGP=X", "1mo", force),
+        ]);
+        if (egpRes.status === "fulfilled" && egpRes.value.price > 0) {
+          usdEgp = egpRes.value.price;
+          // SAR and AED are officially pegged to USD (3.75 and 3.6725)
+          sarEgp = usdEgp / 3.75;
+          aedEgp = usdEgp / 3.6725;
+        }
+        if (eurRes.status === "fulfilled" && eurRes.value.price > 0) {
+          eurEgp = eurRes.value.price;
+        }
+        if (gbpRes.status === "fulfilled" && gbpRes.value.price > 0) {
+          gbpEgp = gbpRes.value.price;
+        }
+      }
+
+      if (!usdEgp || !Number.isFinite(usdEgp) || usdEgp <= 0) {
+        throw new Error("Live FX feed unavailable — refusing to serve unverified rates");
       }
 
       const OZ_TO_GRAM = 31.1034768;
@@ -466,8 +489,10 @@ async function createServer() {
 
       const payload = {
         usdEgp: Number(usdEgp.toFixed(4)),
-        eurEgp: Number(eurEgp.toFixed(4)),
-        sarEgp: Number(sarEgp.toFixed(4)),
+        eurEgp: eurEgp ? Number(eurEgp.toFixed(4)) : Number((usdEgp * 1.08).toFixed(4)),
+        gbpEgp: gbpEgp ? Number(gbpEgp.toFixed(4)) : undefined,
+        sarEgp: sarEgp ? Number(sarEgp.toFixed(4)) : Number((usdEgp / 3.75).toFixed(4)),
+        aedEgp: aedEgp ? Number(aedEgp.toFixed(4)) : Number((usdEgp / 3.6725).toFixed(4)),
         goldOunceUsd: goldChart.price,
         goldChangePercent: goldChart.changePercent,
         gold24kEgp,

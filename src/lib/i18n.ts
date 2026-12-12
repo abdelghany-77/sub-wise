@@ -62,7 +62,7 @@ const TRANSLATIONS: Record<string, string> = {
   "pin.wrong": "Incorrect PIN. Try again.",
 };
 
-export function translate(_lang: string, key: string, fallback?: string): string {
+function translate(_lang: string, key: string, fallback?: string): string {
   return TRANSLATIONS[key] ?? fallback ?? key;
 }
 

@@ -98,38 +98,3 @@ export function Input({
   );
 }
 
-interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  label?: string;
-  error?: string;
-}
-
-export function Textarea({
-  label,
-  error,
-  className,
-  id: propId,
-  ...props
-}: TextareaProps) {
-  const autoId = useId();
-  const inputId = propId || autoId;
-  return (
-    <div className="w-full">
-      {label && (
-        <label htmlFor={inputId} className="label-base">
-          {label}
-        </label>
-      )}
-      <textarea
-        id={inputId}
-        rows={3}
-        className={cn(
-          "input-base resize-none",
-          error && "border-rose-500/50",
-          className,
-        )}
-        {...props}
-      />
-      {error && <p className="mt-1 text-xs text-rose-400">{error}</p>}
-    </div>
-  );
-}

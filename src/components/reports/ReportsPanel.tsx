@@ -20,7 +20,7 @@ import {
 } from "../transactions/transactionMeta";
 import {
   addDaysISO,
-  amountInBase,
+  tryAmountInBase,
   formatCurrency,
   formatDayLabel,
   getAccountBalanceCurrency,
@@ -152,7 +152,8 @@ export function ReportsPanel() {
 
     for (const tx of periodTxs) {
       const acc = accounts.find((a) => a.id === tx.accountId);
-      const baseAmt = amountInBase(tx.amount, acc, exchangeRates);
+      const baseAmt = tryAmountInBase(tx.amount, acc, exchangeRates);
+      if (baseAmt === null) continue;
       if (tx.type === "income") {
         income += baseAmt;
         incomeSources[tx.category] =
@@ -182,7 +183,8 @@ export function ReportsPanel() {
     let prevExpenses = 0;
     for (const tx of prevTxs) {
       const acc = accounts.find((a) => a.id === tx.accountId);
-      const baseAmt = amountInBase(tx.amount, acc, exchangeRates);
+      const baseAmt = tryAmountInBase(tx.amount, acc, exchangeRates);
+      if (baseAmt === null) continue;
       if (tx.type === "income") prevIncome += baseAmt;
       else if (tx.type === "expense") prevExpenses += baseAmt;
     }

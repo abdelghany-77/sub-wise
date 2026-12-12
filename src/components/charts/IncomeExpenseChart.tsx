@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
-import { formatCurrency, amountInBase, cn } from "../../lib/utils";
+import { formatCurrency, tryAmountInBase, cn } from "../../lib/utils";
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -66,11 +66,12 @@ export function IncomeExpenseChart() {
       const txMonth = tx.date.slice(0, 7);
       const entry = months.find((m) => m.key === txMonth);
       if (entry) {
-        const baseAmt = amountInBase(
+        const baseAmt = tryAmountInBase(
           tx.amount,
           accMap.get(tx.accountId),
           exchangeRates,
         );
+        if (baseAmt === null) continue;
         if (tx.type === "income") entry.income += baseAmt;
         else entry.expense += baseAmt;
       }

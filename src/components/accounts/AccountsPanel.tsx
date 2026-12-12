@@ -13,26 +13,34 @@ import {
   Banknote,
   PiggyBank,
   TrendingUp,
+  RefreshCw,
+  SlidersHorizontal,
+  AlertTriangle,
+  Clock,
   type LucideIcon,
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
+import { useToastStore } from "../../store/useToastStore";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Input, Select } from "../ui/FormFields";
-import { accountBalanceInBase, formatCurrency, cn } from "../../lib/utils";
+import { tryAccountBalanceInBase, formatCurrency, cn } from "../../lib/utils";
+import { fetchLiveGoldAndFx } from "../../lib/marketClient";
 import type {
   Account,
   AccountType,
   CardBrandTheme,
+  ExchangeRates,
 } from "../../types";
 import {
   ACCOUNT_TYPE_LABELS,
+  ASSET_TYPE_LABELS,
   CARD_THEMES,
 } from "../../types";
 
-export function getAccountTypeIcon(type: AccountType): LucideIcon {
+function getAccountTypeIcon(type: AccountType): LucideIcon {
   switch (type) {
     case "debit_card":
       return CreditCard;
@@ -53,7 +61,7 @@ export function getAccountTypeIcon(type: AccountType): LucideIcon {
   }
 }
 
-export function getAccountTypeBadgeClass(type: AccountType): string {
+function getAccountTypeBadgeClass(type: AccountType): string {
   switch (type) {
     case "debit_card":
       return "bg-cyan-500/30 text-cyan-200 border-cyan-400/40 shadow-sm shadow-cyan-950/40";
@@ -182,6 +190,23 @@ const DEFAULT_FORM: AccountFormData = {
   accountNumberMasked: "",
 };
 
+const RATE_FIELDS: {
+  key: keyof Pick<
+    ExchangeRates,
+    "USD" | "EUR" | "GBP" | "SAR" | "AED" | "GOLD_24K" | "GOLD_21K"
+  >;
+  label: string;
+  unit: string;
+}[] = [
+  { key: "USD", label: "USD — US Dollar", unit: "EGP / 1 USD" },
+  { key: "EUR", label: "EUR — Euro", unit: "EGP / 1 EUR" },
+  { key: "GBP", label: "GBP — British Pound", unit: "EGP / 1 GBP" },
+  { key: "SAR", label: "SAR — Saudi Riyal", unit: "EGP / 1 SAR" },
+  { key: "AED", label: "AED — UAE Dirham", unit: "EGP / 1 AED" },
+  { key: "GOLD_24K", label: "Gold 24K Bullion", unit: "EGP / gram" },
+  { key: "GOLD_21K", label: "Gold 21K Bullion", unit: "EGP / gram" },
+];
+
 const PRIMARY_BTN = "bg-blue-600 hover:bg-blue-500 text-white";
 
 const iconBtn =
@@ -192,6 +217,73 @@ function getDisplayCurrency(account: Account) {
   return account.assetType && account.assetType !== "standard"
     ? "EGP"
     : account.currency;
+}
+
+/**
+ * Builds the account create/update payload.
+ * Crucially preserves `assetType`, `unitBalance`, `exchangeRateToBase`, and native `currency`
+ * when editing a non-standard vault (Gold / Foreign Currency) account.
+ */
+export function buildAccountPayload(
+  form: AccountFormData,
+  editingAccount: Account | null,
+): Omit<Account, "id" | "createdAt"> {
+  const parsedBalance = parseFloat(form.balance);
+  const nextBalance = Number.isFinite(parsedBalance) ? parsedBalance : 0;
+
+  const isNonStandardVault =
+    !!editingAccount &&
+    !!editingAccount.assetType &&
+    editingAccount.assetType !== "standard";
+
+  if (isNonStandardVault && editingAccount) {
+    const rate = editingAccount.exchangeRateToBase;
+    const balanceUnchanged = Math.abs(nextBalance - editingAccount.balance) < 1e-6;
+    const preservedUnits = balanceUnchanged
+      ? editingAccount.unitBalance
+      : rate && rate > 0
+        ? nextBalance / rate
+        : editingAccount.unitBalance;
+
+    return {
+      name: form.name.trim(),
+      type: form.type,
+      assetType: editingAccount.assetType,
+      unitBalance: preservedUnits,
+      exchangeRateToBase: editingAccount.exchangeRateToBase,
+      balance: nextBalance,
+      currency: editingAccount.currency,
+      color: form.color,
+      brandTheme: form.brandTheme,
+      accountNumberMasked: form.accountNumberMasked,
+    };
+  }
+
+  return {
+    name: form.name.trim(),
+    type: form.type,
+    assetType: editingAccount?.assetType ?? "standard",
+    unitBalance: editingAccount?.unitBalance,
+    exchangeRateToBase: editingAccount?.exchangeRateToBase,
+    balance: nextBalance,
+    currency: form.currency,
+    color: form.color,
+    brandTheme: form.brandTheme,
+    accountNumberMasked: form.accountNumberMasked,
+  };
+}
+
+function formatRatesTimestamp(iso: string | null): string {
+  if (!iso) return "Default baseline rates (not synced yet)";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Updated recently";
+  return d.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
 }
 
 function SummaryTile({
@@ -244,14 +336,23 @@ export function AccountsPanel() {
     getNetWorthBreakdown,
     getAccount30DayNetFlow,
     exchangeRates,
+    ratesUpdatedAt,
+    updateExchangeRates,
     privacyMode,
   } = useStore();
+  const addToast = useToastStore((s) => s.addToast);
 
   const [showForm, setShowForm] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [form, setForm] = useState<AccountFormData>(DEFAULT_FORM);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<"all" | AccountType>("all");
+
+  // Exchange rates editor modal state
+  const [showRatesModal, setShowRatesModal] = useState(false);
+  const [rateDrafts, setRateDrafts] = useState<Record<string, string>>({});
+  const [fetchingLiveRates, setFetchingLiveRates] = useState(false);
+  const [ratesError, setRatesError] = useState<string | null>(null);
 
   // Reconcile modal state
   const [reconcileAccount, setReconcileAccount] = useState<Account | null>(
@@ -282,6 +383,66 @@ export function AccountsPanel() {
     ? accounts.find((a) => a.id === confirmDelete)
     : undefined;
 
+  const openRatesModal = () => {
+    const initial: Record<string, string> = {};
+    for (const f of RATE_FIELDS) {
+      const val = exchangeRates[f.key];
+      initial[f.key] = val !== undefined ? String(val) : "";
+    }
+    setRateDrafts(initial);
+    setRatesError(null);
+    setShowRatesModal(true);
+  };
+
+  const handleFetchLiveRates = async () => {
+    setFetchingLiveRates(true);
+    setRatesError(null);
+    try {
+      const snap = await fetchLiveGoldAndFx(true);
+      const nextDrafts: Record<string, string> = {
+        ...rateDrafts,
+        USD: String(Number(snap.usdEgp.toFixed(2))),
+        EUR: String(Number(snap.eurEgp.toFixed(2))),
+        SAR: String(Number(snap.sarEgp.toFixed(2))),
+        GOLD_24K: String(Number(snap.gold24kEgp.toFixed(2))),
+        GOLD_21K: String(Number(snap.gold21kEgp.toFixed(2))),
+      };
+      if (snap.gbpEgp && Number.isFinite(snap.gbpEgp)) {
+        nextDrafts.GBP = String(Number(snap.gbpEgp.toFixed(2)));
+      }
+      if (snap.aedEgp && Number.isFinite(snap.aedEgp)) {
+        nextDrafts.AED = String(Number(snap.aedEgp.toFixed(2)));
+      }
+      setRateDrafts(nextDrafts);
+      addToast({
+        type: "success",
+        message: "Live FX & Gold rates fetched — review and click Save Rates.",
+      });
+    } catch (err) {
+      setRatesError(
+        err instanceof Error ? err.message : "Could not fetch live rates right now.",
+      );
+    } finally {
+      setFetchingLiveRates(false);
+    }
+  };
+
+  const handleSaveRates = (e: React.FormEvent) => {
+    e.preventDefault();
+    const parsed: Partial<ExchangeRates> = {};
+    for (const f of RATE_FIELDS) {
+      const raw = rateDrafts[f.key];
+      const num = parseFloat(raw);
+      if (!Number.isFinite(num) || num <= 0) {
+        setRatesError(`Enter a valid positive rate for ${f.key}.`);
+        return;
+      }
+      parsed[f.key] = num;
+    }
+    updateExchangeRates(parsed);
+    setShowRatesModal(false);
+  };
+
   const openAdd = () => {
     setForm(DEFAULT_FORM);
     setEditingAccount(null);
@@ -293,7 +454,7 @@ export function AccountsPanel() {
       name: account.name,
       type: account.type,
       balance: String(account.balance),
-      currency: getDisplayCurrency(account),
+      currency: account.currency,
       color: account.color,
       brandTheme: account.brandTheme || "royal_blue",
       accountNumberMasked: account.accountNumberMasked ?? "",
@@ -326,19 +487,7 @@ export function AccountsPanel() {
     e.preventDefault();
     if (!form.name.trim()) return;
 
-    const regularBal = parseFloat(form.balance);
-    const payload = {
-      name: form.name.trim(),
-      type: form.type,
-      assetType: "standard" as const,
-      unitBalance: undefined,
-      exchangeRateToBase: undefined,
-      balance: isNaN(regularBal) ? 0 : regularBal,
-      currency: form.currency,
-      color: form.color,
-      brandTheme: form.brandTheme,
-      accountNumberMasked: form.accountNumberMasked,
-    };
+    const payload = buildAccountPayload(form, editingAccount);
 
     if (editingAccount) {
       updateAccount(editingAccount.id, payload);
@@ -356,6 +505,11 @@ export function AccountsPanel() {
   const reconcileCurrency = reconcileAccount
     ? getDisplayCurrency(reconcileAccount)
     : "EGP";
+
+  const isEditingVault =
+    !!editingAccount &&
+    !!editingAccount.assetType &&
+    editingAccount.assetType !== "standard";
 
   return (
     <div className="space-y-3 sm:space-y-4">
@@ -384,6 +538,25 @@ export function AccountsPanel() {
         />
       </div>
 
+      {/* Warning if any account/budget uses a currency without an exchange rate */}
+      {breakdown.unpricedCurrencies && breakdown.unpricedCurrencies.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle size={14} className="text-amber-400 flex-shrink-0" />
+            <span>
+              Missing exchange rate for{" "}
+              <strong className="font-mono">
+                {breakdown.unpricedCurrencies.join(", ")}
+              </strong>{" "}
+              — excluded from EGP totals rather than counted 1:1.
+            </span>
+          </div>
+          <Button size="sm" variant="ghost" onClick={openRatesModal}>
+            Update Rates
+          </Button>
+        </div>
+      )}
+
       {/* Header and actions */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
@@ -392,17 +565,28 @@ export function AccountsPanel() {
           </h2>
           <p className="text-xs text-white/50">
             {accounts.length} {accounts.length === 1 ? "account" : "accounts"} ·
-            30-day net flow · balance reconciliation
+            FX updated: {ratesUpdatedAt ? formatRatesTimestamp(ratesUpdatedAt) : "baseline defaults"}
           </p>
         </div>
-        <Button
-          icon={<Plus size={16} />}
-          onClick={openAdd}
-          size="sm"
-          className={PRIMARY_BTN}
-        >
-          Add Account
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            icon={<SlidersHorizontal size={14} />}
+            onClick={openRatesModal}
+            size="sm"
+            className="border border-white/10"
+          >
+            Exchange Rates
+          </Button>
+          <Button
+            icon={<Plus size={16} />}
+            onClick={openAdd}
+            size="sm"
+            className={PRIMARY_BTN}
+          >
+            Add Account
+          </Button>
+        </div>
       </div>
 
       {/* Type filter chips */}
@@ -468,9 +652,9 @@ export function AccountsPanel() {
             const theme = CARD_THEMES[themeKey] || CARD_THEMES.royal_blue;
             const netFlow = getAccount30DayNetFlow(account.id);
             const displayCurrency = getDisplayCurrency(account);
-            const balanceInBase = accountBalanceInBase(account, exchangeRates);
+            const balanceInBase = tryAccountBalanceInBase(account, exchangeRates);
             const share =
-              totalAssets > 0
+              totalAssets > 0 && balanceInBase !== null
                 ? Math.min(
                     100,
                     (Math.max(0, balanceInBase) / totalAssets) * 100,
@@ -744,9 +928,27 @@ export function AccountsPanel() {
             )}
           />
 
+          {isEditingVault && editingAccount?.assetType && (
+            <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 space-y-0.5">
+              <p className="font-semibold">
+                {ASSET_TYPE_LABELS[editingAccount.assetType]}
+              </p>
+              <p className="text-[11px] text-amber-200/75 font-mono">
+                Vault units ({editingAccount.unitBalance?.toFixed(2) ?? "—"}) &amp;
+                rate ({editingAccount.exchangeRateToBase ?? "—"} EGP) are preserved on save.
+              </p>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
-              label={editingAccount ? "Current Balance" : "Starting Balance"}
+              label={
+                isEditingVault
+                  ? "Current Value (EGP)"
+                  : editingAccount
+                    ? "Current Balance"
+                    : "Starting Balance"
+              }
               type="number"
               step="0.01"
               inputMode="decimal"
@@ -759,12 +961,15 @@ export function AccountsPanel() {
             <Select
               label="Currency"
               value={form.currency}
+              disabled={isEditingVault}
               onChange={(e) => setForm({ ...form, currency: e.target.value })}
               options={[
                 { value: "EGP", label: "EGP — Egyptian Pound" },
                 { value: "USD", label: "USD — US Dollar" },
                 { value: "EUR", label: "EUR — Euro" },
+                { value: "GBP", label: "GBP — British Pound" },
                 { value: "SAR", label: "SAR — Saudi Riyal" },
+                { value: "AED", label: "AED — UAE Dirham" },
               ]}
             />
           </div>
@@ -823,6 +1028,90 @@ export function AccountsPanel() {
             </Button>
             <Button type="submit" className={cn("flex-1", PRIMARY_BTN)}>
               {editingAccount ? "Save Changes" : "Create Account"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Exchange Rates & Gold Prices Editor Modal */}
+      <Modal
+        isOpen={showRatesModal}
+        onClose={() => setShowRatesModal(false)}
+        title="Exchange Rates & Gold Valuation"
+        size="md"
+      >
+        <form onSubmit={handleSaveRates} className="space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs">
+            <div className="flex items-center gap-2 text-white/60 min-w-0">
+              <Clock size={13} className="text-blue-400 flex-shrink-0" />
+              <span className="truncate">
+                Last updated:{" "}
+                <strong className="text-white font-mono">
+                  {formatRatesTimestamp(ratesUpdatedAt)}
+                </strong>
+              </span>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={handleFetchLiveRates}
+              disabled={fetchingLiveRates}
+              icon={
+                <RefreshCw
+                  size={13}
+                  className={cn(fetchingLiveRates && "animate-spin")}
+                />
+              }
+              className="border border-blue-500/30 text-blue-300 hover:bg-blue-500/15"
+            >
+              {fetchingLiveRates ? "Fetching..." : "Fetch Live Rates"}
+            </Button>
+          </div>
+
+          {ratesError && (
+            <p className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2">
+              {ratesError}
+            </p>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {RATE_FIELDS.map((f) => (
+              <div key={f.key}>
+                <Input
+                  label={`${f.label} (${f.unit})`}
+                  type="number"
+                  step="any"
+                  min="0.0001"
+                  inputMode="decimal"
+                  required
+                  value={rateDrafts[f.key] ?? ""}
+                  onChange={(e) => {
+                    setRateDrafts({ ...rateDrafts, [f.key]: e.target.value });
+                    if (ratesError) setRatesError(null);
+                  }}
+                  className="font-mono font-bold"
+                />
+              </div>
+            ))}
+          </div>
+
+          <p className="text-[11px] text-white/45">
+            Saving immediately updates EGP net worth, multi-currency budgets,
+            cross-currency transfers, and any Gold / Foreign Currency vaults.
+          </p>
+
+          <div className="flex gap-3 pt-3 border-t border-white/[0.08]">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setShowRatesModal(false)}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button type="submit" className={cn("flex-1", PRIMARY_BTN)}>
+              Save Rates
             </Button>
           </div>
         </form>

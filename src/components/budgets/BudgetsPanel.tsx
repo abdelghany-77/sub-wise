@@ -16,7 +16,8 @@ import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/FormFields";
 import {
-  amountInBase,
+  tryAmountInBase,
+  resolveExchangeRate,
   formatCurrency,
   getFinancialCycle,
   cn,
@@ -171,18 +172,26 @@ export function BudgetsPanel() {
       )
       .forEach((tx) => {
         const acc = accounts.find((a) => a.id === tx.accountId);
-        const amt = amountInBase(tx.amount, acc, exchangeRates);
-        map[tx.category] = (map[tx.category] ?? 0) + amt;
+        const amt = tryAmountInBase(tx.amount, acc, exchangeRates);
+        if (amt !== null) {
+          map[tx.category] = (map[tx.category] ?? 0) + amt;
+        }
       });
     return map;
   }, [transactions, accounts, exchangeRates, cycle]);
 
   const rows = useMemo(() => {
     const list = budgets.map((b) => {
-      const rate = b.currency !== "EGP" ? (exchangeRates[b.currency] || 1) : 1;
-      const spent = (monthlySpending[b.category] ?? 0) / rate;
-      const pct = b.limit > 0 ? (spent / b.limit) * 100 : 0;
-      return { budget: b, spent, pct, remaining: b.limit - spent };
+      const rate = resolveExchangeRate(b.currency, exchangeRates);
+      const spent = rate !== null ? (monthlySpending[b.category] ?? 0) / rate : 0;
+      const pct = rate !== null && b.limit > 0 ? (spent / b.limit) * 100 : 0;
+      return {
+        budget: b,
+        spent,
+        pct,
+        remaining: b.limit - spent,
+        missingRate: rate === null,
+      };
     });
     return list.sort((a, b) => {
       if (sortBy === "name")
@@ -466,16 +475,16 @@ export function BudgetsPanel() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-            {rows.map(({ budget: b, spent, pct, remaining }) => {
+            {rows.map(({ budget: b, spent, pct, remaining, missingRate }) => {
               const tone = getTone(pct);
-              const isOver = spent > b.limit;
+              const isOver = !missingRate && spent > b.limit;
               const customColor = customCategories.find(
                 (c) => c.name === b.category,
               )?.color;
               const catColor =
                 customColor ?? CATEGORY_COLORS[b.category] ?? "#94a3b8";
               const perDay =
-                !isOver && remaining > 0
+                !missingRate && !isOver && remaining > 0
                   ? remaining / Math.max(1, cycle.remainingDays)
                   : 0;
 
@@ -517,13 +526,19 @@ export function BudgetsPanel() {
                     <p
                       className={cn(
                         "text-sm font-bold font-mono mt-0.5 truncate",
-                        isOver ? "text-rose-400" : "text-white/90",
+                        missingRate
+                          ? "text-amber-300"
+                          : isOver
+                            ? "text-rose-400"
+                            : "text-white/90",
                         blur,
                       )}
                     >
-                      {isOver
-                        ? `${formatCurrency(-remaining, b.currency)} over`
-                        : `${formatCurrency(remaining, b.currency)} left`}
+                      {missingRate
+                        ? `Missing ${b.currency} rate`
+                        : isOver
+                          ? `${formatCurrency(-remaining, b.currency)} over`
+                          : `${formatCurrency(remaining, b.currency)} left`}
                     </p>
                     <p
                       className={cn(
@@ -531,11 +546,17 @@ export function BudgetsPanel() {
                         blur,
                       )}
                     >
-                      {formatCurrency(spent, b.currency)} /{" "}
-                      {formatCurrency(b.limit, b.currency)}
-                      {perDay > 0 && (
-                        <> · {formatCurrency(perDay, b.currency)}/day</>
-                      )}
+                      {missingRate
+                        ? `Limit ${formatCurrency(b.limit, b.currency)} · Set rate in Accounts`
+                        : (
+                          <>
+                            {formatCurrency(spent, b.currency)} /{" "}
+                            {formatCurrency(b.limit, b.currency)}
+                            {perDay > 0 && (
+                              <> · {formatCurrency(perDay, b.currency)}/day</>
+                            )}
+                          </>
+                        )}
                     </p>
                   </div>
 

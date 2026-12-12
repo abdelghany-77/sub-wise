@@ -18,7 +18,7 @@ import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Input, Select } from "../ui/FormFields";
 import {
-  amountInBase,
+  tryAmountInBase,
   cn,
   formatCurrency,
   getAccountBalanceCurrency,
@@ -165,7 +165,8 @@ export function InstallmentsPanel() {
 
     for (const p of active) {
       const acc = accounts.find((a) => a.id === p.accountId);
-      const monthlyBase = amountInBase(p.monthlyAmount, acc, exchangeRates);
+      const monthlyBase = tryAmountInBase(p.monthlyAmount, acc, exchangeRates);
+      if (monthlyBase === null) continue;
       const remainingMonths = Math.max(0, p.totalMonths - p.paidMonths);
       monthlyCommitment += monthlyBase;
       totalRemaining += monthlyBase * remainingMonths;

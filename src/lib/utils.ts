@@ -47,14 +47,14 @@ export function formatDate(dateStr: string): string {
   }
 }
 
-/** Parses a YYYY-MM-DD string as a local date (avoids UTC off-by-one shifts). */
+/** Parses a YYYY-MM-DD (or ISO timestamp) string as a local date (avoids UTC off-by-one shifts). */
 export function parseLocalDate(dateStr: string): Date {
-  const [y, m, d] = dateStr.split("T")[0].split("-").map(Number);
-  return new Date(y, (m || 1) - 1, d || 1);
-}
-
-export function getDateFormatPreference(): DateFormatPref {
-  return dateFormatPref;
+  const datePart = String(dateStr || "").split("T")[0];
+  const [y, m, d] = datePart.split("-").map(Number);
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) {
+    return new Date(NaN);
+  }
+  return new Date(y, m - 1, d);
 }
 
 export function formatFullDate(dateStr: string): string {
@@ -95,13 +95,8 @@ export function generateId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-export function getMonthKey(dateStr: string): string {
-  const d = parseLocalDate(dateStr);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-}
-
 /** Formats a Date as YYYY-MM-DD using the *local* calendar day. */
-export function toLocalISO(d: Date): string {
+function toLocalISO(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
@@ -186,9 +181,68 @@ export function getCurrencySymbol(currency: string): string {
 }
 
 /**
+ * Resolves the exchange rate to `base` (default EGP).
+ * Returns `1` ONLY when `currency === base`.
+ * Never defaults a missing or invalid non-base currency rate to `1`; returns `null` instead.
+ */
+export function resolveExchangeRate(
+  currency: string | undefined,
+  rates: Record<string, number>,
+  base = "EGP",
+): number | null {
+  const normalizedBase = base.trim().toUpperCase();
+  const normalizedCur = (currency || normalizedBase).trim().toUpperCase();
+  if (normalizedCur === normalizedBase) return 1;
+  const rate = rates[normalizedCur];
+  if (typeof rate === "number" && Number.isFinite(rate) && rate > 0) {
+    return rate;
+  }
+  return null;
+}
+
+/**
+ * Strict account balance conversion to base currency (EGP).
+ * Returns `null` when the account's currency has no valid rate in `rates` (never defaults to 1:1).
+ */
+export function tryAccountBalanceInBase(
+  acc: {
+    balance: number;
+    currency: string;
+    assetType?: string;
+    exchangeRateToBase?: number;
+  },
+  rates: Record<string, number>,
+  base = "EGP",
+): number | null {
+  if (acc.assetType && acc.assetType !== "standard" && acc.exchangeRateToBase) {
+    return acc.balance;
+  }
+  const rate = resolveExchangeRate(acc.currency, rates, base);
+  if (rate === null) return null;
+  return acc.balance * rate;
+}
+
+/**
+ * Strict amount conversion to base currency (EGP).
+ * Returns `null` when the account's currency has no valid rate in `rates`.
+ */
+export function tryAmountInBase(
+  amount: number,
+  acc:
+    | { currency: string; assetType?: string; exchangeRateToBase?: number }
+    | undefined,
+  rates: Record<string, number>,
+  base = "EGP",
+): number | null {
+  if (!acc) return amount;
+  return tryAccountBalanceInBase({ ...acc, balance: amount }, rates, base);
+}
+
+/**
  * Balance of an account expressed in the base currency (EGP). Foreign-currency
  * and gold vaults already store their balance in base; plain accounts held in
  * another currency are converted with the stored exchange rates.
+ * Returns `NaN` (never 1:1) if a non-base currency has no valid exchange rate.
  */
 export function amountInBase(
   amount: number,
@@ -198,8 +252,8 @@ export function amountInBase(
   rates: Record<string, number>,
   base = "EGP",
 ): number {
-  if (!acc) return amount;
-  return accountBalanceInBase({ ...acc, balance: amount }, rates, base);
+  const val = tryAmountInBase(amount, acc, rates, base);
+  return val === null ? Number.NaN : val;
 }
 
 export function accountBalanceInBase(
@@ -212,16 +266,13 @@ export function accountBalanceInBase(
   rates: Record<string, number>,
   base = "EGP",
 ): number {
-  if (acc.assetType && acc.assetType !== "standard" && acc.exchangeRateToBase)
-    return acc.balance;
-  if (acc.currency && acc.currency !== base && rates[acc.currency]) {
-    return acc.balance * rates[acc.currency];
-  }
-  return acc.balance;
+  const val = tryAccountBalanceInBase(acc, rates, base);
+  return val === null ? Number.NaN : val;
 }
 
 /**
  * Converts an amount from `fromAcc`'s balance currency into `toAcc`'s balance currency.
+ * Returns `NaN` if a required exchange rate is missing (never silently defaults to 1:1).
  */
 export function convertTransferAmount(
   amount: number,
@@ -238,13 +289,13 @@ export function convertTransferAmount(
   const toCur = getAccountBalanceCurrency(toAcc, base);
   if (fromCur === toCur) return amount;
 
-  const inBase = amountInBase(amount, fromAcc, rates, base);
+  const inBase = tryAmountInBase(amount, fromAcc, rates, base);
+  if (inBase === null) return Number.NaN;
   if (toCur === base) return Math.round(inBase * 100) / 100;
-  const toRate = rates[toCur];
-  if (toRate && toRate > 0) {
-    return Math.round((inBase / toRate) * 100) / 100;
-  }
-  return amount;
+
+  const toRate = resolveExchangeRate(toCur, rates, base);
+  if (toRate === null) return Number.NaN;
+  return Math.round((inBase / toRate) * 100) / 100;
 }
 
 /** Hashes a 4-digit PIN using SHA-256 (with safe deterministic fallback if subtle crypto is unavailable). */
@@ -293,7 +344,7 @@ export async function shareOrDownloadFile(
 
       await Share.share({
         title: filename,
-        text: `SubWise backup: ${filename}`,
+        text: `Walleteer backup: ${filename}`,
         url: written.uri,
         dialogTitle: "Save or Share Backup",
       });
@@ -367,13 +418,10 @@ export function getFinancialCycle(
   referenceDate: Date | string = new Date(),
   startDay = 1,
 ): FinancialCycle {
-  let ref: Date;
-  if (typeof referenceDate === "string") {
-    const parts = referenceDate.split("-").map(Number);
-    ref = new Date(parts[0], (parts[1] || 1) - 1, parts[2] || 1);
-  } else {
-    ref = referenceDate;
-  }
+  const ref =
+    typeof referenceDate === "string"
+      ? parseLocalDate(referenceDate)
+      : referenceDate;
 
   const clampedStartDay = Math.min(31, Math.max(1, startDay || 1));
   const year = ref.getFullYear();
@@ -417,8 +465,10 @@ export function getFinancialCycle(
       cycleLabel: `${startLabel} – ${endLabel}`,
       nextPaydayDate: nextPaydayIso,
       daysUntilPayday: Math.max(0, maxDays - day + 1),
-      isDateInCycle: (dateStr: string) =>
-        dateStr >= startIso && dateStr <= endIso,
+      isDateInCycle: (dateStr: string) => {
+        const dayOnly = String(dateStr || "").slice(0, 10);
+        return dayOnly >= startIso && dayOnly <= endIso;
+      },
     };
   }
 
@@ -510,7 +560,9 @@ export function getFinancialCycle(
     cycleLabel: `${startLabel} – ${endLabel}`,
     nextPaydayDate: nextPaydayIso,
     daysUntilPayday,
-    isDateInCycle: (dateStr: string) =>
-      dateStr >= startIso && dateStr <= endIso,
+    isDateInCycle: (dateStr: string) => {
+      const dayOnly = String(dateStr || "").slice(0, 10);
+      return dayOnly >= startIso && dayOnly <= endIso;
+    },
   };
 }

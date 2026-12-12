@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
-import { formatCurrency, getFinancialCycle, amountInBase, cn } from "../../lib/utils";
+import { formatCurrency, getFinancialCycle, tryAmountInBase, cn } from "../../lib/utils";
 import { CATEGORY_COLORS } from "../../types";
 
 interface CustomTooltipProps {
@@ -88,11 +88,12 @@ export function SpendingDonut() {
     for (const tx of transactions) {
       if (tx.type !== "expense" || tx.isIou || tx.isReconciliation) continue;
       if (!cycle.isDateInCycle(tx.date)) continue;
-      const baseAmt = amountInBase(
+      const baseAmt = tryAmountInBase(
         tx.amount,
         accMap.get(tx.accountId),
         exchangeRates,
       );
+      if (baseAmt === null) continue;
       byCategory.set(tx.category, (byCategory.get(tx.category) ?? 0) + baseAmt);
     }
     return Array.from(byCategory.entries())

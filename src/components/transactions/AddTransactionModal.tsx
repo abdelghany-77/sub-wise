@@ -185,7 +185,10 @@ export function AddTransactionModal({
       destinationAccount,
       exchangeRates,
     );
-    setForm((prev) => ({ ...prev, toAmount: String(converted) }));
+    setForm((prev) => ({
+      ...prev,
+      toAmount: Number.isFinite(converted) ? String(converted) : "",
+    }));
   }, [
     isCrossCurrencyTransfer,
     toAmountEdited,

@@ -560,18 +560,25 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         const target = profile.displayCurrency;
         if (from === target) return amount;
 
-        const usdEgp = goldFx?.usdEgp || 50.0;
-        const eurEgp = goldFx?.eurEgp || 54.0;
-        const sarEgp = goldFx?.sarEgp || 13.3;
+        const rateMap: Record<string, number> = {
+          USD: goldFx?.usdEgp || 50.0,
+          EUR: goldFx?.eurEgp || 54.0,
+          GBP: goldFx?.gbpEgp || 64.0,
+          SAR: goldFx?.sarEgp || 13.3,
+          AED: goldFx?.aedEgp || 13.6,
+        };
 
-        // First convert to EGP
-        let inEgp = amount;
-        if (from === "USD") inEgp = amount * usdEgp;
-        else if (from === "EUR") inEgp = amount * eurEgp;
-        else if (from === "SAR") inEgp = amount * sarEgp;
+        let inEgp: number;
+        if (from === "EGP") {
+          inEgp = amount;
+        } else if (rateMap[from] && rateMap[from] > 0) {
+          inEgp = amount * rateMap[from];
+        } else {
+          return Number.NaN;
+        }
 
         if (target === "EGP") return inEgp;
-        return inEgp / usdEgp;
+        return inEgp / rateMap.USD;
       },
 
       exportSnapshot: () => {

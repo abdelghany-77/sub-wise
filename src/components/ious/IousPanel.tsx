@@ -18,7 +18,7 @@ import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 
 import {
-  amountInBase,
+  tryAmountInBase,
   formatCurrency,
   formatDate,
   getAccountBalanceCurrency,
@@ -327,7 +327,8 @@ export function IousPanel() {
         if (i.status !== "pending") continue;
         count += 1;
         const acc = accounts.find((a) => a.id === i.accountId);
-        const baseAmt = amountInBase(i.amount, acc, exchangeRates);
+        const baseAmt = tryAmountInBase(i.amount, acc, exchangeRates);
+        if (baseAmt === null) continue;
         const signed = i.type === "lent" ? baseAmt : -baseAmt;
         if (i.type === "lent") lent += baseAmt;
         else borrowed += baseAmt;
