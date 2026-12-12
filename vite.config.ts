@@ -7,6 +7,10 @@ const base = "./";
 
 export default defineConfig({
   base,
+  server: {
+    hmr: false,
+    ws: false,
+  },
   plugins: [
     react(),
     VitePWA({
