@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import {
-  Coins,
   Eye,
   EyeOff,
   Plus,
@@ -72,9 +71,12 @@ export function MainContent({
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Mobile Logo */}
           <div className="md:hidden flex items-center flex-shrink-0">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/25">
-              <Coins size={16} className="text-white" />
-            </div>
+            <img
+              src="./logo.png"
+              alt="Walleteer"
+              referrerPolicy="no-referrer"
+              className="w-8 h-8 rounded-xl object-cover shadow-md shadow-emerald-500/15 ring-1 ring-white/15"
+            />
           </div>
           <div className="min-w-0">
             <h1 className="text-sm sm:text-lg font-bold text-white truncate tracking-tight">

@@ -5,7 +5,6 @@ import {
   ArrowLeftRight,
   CalendarClock,
   Settings,
-  Coins,
   Plus,
   PieChart,
   MoreHorizontal,
@@ -203,9 +202,12 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
       <aside className="hidden md:flex md:w-60 lg:w-64 flex-col bg-[#060910] border-e border-white/[0.06] flex-shrink-0 z-30 select-none">
         <div className="flex items-center px-5 h-16 border-b border-white/[0.06] flex-shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-sky-400 flex items-center justify-center shadow-lg shadow-blue-500/20 ring-1 ring-white/20">
-              <Coins size={19} className="text-white drop-shadow" />
-            </div>
+            <img
+              src="./logo.png"
+              alt="Walleteer"
+              referrerPolicy="no-referrer"
+              className="w-9 h-9 rounded-xl object-cover shadow-lg shadow-emerald-500/15 ring-1 ring-white/15 flex-shrink-0"
+            />
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-white font-extrabold text-base tracking-tight">

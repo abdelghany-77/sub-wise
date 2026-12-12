@@ -41,6 +41,8 @@ import {
   type InvestmentHolding,
   type WatchlistItem,
 } from "../../types/investments";
+import { resolveEgyptGoldProductId } from "../../lib/egyptGoldParser";
+import { EgyptGoldBreakdownCard } from "./EgyptGoldBreakdownCard";
 
 interface AssetDecisionModalProps {
   holding?: InvestmentHolding | null;
@@ -59,6 +61,7 @@ export function AssetDecisionModal({
 }: AssetDecisionModalProps) {
   const {
     profile,
+    goldFx,
     getLiveAssetPriceAndCandles,
     convertToDisplayCurrency,
     refreshSingleSymbol,
@@ -112,11 +115,21 @@ export function AssetDecisionModal({
         symbol: activeItem.symbol,
         currency: activeItem.currency,
         goldSubtype: activeItem.goldSubtype,
+        goldProductId: activeItem.goldProductId,
         manualPrice: holding?.manualPrice,
         avgCost: holding?.avgCost,
         fixedIncome: holding?.fixedIncome,
       })
     : null;
+
+  const egyptGoldProductId =
+    activeItem?.assetClass === "gold"
+      ? resolveEgyptGoldProductId(activeItem.symbol, activeItem.goldProductId)
+      : null;
+  const egyptGoldProduct =
+    egyptGoldProductId && goldFx?.egyptMarket?.products
+      ? goldFx.egyptMarket.products[egyptGoldProductId] ?? null
+      : null;
 
   const isFixed = activeItem?.assetClass === "fixed_income";
 
@@ -180,7 +193,8 @@ export function AssetDecisionModal({
 
   // Chart data slice by range
   const chartData = useMemo(() => {
-    if (!live || live.candles.length === 0) return [];
+    const candles = Array.isArray(live?.candles) ? live.candles : [];
+    if (candles.length === 0) return [];
     const sliceMap: Record<ChartRange, number> = {
       "1M": 22,
       "3M": 66,
@@ -188,7 +202,7 @@ export function AssetDecisionModal({
       "1Y": 260,
     };
     const count = sliceMap[chartRange];
-    return live.candles.slice(-count).map((c) => ({
+    return candles.slice(-count).map((c) => ({
       date: c.date.slice(5), // MM-DD
       fullDate: c.date,
       close: c.close,
@@ -596,6 +610,33 @@ export function AssetDecisionModal({
             /* MARKET ASSET DECISION ROOM (EGX, GLOBAL, GOLD, CRYPTO) */
             analysis && (
               <>
+                {/* EGYPT LIVE GOLD COIN / BULLION BREAKDOWN TABLE */}
+                {activeItem.assetClass === "gold" &&
+                  activeItem.goldSubtype !== "gold_fund" &&
+                  (egyptGoldProduct || goldFx?.egyptMarket) && (
+                    <EgyptGoldBreakdownCard
+                      product={egyptGoldProduct}
+                      egyptMarket={goldFx?.egyptMarket}
+                      goldSubtype={activeItem.goldSubtype}
+                      quantity={
+                        holding
+                          ? egyptGoldProduct
+                            ? Number(
+                                (holding.quantity / egyptGoldProduct.grams).toFixed(4),
+                              )
+                            : holding.quantity
+                          : 1
+                      }
+                      isRefreshing={refreshing}
+                      onRefresh={() => {
+                        setRefreshing(true);
+                        void refreshAllMarketData(true).finally(() =>
+                          setRefreshing(false),
+                        );
+                      }}
+                    />
+                  )}
+
                 {/* 1. DECISION VERDICT CARD */}
                 <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1233,7 +1274,7 @@ export function AssetDecisionModal({
               )}
 
               <div className="divide-y divide-white/[0.05] max-h-44 overflow-y-auto">
-                {holding.lots.map((lot) => (
+                {(Array.isArray(holding.lots) ? holding.lots : []).map((lot) => (
                   <div
                     key={lot.id}
                     className="py-2 flex items-center justify-between gap-2 text-xs"

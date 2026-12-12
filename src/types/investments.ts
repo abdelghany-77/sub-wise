@@ -49,6 +49,35 @@ export interface MarketQuoteCache {
   updatedAt: string;
 }
 
+export interface EgyptGoldProductQuote {
+  id: string; // e.g. "coin_8g", "coin_4g", "coin_2g", "bar_1g", "bar_5g", "bar_10g"
+  kind: "bar" | "coin";
+  karat: 24 | 21;
+  grams: number;
+  nameAr: string;
+  buyPrice: number; // سعر العملة أو السبيكة شامل المصنعية
+  gramSellPrice: number; // سعر الجرام بيع
+  gramBuyPrice: number; // سعر الجرام شراء
+  makingChargePerGram: number; // سعر المصنعية للجرام
+  cashbackPerGram: number; // الكاش باك للجرام
+  resaleSealedPrice: number; // سعر إعادة البيع بالغلاف
+  resaleUnsealedPrice: number; // سعر إعادة البيع بدون غلاف
+}
+
+export interface EgyptGoldMarketData {
+  source: "sabayekegypt";
+  karats: {
+    k24: { sell: number; buy: number };
+    k22?: { sell: number; buy: number };
+    k21: { sell: number; buy: number };
+    k18: { sell: number; buy: number };
+  };
+  goldDollarEgp?: number;
+  bankDollarEgp?: number;
+  products: Record<string, EgyptGoldProductQuote>;
+  updatedAt: string;
+}
+
 export interface GoldFxSnapshot {
   usdEgp: number;
   eurEgp: number;
@@ -63,6 +92,7 @@ export interface GoldFxSnapshot {
   fiftyTwoWeekHigh24k: number;
   fiftyTwoWeekLow24k: number;
   candles24kEgp: CandlePoint[];
+  egyptMarket?: EgyptGoldMarketData;
   updatedAt: string;
 }
 
@@ -97,6 +127,7 @@ export interface InvestmentHolding {
   avgCost: number; // per unit in asset currency (or principal for CD)
   manualPrice?: number; // optional user override (useful for local gold funds / offline)
   goldSubtype?: GoldSubtype;
+  goldProductId?: string; // e.g. "coin_8g", "bar_10g"
   fixedIncome?: FixedIncomeDetails;
   lots: InvestmentTradeLot[];
   realizedPnl: number;
@@ -113,6 +144,7 @@ export interface WatchlistItem {
   name: string;
   currency: string;
   goldSubtype?: GoldSubtype;
+  goldProductId?: string;
   targetBuyPrice?: number;
   notes?: string;
   createdAt: string;
@@ -208,7 +240,9 @@ export interface FixedIncomeAnalysis {
 
 export interface MarketSearchResult {
   symbol: string;
+  egxCode?: string;
   name: string;
+  nameAr?: string;
   exchange: string;
   quoteType: string;
   currency: string;

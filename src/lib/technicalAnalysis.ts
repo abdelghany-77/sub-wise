@@ -342,9 +342,11 @@ export function analyzeMarketAsset(
     targetExitPrice,
   } = params;
 
-  const rp = RISK_PARAMS[riskProfile];
-  const price = currentPrice > 0 ? currentPrice : candles[candles.length - 1]?.close ?? 0;
-  const closes = candles.map((c) => c.close).filter((v) => v > 0);
+  const safeCandles = Array.isArray(candles) ? candles : [];
+  const rp = RISK_PARAMS[riskProfile] ?? RISK_PARAMS.balanced;
+  const price =
+    currentPrice > 0 ? currentPrice : safeCandles[safeCandles.length - 1]?.close ?? 0;
+  const closes = safeCandles.map((c) => c.close).filter((v) => v > 0);
   const hasEnoughHistory = closes.length >= 25;
 
   const sma20 = calcSMA(closes, 20);
@@ -353,12 +355,12 @@ export function analyzeMarketAsset(
   const rsi14 = calcRSI(closes, 14);
   const macdData = calcMACD(closes);
   const bb = calcBollinger(closes, 20, 2);
-  const atr14 = calcATR(candles, 14);
+  const atr14 = calcATR(safeCandles, 14);
   const atrPercent = atr14 && price > 0 ? (atr14 / price) * 100 : null;
   const maxDrawdownPct = calcMaxDrawdown(closes);
 
   // 20D Volume Ratio (skip if asset doesn't report volume like some spot indexes)
-  const validVols = candles
+  const validVols = safeCandles
     .slice(-21)
     .map((c) => c.volume)
     .filter((v) => v > 0);
@@ -371,15 +373,15 @@ export function analyzeMarketAsset(
     if (avgVol > 0) volumeRatio20 = latestVol / avgVol;
   }
 
-  const { support, resistance } = detectSupportResistance(candles, price);
+  const { support, resistance } = detectSupportResistance(safeCandles, price);
   const high52 =
     params.fiftyTwoWeekHigh && params.fiftyTwoWeekHigh > 0
       ? params.fiftyTwoWeekHigh
-      : Math.max(price, ...candles.map((c) => c.high));
+      : Math.max(price, ...safeCandles.map((c) => c.high));
   const low52 =
     params.fiftyTwoWeekLow && params.fiftyTwoWeekLow > 0
       ? params.fiftyTwoWeekLow
-      : Math.min(price, ...candles.map((c) => c.low).filter((v) => v > 0));
+      : Math.min(price, ...safeCandles.map((c) => c.low).filter((v) => v > 0));
   const range52Position =
     high52 > low52
       ? Math.max(0, Math.min(100, ((price - low52) / (high52 - low52)) * 100))
@@ -528,8 +530,9 @@ export function analyzeMarketAsset(
 
   // --- FACTOR 4: VOLUME / LIQUIDITY CONFIRMATION (Weight ~12 pts) ---
   const latestDayChange =
-    candles.length >= 2
-      ? candles[candles.length - 1].close - candles[candles.length - 2].close
+    safeCandles.length >= 2
+      ? safeCandles[safeCandles.length - 1].close -
+        safeCandles[safeCandles.length - 2].close
       : 0;
   if (volumeRatio20 !== null) {
     if (volumeRatio20 >= 1.35 && latestDayChange > 0) {

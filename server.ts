@@ -2,6 +2,13 @@ import express from "express";
 import type { Request, Response } from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  findDirectoryAssetBySymbol,
+  normalizeSearchText,
+  resolveDirectorySymbolAlias,
+  searchMarketDirectory,
+} from "./src/lib/marketDirectory.ts";
+import { parseSabayekEgyptHtml } from "./src/lib/egyptGoldParser.ts";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,6 +28,7 @@ const ALLOWED_UPSTREAM_HOSTS = new Set([
   "query1.finance.yahoo.com",
   "query2.finance.yahoo.com",
   "open.er-api.com",
+  "www.sabayekegypt.com",
 ]);
 
 interface CacheEntry<T> {
@@ -78,6 +86,38 @@ async function safeFetchJson(
       throw new Error(`Upstream returned HTTP ${res.status}`);
     }
     return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function safeFetchText(
+  urlStr: string,
+  timeoutMs = 10_000,
+): Promise<string> {
+  const parsed = new URL(urlStr);
+  if (
+    parsed.protocol !== "https:" ||
+    !ALLOWED_UPSTREAM_HOSTS.has(parsed.hostname)
+  ) {
+    throw new Error("Blocked upstream host");
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(parsed.toString(), {
+      headers: {
+        "User-Agent": YAHOO_HEADERS["User-Agent"],
+        Accept: "text/html,application/xhtml+xml,*/*",
+        "Accept-Language": "ar-EG,ar;q=0.9,en;q=0.8",
+      },
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`Upstream returned HTTP ${res.status}`);
+    }
+    return await res.text();
   } finally {
     clearTimeout(timer);
   }
@@ -250,7 +290,9 @@ async function fetchYahooChart(
 
 interface SearchHit {
   symbol: string;
+  egxCode?: string;
   name: string;
+  nameAr?: string;
   exchange: string;
   quoteType: string;
   currency: string;
@@ -277,107 +319,142 @@ async function createServer() {
   const app = express();
   app.use(express.json({ limit: "256kb" }));
 
-  // 1. Live Symbol Search (only queried on demand inside the Add Asset modal)
+  // 1. Live Symbol Search (Arabic + typo-tolerant bilingual EGX directory + Yahoo live search + direct EGX probe)
   app.get("/api/market/search", async (req: Request, res: Response) => {
     try {
-      const rawQ = String(req.query.q ?? "").trim();
-      const marketFilter = String(req.query.market ?? "all").toLowerCase();
-      const cleanQ = rawQ.replace(/[^a-zA-Z0-9.\s&^=-]/g, "").trim().slice(0, 50);
+      const rawQ = String(req.query.q ?? "").trim().slice(0, 80);
+      const rawMarket = String(req.query.market ?? "all").toLowerCase();
+      const marketFilter: "egx" | "global" | "crypto" | "all" =
+        rawMarket === "egx" || rawMarket === "global" || rawMarket === "crypto"
+          ? rawMarket
+          : "all";
 
-      if (cleanQ.length < 1) {
+      const normQ = normalizeSearchText(rawQ);
+      if (normQ.length < 1) {
         return res.json({ results: [] });
       }
 
-      const cacheKey = `search:${marketFilter}:${cleanQ.toLowerCase()}`;
+      const cacheKey = `search:v2:${marketFilter}:${normQ}`;
       const cached = getCached<{ results: SearchHit[] }>(cacheKey);
       if (cached) return res.json(cached);
-
-      const queriesToRun: string[] = [cleanQ];
-      if (marketFilter === "egx" && !cleanQ.toUpperCase().endsWith(".CA")) {
-        queriesToRun.push(`${cleanQ.toUpperCase()}.CA`);
-      } else if (marketFilter === "crypto" && !cleanQ.toUpperCase().includes("-USD")) {
-        queriesToRun.push(`${cleanQ.toUpperCase()}-USD`);
-      }
 
       const seen = new Set<string>();
       const results: SearchHit[] = [];
 
-      for (const q of queriesToRun) {
-        const url = `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=12&newsCount=0&enableFuzzyQuery=true`;
-        try {
-          const data = (await safeFetchJson(url, 8_000)) as {
-            quotes?: Array<{
-              symbol?: string;
-              shortname?: string;
-              longname?: string;
-              exchDisp?: string;
-              exchange?: string;
-              quoteType?: string;
-            }>;
-          };
-
-          for (const item of data.quotes ?? []) {
-            const sym = String(item.symbol ?? "").trim().toUpperCase();
-            if (!sym || seen.has(sym) || !VALID_SYMBOL_RE.test(sym)) continue;
-            const quoteType = String(item.quoteType ?? "");
-            if (
-              !["EQUITY", "ETF", "CRYPTOCURRENCY", "MUTUALFUND", "FUTURE", "INDEX"].includes(
-                quoteType.toUpperCase(),
-              )
-            ) {
-              continue;
-            }
-            const exchange = String(item.exchDisp || item.exchange || "");
-            const assetClass = classifyQuote(sym, exchange, quoteType);
-
-            if (marketFilter === "egx" && assetClass !== "egx_stock") continue;
-            if (marketFilter === "crypto" && assetClass !== "crypto") continue;
-            if (
-              marketFilter === "global" &&
-              assetClass !== "global_stock" &&
-              assetClass !== "gold"
-            ) {
-              continue;
-            }
-
-            seen.add(sym);
-            results.push({
-              symbol: sym,
-              name: String(item.longname || item.shortname || sym),
-              exchange: exchange || (sym.endsWith(".CA") ? "Cairo (EGX)" : "Global"),
-              quoteType,
-              currency: sym.endsWith(".CA") ? "EGP" : "USD",
-              assetClass,
-            });
-          }
-        } catch {
-          // Try next query variant gracefully
-        }
+      // Layer 1: Bilingual Arabic + English + typo-tolerant fuzzy EGX/Global/Crypto directory
+      const dirHits = searchMarketDirectory(rawQ, marketFilter, 12);
+      for (const hit of dirHits) {
+        const sym = hit.symbol.toUpperCase();
+        if (seen.has(sym)) continue;
+        seen.add(sym);
+        results.push(hit);
       }
 
-      // Direct ticker probe if EGX search didn't find exact .CA ticker
-      if (marketFilter === "egx" && results.length === 0) {
-        const candidate = cleanQ.toUpperCase().endsWith(".CA")
-          ? cleanQ.toUpperCase()
-          : `${cleanQ.toUpperCase().replace(/\s+/g, "")}.CA`;
-        if (VALID_SYMBOL_RE.test(candidate)) {
+      // Layer 2: Live Yahoo Finance search for Latin/ticker queries (covers any stock worldwide & any EGX stock)
+      const latinQ = rawQ.replace(/[^a-zA-Z0-9.\s&^=-]/g, "").trim().slice(0, 50);
+      const hasArabic = /[\u0600-\u06FF]/.test(rawQ);
+
+      if (latinQ.length >= 2 && (!hasArabic || results.length === 0)) {
+        const queriesToRun: string[] = [latinQ];
+        if (marketFilter === "egx" && !latinQ.toUpperCase().endsWith(".CA")) {
+          queriesToRun.push(`${latinQ.toUpperCase()}.CA`);
+        } else if (marketFilter === "crypto" && !latinQ.toUpperCase().includes("-USD")) {
+          queriesToRun.push(`${latinQ.toUpperCase()}-USD`);
+        }
+
+        for (const q of queriesToRun) {
+          const url = `https://query2.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=12&newsCount=0&enableFuzzyQuery=true`;
           try {
-            const probed = await fetchYahooChart(candidate, "1mo");
-            results.push({
-              symbol: probed.symbol,
-              name: probed.name,
-              exchange: probed.exchange || "Cairo (EGX)",
-              quoteType: "EQUITY",
-              currency: probed.currency,
-              assetClass: "egx_stock",
-            });
+            const data = (await safeFetchJson(url, 8_000)) as {
+              quotes?: Array<{
+                symbol?: string;
+                shortname?: string;
+                longname?: string;
+                exchDisp?: string;
+                exchange?: string;
+                quoteType?: string;
+              }>;
+            };
+
+            for (const item of data.quotes ?? []) {
+              const sym = String(item.symbol ?? "").trim().toUpperCase();
+              if (!sym || seen.has(sym) || !VALID_SYMBOL_RE.test(sym)) continue;
+              const quoteType = String(item.quoteType ?? "");
+              if (
+                !["EQUITY", "ETF", "CRYPTOCURRENCY", "MUTUALFUND", "FUTURE", "INDEX"].includes(
+                  quoteType.toUpperCase(),
+                )
+              ) {
+                continue;
+              }
+              const exchange = String(item.exchDisp || item.exchange || "");
+              const assetClass = classifyQuote(sym, exchange, quoteType);
+
+              if (marketFilter === "egx" && assetClass !== "egx_stock") continue;
+              if (marketFilter === "crypto" && assetClass !== "crypto") continue;
+              if (
+                marketFilter === "global" &&
+                assetClass !== "global_stock" &&
+                assetClass !== "gold"
+              ) {
+                continue;
+              }
+
+              const known = findDirectoryAssetBySymbol(sym);
+              seen.add(sym);
+              results.push({
+                symbol: sym,
+                egxCode: known?.egxCode ?? (sym.endsWith(".CA") ? sym.replace(/\.CA$/i, "") : undefined),
+                name: known?.nameEn || String(item.longname || item.shortname || sym),
+                nameAr: known?.nameAr,
+                exchange: known?.exchange || exchange || (sym.endsWith(".CA") ? "EGX" : "Global"),
+                quoteType,
+                currency: known?.currency || (sym.endsWith(".CA") ? "EGP" : "USD"),
+                assetClass,
+              });
+            }
           } catch {
-            // Ticker doesn't exist
+            // Try next query variant gracefully
           }
         }
       }
 
-      const payload = { results: results.slice(0, 12) };
+      // Layer 3: Direct EGX chart probe for ANY 2-12 char Latin ticker not yet found in Layer 1/2
+      if ((marketFilter === "egx" || marketFilter === "all") && latinQ.length >= 2) {
+        const compact = latinQ.toUpperCase().replace(/\s+/g, "");
+        if (/^[A-Z0-9]{2,12}(\.CA)?$/.test(compact)) {
+          const alias = resolveDirectorySymbolAlias(compact);
+          const candidate = alias
+            ? alias.symbol
+            : compact.endsWith(".CA")
+              ? compact
+              : `${compact}.CA`;
+
+          if (!seen.has(candidate) && VALID_SYMBOL_RE.test(candidate)) {
+            try {
+              const probed = await fetchYahooChart(candidate, "1mo");
+              const probedSym = probed.symbol.toUpperCase();
+              if (!seen.has(probedSym)) {
+                seen.add(probedSym);
+                results.unshift({
+                  symbol: probedSym,
+                  egxCode: alias?.egxCode ?? probedSym.replace(/\.CA$/i, ""),
+                  name: alias?.nameEn || probed.name,
+                  nameAr: alias?.nameAr,
+                  exchange: probed.exchange || "EGX",
+                  quoteType: "EQUITY",
+                  currency: probed.currency,
+                  assetClass: "egx_stock",
+                });
+              }
+            } catch {
+              // Ticker doesn't exist on EGX
+            }
+          }
+        }
+      }
+
+      const payload = { results: results.slice(0, 14) };
       setCached(cacheKey, payload, 10 * 60 * 1000);
       return res.json(payload);
     } catch (err) {
@@ -391,13 +468,17 @@ async function createServer() {
   // 2. Live Quote + Historical OHLCV Candles for a Single User Symbol
   app.get("/api/market/chart", async (req: Request, res: Response) => {
     try {
-      const symbol = String(req.query.symbol ?? "").trim().toUpperCase();
+      const rawSymbol = String(req.query.symbol ?? "").trim().toUpperCase();
       const range = String(req.query.range ?? "1y").trim();
       const force = req.query.refresh === "1";
 
-      if (!symbol || !VALID_SYMBOL_RE.test(symbol)) {
+      if (!rawSymbol || !VALID_SYMBOL_RE.test(rawSymbol)) {
         return res.status(400).json({ error: "Invalid ticker symbol" });
       }
+
+      // Resolve known EGX short tickers (e.g. GOUR.CA -> EGS540S1C014.CA)
+      const alias = resolveDirectorySymbolAlias(rawSymbol);
+      const symbol = alias ? alias.symbol : rawSymbol;
 
       const data = await fetchYahooChart(symbol, range, force);
       return res.json(data);
@@ -409,21 +490,24 @@ async function createServer() {
     }
   });
 
-  // 3. Live Gold Spot (GC=F) + Live USD/EGP FX + 1Y EGP/Gram Candle History
+  // 3. Live Egypt Local Gold Market (Sabayek Egypt) + Global Gold (GC=F 1Y candles) + Live FX
   app.get("/api/market/gold-fx", async (req: Request, res: Response) => {
     try {
       const force = req.query.refresh === "1";
-      const cacheKey = "gold-fx:egp";
+      const cacheKey = "gold-fx:egp:v2";
       const cached = getCached<Record<string, unknown>>(cacheKey, force);
       if (cached) return res.json(cached);
 
-      // Fetch live FX rates & Gold futures in parallel
-      const [fxResult, goldChart] = await Promise.all([
+      // Fetch live FX rates, Gold 1Y candles, and Egypt local Sagha market in parallel
+      const [fxResult, goldChartRes, sabayekHtml] = await Promise.all([
         safeFetchJson("https://open.er-api.com/v6/latest/USD", 8_000).catch(
           () => null,
         ),
-        fetchYahooChart("GC=F", "1y", force),
+        fetchYahooChart("GC=F", "1y", force).catch(() => null),
+        safeFetchText("https://www.sabayekegypt.com/", 9_000).catch(() => null),
       ]);
+
+      const egyptMarket = sabayekHtml ? parseSabayekEgyptHtml(sabayekHtml) : null;
 
       let usdEgp: number | null = null;
       let eurEgp: number | null = null;
@@ -447,7 +531,7 @@ async function createServer() {
           aedEgp = usdEgp / rates.AED;
         }
       } else {
-        // Fallback to Yahoo live FX pairs
+        // Fallback to Yahoo live FX pairs or Sabayek bank dollar
         const [egpRes, eurRes, gbpRes] = await Promise.allSettled([
           fetchYahooChart("EGP=X", "1mo", force),
           fetchYahooChart("EUREGP=X", "1mo", force),
@@ -455,7 +539,10 @@ async function createServer() {
         ]);
         if (egpRes.status === "fulfilled" && egpRes.value.price > 0) {
           usdEgp = egpRes.value.price;
-          // SAR and AED are officially pegged to USD (3.75 and 3.6725)
+          sarEgp = usdEgp / 3.75;
+          aedEgp = usdEgp / 3.6725;
+        } else if (egyptMarket?.bankDollarEgp && egyptMarket.bankDollarEgp > 0) {
+          usdEgp = egyptMarket.bankDollarEgp;
           sarEgp = usdEgp / 3.75;
           aedEgp = usdEgp / 3.6725;
         }
@@ -471,19 +558,36 @@ async function createServer() {
         throw new Error("Live FX feed unavailable — refusing to serve unverified rates");
       }
 
+      if (!goldChartRes && !egyptMarket) {
+        throw new Error("Live Gold market feed unavailable");
+      }
+
       const OZ_TO_GRAM = 31.1034768;
-      const factor24k = usdEgp / OZ_TO_GRAM;
+      const globalSpotFactor = usdEgp / OZ_TO_GRAM;
 
-      const gold24kEgp = Number((goldChart.price * factor24k).toFixed(2));
-      const gold21kEgp = Number((gold24kEgp * (21 / 24)).toFixed(2));
-      const gold18kEgp = Number((gold24kEgp * (18 / 24)).toFixed(2));
+      // Prefer exact live Egypt Sagha karat prices when available; otherwise fall back to Global Spot × USD/EGP
+      const gold24kEgp = egyptMarket
+        ? Number(egyptMarket.karats.k24.sell.toFixed(2))
+        : Number(((goldChartRes?.price ?? 0) * globalSpotFactor).toFixed(2));
+      const gold21kEgp = egyptMarket
+        ? Number(egyptMarket.karats.k21.sell.toFixed(2))
+        : Number((gold24kEgp * (21 / 24)).toFixed(2));
+      const gold18kEgp = egyptMarket
+        ? Number(egyptMarket.karats.k18.sell.toFixed(2))
+        : Number((gold24kEgp * (18 / 24)).toFixed(2));
 
-      const candles24kEgp: CandlePoint[] = goldChart.candles.map((c) => ({
+      // Align 1Y Yahoo GC=F candles to the actual live Egypt 24K EGP price so technical zones match local market prices
+      const candleFactor =
+        goldChartRes && goldChartRes.price > 0
+          ? gold24kEgp / goldChartRes.price
+          : globalSpotFactor;
+
+      const candles24kEgp: CandlePoint[] = (goldChartRes?.candles ?? []).map((c) => ({
         date: c.date,
-        open: Number((c.open * factor24k).toFixed(2)),
-        high: Number((c.high * factor24k).toFixed(2)),
-        low: Number((c.low * factor24k).toFixed(2)),
-        close: Number((c.close * factor24k).toFixed(2)),
+        open: Number((c.open * candleFactor).toFixed(2)),
+        high: Number((c.high * candleFactor).toFixed(2)),
+        low: Number((c.low * candleFactor).toFixed(2)),
+        close: Number((c.close * candleFactor).toFixed(2)),
         volume: c.volume,
       }));
 
@@ -493,18 +597,23 @@ async function createServer() {
         gbpEgp: gbpEgp ? Number(gbpEgp.toFixed(4)) : undefined,
         sarEgp: sarEgp ? Number(sarEgp.toFixed(4)) : Number((usdEgp / 3.75).toFixed(4)),
         aedEgp: aedEgp ? Number(aedEgp.toFixed(4)) : Number((usdEgp / 3.6725).toFixed(4)),
-        goldOunceUsd: goldChart.price,
-        goldChangePercent: goldChart.changePercent,
+        goldOunceUsd: goldChartRes?.price ?? Number(((gold24kEgp * OZ_TO_GRAM) / usdEgp).toFixed(2)),
+        goldChangePercent: goldChartRes?.changePercent ?? 0,
         gold24kEgp,
         gold21kEgp,
         gold18kEgp,
-        fiftyTwoWeekHigh24k: Number((goldChart.fiftyTwoWeekHigh * factor24k).toFixed(2)),
-        fiftyTwoWeekLow24k: Number((goldChart.fiftyTwoWeekLow * factor24k).toFixed(2)),
+        fiftyTwoWeekHigh24k: goldChartRes
+          ? Number((goldChartRes.fiftyTwoWeekHigh * candleFactor).toFixed(2))
+          : gold24kEgp,
+        fiftyTwoWeekLow24k: goldChartRes
+          ? Number((goldChartRes.fiftyTwoWeekLow * candleFactor).toFixed(2))
+          : gold24kEgp,
         candles24kEgp,
+        egyptMarket: egyptMarket ?? undefined,
         updatedAt: new Date().toISOString(),
       };
 
-      setCached(cacheKey, payload, 3 * 60 * 1000);
+      setCached(cacheKey, payload, 2 * 60 * 1000);
       return res.json(payload);
     } catch (err) {
       return res.status(502).json({

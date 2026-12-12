@@ -74,12 +74,20 @@ export function AppLockScreen({ expectedHash, onUnlock }: AppLockScreenProps) {
       className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#080B11] px-6 py-8 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] select-none"
     >
       <div className="w-full max-w-xs flex flex-col items-center">
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-400 flex items-center justify-center shadow-xl shadow-blue-600/30 mb-5 ring-1 ring-white/20">
-          {checking && !error ? (
-            <ShieldCheck size={26} className="text-white" />
-          ) : (
-            <Lock size={24} className="text-white" />
-          )}
+        <div className="relative mb-5">
+          <img
+            src="./logo.png"
+            alt="Walleteer"
+            referrerPolicy="no-referrer"
+            className="w-16 h-16 rounded-2xl object-cover shadow-xl shadow-emerald-500/20 ring-1 ring-white/20"
+          />
+          <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-[#0F172A] border border-white/15 flex items-center justify-center shadow-lg">
+            {checking && !error ? (
+              <ShieldCheck size={14} className="text-emerald-400" />
+            ) : (
+              <Lock size={13} className="text-blue-400" />
+            )}
+          </span>
         </div>
 
         <h1 className="text-xl font-bold text-white tracking-tight text-center">

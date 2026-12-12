@@ -144,6 +144,7 @@ export function InvestmentsPanel() {
         symbol: h.symbol,
         currency: h.currency,
         goldSubtype: h.goldSubtype,
+        goldProductId: h.goldProductId,
         manualPrice: h.manualPrice,
         avgCost: h.avgCost,
         fixedIncome: h.fixedIncome,
@@ -273,6 +274,7 @@ export function InvestmentsPanel() {
         symbol: item.symbol,
         currency: item.currency,
         goldSubtype: item.goldSubtype,
+        goldProductId: item.goldProductId,
       });
       const analysis = analyzeMarketAsset({
         candles: live.candles,
@@ -599,11 +601,15 @@ export function InvestmentsPanel() {
                 ))}
               </div>
 
-              {goldFx && (
-                <span className="hidden xl:inline text-[11px] font-mono text-white/45">
-                  USD/EGP {goldFx.usdEgp.toFixed(2)} · 24K {Math.round(goldFx.gold24kEgp).toLocaleString()}
-                </span>
-              )}
+              {goldFx &&
+                Number.isFinite(goldFx.usdEgp) &&
+                Number.isFinite(goldFx.gold24kEgp) && (
+                  <span className="hidden xl:inline text-[11px] font-mono text-white/45">
+                    USD/EGP {goldFx.usdEgp.toFixed(2)} · 21K{" "}
+                    {Math.round(goldFx.gold21kEgp).toLocaleString()} · 24K{" "}
+                    {Math.round(goldFx.gold24kEgp).toLocaleString()}
+                  </span>
+                )}
             </div>
 
             <div className="flex items-center gap-2 ms-auto">
@@ -962,7 +968,10 @@ export function InvestmentsPanel() {
                             <p className={cn("font-mono text-white/85 tabular-nums", blur)}>
                               {isFixed
                                 ? holding.fixedIncome?.institution
-                                : `${holding.quantity.toLocaleString()} units`}
+                                : holding.assetClass === "gold" &&
+                                    holding.goldSubtype !== "gold_fund"
+                                  ? `${holding.quantity.toLocaleString()}g`
+                                  : `${holding.quantity.toLocaleString()} units`}
                             </p>
                             <p className={cn("text-[11px] text-white/45 font-mono tabular-nums", blur)}>
                               {isFixed && eh.cdAnalysis

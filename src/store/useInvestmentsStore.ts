@@ -5,7 +5,10 @@ import { generateId, todayISO } from "../lib/utils";
 import {
   fetchLiveGoldAndFx,
   fetchSymbolChart,
+  isValidGoldFxSnapshot,
+  isValidMarketQuote,
 } from "../lib/marketClient";
+import { resolveEgyptGoldProductId } from "../lib/egyptGoldParser";
 import {
   RISK_PROFILE_PRESETS,
   type CandlePoint,
@@ -51,6 +54,7 @@ interface InvestmentsState {
     avgCost: number;
     date?: string;
     goldSubtype?: GoldSubtype;
+    goldProductId?: string;
     fixedIncome?: FixedIncomeDetails;
     manualPrice?: number;
     targetExitPrice?: number;
@@ -84,6 +88,8 @@ interface InvestmentsState {
   // Live Market Sync (STRICTLY fetches only user's own holdings & watchlist symbols)
   refreshAllMarketData: (force?: boolean) => Promise<{ updated: number; failed: number }>;
   refreshSingleSymbol: (symbol: string, force?: boolean) => Promise<boolean>;
+  setGoldFxSnapshot: (snap: GoldFxSnapshot) => void;
+  setQuoteCache: (quote: MarketQuoteCache) => void;
 
   // Helpers & Backup
   getLiveAssetPriceAndCandles: (item: {
@@ -91,6 +97,7 @@ interface InvestmentsState {
     symbol: string;
     currency: string;
     goldSubtype?: GoldSubtype;
+    goldProductId?: string;
     manualPrice?: number;
     avgCost?: number;
     fixedIncome?: FixedIncomeDetails;
@@ -179,6 +186,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
           avgCost: isFixed ? (input.fixedIncome?.principal ?? input.avgCost) : input.avgCost,
           manualPrice: input.manualPrice,
           goldSubtype: input.goldSubtype,
+          goldProductId: input.goldProductId,
           fixedIncome: input.fixedIncome,
           lots: [initialLot],
           realizedPnl: 0,
@@ -240,11 +248,12 @@ export const useInvestmentsStore = create<InvestmentsState>()(
                 date: trade.date,
                 note: trade.note,
               };
+              const existingLots = Array.isArray(h.lots) ? h.lots : [];
               return {
                 ...h,
                 quantity: Number(newQty.toFixed(6)),
                 avgCost: Number(newAvg.toFixed(4)),
-                lots: [lot, ...h.lots],
+                lots: [lot, ...existingLots],
               };
             }
 
@@ -262,11 +271,12 @@ export const useInvestmentsStore = create<InvestmentsState>()(
                 note: trade.note,
                 realizedPnl: Number(pnl.toFixed(2)),
               };
+              const existingLots = Array.isArray(h.lots) ? h.lots : [];
               return {
                 ...h,
                 quantity: Number(newQty.toFixed(6)),
                 realizedPnl: Number((h.realizedPnl + pnl).toFixed(2)),
-                lots: [lot, ...h.lots],
+                lots: [lot, ...existingLots],
               };
             }
 
@@ -280,10 +290,11 @@ export const useInvestmentsStore = create<InvestmentsState>()(
               date: trade.date,
               note: trade.note,
             };
+            const existingLots = Array.isArray(h.lots) ? h.lots : [];
             return {
               ...h,
               dividendsReceived: Number((h.dividendsReceived + amount).toFixed(2)),
-              lots: [lot, ...h.lots],
+              lots: [lot, ...existingLots],
             };
           }),
         })),
@@ -349,10 +360,30 @@ export const useInvestmentsStore = create<InvestmentsState>()(
           avgCost: buyPrice,
           date: date || todayISO(),
           goldSubtype: item.goldSubtype,
+          goldProductId: item.goldProductId,
           notes: item.notes,
         });
         get().removeFromWatchlist(watchlistId);
         return holdingId;
+      },
+
+      setGoldFxSnapshot: (snap) => {
+        if (!isValidGoldFxSnapshot(snap)) return;
+        set({ goldFx: snap, lastRefreshAt: new Date().toISOString() });
+      },
+
+      setQuoteCache: (quote) => {
+        if (!isValidMarketQuote(quote)) return;
+        const sym = quote.symbol.trim().toUpperCase();
+        set((state) => {
+          const nextErrors = { ...state.symbolErrors };
+          delete nextErrors[sym];
+          return {
+            quotes: { ...state.quotes, [sym]: quote },
+            symbolErrors: nextErrors,
+            lastRefreshAt: new Date().toISOString(),
+          };
+        });
       },
 
       refreshSingleSymbol: async (symbol, force = false) => {
@@ -360,6 +391,9 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         if (!sym) return false;
         try {
           const quote = await fetchSymbolChart(sym, "1y", force);
+          if (!isValidMarketQuote(quote)) {
+            throw new Error(`Invalid market response for ${sym}`);
+          }
           set((state) => {
             const nextErrors = { ...state.symbolErrors };
             delete nextErrors[sym];
@@ -430,8 +464,12 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         if (needsGoldFx || get().profile.displayCurrency === "USD") {
           try {
             const snap = await fetchLiveGoldAndFx(force);
-            set({ goldFx: snap });
-            updated += 1;
+            if (isValidGoldFxSnapshot(snap)) {
+              set({ goldFx: snap });
+              updated += 1;
+            } else {
+              failed += 1;
+            }
           } catch {
             failed += 1;
           }
@@ -475,11 +513,13 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         if (item.assetClass === "gold") {
           // Listed ETF like GLD/IAU with direct market quote
           const directQuote = quotes[item.symbol];
-          if (directQuote && !item.manualPrice) {
+          if (isValidMarketQuote(directQuote) && !item.manualPrice) {
             return {
               price: directQuote.price,
-              changePercent: directQuote.changePercent,
-              candles: directQuote.candles,
+              changePercent: Number.isFinite(directQuote.changePercent)
+                ? directQuote.changePercent
+                : 0,
+              candles: Array.isArray(directQuote.candles) ? directQuote.candles : [],
               fiftyTwoWeekHigh: directQuote.fiftyTwoWeekHigh,
               fiftyTwoWeekLow: directQuote.fiftyTwoWeekLow,
               isLive: true,
@@ -490,19 +530,47 @@ export const useInvestmentsStore = create<InvestmentsState>()(
           const premiumMult = 1 + (profile.goldLocalPremiumPct || 0) / 100;
           const purity = goldSubtypeRatio(item.goldSubtype);
 
-          if (goldFx) {
-            const spotPerGram = goldFx.gold24kEgp * purity * premiumMult;
+          if (isValidGoldFxSnapshot(goldFx)) {
+            const productId = resolveEgyptGoldProductId(
+              item.symbol,
+              item.goldProductId,
+            );
+            const egyptProduct =
+              productId && goldFx.egyptMarket?.products
+                ? goldFx.egyptMarket.products[productId]
+                : undefined;
+
+            // Use exact live Egypt Sagha price:
+            // - For coins & bullion bars with live product quote: sealed resale per gram (includes cashback)
+            // - For raw karats: exact Egypt Sagha karat sell price (24K / 21K / 18K)
+            const exactLocalGramPrice = egyptProduct
+              ? egyptProduct.resaleSealedPrice / egyptProduct.grams
+              : item.goldSubtype === "gold_21k" && goldFx.egyptMarket?.karats?.k21?.sell
+                ? goldFx.egyptMarket.karats.k21.sell
+                : item.goldSubtype === "gold_18k" && goldFx.egyptMarket?.karats?.k18?.sell
+                  ? goldFx.egyptMarket.karats.k18.sell
+                  : item.goldSubtype === "gold_24k" && goldFx.egyptMarket?.karats?.k24?.sell
+                    ? goldFx.egyptMarket.karats.k24.sell
+                    : goldFx.gold24kEgp * purity;
+
+            const spotPerGram = exactLocalGramPrice * premiumMult;
+            const safeChangePct = Number.isFinite(goldFx.goldChangePercent)
+              ? goldFx.goldChangePercent
+              : 0;
             // If user entered a custom manual price (e.g., AZ-Gold NAV per unit), scale 24K candles to track gold's technical structure
             const basePrice =
               item.manualPrice && item.manualPrice > 0
                 ? item.manualPrice
                 : item.goldSubtype === "gold_fund" && item.avgCost && item.avgCost > 0
-                  ? item.avgCost * (1 + goldFx.goldChangePercent / 100)
+                  ? item.avgCost * (1 + safeChangePct / 100)
                   : Number(spotPerGram.toFixed(2));
 
             const scale =
               goldFx.gold24kEgp > 0 ? basePrice / goldFx.gold24kEgp : 1;
-            const scaledCandles: CandlePoint[] = goldFx.candles24kEgp.map((c) => ({
+            const rawCandles = Array.isArray(goldFx.candles24kEgp)
+              ? goldFx.candles24kEgp
+              : [];
+            const scaledCandles: CandlePoint[] = rawCandles.map((c) => ({
               date: c.date,
               open: Number((c.open * scale).toFixed(2)),
               high: Number((c.high * scale).toFixed(2)),
@@ -511,12 +579,19 @@ export const useInvestmentsStore = create<InvestmentsState>()(
               volume: c.volume,
             }));
 
+            const high24 = Number.isFinite(goldFx.fiftyTwoWeekHigh24k)
+              ? goldFx.fiftyTwoWeekHigh24k
+              : goldFx.gold24kEgp;
+            const low24 = Number.isFinite(goldFx.fiftyTwoWeekLow24k)
+              ? goldFx.fiftyTwoWeekLow24k
+              : goldFx.gold24kEgp;
+
             return {
               price: Number(basePrice.toFixed(2)),
-              changePercent: goldFx.goldChangePercent,
+              changePercent: safeChangePct,
               candles: scaledCandles,
-              fiftyTwoWeekHigh: Number((goldFx.fiftyTwoWeekHigh24k * scale).toFixed(2)),
-              fiftyTwoWeekLow: Number((goldFx.fiftyTwoWeekLow24k * scale).toFixed(2)),
+              fiftyTwoWeekHigh: Number((high24 * scale).toFixed(2)),
+              fiftyTwoWeekLow: Number((low24 * scale).toFixed(2)),
               isLive: !item.manualPrice,
               updatedAt: goldFx.updatedAt,
             };
@@ -532,13 +607,16 @@ export const useInvestmentsStore = create<InvestmentsState>()(
 
         // 3. EGX Stocks, Global Stocks, Crypto
         const q = quotes[item.symbol];
-        if (q) {
+        if (isValidMarketQuote(q)) {
           const effectivePrice =
             item.manualPrice && item.manualPrice > 0 ? item.manualPrice : q.price;
           return {
             price: effectivePrice,
-            changePercent: item.manualPrice ? 0 : q.changePercent,
-            candles: q.candles,
+            changePercent:
+              item.manualPrice || !Number.isFinite(q.changePercent)
+                ? 0
+                : q.changePercent,
+            candles: Array.isArray(q.candles) ? q.candles : [],
             fiftyTwoWeekHigh: q.fiftyTwoWeekHigh,
             fiftyTwoWeekLow: q.fiftyTwoWeekLow,
             isLive: !item.manualPrice,
@@ -607,7 +685,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
     }),
     {
       name: "walleteer-investments-portfolio",
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => safeStorage),
       partialize: (state) => ({
         profile: state.profile,
@@ -617,6 +695,76 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         goldFx: state.goldFx,
         lastRefreshAt: state.lastRefreshAt,
       }),
+      migrate: (persistedState: unknown) => {
+        const persisted = (persistedState ?? {}) as Partial<InvestmentsState>;
+        const cleanQuotes: Record<string, MarketQuoteCache> = {};
+        if (persisted.quotes && typeof persisted.quotes === "object") {
+          for (const [k, v] of Object.entries(persisted.quotes)) {
+            if (isValidMarketQuote(v)) {
+              cleanQuotes[k] = v;
+            }
+          }
+        }
+        return {
+          profile: persisted.profile
+            ? { ...DEFAULT_PROFILE, ...persisted.profile }
+            : DEFAULT_PROFILE,
+          holdings: Array.isArray(persisted.holdings)
+            ? persisted.holdings.map((h) => ({
+                ...h,
+                lots: Array.isArray(h?.lots) ? h.lots : [],
+              }))
+            : [],
+          watchlist: Array.isArray(persisted.watchlist)
+            ? persisted.watchlist
+            : [],
+          quotes: cleanQuotes,
+          goldFx: isValidGoldFxSnapshot(persisted.goldFx)
+            ? persisted.goldFx
+            : null,
+          lastRefreshAt:
+            typeof persisted.lastRefreshAt === "string"
+              ? persisted.lastRefreshAt
+              : null,
+        };
+      },
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<InvestmentsState>;
+        const cleanQuotes: Record<string, MarketQuoteCache> = {};
+        if (persisted.quotes && typeof persisted.quotes === "object") {
+          for (const [k, v] of Object.entries(persisted.quotes)) {
+            if (isValidMarketQuote(v)) {
+              cleanQuotes[k] = v;
+            }
+          }
+        }
+        const cleanHoldings = Array.isArray(persisted.holdings)
+          ? persisted.holdings.map((h) => ({
+              ...h,
+              lots: Array.isArray(h?.lots) ? h.lots : [],
+            }))
+          : currentState.holdings;
+        const cleanWatchlist = Array.isArray(persisted.watchlist)
+          ? persisted.watchlist
+          : currentState.watchlist;
+
+        return {
+          ...currentState,
+          profile: persisted.profile
+            ? { ...DEFAULT_PROFILE, ...persisted.profile }
+            : currentState.profile,
+          holdings: cleanHoldings,
+          watchlist: cleanWatchlist,
+          quotes: cleanQuotes,
+          goldFx: isValidGoldFxSnapshot(persisted.goldFx)
+            ? persisted.goldFx
+            : null,
+          lastRefreshAt:
+            typeof persisted.lastRefreshAt === "string"
+              ? persisted.lastRefreshAt
+              : null,
+        };
+      },
     },
   ),
 );
