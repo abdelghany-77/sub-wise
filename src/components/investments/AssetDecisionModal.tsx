@@ -1,0 +1,1304 @@
+import { useMemo, useState } from "react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import {
+  RefreshCw,
+  TrendingUp,
+  TrendingDown,
+  ShieldAlert,
+  CheckCircle2,
+  AlertTriangle,
+  Calculator,
+  Plus,
+  Trash2,
+  ArrowRightLeft,
+  Landmark,
+  Edit3,
+} from "lucide-react";
+import { Modal } from "../ui/Modal";
+import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { Button } from "../ui/Button";
+import { Input, Select } from "../ui/FormFields";
+import { useInvestmentsStore } from "../../store/useInvestmentsStore";
+import { useStore } from "../../store/useStore";
+import { useToastStore } from "../../store/useToastStore";
+import {
+  analyzeFixedIncome,
+  analyzeMarketAsset,
+  VERDICT_META,
+} from "../../lib/technicalAnalysis";
+import { cn, formatCurrency, formatDate, todayISO } from "../../lib/utils";
+import {
+  ASSET_CLASS_META,
+  type InvestmentHolding,
+  type WatchlistItem,
+} from "../../types/investments";
+
+interface AssetDecisionModalProps {
+  holding?: InvestmentHolding | null;
+  watchlistItem?: WatchlistItem | null;
+  totalPortfolioDisplayValue: number;
+  onClose: () => void;
+}
+
+type ChartRange = "1M" | "3M" | "6M" | "1Y";
+
+export function AssetDecisionModal({
+  holding,
+  watchlistItem,
+  totalPortfolioDisplayValue,
+  onClose,
+}: AssetDecisionModalProps) {
+  const {
+    profile,
+    getLiveAssetPriceAndCandles,
+    convertToDisplayCurrency,
+    refreshSingleSymbol,
+    refreshAllMarketData,
+    recordTrade,
+    updateHolding,
+    deleteHolding,
+    removeFromWatchlist,
+    convertWatchlistToHolding,
+    symbolErrors,
+  } = useInvestmentsStore();
+  const privacyMode = useStore((s) => s.privacyMode);
+  const addToast = useToastStore((s) => s.addToast);
+
+  const [chartRange, setChartRange] = useState<ChartRange>("6M");
+  const [refreshing, setRefreshing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  // What-If DCA / Trim Simulator state
+  const [simAction, setSimAction] = useState<"buy" | "sell">("buy");
+  const [simAmount, setSimAmount] = useState("");
+  const [simPrice, setSimPrice] = useState("");
+
+  // Quick Log Trade / Dividend state
+  const [showTradeForm, setShowTradeForm] = useState(false);
+  const [tradeType, setTradeType] = useState<"buy" | "sell" | "dividend">("buy");
+  const [tradeQty, setTradeQty] = useState("");
+  const [tradePrice, setTradePrice] = useState("");
+  const [tradeFee, setTradeFee] = useState("");
+  const [tradeDate, setTradeDate] = useState(todayISO());
+  const [tradeNote, setTradeNote] = useState("");
+
+  // Manual Price / Target Exit quick editor
+  const [showManualEdit, setShowManualEdit] = useState(false);
+  const [editManualPrice, setEditManualPrice] = useState("");
+  const [editTargetExit, setEditTargetExit] = useState("");
+
+  // Convert Watchlist -> Holding mini form
+  const [showBuyWatchlist, setShowBuyWatchlist] = useState(false);
+  const [watchBuyQty, setWatchBuyQty] = useState("");
+  const [watchBuyPrice, setWatchBuyPrice] = useState("");
+
+  const activeItem = holding ?? watchlistItem;
+  const isOpen = Boolean(activeItem);
+  const isOwned = Boolean(holding);
+  const blur = privacyMode && "privacy-blur";
+
+  const live = activeItem
+    ? getLiveAssetPriceAndCandles({
+        assetClass: activeItem.assetClass,
+        symbol: activeItem.symbol,
+        currency: activeItem.currency,
+        goldSubtype: activeItem.goldSubtype,
+        manualPrice: holding?.manualPrice,
+        avgCost: holding?.avgCost,
+        fixedIncome: holding?.fixedIncome,
+      })
+    : null;
+
+  const isFixed = activeItem?.assetClass === "fixed_income";
+
+  const currentValNative =
+    holding && live
+      ? isFixed
+        ? holding.fixedIncome?.principal ?? holding.avgCost
+        : holding.quantity * live.price
+      : 0;
+  const costBasisNative = holding
+    ? isFixed
+      ? holding.fixedIncome?.principal ?? holding.avgCost
+      : holding.quantity * holding.avgCost
+    : 0;
+  const unrealizedPnlNative = currentValNative - costBasisNative;
+  const unrealizedPnlPct =
+    costBasisNative > 0 ? (unrealizedPnlNative / costBasisNative) * 100 : 0;
+
+  const currentValDisplay = activeItem
+    ? convertToDisplayCurrency(currentValNative, activeItem.currency)
+    : 0;
+  const portfolioWeightPct =
+    totalPortfolioDisplayValue > 0 && isOwned
+      ? (currentValDisplay / totalPortfolioDisplayValue) * 100
+      : 0;
+
+  // 5-Factor Technical Decision Analysis
+  const analysis = useMemo(() => {
+    if (!activeItem || !live || isFixed) return null;
+    return analyzeMarketAsset({
+      candles: live.candles,
+      currentPrice: live.price,
+      fiftyTwoWeekHigh: live.fiftyTwoWeekHigh,
+      fiftyTwoWeekLow: live.fiftyTwoWeekLow,
+      riskProfile: profile.riskProfile,
+      isOwned,
+      avgCost: holding?.avgCost,
+      portfolioWeightPct,
+      maxSingleAssetPct: profile.maxSingleAssetPct,
+      targetBuyPrice: watchlistItem?.targetBuyPrice,
+      targetExitPrice: holding?.targetExitPrice,
+    });
+  }, [
+    activeItem,
+    live,
+    isFixed,
+    profile.riskProfile,
+    profile.maxSingleAssetPct,
+    isOwned,
+    holding?.avgCost,
+    holding?.targetExitPrice,
+    portfolioWeightPct,
+    watchlistItem?.targetBuyPrice,
+  ]);
+
+  // Fixed Income Analysis
+  const cdAnalysis = useMemo(() => {
+    if (!holding?.fixedIncome) return null;
+    return analyzeFixedIncome(holding.fixedIncome, profile.inflationRatePct);
+  }, [holding?.fixedIncome, profile.inflationRatePct]);
+
+  // Chart data slice by range
+  const chartData = useMemo(() => {
+    if (!live || live.candles.length === 0) return [];
+    const sliceMap: Record<ChartRange, number> = {
+      "1M": 22,
+      "3M": 66,
+      "6M": 132,
+      "1Y": 260,
+    };
+    const count = sliceMap[chartRange];
+    return live.candles.slice(-count).map((c) => ({
+      date: c.date.slice(5), // MM-DD
+      fullDate: c.date,
+      close: c.close,
+    }));
+  }, [live, chartRange]);
+
+  // What-If DCA / Partial Sell Simulator calculation
+  const simulation = useMemo(() => {
+    if (!holding || !live || isFixed) return null;
+    const p = parseFloat(simPrice) || live.price;
+    const amt = parseFloat(simAmount);
+    if (!Number.isFinite(amt) || amt <= 0 || p <= 0) return null;
+
+    if (simAction === "buy") {
+      const addedQty = amt / p;
+      const newQty = holding.quantity + addedQty;
+      const newTotalCost = holding.quantity * holding.avgCost + amt;
+      const newAvg = newQty > 0 ? newTotalCost / newQty : holding.avgCost;
+      const addedDisplay = convertToDisplayCurrency(amt, holding.currency);
+      const newWeight =
+        totalPortfolioDisplayValue + addedDisplay > 0
+          ? ((currentValDisplay + addedDisplay) /
+              (totalPortfolioDisplayValue + addedDisplay)) *
+            100
+          : 100;
+      const breakEvenChangePct =
+        live.price > 0 ? ((newAvg - live.price) / live.price) * 100 : 0;
+
+      return {
+        qtyDelta: addedQty,
+        priceUsed: p,
+        newQty,
+        newAvg,
+        newWeight,
+        breakEvenChangePct,
+        realizedPreview: 0,
+        exceedsCap: newWeight > profile.maxSingleAssetPct,
+      };
+    } else {
+      const sellQty = Math.min(holding.quantity, amt / p);
+      const newQty = Math.max(0, holding.quantity - sellQty);
+      const realizedPreview = (p - holding.avgCost) * sellQty;
+      const reducedDisplay = convertToDisplayCurrency(
+        sellQty * live.price,
+        holding.currency,
+      );
+      const remainingTotal = Math.max(1, totalPortfolioDisplayValue - reducedDisplay);
+      const newWeight = ((currentValDisplay - reducedDisplay) / remainingTotal) * 100;
+
+      return {
+        qtyDelta: sellQty,
+        priceUsed: p,
+        newQty,
+        newAvg: holding.avgCost,
+        newWeight: Math.max(0, newWeight),
+        breakEvenChangePct: 0,
+        realizedPreview,
+        exceedsCap: false,
+      };
+    }
+  }, [
+    holding,
+    live,
+    isFixed,
+    simPrice,
+    simAmount,
+    simAction,
+    convertToDisplayCurrency,
+    currentValDisplay,
+    totalPortfolioDisplayValue,
+    profile.maxSingleAssetPct,
+  ]);
+
+  if (!activeItem || !live) return null;
+
+  const handleRefreshAsset = async () => {
+    setRefreshing(true);
+    try {
+      if (activeItem.assetClass === "gold") {
+        await refreshAllMarketData(true);
+      } else {
+        await refreshSingleSymbol(activeItem.symbol, true);
+      }
+      addToast({ type: "success", message: `Refreshed live data for ${activeItem.symbol}` });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const handleCommitSimulation = () => {
+    if (!holding || !simulation) return;
+    recordTrade(holding.id, {
+      type: simAction,
+      quantity: Number(simulation.qtyDelta.toFixed(6)),
+      price: simulation.priceUsed,
+      date: todayISO(),
+      note: simAction === "buy" ? "DCA / Buy from simulator" : "Partial trim from simulator",
+    });
+    setSimAmount("");
+    addToast({
+      type: "success",
+      message:
+        simAction === "buy"
+          ? `Recorded buy of ${simulation.qtyDelta.toFixed(2)} units — avg cost updated.`
+          : `Recorded partial sell of ${simulation.qtyDelta.toFixed(2)} units.`,
+    });
+  };
+
+  const handleRecordTradeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!holding) return;
+    const q = parseFloat(tradeQty);
+    const p = parseFloat(tradePrice);
+    const f = parseFloat(tradeFee) || 0;
+    if (!Number.isFinite(p) || p <= 0) {
+      addToast({ type: "error", message: "Enter a valid price / amount." });
+      return;
+    }
+    if (tradeType !== "dividend" && (!Number.isFinite(q) || q <= 0)) {
+      addToast({ type: "error", message: "Enter a valid quantity." });
+      return;
+    }
+    recordTrade(holding.id, {
+      type: tradeType,
+      quantity: tradeType === "dividend" ? (Number.isFinite(q) && q > 0 ? q : 1) : q,
+      price: p,
+      fee: f > 0 ? f : undefined,
+      date: tradeDate,
+      note: tradeNote.trim() || undefined,
+    });
+    setShowTradeForm(false);
+    setTradeQty("");
+    setTradePrice("");
+    setTradeFee("");
+    setTradeNote("");
+    addToast({ type: "success", message: "Transaction logged to holding history." });
+  };
+
+  const handleSaveManualOverrides = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!holding) return;
+    const mVal = parseFloat(editManualPrice);
+    const tVal = parseFloat(editTargetExit);
+    updateHolding(holding.id, {
+      manualPrice: Number.isFinite(mVal) && mVal > 0 ? mVal : undefined,
+      targetExitPrice: Number.isFinite(tVal) && tVal > 0 ? tVal : undefined,
+    });
+    setShowManualEdit(false);
+    addToast({ type: "success", message: "Updated price & target settings." });
+  };
+
+  const handleBuyWatchlist = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!watchlistItem) return;
+    const q = parseFloat(watchBuyQty);
+    const p = parseFloat(watchBuyPrice) || live.price;
+    if (!Number.isFinite(q) || q <= 0 || p <= 0) {
+      addToast({ type: "error", message: "Enter valid quantity and purchase price." });
+      return;
+    }
+    convertWatchlistToHolding(watchlistItem.id, q, p, todayISO());
+    addToast({
+      type: "success",
+      message: `Moved ${watchlistItem.name} to your portfolio!`,
+    });
+    onClose();
+  };
+
+  const handleDeleteConfirm = () => {
+    if (holding) {
+      deleteHolding(holding.id);
+      addToast({ type: "info", message: `Removed ${holding.name} from portfolio.` });
+    } else if (watchlistItem) {
+      removeFromWatchlist(watchlistItem.id);
+      addToast({ type: "info", message: `Removed ${watchlistItem.name} from watchlist.` });
+    }
+    setConfirmDelete(false);
+    onClose();
+  };
+
+  const errMsg = symbolErrors[activeItem.symbol];
+  const cur = activeItem.currency;
+
+  return (
+    <>
+      <Modal
+        isOpen={isOpen}
+        onClose={onClose}
+        title={`${activeItem.name} (${activeItem.symbol})`}
+        size="lg"
+      >
+        <div className="space-y-4">
+          {/* Top Metadata & Price Strip */}
+          <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/[0.08]">
+            <div>
+              <div className="flex items-center gap-2 text-xs text-white/50">
+                <span>{ASSET_CLASS_META[activeItem.assetClass].label}</span>
+                <span>·</span>
+                <span>{cur}</span>
+                {live.updatedAt && (
+                  <>
+                    <span>·</span>
+                    <span>
+                      Updated{" "}
+                      {new Date(live.updatedAt).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </>
+                )}
+              </div>
+              <div className="flex items-baseline gap-2.5 mt-1">
+                <span className={cn("text-2xl sm:text-3xl font-extrabold font-mono text-white tabular-nums", blur)}>
+                  {formatCurrency(live.price, cur)}
+                </span>
+                {!isFixed && (
+                  <span
+                    className={cn(
+                      "text-xs font-mono font-bold tabular-nums inline-flex items-center gap-0.5",
+                      live.changePercent >= 0 ? "text-emerald-400" : "text-rose-400",
+                    )}
+                  >
+                    {live.changePercent >= 0 ? (
+                      <TrendingUp size={13} />
+                    ) : (
+                      <TrendingDown size={13} />
+                    )}
+                    {live.changePercent >= 0 ? "+" : ""}
+                    {live.changePercent.toFixed(2)}% today
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {!isFixed && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleRefreshAsset}
+                  disabled={refreshing}
+                  className="min-h-[38px]"
+                >
+                  <RefreshCw size={13} className={cn(refreshing && "animate-spin")} />
+                  Refresh
+                </Button>
+              )}
+              {holding && !isFixed && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setEditManualPrice(holding.manualPrice ? String(holding.manualPrice) : "");
+                    setEditTargetExit(
+                      holding.targetExitPrice ? String(holding.targetExitPrice) : "",
+                    );
+                    setShowManualEdit((v) => !v);
+                  }}
+                  className="min-h-[38px]"
+                >
+                  <Edit3 size={13} />
+                  Price / Target
+                </Button>
+              )}
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setConfirmDelete(true)}
+                className="min-h-[38px] text-rose-400 hover:bg-rose-500/15"
+                aria-label="Delete asset"
+              >
+                <Trash2 size={14} />
+              </Button>
+            </div>
+          </div>
+
+          {errMsg && (
+            <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-center gap-2">
+              <AlertTriangle size={14} className="flex-shrink-0 text-amber-400" />
+              <span>Live feed notice: {errMsg}. Showing latest saved/manual price.</span>
+            </div>
+          )}
+
+          {/* Optional Manual Price / Exit Target Editor */}
+          {showManualEdit && holding && (
+            <form
+              onSubmit={handleSaveManualOverrides}
+              className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.1] grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end"
+            >
+              <Input
+                label={`Manual Price Override (${cur})`}
+                type="number"
+                step="any"
+                value={editManualPrice}
+                onChange={(e) => setEditManualPrice(e.target.value)}
+                placeholder="Leave blank for live price"
+              />
+              <Input
+                label={`Personal Exit Target (${cur})`}
+                type="number"
+                step="any"
+                value={editTargetExit}
+                onChange={(e) => setEditTargetExit(e.target.value)}
+                placeholder="Optional sell target"
+              />
+              <Button type="submit" size="sm" className="min-h-[42px]">
+                Save Settings
+              </Button>
+            </form>
+          )}
+
+          {/* FIXED INCOME / BANK CD VIEW */}
+          {isFixed && cdAnalysis && holding?.fixedIncome ? (
+            <div className="space-y-4">
+              <div className="p-4 rounded-2xl bg-emerald-500/[0.07] border border-emerald-500/25 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+                    <Landmark size={15} />
+                    {cdAnalysis.verdictLabel}
+                  </span>
+                  <span className="text-xs font-mono text-white/60">
+                    {holding.fixedIncome.institution} · {holding.fixedIncome.annualYieldPct}% / yr
+                  </span>
+                </div>
+                <p className="text-xs text-white/80 leading-relaxed">
+                  {cdAnalysis.actionSummary}
+                </p>
+                <div className="pt-2">
+                  <div className="flex justify-between text-[11px] text-white/50 mb-1">
+                    <span>Maturity Progress ({cdAnalysis.progressPct}%)</span>
+                    <span className="font-mono">
+                      {cdAnalysis.daysRemaining}d left · Matures {formatDate(cdAnalysis.maturityDate)}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
+                    <div
+                      className="h-full bg-emerald-500 rounded-full"
+                      style={{ width: `${cdAnalysis.progressPct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <p className="text-[11px] text-white/45">Principal</p>
+                  <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
+                    {formatCurrency(cdAnalysis.principal, cur)}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <p className="text-[11px] text-white/45">Est. Monthly Income</p>
+                  <p className={cn("text-sm font-bold font-mono text-emerald-400 mt-0.5 tabular-nums", blur)}>
+                    +{formatCurrency(cdAnalysis.monthlyIncome, cur)}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <p className="text-[11px] text-white/45">Accrued to Date</p>
+                  <p className={cn("text-sm font-bold font-mono text-sky-300 mt-0.5 tabular-nums", blur)}>
+                    {formatCurrency(cdAnalysis.accruedInterestToDate, cur)}
+                  </p>
+                </div>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <p className="text-[11px] text-white/45">Real Yield vs Inflation</p>
+                  <p
+                    className={cn(
+                      "text-sm font-bold font-mono mt-0.5 tabular-nums",
+                      cdAnalysis.realYieldPct >= 0 ? "text-emerald-400" : "text-amber-300",
+                    )}
+                  >
+                    {cdAnalysis.realYieldPct >= 0 ? "+" : ""}
+                    {cdAnalysis.realYieldPct}%
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <h4 className="text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
+                    <CheckCircle2 size={14} /> Strengths
+                  </h4>
+                  <ul className="space-y-1.5 text-xs text-white/75">
+                    {cdAnalysis.highlights.map((h, i) => (
+                      <li key={i}>• {h}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  <h4 className="text-xs font-semibold text-amber-300 mb-2 flex items-center gap-1.5">
+                    <AlertTriangle size={14} /> Watchouts
+                  </h4>
+                  <ul className="space-y-1.5 text-xs text-white/75">
+                    {cdAnalysis.cautions.map((c, i) => (
+                      <li key={i}>• {c}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* MARKET ASSET DECISION ROOM (EGX, GLOBAL, GOLD, CRYPTO) */
+            analysis && (
+              <>
+                {/* 1. DECISION VERDICT CARD */}
+                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span
+                        className={cn(
+                          "px-3 py-1 rounded-lg text-xs font-bold border",
+                          VERDICT_META[analysis.verdict].badgeClass,
+                        )}
+                      >
+                        {analysis.verdictLabel}
+                      </span>
+                      <span className="text-xs text-white/55 font-mono tabular-nums">
+                        Score {analysis.score >= 0 ? "+" : ""}
+                        {analysis.score}/100 · Confidence {analysis.confidence}%
+                      </span>
+                    </div>
+                    <div className="text-xs text-white/55">
+                      Trend:{" "}
+                      <span className="text-white font-medium capitalize">
+                        {analysis.metrics.trendDirection}
+                      </span>{" "}
+                      · Volatility:{" "}
+                      <span className="text-white font-medium capitalize">
+                        {analysis.metrics.volatilityTier}
+                      </span>{" "}
+                      · Profile:{" "}
+                      <span className="text-blue-300 font-medium capitalize">
+                        {profile.riskProfile}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="text-sm font-medium text-white">
+                    {analysis.actionSummary}
+                  </p>
+                  <p className="text-xs text-white/65 leading-relaxed">
+                    <strong className="text-white/85">Action Plan:</strong>{" "}
+                    {analysis.suggestedPlan}
+                  </p>
+
+                  {/* Actionable Price Ladder */}
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-500/20">
+                      <span className="text-[10px] text-emerald-300/80 block">
+                        Buy / DCA Zone
+                      </span>
+                      <span className="text-xs sm:text-sm font-bold font-mono text-emerald-300 tabular-nums">
+                        {analysis.buyZone[0]} – {analysis.buyZone[1]}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-amber-500/[0.07] border border-amber-500/20">
+                      <span className="text-[10px] text-amber-300/80 block">
+                        Take-Profit Targets
+                      </span>
+                      <span className="text-xs sm:text-sm font-bold font-mono text-amber-300 tabular-nums">
+                        T1 {analysis.target1} · T2 {analysis.target2}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-rose-500/[0.07] border border-rose-500/20">
+                      <span className="text-[10px] text-rose-300/80 block">
+                        Protective Stop-Loss
+                      </span>
+                      <span className="text-xs sm:text-sm font-bold font-mono text-rose-300 tabular-nums">
+                        {formatCurrency(analysis.stopLoss, cur)}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                      <span className="text-[10px] text-white/50 block">
+                        Risk / Reward (to T1)
+                      </span>
+                      <span
+                        className={cn(
+                          "text-xs sm:text-sm font-bold font-mono tabular-nums",
+                          analysis.riskRewardRatio >= 2
+                            ? "text-emerald-400"
+                            : analysis.riskRewardRatio >= 1.2
+                              ? "text-sky-300"
+                              : "text-rose-400",
+                        )}
+                      >
+                        1 : {analysis.riskRewardRatio.toFixed(2)}{" "}
+                        <span className="text-[10px] font-sans font-normal text-white/50">
+                          {analysis.riskRewardRatio >= 2
+                            ? "(Favorable)"
+                            : analysis.riskRewardRatio >= 1.2
+                              ? "(Balanced)"
+                              : "(Tight)"}
+                        </span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. OWNED POSITION SUMMARY (if owned) */}
+                {holding && (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                      <p className="text-[11px] text-white/45">Owned Quantity</p>
+                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
+                        {holding.quantity.toLocaleString()}
+                      </p>
+                      <p className="text-[10px] text-white/40 font-mono">
+                        Weight {portfolioWeightPct.toFixed(1)}% (cap {profile.maxSingleAssetPct}%)
+                      </p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                      <p className="text-[11px] text-white/45">Weighted Avg Cost</p>
+                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
+                        {formatCurrency(holding.avgCost, cur)}
+                      </p>
+                      <p className={cn("text-[10px] text-white/40 font-mono", blur)}>
+                        Cost {formatCurrency(costBasisNative, cur)}
+                      </p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                      <p className="text-[11px] text-white/45">Market Value</p>
+                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
+                        {formatCurrency(currentValNative, cur)}
+                      </p>
+                      <p className={cn("text-[10px] text-white/40 font-mono", blur)}>
+                        Realized {holding.realizedPnl >= 0 ? "+" : ""}
+                        {formatCurrency(holding.realizedPnl, cur)}
+                      </p>
+                    </div>
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                      <p className="text-[11px] text-white/45">Unrealized P/L</p>
+                      <p
+                        className={cn(
+                          "text-sm font-bold font-mono mt-0.5 tabular-nums",
+                          unrealizedPnlNative >= 0 ? "text-emerald-400" : "text-rose-400",
+                          blur,
+                        )}
+                      >
+                        {unrealizedPnlNative >= 0 ? "+" : "-"}
+                        {formatCurrency(Math.abs(unrealizedPnlNative), cur)}
+                      </p>
+                      <p
+                        className={cn(
+                          "text-[10px] font-mono tabular-nums",
+                          unrealizedPnlPct >= 0 ? "text-emerald-400/80" : "text-rose-400/80",
+                        )}
+                      >
+                        {unrealizedPnlPct >= 0 ? "+" : ""}
+                        {unrealizedPnlPct.toFixed(2)}%
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Watchlist Quick Convert Banner */}
+                {watchlistItem && (
+                  <div className="p-3.5 rounded-xl bg-blue-500/[0.07] border border-blue-500/25 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs text-white/80">
+                        <strong className="text-white">Watching this asset</strong>
+                        {watchlistItem.targetBuyPrice ? (
+                          <span className="text-white/60">
+                            {" "}
+                            · Your target entry:{" "}
+                            <span className="font-mono text-blue-300 font-semibold">
+                              {formatCurrency(watchlistItem.targetBuyPrice, cur)}
+                            </span>
+                          </span>
+                        ) : null}
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        onClick={() => {
+                          setWatchBuyPrice(String(live.price));
+                          setShowBuyWatchlist((v) => !v);
+                        }}
+                        className="min-h-[38px]"
+                      >
+                        <ArrowRightLeft size={13} />
+                        Buy &amp; Move to Portfolio
+                      </Button>
+                    </div>
+                    {showBuyWatchlist && (
+                      <form
+                        onSubmit={handleBuyWatchlist}
+                        className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end pt-2 border-t border-white/[0.08]"
+                      >
+                        <Input
+                          label="Quantity Bought"
+                          type="number"
+                          step="any"
+                          value={watchBuyQty}
+                          onChange={(e) => setWatchBuyQty(e.target.value)}
+                          placeholder="e.g. 50"
+                          required
+                        />
+                        <Input
+                          label={`Buy Price (${cur})`}
+                          type="number"
+                          step="any"
+                          value={watchBuyPrice}
+                          onChange={(e) => setWatchBuyPrice(e.target.value)}
+                          required
+                        />
+                        <Button type="submit" size="sm" className="min-h-[42px]">
+                          Confirm Purchase
+                        </Button>
+                      </form>
+                    )}
+                  </div>
+                )}
+
+                {/* 3. INTERACTIVE PRICE CHART WITH DECISION OVERLAYS */}
+                <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                      <h4 className="text-xs font-semibold text-white">
+                        Price History &amp; Key Levels
+                      </h4>
+                      <p className="text-[11px] text-white/45">
+                        Overlays: {holding ? "Avg Cost" : "Target Entry"} · SMA-50 · Target 1
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.07]">
+                      {(["1M", "3M", "6M", "1Y"] as ChartRange[]).map((r) => (
+                        <button
+                          key={r}
+                          type="button"
+                          onClick={() => setChartRange(r)}
+                          className={cn(
+                            "px-2.5 py-1 rounded-md text-[11px] font-semibold font-mono transition-colors",
+                            chartRange === r
+                              ? "bg-blue-600 text-white"
+                              : "text-white/50 hover:text-white",
+                          )}
+                        >
+                          {r}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {chartData.length >= 2 ? (
+                    <div className="w-full h-[220px]">
+                      <ResponsiveContainer width="100%" height={220}>
+                        <AreaChart
+                          data={chartData}
+                          margin={{ top: 8, right: 8, bottom: 0, left: -12 }}
+                        >
+                          <defs>
+                            <linearGradient id="invPriceGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
+                              <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid
+                            strokeDasharray="3 3"
+                            stroke="rgba(255,255,255,0.05)"
+                            vertical={false}
+                          />
+                          <XAxis
+                            dataKey="date"
+                            tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }}
+                            axisLine={false}
+                            tickLine={false}
+                            minTickGap={24}
+                          />
+                          <YAxis
+                            domain={["auto", "auto"]}
+                            tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }}
+                            axisLine={false}
+                            tickLine={false}
+                            width={52}
+                          />
+                          <Tooltip
+                            contentStyle={{
+                              backgroundColor: "#0B101B",
+                              border: "1px solid rgba(255,255,255,0.12)",
+                              borderRadius: "10px",
+                              fontSize: "12px",
+                            }}
+                            formatter={(val: number) => [formatCurrency(val, cur), "Close"]}
+                          />
+                          {holding && holding.avgCost > 0 && (
+                            <ReferenceLine
+                              y={holding.avgCost}
+                              stroke="#38bdf8"
+                              strokeDasharray="4 4"
+                              label={{
+                                value: `Avg ${holding.avgCost}`,
+                                position: "insideTopLeft",
+                                fill: "#38bdf8",
+                                fontSize: 10,
+                              }}
+                            />
+                          )}
+                          {!holding && watchlistItem?.targetBuyPrice && (
+                            <ReferenceLine
+                              y={watchlistItem.targetBuyPrice}
+                              stroke="#10b981"
+                              strokeDasharray="4 4"
+                              label={{
+                                value: `Target ${watchlistItem.targetBuyPrice}`,
+                                position: "insideTopLeft",
+                                fill: "#10b981",
+                                fontSize: 10,
+                              }}
+                            />
+                          )}
+                          {analysis.metrics.sma50 && (
+                            <ReferenceLine
+                              y={analysis.metrics.sma50}
+                              stroke="#f59e0b"
+                              strokeDasharray="2 3"
+                            />
+                          )}
+                          <Area
+                            type="monotone"
+                            dataKey="close"
+                            stroke="#3b82f6"
+                            strokeWidth={2}
+                            fill="url(#invPriceGrad)"
+                            isAnimationActive={false}
+                            dot={false}
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <div className="h-36 flex items-center justify-center text-xs text-white/40">
+                      Click Refresh above to load live historical candles for this symbol.
+                    </div>
+                  )}
+                </div>
+
+                {/* 4. WHY THIS DECISION? (Bullish vs Bearish Checklist) */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div className="p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.07]">
+                    <h4 className="text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
+                      <CheckCircle2 size={14} /> Positive / Bullish Signals
+                    </h4>
+                    <ul className="space-y-1.5 text-xs text-white/75 leading-relaxed">
+                      {analysis.bullishFactors.map((f, i) => (
+                        <li key={i}>• {f}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.07]">
+                    <h4 className="text-xs font-semibold text-rose-300 mb-2 flex items-center gap-1.5">
+                      <ShieldAlert size={14} /> Cautions &amp; Risk Signals
+                    </h4>
+                    <ul className="space-y-1.5 text-xs text-white/75 leading-relaxed">
+                      {analysis.bearishFactors.map((f, i) => (
+                        <li key={i}>• {f}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* 5. 5-FACTOR TECHNICAL METRICS GRID */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <MetricBox
+                    label="RSI (14)"
+                    value={analysis.metrics.rsi14 !== null ? String(analysis.metrics.rsi14) : "—"}
+                    sub={
+                      analysis.metrics.rsi14 === null
+                        ? "Needs history"
+                        : analysis.metrics.rsi14 <= 35
+                          ? "Oversold"
+                          : analysis.metrics.rsi14 >= 70
+                            ? "Overbought"
+                            : "Neutral"
+                    }
+                  />
+                  <MetricBox
+                    label="MACD Hist"
+                    value={
+                      analysis.metrics.macdHistogram !== null
+                        ? `${analysis.metrics.macdHistogram >= 0 ? "+" : ""}${analysis.metrics.macdHistogram}`
+                        : "—"
+                    }
+                    sub={analysis.metrics.macdSlopePositive ? "Rising slope" : "Cooling slope"}
+                  />
+                  <MetricBox
+                    label="SMA 50 / 200"
+                    value={
+                      analysis.metrics.sma50
+                        ? `${analysis.metrics.sma50}${analysis.metrics.sma200 ? ` / ${analysis.metrics.sma200}` : ""}`
+                        : "—"
+                    }
+                    sub={`SMA 20: ${analysis.metrics.sma20 ?? "—"}`}
+                  />
+                  <MetricBox
+                    label="Bollinger %B"
+                    value={
+                      analysis.metrics.bbPercentB !== null
+                        ? `${analysis.metrics.bbPercentB}%`
+                        : "—"
+                    }
+                    sub={
+                      analysis.metrics.bbLower && analysis.metrics.bbUpper
+                        ? `${analysis.metrics.bbLower} – ${analysis.metrics.bbUpper}`
+                        : "20D Band"
+                    }
+                  />
+                  <MetricBox
+                    label="Volume vs 20D"
+                    value={
+                      analysis.metrics.volumeRatio20 !== null
+                        ? `${analysis.metrics.volumeRatio20}x`
+                        : "N/A"
+                    }
+                    sub="Liquidity check"
+                  />
+                  <MetricBox
+                    label="ATR Volatility"
+                    value={
+                      analysis.metrics.atrPercent !== null
+                        ? `${analysis.metrics.atrPercent}%`
+                        : "—"
+                    }
+                    sub={`1Y Max DD: -${analysis.metrics.maxDrawdownPct}%`}
+                  />
+                  <MetricBox
+                    label="Support / Resist"
+                    value={`${analysis.metrics.supportLevel} / ${analysis.metrics.resistanceLevel}`}
+                    sub="65-session pivots"
+                  />
+                  <MetricBox
+                    label="52-Week Range"
+                    value={`${analysis.metrics.range52Position}%`}
+                    sub={`${analysis.metrics.fiftyTwoWeekLow} – ${analysis.metrics.fiftyTwoWeekHigh}`}
+                  />
+                </div>
+
+                {/* 6. WHAT-IF DCA / PARTIAL SELL SIMULATOR (Owned Holdings) */}
+                {holding && (
+                  <div className="p-3.5 rounded-2xl bg-white/[0.025] border border-white/[0.08] space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
+                        <Calculator size={14} className="text-blue-400" />
+                        What-If Decision Simulator (DCA / Partial Trim)
+                      </h4>
+                      <div className="flex bg-white/[0.04] rounded-lg p-0.5 border border-white/[0.08]">
+                        <button
+                          type="button"
+                          onClick={() => setSimAction("buy")}
+                          className={cn(
+                            "px-2.5 py-1 text-[11px] font-semibold rounded-md",
+                            simAction === "buy"
+                              ? "bg-emerald-600 text-white"
+                              : "text-white/55 hover:text-white",
+                          )}
+                        >
+                          Simulate Buy
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setSimAction("sell")}
+                          className={cn(
+                            "px-2.5 py-1 text-[11px] font-semibold rounded-md",
+                            simAction === "sell"
+                              ? "bg-rose-600 text-white"
+                              : "text-white/55 hover:text-white",
+                          )}
+                        >
+                          Simulate Sell
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <Input
+                        label={
+                          simAction === "buy"
+                            ? `Cash to Invest (${cur})`
+                            : `Amount to Trim (${cur})`
+                        }
+                        type="number"
+                        step="any"
+                        value={simAmount}
+                        onChange={(e) => setSimAmount(e.target.value)}
+                        placeholder="e.g. 10000"
+                      />
+                      <Input
+                        label={`Execution Price (${cur}, defaults to live)`}
+                        type="number"
+                        step="any"
+                        value={simPrice}
+                        onChange={(e) => setSimPrice(e.target.value)}
+                        placeholder={String(live.price)}
+                      />
+                    </div>
+
+                    {simulation && (
+                      <div className="p-3 rounded-xl bg-[#0A0F1A] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-1.5 text-xs">
+                          <div>
+                            <span className="text-white/45 block text-[10px]">
+                              {simAction === "buy" ? "New Avg Cost" : "Realized P/L"}
+                            </span>
+                            <span className="font-mono font-bold text-white tabular-nums">
+                              {simAction === "buy"
+                                ? formatCurrency(simulation.newAvg, cur)
+                                : `${simulation.realizedPreview >= 0 ? "+" : "-"}${formatCurrency(Math.abs(simulation.realizedPreview), cur)}`}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-white/45 block text-[10px]">
+                              New Quantity
+                            </span>
+                            <span className="font-mono font-bold text-white tabular-nums">
+                              {simulation.newQty.toFixed(2)} (
+                              {simAction === "buy" ? "+" : "-"}
+                              {simulation.qtyDelta.toFixed(2)})
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-white/45 block text-[10px]">
+                              New Portfolio Weight
+                            </span>
+                            <span
+                              className={cn(
+                                "font-mono font-bold tabular-nums",
+                                simulation.exceedsCap ? "text-amber-300" : "text-emerald-400",
+                              )}
+                            >
+                              {simulation.newWeight.toFixed(1)}%
+                              {simulation.exceedsCap ? " (Over cap)" : ""}
+                            </span>
+                          </div>
+                        </div>
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={handleCommitSimulation}
+                          className="min-h-[38px]"
+                        >
+                          Commit Trade
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )
+          )}
+
+          {/* 7. TRADE & DIVIDEND LOG (Owned Holdings) */}
+          {holding && (
+            <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-xs font-semibold text-white">
+                  Position Activity &amp; Lots ({holding.lots.length})
+                </h4>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    setTradePrice(String(live.price));
+                    setShowTradeForm((v) => !v);
+                  }}
+                  className="min-h-[36px]"
+                >
+                  <Plus size={13} />
+                  Log Buy / Sell / Dividend
+                </Button>
+              </div>
+
+              {showTradeForm && (
+                <form
+                  onSubmit={handleRecordTradeSubmit}
+                  className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.09] space-y-2.5"
+                >
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    <Select
+                      label="Action"
+                      value={tradeType}
+                      onChange={(e) =>
+                        setTradeType(e.target.value as "buy" | "sell" | "dividend")
+                      }
+                      options={[
+                        { value: "buy", label: "Buy / Add" },
+                        { value: "sell", label: "Sell / Trim" },
+                        { value: "dividend", label: "Dividend / Coupon" },
+                      ]}
+                    />
+                    {tradeType !== "dividend" && (
+                      <Input
+                        label="Quantity"
+                        type="number"
+                        step="any"
+                        value={tradeQty}
+                        onChange={(e) => setTradeQty(e.target.value)}
+                        required
+                      />
+                    )}
+                    <Input
+                      label={
+                        tradeType === "dividend"
+                          ? `Total Payout (${cur})`
+                          : `Price / Unit (${cur})`
+                      }
+                      type="number"
+                      step="any"
+                      value={tradePrice}
+                      onChange={(e) => setTradePrice(e.target.value)}
+                      required
+                    />
+                    <Input
+                      label="Date"
+                      type="date"
+                      value={tradeDate}
+                      onChange={(e) => setTradeDate(e.target.value)}
+                    />
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                    <Input
+                      label="Brokerage Fee (optional)"
+                      type="number"
+                      step="any"
+                      value={tradeFee}
+                      onChange={(e) => setTradeFee(e.target.value)}
+                      placeholder="0"
+                    />
+                    <Input
+                      label="Note"
+                      value={tradeNote}
+                      onChange={(e) => setTradeNote(e.target.value)}
+                      placeholder="Optional note"
+                    />
+                    <Button type="submit" size="sm" className="min-h-[42px]">
+                      Save Entry
+                    </Button>
+                  </div>
+                </form>
+              )}
+
+              <div className="divide-y divide-white/[0.05] max-h-44 overflow-y-auto">
+                {holding.lots.map((lot) => (
+                  <div
+                    key={lot.id}
+                    className="py-2 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <span
+                        className={cn(
+                          "font-semibold capitalize",
+                          lot.type === "buy"
+                            ? "text-emerald-400"
+                            : lot.type === "sell"
+                              ? "text-rose-400"
+                              : "text-amber-300",
+                        )}
+                      >
+                        {lot.type}
+                      </span>
+                      <span className="text-white/45">
+                        {" "}
+                        · {formatDate(lot.date)}
+                        {lot.note ? ` · ${lot.note}` : ""}
+                      </span>
+                    </div>
+                    <div className={cn("font-mono text-right tabular-nums text-white/80 whitespace-nowrap", blur)}>
+                      {lot.type === "dividend"
+                        ? `+${formatCurrency(lot.price * Math.max(1, lot.quantity), cur)}`
+                        : `${lot.quantity} @ ${formatCurrency(lot.price, cur)}`}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Modal>
+
+      <ConfirmDialog
+        isOpen={confirmDelete}
+        title={holding ? "Remove Holding?" : "Remove from Watchlist?"}
+        message={`Remove ${activeItem.name} (${activeItem.symbol}) from your investments? This only affects your investment profile and does not touch your daily expense accounts.`}
+        confirmLabel="Remove"
+        variant="danger"
+        onConfirm={handleDeleteConfirm}
+        onClose={() => setConfirmDelete(false)}
+      />
+    </>
+  );
+}
+
+function MetricBox({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: string;
+  sub: string;
+}) {
+  return (
+    <div className="p-2.5 rounded-xl bg-white/[0.025] border border-white/[0.07] min-w-0">
+      <p className="text-[10px] text-white/45 truncate">{label}</p>
+      <p className="text-xs sm:text-sm font-bold font-mono text-white tabular-nums truncate mt-0.5">
+        {value}
+      </p>
+      <p className="text-[10px] text-white/40 truncate">{sub}</p>
+    </div>
+  );
+}

@@ -1,0 +1,615 @@
+import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
+import { safeStorage } from "../lib/safeStorage";
+import { generateId, todayISO } from "../lib/utils";
+import {
+  fetchLiveGoldAndFx,
+  fetchSymbolChart,
+} from "../lib/marketClient";
+import {
+  RISK_PROFILE_PRESETS,
+  type CandlePoint,
+  type FixedIncomeDetails,
+  type GoldFxSnapshot,
+  type GoldSubtype,
+  type InvestmentAssetClass,
+  type InvestmentHolding,
+  type InvestmentTradeLot,
+  type InvestorProfile,
+  type MarketQuoteCache,
+  type RiskProfile,
+  type WatchlistItem,
+} from "../types/investments";
+
+export interface InvestmentsSnapshot {
+  profile: InvestorProfile;
+  holdings: InvestmentHolding[];
+  watchlist: WatchlistItem[];
+}
+
+interface InvestmentsState {
+  profile: InvestorProfile;
+  holdings: InvestmentHolding[];
+  watchlist: WatchlistItem[];
+  quotes: Record<string, MarketQuoteCache>;
+  goldFx: GoldFxSnapshot | null;
+  isRefreshing: boolean;
+  lastRefreshAt: string | null;
+  symbolErrors: Record<string, string>;
+
+  // Profile
+  updateProfile: (patch: Partial<InvestorProfile>) => void;
+  applyRiskProfilePreset: (risk: RiskProfile) => void;
+
+  // Holdings CRUD
+  addHolding: (input: {
+    assetClass: InvestmentAssetClass;
+    symbol: string;
+    name: string;
+    currency: string;
+    quantity: number;
+    avgCost: number;
+    date?: string;
+    goldSubtype?: GoldSubtype;
+    fixedIncome?: FixedIncomeDetails;
+    manualPrice?: number;
+    targetExitPrice?: number;
+    notes?: string;
+  }) => string;
+  updateHolding: (id: string, patch: Partial<InvestmentHolding>) => void;
+  deleteHolding: (id: string) => void;
+  recordTrade: (
+    holdingId: string,
+    trade: {
+      type: "buy" | "sell" | "dividend";
+      quantity: number;
+      price: number;
+      fee?: number;
+      date: string;
+      note?: string;
+    },
+  ) => void;
+
+  // Watchlist CRUD
+  addToWatchlist: (input: Omit<WatchlistItem, "id" | "createdAt">) => string;
+  updateWatchlistItem: (id: string, patch: Partial<WatchlistItem>) => void;
+  removeFromWatchlist: (id: string) => void;
+  convertWatchlistToHolding: (
+    watchlistId: string,
+    quantity: number,
+    buyPrice: number,
+    date?: string,
+  ) => string | null;
+
+  // Live Market Sync (STRICTLY fetches only user's own holdings & watchlist symbols)
+  refreshAllMarketData: (force?: boolean) => Promise<{ updated: number; failed: number }>;
+  refreshSingleSymbol: (symbol: string, force?: boolean) => Promise<boolean>;
+
+  // Helpers & Backup
+  getLiveAssetPriceAndCandles: (item: {
+    assetClass: InvestmentAssetClass;
+    symbol: string;
+    currency: string;
+    goldSubtype?: GoldSubtype;
+    manualPrice?: number;
+    avgCost?: number;
+    fixedIncome?: FixedIncomeDetails;
+  }) => {
+    price: number;
+    changePercent: number;
+    candles: CandlePoint[];
+    fiftyTwoWeekHigh?: number;
+    fiftyTwoWeekLow?: number;
+    isLive: boolean;
+    updatedAt?: string;
+  };
+  convertToDisplayCurrency: (amount: number, fromCurrency: string) => number;
+  exportSnapshot: () => InvestmentsSnapshot;
+  importSnapshot: (snap: Partial<InvestmentsSnapshot>) => void;
+  resetPortfolio: () => void;
+}
+
+const DEFAULT_PROFILE: InvestorProfile = {
+  riskProfile: "balanced",
+  horizonYears: 5,
+  displayCurrency: "EGP",
+  maxSingleAssetPct: RISK_PROFILE_PRESETS.balanced.maxSingleAssetPct,
+  goldLocalPremiumPct: 0,
+  inflationRatePct: 18,
+  targetAllocation: { ...RISK_PROFILE_PRESETS.balanced.targetAllocation },
+  onboardingCompleted: false,
+};
+
+function goldSubtypeRatio(subtype?: GoldSubtype): number {
+  if (subtype === "gold_21k") return 21 / 24;
+  if (subtype === "gold_18k") return 18 / 24;
+  return 1; // gold_24k or gold_fund
+}
+
+export const useInvestmentsStore = create<InvestmentsState>()(
+  persist(
+    (set, get) => ({
+      profile: DEFAULT_PROFILE,
+      // Starts strictly EMPTY — user adds ONLY the stocks & assets they own or watch
+      holdings: [],
+      watchlist: [],
+      quotes: {},
+      goldFx: null,
+      isRefreshing: false,
+      lastRefreshAt: null,
+      symbolErrors: {},
+
+      updateProfile: (patch) =>
+        set((state) => ({
+          profile: { ...state.profile, ...patch },
+        })),
+
+      applyRiskProfilePreset: (risk) =>
+        set((state) => {
+          const preset = RISK_PROFILE_PRESETS[risk];
+          return {
+            profile: {
+              ...state.profile,
+              riskProfile: risk,
+              maxSingleAssetPct: preset.maxSingleAssetPct,
+              targetAllocation: { ...preset.targetAllocation },
+            },
+          };
+        }),
+
+      addHolding: (input) => {
+        const id = generateId();
+        const date = input.date || todayISO();
+        const isFixed = input.assetClass === "fixed_income";
+        const initialLot: InvestmentTradeLot = {
+          id: generateId(),
+          type: "buy",
+          quantity: isFixed ? 1 : input.quantity,
+          price: isFixed ? (input.fixedIncome?.principal ?? input.avgCost) : input.avgCost,
+          date,
+          note: "Initial position",
+        };
+        const holding: InvestmentHolding = {
+          id,
+          assetClass: input.assetClass,
+          symbol: input.symbol.trim().toUpperCase(),
+          name: input.name.trim(),
+          currency: input.currency.trim().toUpperCase() || "EGP",
+          quantity: isFixed ? 1 : input.quantity,
+          avgCost: isFixed ? (input.fixedIncome?.principal ?? input.avgCost) : input.avgCost,
+          manualPrice: input.manualPrice,
+          goldSubtype: input.goldSubtype,
+          fixedIncome: input.fixedIncome,
+          lots: [initialLot],
+          realizedPnl: 0,
+          dividendsReceived: 0,
+          targetExitPrice: input.targetExitPrice,
+          notes: input.notes?.trim() || undefined,
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          holdings: [holding, ...state.holdings],
+          profile: { ...state.profile, onboardingCompleted: true },
+        }));
+
+        // Immediately fetch live quote & candles for this newly added symbol
+        if (
+          input.assetClass === "egx_stock" ||
+          input.assetClass === "global_stock" ||
+          input.assetClass === "crypto"
+        ) {
+          void get().refreshSingleSymbol(holding.symbol);
+        } else if (input.assetClass === "gold") {
+          if (holding.goldSubtype === "gold_fund" && !holding.symbol.startsWith("GOLD_") && holding.symbol !== "AZ_GOLD") {
+            void get().refreshSingleSymbol(holding.symbol);
+          }
+          void get().refreshAllMarketData(false);
+        }
+        return id;
+      },
+
+      updateHolding: (id, patch) =>
+        set((state) => ({
+          holdings: state.holdings.map((h) =>
+            h.id === id ? { ...h, ...patch } : h,
+          ),
+        })),
+
+      deleteHolding: (id) =>
+        set((state) => ({
+          holdings: state.holdings.filter((h) => h.id !== id),
+        })),
+
+      recordTrade: (holdingId, trade) =>
+        set((state) => ({
+          holdings: state.holdings.map((h) => {
+            if (h.id !== holdingId) return h;
+            const fee = trade.fee ?? 0;
+
+            if (trade.type === "buy") {
+              const totalOldCost = h.quantity * h.avgCost;
+              const addedCost = trade.quantity * trade.price + fee;
+              const newQty = h.quantity + trade.quantity;
+              const newAvg = newQty > 0 ? (totalOldCost + addedCost) / newQty : h.avgCost;
+              const lot: InvestmentTradeLot = {
+                id: generateId(),
+                type: "buy",
+                quantity: trade.quantity,
+                price: trade.price,
+                fee: fee || undefined,
+                date: trade.date,
+                note: trade.note,
+              };
+              return {
+                ...h,
+                quantity: Number(newQty.toFixed(6)),
+                avgCost: Number(newAvg.toFixed(4)),
+                lots: [lot, ...h.lots],
+              };
+            }
+
+            if (trade.type === "sell") {
+              const sellQty = Math.min(h.quantity, trade.quantity);
+              const pnl = (trade.price - h.avgCost) * sellQty - fee;
+              const newQty = Math.max(0, h.quantity - sellQty);
+              const lot: InvestmentTradeLot = {
+                id: generateId(),
+                type: "sell",
+                quantity: sellQty,
+                price: trade.price,
+                fee: fee || undefined,
+                date: trade.date,
+                note: trade.note,
+                realizedPnl: Number(pnl.toFixed(2)),
+              };
+              return {
+                ...h,
+                quantity: Number(newQty.toFixed(6)),
+                realizedPnl: Number((h.realizedPnl + pnl).toFixed(2)),
+                lots: [lot, ...h.lots],
+              };
+            }
+
+            // Dividend / Coupon payout
+            const amount = trade.price * Math.max(1, trade.quantity);
+            const lot: InvestmentTradeLot = {
+              id: generateId(),
+              type: "dividend",
+              quantity: trade.quantity,
+              price: trade.price,
+              date: trade.date,
+              note: trade.note,
+            };
+            return {
+              ...h,
+              dividendsReceived: Number((h.dividendsReceived + amount).toFixed(2)),
+              lots: [lot, ...h.lots],
+            };
+          }),
+        })),
+
+      addToWatchlist: (input) => {
+        const id = generateId();
+        const sym = input.symbol.trim().toUpperCase();
+        // Prevent duplicates in watchlist
+        const existing = get().watchlist.find((w) => w.symbol === sym);
+        if (existing) {
+          get().updateWatchlistItem(existing.id, {
+            targetBuyPrice: input.targetBuyPrice ?? existing.targetBuyPrice,
+            notes: input.notes ?? existing.notes,
+          });
+          return existing.id;
+        }
+        const item: WatchlistItem = {
+          ...input,
+          id,
+          symbol: sym,
+          name: input.name.trim(),
+          currency: input.currency.trim().toUpperCase() || "EGP",
+          createdAt: new Date().toISOString(),
+        };
+        set((state) => ({
+          watchlist: [item, ...state.watchlist],
+          profile: { ...state.profile, onboardingCompleted: true },
+        }));
+
+        if (
+          item.assetClass === "egx_stock" ||
+          item.assetClass === "global_stock" ||
+          item.assetClass === "crypto"
+        ) {
+          void get().refreshSingleSymbol(item.symbol);
+        } else if (item.assetClass === "gold") {
+          void get().refreshAllMarketData(false);
+        }
+        return id;
+      },
+
+      updateWatchlistItem: (id, patch) =>
+        set((state) => ({
+          watchlist: state.watchlist.map((w) =>
+            w.id === id ? { ...w, ...patch } : w,
+          ),
+        })),
+
+      removeFromWatchlist: (id) =>
+        set((state) => ({
+          watchlist: state.watchlist.filter((w) => w.id !== id),
+        })),
+
+      convertWatchlistToHolding: (watchlistId, quantity, buyPrice, date) => {
+        const item = get().watchlist.find((w) => w.id === watchlistId);
+        if (!item) return null;
+        const holdingId = get().addHolding({
+          assetClass: item.assetClass,
+          symbol: item.symbol,
+          name: item.name,
+          currency: item.currency,
+          quantity,
+          avgCost: buyPrice,
+          date: date || todayISO(),
+          goldSubtype: item.goldSubtype,
+          notes: item.notes,
+        });
+        get().removeFromWatchlist(watchlistId);
+        return holdingId;
+      },
+
+      refreshSingleSymbol: async (symbol, force = false) => {
+        const sym = symbol.trim().toUpperCase();
+        if (!sym) return false;
+        try {
+          const quote = await fetchSymbolChart(sym, "1y", force);
+          set((state) => {
+            const nextErrors = { ...state.symbolErrors };
+            delete nextErrors[sym];
+            return {
+              quotes: { ...state.quotes, [sym]: quote },
+              symbolErrors: nextErrors,
+              lastRefreshAt: new Date().toISOString(),
+            };
+          });
+          return true;
+        } catch (err) {
+          set((state) => ({
+            symbolErrors: {
+              ...state.symbolErrors,
+              [sym]: err instanceof Error ? err.message : "Live fetch failed",
+            },
+          }));
+          return false;
+        }
+      },
+
+      refreshAllMarketData: async (force = false) => {
+        const { holdings, watchlist } = get();
+        if (holdings.length === 0 && watchlist.length === 0) {
+          return { updated: 0, failed: 0 };
+        }
+
+        set({ isRefreshing: true });
+        let updated = 0;
+        let failed = 0;
+
+        // Collect strictly the user's own ticker symbols
+        const tickerSymbols = new Set<string>();
+        let needsGoldFx = false;
+
+        const inspectItem = (item: {
+          assetClass: InvestmentAssetClass;
+          symbol: string;
+          currency: string;
+          goldSubtype?: GoldSubtype;
+        }) => {
+          if (item.currency !== "EGP") needsGoldFx = true;
+          if (item.assetClass === "gold") {
+            needsGoldFx = true;
+            // If it's a listed gold ETF like GLD / IAU, also fetch its chart
+            if (
+              item.goldSubtype === "gold_fund" &&
+              !item.symbol.startsWith("GOLD_") &&
+              item.symbol !== "AZ_GOLD" &&
+              item.symbol !== "BELTON_GOLD" &&
+              item.symbol !== "AHLI_GOLD"
+            ) {
+              tickerSymbols.add(item.symbol);
+            }
+          } else if (
+            item.assetClass === "egx_stock" ||
+            item.assetClass === "global_stock" ||
+            item.assetClass === "crypto"
+          ) {
+            tickerSymbols.add(item.symbol);
+          }
+        };
+
+        holdings.forEach(inspectItem);
+        watchlist.forEach(inspectItem);
+
+        // Fetch Gold & FX if user has Gold or foreign-currency holdings/display
+        if (needsGoldFx || get().profile.displayCurrency === "USD") {
+          try {
+            const snap = await fetchLiveGoldAndFx(force);
+            set({ goldFx: snap });
+            updated += 1;
+          } catch {
+            failed += 1;
+          }
+        }
+
+        // Fetch each user-added symbol in parallel batches of 4
+        const symList = Array.from(tickerSymbols);
+        for (let i = 0; i < symList.length; i += 4) {
+          const batch = symList.slice(i, i + 4);
+          const results = await Promise.all(
+            batch.map((sym) => get().refreshSingleSymbol(sym, force)),
+          );
+          for (const ok of results) {
+            if (ok) updated += 1;
+            else failed += 1;
+          }
+        }
+
+        set({
+          isRefreshing: false,
+          lastRefreshAt: new Date().toISOString(),
+        });
+        return { updated, failed };
+      },
+
+      getLiveAssetPriceAndCandles: (item) => {
+        const { quotes, goldFx, profile } = get();
+
+        // 1. Fixed Income (CDs / Deposits)
+        if (item.assetClass === "fixed_income") {
+          const val = item.fixedIncome?.principal ?? item.avgCost ?? 0;
+          return {
+            price: val,
+            changePercent: 0,
+            candles: [],
+            isLive: true,
+          };
+        }
+
+        // 2. Gold & Egyptian Gold Funds
+        if (item.assetClass === "gold") {
+          // Listed ETF like GLD/IAU with direct market quote
+          const directQuote = quotes[item.symbol];
+          if (directQuote && !item.manualPrice) {
+            return {
+              price: directQuote.price,
+              changePercent: directQuote.changePercent,
+              candles: directQuote.candles,
+              fiftyTwoWeekHigh: directQuote.fiftyTwoWeekHigh,
+              fiftyTwoWeekLow: directQuote.fiftyTwoWeekLow,
+              isLive: true,
+              updatedAt: directQuote.updatedAt,
+            };
+          }
+
+          const premiumMult = 1 + (profile.goldLocalPremiumPct || 0) / 100;
+          const purity = goldSubtypeRatio(item.goldSubtype);
+
+          if (goldFx) {
+            const spotPerGram = goldFx.gold24kEgp * purity * premiumMult;
+            // If user entered a custom manual price (e.g., AZ-Gold NAV per unit), scale 24K candles to track gold's technical structure
+            const basePrice =
+              item.manualPrice && item.manualPrice > 0
+                ? item.manualPrice
+                : item.goldSubtype === "gold_fund" && item.avgCost && item.avgCost > 0
+                  ? item.avgCost * (1 + goldFx.goldChangePercent / 100)
+                  : Number(spotPerGram.toFixed(2));
+
+            const scale =
+              goldFx.gold24kEgp > 0 ? basePrice / goldFx.gold24kEgp : 1;
+            const scaledCandles: CandlePoint[] = goldFx.candles24kEgp.map((c) => ({
+              date: c.date,
+              open: Number((c.open * scale).toFixed(2)),
+              high: Number((c.high * scale).toFixed(2)),
+              low: Number((c.low * scale).toFixed(2)),
+              close: Number((c.close * scale).toFixed(2)),
+              volume: c.volume,
+            }));
+
+            return {
+              price: Number(basePrice.toFixed(2)),
+              changePercent: goldFx.goldChangePercent,
+              candles: scaledCandles,
+              fiftyTwoWeekHigh: Number((goldFx.fiftyTwoWeekHigh24k * scale).toFixed(2)),
+              fiftyTwoWeekLow: Number((goldFx.fiftyTwoWeekLow24k * scale).toFixed(2)),
+              isLive: !item.manualPrice,
+              updatedAt: goldFx.updatedAt,
+            };
+          }
+
+          return {
+            price: item.manualPrice || item.avgCost || 0,
+            changePercent: 0,
+            candles: [],
+            isLive: false,
+          };
+        }
+
+        // 3. EGX Stocks, Global Stocks, Crypto
+        const q = quotes[item.symbol];
+        if (q) {
+          const effectivePrice =
+            item.manualPrice && item.manualPrice > 0 ? item.manualPrice : q.price;
+          return {
+            price: effectivePrice,
+            changePercent: item.manualPrice ? 0 : q.changePercent,
+            candles: q.candles,
+            fiftyTwoWeekHigh: q.fiftyTwoWeekHigh,
+            fiftyTwoWeekLow: q.fiftyTwoWeekLow,
+            isLive: !item.manualPrice,
+            updatedAt: q.updatedAt,
+          };
+        }
+
+        return {
+          price: item.manualPrice || item.avgCost || 0,
+          changePercent: 0,
+          candles: [],
+          isLive: false,
+        };
+      },
+
+      convertToDisplayCurrency: (amount, fromCurrency) => {
+        const { profile, goldFx } = get();
+        const from = (fromCurrency || "EGP").toUpperCase();
+        const target = profile.displayCurrency;
+        if (from === target) return amount;
+
+        const usdEgp = goldFx?.usdEgp || 50.0;
+        const eurEgp = goldFx?.eurEgp || 54.0;
+        const sarEgp = goldFx?.sarEgp || 13.3;
+
+        // First convert to EGP
+        let inEgp = amount;
+        if (from === "USD") inEgp = amount * usdEgp;
+        else if (from === "EUR") inEgp = amount * eurEgp;
+        else if (from === "SAR") inEgp = amount * sarEgp;
+
+        if (target === "EGP") return inEgp;
+        return inEgp / usdEgp;
+      },
+
+      exportSnapshot: () => {
+        const { profile, holdings, watchlist } = get();
+        return { profile, holdings, watchlist };
+      },
+
+      importSnapshot: (snap) =>
+        set((state) => ({
+          profile: snap.profile
+            ? { ...DEFAULT_PROFILE, ...snap.profile }
+            : state.profile,
+          holdings: Array.isArray(snap.holdings) ? snap.holdings : state.holdings,
+          watchlist: Array.isArray(snap.watchlist) ? snap.watchlist : state.watchlist,
+        })),
+
+      resetPortfolio: () =>
+        set({
+          profile: DEFAULT_PROFILE,
+          holdings: [],
+          watchlist: [],
+          quotes: {},
+          symbolErrors: {},
+          lastRefreshAt: null,
+        }),
+    }),
+    {
+      name: "walleteer-investments-portfolio",
+      version: 1,
+      storage: createJSONStorage(() => safeStorage),
+      partialize: (state) => ({
+        profile: state.profile,
+        holdings: state.holdings,
+        watchlist: state.watchlist,
+        quotes: state.quotes,
+        goldFx: state.goldFx,
+        lastRefreshAt: state.lastRefreshAt,
+      }),
+    },
+  ),
+);

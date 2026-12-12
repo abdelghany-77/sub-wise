@@ -19,6 +19,7 @@ import {
   Lock,
   Layers,
   Users,
+  TrendingUp,
   X,
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
@@ -162,6 +163,14 @@ export function CommandPalette({
         subtitle: "Income vs expense analysis",
         icon: <BarChart3 size={16} />,
         action: () => onNavigate("reports"),
+        category: "Navigation",
+      },
+      {
+        id: "nav-inv",
+        title: "Go to Investments Portfolio",
+        subtitle: "Standalone stocks, EGX, gold, CDs & live analysis",
+        icon: <TrendingUp size={16} />,
+        action: () => onNavigate("investments"),
         category: "Navigation",
       },
       {

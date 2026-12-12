@@ -10,6 +10,7 @@ import {
   PieChart,
   MoreHorizontal,
   ShieldCheck,
+  TrendingUp,
   X,
 } from "lucide-react";
 import { cn, addDaysISO } from "../../lib/utils";
@@ -26,6 +27,7 @@ export type Page =
   | "ious"
   | "budgets"
   | "goals"
+  | "investments"
   | "reports"
   | "settings"
   | "data";
@@ -81,6 +83,13 @@ const PRIMARY_NAV: NavItem[] = [
     icon: <PieChart size={18} />,
   },
   {
+    page: "investments",
+    activeMatch: ["investments"],
+    labelKey: "nav.investments",
+    group: "Wealth",
+    icon: <TrendingUp size={18} />,
+  },
+  {
     page: "settings",
     activeMatch: ["settings", "data"],
     labelKey: "nav.settings",
@@ -90,7 +99,7 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const MORE_NAV = PRIMARY_NAV.filter((n) =>
-  ["commitments", "budgets", "settings"].includes(n.page),
+  ["investments", "commitments", "budgets", "settings"].includes(n.page),
 );
 
 export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {

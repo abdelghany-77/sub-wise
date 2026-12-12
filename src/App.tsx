@@ -23,6 +23,7 @@ const VALID_PAGES: Page[] = [
   "ious",
   "budgets",
   "goals",
+  "investments",
   "reports",
   "settings",
   "data",

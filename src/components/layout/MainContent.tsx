@@ -13,6 +13,7 @@ import { AccountsPanel } from "../accounts/AccountsPanel";
 import { TransactionsHubPanel } from "../transactions/TransactionsHubPanel";
 import { CommitmentsPanel } from "../commitments/CommitmentsPanel";
 import { PlanningPanel } from "../planning/PlanningPanel";
+import { InvestmentsPanel } from "../investments/InvestmentsPanel";
 import { SettingsPanel } from "../settings/SettingsPanel";
 import { CommandPalette } from "../ui/CommandPalette";
 import type { Page } from "./Sidebar";
@@ -35,6 +36,7 @@ const PAGE_TITLE_KEYS: Record<Page, string> = {
   ious: "nav.commitments",
   budgets: "nav.budgets",
   goals: "nav.budgets",
+  investments: "nav.investments",
   reports: "nav.transactions",
   settings: "nav.settings",
   data: "nav.settings",
@@ -157,6 +159,7 @@ export function MainContent({
         {page === "ious" && <CommitmentsPanel initialTab="ious" />}
         {page === "budgets" && <PlanningPanel initialTab="budgets" />}
         {page === "goals" && <PlanningPanel initialTab="goals" />}
+        {page === "investments" && <InvestmentsPanel />}
         {page === "settings" && <SettingsPanel initialTab="general" />}
         {page === "data" && <SettingsPanel initialTab="data" />}
       </div>

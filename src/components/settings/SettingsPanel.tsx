@@ -21,6 +21,10 @@ import {
 } from "lucide-react";
 import { NotificationService } from "../../lib/NotificationService";
 import { useStore, type AppSettings } from "../../store/useStore";
+import {
+  useInvestmentsStore,
+  type InvestmentsSnapshot,
+} from "../../store/useInvestmentsStore";
 import { useToastStore } from "../../store/useToastStore";
 import { Card } from "../ui/Card";
 import { Select } from "../ui/FormFields";
@@ -62,6 +66,7 @@ interface ImportPayload {
   exchangeRates?: ExchangeRates;
   monthlyBudgetTarget?: number;
   settings?: Partial<AppSettings>;
+  investmentsPortfolio?: Partial<InvestmentsSnapshot>;
 }
 
 const TABS: { id: TabId; label: string; icon: LucideIcon }[] = [
@@ -253,6 +258,8 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     isBackupNeeded,
     recordBackup,
   } = useStore();
+  const exportInvestmentsSnapshot = useInvestmentsStore((s) => s.exportSnapshot);
+  const importInvestmentsSnapshot = useInvestmentsStore((s) => s.importSnapshot);
   const addToast = useToastStore((s) => s.addToast);
 
   const privacyLabelId = useId();
@@ -309,6 +316,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
         exchangeRates,
         settings,
         monthlyBudgetTarget,
+        investmentsPortfolio: exportInvestmentsSnapshot(),
         lastBackupDate: now,
       },
       null,
@@ -423,6 +431,11 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
           data.settings && typeof data.settings === "object"
             ? data.settings
             : undefined,
+        investmentsPortfolio:
+          data.investmentsPortfolio &&
+          typeof data.investmentsPortfolio === "object"
+            ? data.investmentsPortfolio
+            : undefined,
       });
     } catch {
       addToast({
@@ -438,6 +451,9 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
   const confirmImport = () => {
     if (!pendingImport) return;
     importData(pendingImport);
+    if (pendingImport.investmentsPortfolio) {
+      importInvestmentsSnapshot(pendingImport.investmentsPortfolio);
+    }
     addToast({
       type: "success",
       message: `Restored ${pendingImport.accounts.length} accounts and ${pendingImport.transactions.length} transactions.`,
