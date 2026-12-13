@@ -3,6 +3,7 @@ import { ArrowLeftRight, BarChart3 } from "lucide-react";
 import { TransactionHistory } from "./TransactionHistory";
 import { ReportsPanel } from "../reports/ReportsPanel";
 import { cn } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 
 type Tab = "history" | "reports";
 
@@ -12,6 +13,7 @@ interface Props {
 
 export function TransactionsHubPanel({ initialTab = "history" }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
+  const { tr } = useT();
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -21,19 +23,19 @@ export function TransactionsHubPanel({ initialTab = "history" }: Props) {
     <div className="space-y-3">
       <div
         role="tablist"
-        aria-label="Transactions and Reports"
+        aria-label={tr("Transactions and Reports", "المعاملات والتقارير")}
         className="grid grid-cols-2 sm:inline-grid sm:grid-cols-[auto_auto] p-1 gap-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl shadow-lg shadow-black/20 w-full sm:w-auto"
       >
         {(
           [
             {
               id: "history",
-              label: "Ledger",
+              label: tr("Ledger", "السجل"),
               icon: ArrowLeftRight,
             },
             {
               id: "reports",
-              label: "Reports & Analytics",
+              label: tr("Reports & Analytics", "التقارير والتحليلات"),
               icon: BarChart3,
             },
           ] as const

@@ -3,6 +3,7 @@ export interface EgxMarketStatus {
   label: string;
   labelAr: string;
   detail: string;
+  detailAr: string;
   cairoTimeStr: string;
 }
 
@@ -53,22 +54,28 @@ export function getEgxMarketStatus(now: Date = new Date()): EgxMarketStatus {
     const hrs = Math.floor(minsLeft / 60);
     const mins = minsLeft % 60;
     const leftText = hrs > 0 ? `${hrs}h ${mins}m left` : `${mins}m left`;
+    const leftTextAr = hrs > 0 ? `متبقي ${hrs} س ${mins} د` : `متبقي ${mins} دقيقة`;
     return {
       isOpen: true,
       label: "EGX Open",
       labelAr: "البورصة مفتوحة",
       detail: `Closes 2:30 PM · ${leftText}`,
+      detailAr: `تغلق 2:30 م · ${leftTextAr}`,
       cairoTimeStr,
     };
   }
 
   let nextText = "Opens 10:00 AM CLT";
+  let nextTextAr = "تفتح 10:00 ص بتوقيت القاهرة";
   if (weekday === "Fri" || weekday === "Sat" || (weekday === "Thu" && totalMinutes >= closeMinutes)) {
     nextText = "Opens Sun 10:00 AM CLT";
+    nextTextAr = "تفتح الأحد 10:00 ص";
   } else if (isTradingDay && totalMinutes >= closeMinutes) {
     nextText = "Opens tomorrow 10:00 AM CLT";
+    nextTextAr = "تفتح غداً 10:00 ص";
   } else if (isTradingDay && totalMinutes < openMinutes) {
     nextText = "Opens today 10:00 AM CLT";
+    nextTextAr = "تفتح اليوم 10:00 ص";
   }
 
   return {
@@ -76,6 +83,7 @@ export function getEgxMarketStatus(now: Date = new Date()): EgxMarketStatus {
     label: "EGX Closed",
     labelAr: "البورصة مغلقة",
     detail: nextText,
+    detailAr: nextTextAr,
     cairoTimeStr,
   };
 }

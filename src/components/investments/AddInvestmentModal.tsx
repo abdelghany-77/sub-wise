@@ -35,6 +35,7 @@ import {
   type GoldFormId,
 } from "../../lib/goldPresets";
 import { cn, formatCurrency, todayISO } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 import {
   ASSET_CLASS_META,
   type GoldSubtype,
@@ -50,13 +51,6 @@ interface AddInvestmentModalProps {
   defaultMode?: "holding" | "watchlist";
 }
 
-const PAYOUT_OPTIONS: Array<{ value: PayoutFrequency; label: string }> = [
-  { value: "monthly", label: "Monthly Payout" },
-  { value: "quarterly", label: "Quarterly Payout" },
-  { value: "semiannual", label: "Semi-Annual Payout" },
-  { value: "maturity", label: "Cumulative (At Maturity)" },
-];
-
 export function AddInvestmentModal({
   isOpen,
   onClose,
@@ -71,6 +65,25 @@ export function AddInvestmentModal({
     setQuoteCache,
   } = useInvestmentsStore();
   const addToast = useToastStore((s) => s.addToast);
+  const { t, tr } = useT();
+
+  const assetShortLabel = (cls: InvestmentAssetClass) =>
+    cls === "egx_stock"
+      ? tr("EGX", "البورصة")
+      : cls === "global_stock"
+        ? tr("Global", "عالمي")
+        : cls === "gold"
+          ? tr("Gold", "الذهب")
+          : cls === "fixed_income"
+            ? tr("CDs / Fixed", "شهادات")
+            : tr("Crypto", "كريبتو");
+
+  const payoutOptions: Array<{ value: PayoutFrequency; label: string }> = [
+    { value: "monthly", label: tr("Monthly Payout", "عائد شهري") },
+    { value: "quarterly", label: tr("Quarterly Payout", "عائد ربع سنوي") },
+    { value: "semiannual", label: tr("Semi-Annual Payout", "عائد نصف سنوي") },
+    { value: "maturity", label: tr("Cumulative (At Maturity)", "تراكمي عند الاستحقاق") },
+  ];
 
   const [mode, setMode] = useState<"holding" | "watchlist">(defaultMode);
   const [assetClass, setAssetClass] =
@@ -722,8 +735,8 @@ export function AddInvestmentModal({
       onClose={onClose}
       title={
         mode === "holding"
-          ? "Add Investment to Portfolio"
-          : "Add Asset to Watchlist"
+          ? tr("Add Investment to Portfolio", "إضافة استثمار إلى المحفظة")
+          : tr("Add Asset to Watchlist", "إضافة أصل إلى قائمة المراقبة")
       }
       size="lg"
     >
@@ -741,7 +754,7 @@ export function AddInvestmentModal({
             )}
           >
             <TrendingUp size={14} />
-            I Own This (Portfolio)
+            {tr("I Own This (Portfolio)", "أمتلك هذا الأصل (محفظتي)")}
           </button>
           <button
             type="button"
@@ -755,13 +768,13 @@ export function AddInvestmentModal({
             )}
           >
             <Eye size={14} />
-            Watchlist (Interested)
+            {tr("Watchlist (Interested)", "قائمة المراقبة (مهتم)")}
           </button>
         </div>
 
         {/* Asset Class Selector */}
         <div>
-          <p className="text-xs font-medium text-white/60 mb-2">Asset Type</p>
+          <p className="text-xs font-medium text-white/60 mb-2">{tr("Asset Type", "نوع الأصل")}</p>
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
             {(
               Object.keys(ASSET_CLASS_META) as InvestmentAssetClass[]
@@ -789,7 +802,7 @@ export function AddInvestmentModal({
                     {classIcons[cls]}
                   </span>
                   <span className="truncate">
-                    {ASSET_CLASS_META[cls].shortLabel}
+                    {assetShortLabel(cls)}
                   </span>
                 </button>
               );
@@ -802,16 +815,25 @@ export function AddInvestmentModal({
           <div className="space-y-2.5 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08]">
             <label className="block text-xs font-medium text-white/70">
               {assetClass === "egx_stock"
-                ? "Search Egyptian Stock (Arabic, English, or EGX / Thndr code)"
+                ? tr(
+                    "Search Egyptian Stock (Arabic, English, or EGX / Thndr code)",
+                    "ابحث عن سهم في البورصة المصرية (بالعربي أو الإنجليزي أو كود ثاندر)",
+                  )
                 : assetClass === "crypto"
-                  ? "Search Cryptocurrency (Arabic or English: BTC, بيتكوين, ETH...)"
-                  : "Search Global Stock or ETF (Arabic or English: AAPL, أبل, NVDA, VOO...)"}
+                  ? tr(
+                      "Search Cryptocurrency (Arabic or English: BTC, ETH...)",
+                      "ابحث عن عملة رقمية (بيتكوين، BTC، إيثيريوم...)",
+                    )
+                  : tr(
+                      "Search Global Stock or ETF (Arabic or English: AAPL, NVDA, VOO...)",
+                      "ابحث عن سهم عالمي أو صندوق ETF (أبل، AAPL، تسلا، VOO...)",
+                    )}
             </label>
             <div className="flex gap-2">
               <div className="relative flex-1">
                 <Search
                   size={15}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
+                  className="absolute start-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
                 />
                 <input
                   type="text"
@@ -825,17 +847,20 @@ export function AddInvestmentModal({
                   }}
                   placeholder={
                     assetClass === "egx_stock"
-                      ? "e.g. طلعت مصطفى، فوري، AMES, GOUR, EGAL, COMI..."
+                      ? tr(
+                          "e.g. TMGH, FWRY, AMES, GOUR, COMI...",
+                          "مثال: طلعت مصطفى، فوري، AMES، GOUR، COMI...",
+                        )
                       : assetClass === "crypto"
-                        ? "e.g. BTC, بيتكوين, ETH, SOL..."
-                        : "e.g. AAPL, أبل, تسلا, MSFT, VOO..."
+                        ? tr("e.g. BTC, ETH, SOL...", "مثال: بيتكوين، BTC، ETH...")
+                        : tr("e.g. AAPL, MSFT, NVDA, VOO...", "مثال: أبل، تسلا، AAPL، VOO...")
                   }
-                  className="input-base pl-9 min-h-[44px] text-sm"
+                  className="input-base ps-9 min-h-[44px] text-sm"
                 />
                 {searching && (
                   <Loader2
                     size={15}
-                    className="animate-spin text-blue-400 absolute right-3 top-1/2 -translate-y-1/2"
+                    className="animate-spin text-blue-400 absolute end-3 top-1/2 -translate-y-1/2"
                   />
                 )}
               </div>
@@ -849,7 +874,7 @@ export function AddInvestmentModal({
                 {probingPrice ? (
                   <Loader2 size={14} className="animate-spin" />
                 ) : (
-                  "Verify"
+                  tr("Verify", "تحقق")
                 )}
               </Button>
             </div>
@@ -1242,23 +1267,23 @@ export function AddInvestmentModal({
           <div className="space-y-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08]">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
-                label="Certificate / Fund Name"
+                label={tr("Certificate / Fund Name", "اسم الشهادة أو الصندوق")}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Platinum 1-Year CD 23.5%"
+                placeholder={tr("e.g. Platinum 1-Year CD 23.5%", "مثال: الشهادة البلاتينية 23.5%")}
                 required
               />
               <Input
-                label="Bank / Institution"
+                label={tr("Bank / Institution", "البنك / الجهة")}
                 value={institution}
                 onChange={(e) => setInstitution(e.target.value)}
-                placeholder="e.g. NBE, Banque Misr, CIB, AZ-Savings"
+                placeholder={tr("e.g. NBE, Banque Misr, CIB", "مثال: الأهلي، بنك مصر، CIB")}
                 required
               />
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <Input
-                label="Principal Amount"
+                label={tr("Principal Amount", "أصل المبلغ")}
                 type="number"
                 step="any"
                 min="1"
@@ -1268,7 +1293,7 @@ export function AddInvestmentModal({
                 required
               />
               <Input
-                label="Annual Yield %"
+                label={tr("Annual Yield %", "العائد السنوي %")}
                 type="number"
                 step="0.01"
                 min="0.1"
@@ -1279,7 +1304,7 @@ export function AddInvestmentModal({
                 required
               />
               <Input
-                label="Term (Months)"
+                label={tr("Term (Months)", "المدة (أشهر)")}
                 type="number"
                 min="1"
                 max="120"
@@ -1288,7 +1313,7 @@ export function AddInvestmentModal({
                 required
               />
               <Select
-                label="Currency"
+                label={tr("Currency", "العملة")}
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
                 options={[
@@ -1300,15 +1325,15 @@ export function AddInvestmentModal({
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select
-                label="Interest Payout Frequency"
+                label={tr("Interest Payout Frequency", "دورية صرف العائد")}
                 value={payoutFrequency}
                 onChange={(e) =>
                   setPayoutFrequency(e.target.value as PayoutFrequency)
                 }
-                options={PAYOUT_OPTIONS}
+                options={payoutOptions}
               />
               <Input
-                label="Start / Issue Date"
+                label={tr("Start / Issue Date", "تاريخ الإصدار")}
                 type="date"
                 value={cdStartDate}
                 onChange={(e) => setCdStartDate(e.target.value)}
@@ -1317,18 +1342,16 @@ export function AddInvestmentModal({
             </div>
           </div>
         ) : mode === "holding" ? (
-          /* Owned Position Entry Fields — NO manual price required! */
           <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Show direct quantity input for Stocks, Crypto, Custom Gold Grams, and Gold Funds */}
               {!isPieceBasedGold && (
                 <Input
                   label={
                     assetClass === "gold"
                       ? goldPreset.isFund
-                        ? "Units / Shares Owned"
-                        : "Weight in Grams — الوزن بالجرام"
-                      : "Quantity / Shares — عدد الأسهم"
+                        ? tr("Units / Shares Owned", "عدد الوثائق")
+                        : tr("Weight in Grams", "الوزن بالجرام")
+                      : tr("Quantity / Shares", "عدد الأسهم / الكمية")
                   }
                   type="number"
                   step="any"
@@ -1340,14 +1363,13 @@ export function AddInvestmentModal({
                 />
               )}
               <Input
-                label="Purchase Date"
+                label={tr("Purchase Date", "تاريخ الشراء")}
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
               />
             </div>
 
-            {/* Optional Custom Historical Buy Price Toggle (Collapsed by default so user NEVER has to type a price) */}
             <div className="rounded-xl bg-white/[0.02] border border-white/[0.07] overflow-hidden">
               <button
                 type="button"
@@ -1356,14 +1378,13 @@ export function AddInvestmentModal({
               >
                 <span>
                   {avgCost
-                    ? `Custom buy price set: ${avgCost} ${currency}`
-                    : "Optional: Bought earlier at a different price? (Defaults to live price)"}
+                    ? tr(`Custom buy price set: ${avgCost} ${currency}`, `سعر شراء مخصص: ${avgCost} ${currency}`)
+                    : tr(
+                        "Optional: Bought earlier at a different price? (Defaults to live price)",
+                        "اختياري: اشتريت بسعر سابق مختلف؟ (الافتراضي السعر المباشر)",
+                      )}
                 </span>
-                {showCustomPrice ? (
-                  <ChevronUp size={15} />
-                ) : (
-                  <ChevronDown size={15} />
-                )}
+                {showCustomPrice ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               </button>
 
               {showCustomPrice && (
@@ -1371,10 +1392,10 @@ export function AddInvestmentModal({
                   <Input
                     label={
                       isPieceBasedGold
-                        ? `Buy Price / ${goldPreset.isBullionBar ? `${barWeightGrams}g Bar` : goldPreset.labelEn} (${currency})`
+                        ? tr(`Buy Price / Piece (${currency})`, `سعر شراء القطعة (${currency})`)
                         : assetClass === "gold" && !goldPreset.isFund
-                          ? `Buy Price / Gram (${currency})`
-                          : `Avg Buy Price (${currency})`
+                          ? tr(`Buy Price / Gram (${currency})`, `سعر شراء الجرام (${currency})`)
+                          : tr(`Avg Buy Price (${currency})`, `متوسط سعر الشراء (${currency})`)
                     }
                     type="number"
                     step="any"
@@ -1383,46 +1404,45 @@ export function AddInvestmentModal({
                     onChange={(e) => setAvgCost(e.target.value)}
                     placeholder={
                       isPieceBasedGold && goldMetrics.liveUnitPriceEgp !== null
-                        ? `Auto: ${goldMetrics.liveUnitPriceEgp}`
+                        ? `${tr("Auto", "تلقائي")}: ${goldMetrics.liveUnitPriceEgp}`
                         : liveHintPrice !== null
-                          ? `Auto: ${liveHintPrice}`
-                          : "Leave blank for live price"
+                          ? `${tr("Auto", "تلقائي")}: ${liveHintPrice}`
+                          : tr("Leave blank for live price", "اتركه فارغاً للسعر المباشر")
                     }
                   />
                   <Input
-                    label={`Personal Target Sell (${currency})`}
+                    label={tr(`Personal Target Sell (${currency})`, `سعر البيع المستهدف (${currency})`)}
                     type="number"
                     step="any"
                     value={targetExitPrice}
                     onChange={(e) => setTargetExitPrice(e.target.value)}
-                    placeholder="Optional take-profit"
+                    placeholder={tr("Optional take-profit", "اختياري")}
                   />
                   <Input
-                    label="Notes (optional)"
+                    label={tr("Notes (optional)", "ملاحظات (اختياري)")}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
-                    placeholder="Thesis or broker"
+                    placeholder={tr("Thesis or broker", "الوسيط أو الملاحظة")}
                   />
                 </div>
               )}
             </div>
           </div>
         ) : (
-          /* Watchlist Entry Fields */
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input
-              label={`Target Buy Price (${currency}, optional)`}
+              label={tr(`Target Buy Price (${currency}, optional)`, `سعر الشراء المستهدف (${currency}، اختياري)`)}
               type="number"
               step="any"
               value={targetBuyPrice}
               onChange={(e) => setTargetBuyPrice(e.target.value)}
-              placeholder="Alert when price reaches this level"
+              placeholder={tr("Alert when price reaches this level", "تنبيه عند وصول السعر لهذا المستوى")}
             />
             <Input
-              label="Why are you watching this? (optional)"
+              label={tr("Why are you watching this? (optional)", "سبب المراقبة (اختياري)")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="e.g. Waiting for pullback to support"
+              placeholder={tr("e.g. Waiting for pullback to support", "مثال: بانتظار تصحيح السعر")}
             />
           </div>
         )}
@@ -1434,7 +1454,7 @@ export function AddInvestmentModal({
             onClick={onClose}
             className="min-h-[44px]"
           >
-            Cancel
+            {t("common.cancel")}
           </Button>
           <Button
             type="submit"
@@ -1444,12 +1464,12 @@ export function AddInvestmentModal({
             {submitting ? (
               <span className="inline-flex items-center gap-2">
                 <Loader2 size={14} className="animate-spin" />
-                Fetching Live Price...
+                {tr("Fetching Live Price...", "جاري جلب السعر المباشر...")}
               </span>
             ) : mode === "holding" ? (
-              "Add to My Portfolio"
+              tr("Add to My Portfolio", "إضافة إلى محفظتي")
             ) : (
-              "Add to Watchlist"
+              tr("Add to Watchlist", "إضافة لقائمة المراقبة")
             )}
           </Button>
         </div>

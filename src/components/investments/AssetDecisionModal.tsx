@@ -36,8 +36,8 @@ import {
   VERDICT_META,
 } from "../../lib/technicalAnalysis";
 import { cn, formatCurrency, formatDate, todayISO } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 import {
-  ASSET_CLASS_META,
   type InvestmentHolding,
   type WatchlistItem,
 } from "../../types/investments";
@@ -76,6 +76,7 @@ export function AssetDecisionModal({
   } = useInvestmentsStore();
   const privacyMode = useStore((s) => s.privacyMode);
   const addToast = useToastStore((s) => s.addToast);
+  const { tr, lang } = useT();
 
   const [chartRange, setChartRange] = useState<ChartRange>("6M");
   const [refreshing, setRefreshing] = useState(false);
@@ -303,7 +304,13 @@ export function AssetDecisionModal({
       } else {
         await refreshSingleSymbol(activeItem.symbol, true);
       }
-      addToast({ type: "success", message: `Refreshed live data for ${activeItem.symbol}` });
+      addToast({
+        type: "success",
+        message: tr(
+          `Refreshed live data for ${activeItem.symbol}`,
+          `تم تحديث البيانات المباشرة لـ ${activeItem.symbol}`,
+        ),
+      });
     } finally {
       setRefreshing(false);
     }
@@ -316,15 +323,24 @@ export function AssetDecisionModal({
       quantity: Number(simulation.qtyDelta.toFixed(6)),
       price: simulation.priceUsed,
       date: todayISO(),
-      note: simAction === "buy" ? "DCA / Buy from simulator" : "Partial trim from simulator",
+      note:
+        simAction === "buy"
+          ? tr("DCA / Buy from simulator", "شراء / تعزيز من المحاكي")
+          : tr("Partial trim from simulator", "بيع جزئي من المحاكي"),
     });
     setSimAmount("");
     addToast({
       type: "success",
       message:
         simAction === "buy"
-          ? `Recorded buy of ${simulation.qtyDelta.toFixed(2)} units — avg cost updated.`
-          : `Recorded partial sell of ${simulation.qtyDelta.toFixed(2)} units.`,
+          ? tr(
+              `Recorded buy of ${simulation.qtyDelta.toFixed(2)} units — avg cost updated.`,
+              `تم تسجيل شراء ${simulation.qtyDelta.toFixed(2)} وحدة وتحديث متوسط التكلفة.`,
+            )
+          : tr(
+              `Recorded partial sell of ${simulation.qtyDelta.toFixed(2)} units.`,
+              `تم تسجيل بيع جزئي لـ ${simulation.qtyDelta.toFixed(2)} وحدة.`,
+            ),
     });
   };
 
@@ -335,11 +351,17 @@ export function AssetDecisionModal({
     const p = parseFloat(tradePrice);
     const f = parseFloat(tradeFee) || 0;
     if (!Number.isFinite(p) || p <= 0) {
-      addToast({ type: "error", message: "Enter a valid price / amount." });
+      addToast({
+        type: "error",
+        message: tr("Enter a valid price / amount.", "أدخل سعراً أو مبلغاً صحيحاً."),
+      });
       return;
     }
     if (tradeType !== "dividend" && (!Number.isFinite(q) || q <= 0)) {
-      addToast({ type: "error", message: "Enter a valid quantity." });
+      addToast({
+        type: "error",
+        message: tr("Enter a valid quantity.", "أدخل كمية صحيحة."),
+      });
       return;
     }
     recordTrade(holding.id, {
@@ -355,7 +377,10 @@ export function AssetDecisionModal({
     setTradePrice("");
     setTradeFee("");
     setTradeNote("");
-    addToast({ type: "success", message: "Transaction logged to holding history." });
+    addToast({
+      type: "success",
+      message: tr("Transaction logged to holding history.", "تم تسجيل العملية في سجل الأصل."),
+    });
   };
 
   const handleSaveManualOverrides = (e: React.FormEvent) => {
@@ -368,7 +393,10 @@ export function AssetDecisionModal({
       targetExitPrice: Number.isFinite(tVal) && tVal > 0 ? tVal : undefined,
     });
     setShowManualEdit(false);
-    addToast({ type: "success", message: "Updated price & target settings." });
+    addToast({
+      type: "success",
+      message: tr("Updated price & target settings.", "تم تحديث إعدادات السعر والهدف."),
+    });
   };
 
   const handleBuyWatchlist = (e: React.FormEvent) => {
@@ -377,13 +405,22 @@ export function AssetDecisionModal({
     const q = parseFloat(watchBuyQty);
     const p = parseFloat(watchBuyPrice) || live.price;
     if (!Number.isFinite(q) || q <= 0 || p <= 0) {
-      addToast({ type: "error", message: "Enter valid quantity and purchase price." });
+      addToast({
+        type: "error",
+        message: tr(
+          "Enter valid quantity and purchase price.",
+          "أدخل كمية وسعر شراء صحيحين.",
+        ),
+      });
       return;
     }
     convertWatchlistToHolding(watchlistItem.id, q, p, todayISO());
     addToast({
       type: "success",
-      message: `Moved ${watchlistItem.name} to your portfolio!`,
+      message: tr(
+        `Moved ${watchlistItem.name} to your portfolio!`,
+        `تم نقل ${watchlistItem.name} إلى محفظتك!`,
+      ),
     });
     onClose();
   };
@@ -391,14 +428,65 @@ export function AssetDecisionModal({
   const handleDeleteConfirm = () => {
     if (holding) {
       deleteHolding(holding.id);
-      addToast({ type: "info", message: `Removed ${holding.name} from portfolio.` });
+      addToast({
+        type: "info",
+        message: tr(
+          `Removed ${holding.name} from portfolio.`,
+          `تم حذف ${holding.name} من المحفظة.`,
+        ),
+      });
     } else if (watchlistItem) {
       removeFromWatchlist(watchlistItem.id);
-      addToast({ type: "info", message: `Removed ${watchlistItem.name} from watchlist.` });
+      addToast({
+        type: "info",
+        message: tr(
+          `Removed ${watchlistItem.name} from watchlist.`,
+          `تم حذف ${watchlistItem.name} من قائمة المتابعة.`,
+        ),
+      });
     }
     setConfirmDelete(false);
     onClose();
   };
+
+  const assetClassLabel =
+    activeItem.assetClass === "egx_stock"
+      ? tr("Egyptian Stock (EGX)", "أسهم البورصة المصرية")
+      : activeItem.assetClass === "global_stock"
+        ? tr("Global Stock / ETF", "أسهم عالمية / صناديق")
+        : activeItem.assetClass === "gold"
+          ? tr("Gold & Bullion", "ذهب وسبائك")
+          : activeItem.assetClass === "fixed_income"
+            ? tr("Bank CD / Fixed Income", "شهادات بنكية / دخل ثابت")
+            : tr("Cryptocurrency", "عملات رقمية");
+
+  const trendLabel = (dir: string) =>
+    dir === "uptrend"
+      ? tr("Uptrend", "صاعد")
+      : dir === "downtrend"
+        ? tr("Downtrend", "هابط")
+        : tr("Sideways", "عرضي");
+
+  const volatilityLabel = (tier: string) =>
+    tier === "low"
+      ? tr("Low", "منخفض")
+      : tier === "high"
+        ? tr("High", "مرتفع")
+        : tr("Medium", "متوسط");
+
+  const profileLabel = (risk: string) =>
+    risk === "conservative"
+      ? tr("Conservative", "متحفظ")
+      : risk === "aggressive"
+        ? tr("Aggressive", "جريء")
+        : tr("Balanced", "متوازن");
+
+  const lotTypeLabel = (type: string) =>
+    type === "buy"
+      ? tr("Buy", "شراء")
+      : type === "sell"
+        ? tr("Sell", "بيع")
+        : tr("Dividend", "توزيعات");
 
   const errMsg = symbolErrors[activeItem.symbol];
   const cur = activeItem.currency;
@@ -415,31 +503,36 @@ export function AssetDecisionModal({
           {/* Top Metadata & Price Strip */}
           <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/[0.08]">
             <div>
-              <div className="flex items-center gap-2 text-xs text-white/50">
-                <span>{ASSET_CLASS_META[activeItem.assetClass].label}</span>
+              <div className="flex items-center gap-2 text-xs text-white/50 flex-wrap">
+                <span>{assetClassLabel}</span>
                 <span>·</span>
-                <span>{cur}</span>
+                <span className="ltr-nums">{cur}</span>
                 {live.updatedAt && (
                   <>
                     <span>·</span>
                     <span>
-                      Updated{" "}
-                      {new Date(live.updatedAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {tr("Updated", "آخر تحديث")}{" "}
+                      <span className="ltr-nums">
+                        {new Date(live.updatedAt).toLocaleTimeString(
+                          lang === "ar" ? "ar-EG" : undefined,
+                          {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          },
+                        )}
+                      </span>
                     </span>
                   </>
                 )}
               </div>
-              <div className="flex items-baseline gap-2.5 mt-1">
-                <span className={cn("text-2xl sm:text-3xl font-extrabold font-mono text-white tabular-nums", blur)}>
+              <div className="flex items-baseline gap-2.5 mt-1 flex-wrap">
+                <span className={cn("text-2xl sm:text-3xl font-extrabold font-mono text-white tabular-nums ltr-nums break-words", blur)}>
                   {formatCurrency(live.price, cur)}
                 </span>
                 {!isFixed && (
                   <span
                     className={cn(
-                      "text-xs font-mono font-bold tabular-nums inline-flex items-center gap-0.5",
+                      "text-xs font-mono font-bold tabular-nums inline-flex items-center gap-0.5 ltr-nums",
                       live.changePercent >= 0 ? "text-emerald-400" : "text-rose-400",
                     )}
                   >
@@ -449,7 +542,7 @@ export function AssetDecisionModal({
                       <TrendingDown size={13} />
                     )}
                     {live.changePercent >= 0 ? "+" : ""}
-                    {live.changePercent.toFixed(2)}% today
+                    {live.changePercent.toFixed(2)}% {tr("today", "اليوم")}
                   </span>
                 )}
               </div>
@@ -466,7 +559,7 @@ export function AssetDecisionModal({
                   className="min-h-[38px]"
                 >
                   <RefreshCw size={13} className={cn(refreshing && "animate-spin")} />
-                  Refresh
+                  {tr("Refresh", "تحديث")}
                 </Button>
               )}
               {holding && !isFixed && (
@@ -484,7 +577,7 @@ export function AssetDecisionModal({
                   className="min-h-[38px]"
                 >
                   <Edit3 size={13} />
-                  Price / Target
+                  {tr("Price / Target", "السعر / الهدف")}
                 </Button>
               )}
               <Button
@@ -493,7 +586,7 @@ export function AssetDecisionModal({
                 variant="ghost"
                 onClick={() => setConfirmDelete(true)}
                 className="min-h-[38px] text-rose-400 hover:bg-rose-500/15"
-                aria-label="Delete asset"
+                aria-label={tr("Delete asset", "حذف الأصل")}
               >
                 <Trash2 size={14} />
               </Button>
@@ -503,7 +596,12 @@ export function AssetDecisionModal({
           {errMsg && (
             <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-center gap-2">
               <AlertTriangle size={14} className="flex-shrink-0 text-amber-400" />
-              <span>Live feed notice: {errMsg}. Showing latest saved/manual price.</span>
+              <span>
+                {tr(
+                  `Live feed notice: ${errMsg}. Showing latest saved/manual price.`,
+                  `تنبيه البث المباشر: ${errMsg}. يتم عرض آخر سعر محفوظ أو يدوي.`,
+                )}
+              </span>
             </div>
           )}
 
@@ -514,23 +612,23 @@ export function AssetDecisionModal({
               className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.1] grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end"
             >
               <Input
-                label={`Manual Price Override (${cur})`}
+                label={tr(`Manual Price Override (${cur})`, `تعديل السعر يدوياً (${cur})`)}
                 type="number"
                 step="any"
                 value={editManualPrice}
                 onChange={(e) => setEditManualPrice(e.target.value)}
-                placeholder="Leave blank for live price"
+                placeholder={tr("Leave blank for live price", "اتركه فارغاً للسعر المباشر")}
               />
               <Input
-                label={`Personal Exit Target (${cur})`}
+                label={tr(`Personal Exit Target (${cur})`, `سعر البيع المستهدف (${cur})`)}
                 type="number"
                 step="any"
                 value={editTargetExit}
                 onChange={(e) => setEditTargetExit(e.target.value)}
-                placeholder="Optional sell target"
+                placeholder={tr("Optional sell target", "هدف بيع اختياري")}
               />
               <Button type="submit" size="sm" className="min-h-[42px]">
-                Save Settings
+                {tr("Save Settings", "حفظ الإعدادات")}
               </Button>
             </form>
           )}
@@ -544,18 +642,25 @@ export function AssetDecisionModal({
                     <Landmark size={15} />
                     {cdAnalysis.verdictLabel}
                   </span>
-                  <span className="text-xs font-mono text-white/60">
-                    {holding.fixedIncome.institution} · {holding.fixedIncome.annualYieldPct}% / yr
+                  <span className="text-xs font-mono text-white/60 ltr-nums">
+                    {holding.fixedIncome.institution} · {holding.fixedIncome.annualYieldPct}%{" "}
+                    {tr("/ yr", "سنوياً")}
                   </span>
                 </div>
                 <p className="text-xs text-white/80 leading-relaxed">
                   {cdAnalysis.actionSummary}
                 </p>
                 <div className="pt-2">
-                  <div className="flex justify-between text-[11px] text-white/50 mb-1">
-                    <span>Maturity Progress ({cdAnalysis.progressPct}%)</span>
-                    <span className="font-mono">
-                      {cdAnalysis.daysRemaining}d left · Matures {formatDate(cdAnalysis.maturityDate)}
+                  <div className="flex justify-between gap-2 flex-wrap text-[11px] text-white/50 mb-1">
+                    <span>
+                      {tr("Maturity Progress", "تقدم الاستحقاق")}{" "}
+                      <span className="ltr-nums">({cdAnalysis.progressPct}%)</span>
+                    </span>
+                    <span className="font-mono ltr-nums">
+                      {tr(
+                        `${cdAnalysis.daysRemaining}d left · Matures ${formatDate(cdAnalysis.maturityDate)}`,
+                        `متبقي ${cdAnalysis.daysRemaining} يوم · الاستحقاق ${formatDate(cdAnalysis.maturityDate)}`,
+                      )}
                     </span>
                   </div>
                   <div className="h-2 rounded-full bg-white/[0.08] overflow-hidden">
@@ -568,29 +673,35 @@ export function AssetDecisionModal({
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                  <p className="text-[11px] text-white/45">Principal</p>
-                  <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
+                  <p className="text-[11px] text-white/45">{tr("Principal", "أصل المبلغ")}</p>
+                  <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words", blur)}>
                     {formatCurrency(cdAnalysis.principal, cur)}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                  <p className="text-[11px] text-white/45">Est. Monthly Income</p>
-                  <p className={cn("text-sm font-bold font-mono text-emerald-400 mt-0.5 tabular-nums", blur)}>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
+                  <p className="text-[11px] text-white/45">
+                    {tr("Est. Monthly Income", "العائد الشهري المتوقع")}
+                  </p>
+                  <p className={cn("text-sm font-bold font-mono text-emerald-400 mt-0.5 tabular-nums ltr-nums break-words", blur)}>
                     +{formatCurrency(cdAnalysis.monthlyIncome, cur)}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                  <p className="text-[11px] text-white/45">Accrued to Date</p>
-                  <p className={cn("text-sm font-bold font-mono text-sky-300 mt-0.5 tabular-nums", blur)}>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
+                  <p className="text-[11px] text-white/45">
+                    {tr("Accrued to Date", "العائد المتراكم حتى اليوم")}
+                  </p>
+                  <p className={cn("text-sm font-bold font-mono text-sky-300 mt-0.5 tabular-nums ltr-nums break-words", blur)}>
                     {formatCurrency(cdAnalysis.accruedInterestToDate, cur)}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                  <p className="text-[11px] text-white/45">Real Yield vs Inflation</p>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
+                  <p className="text-[11px] text-white/45">
+                    {tr("Real Yield vs Inflation", "العائد الحقيقي مقابل التضخم")}
+                  </p>
                   <p
                     className={cn(
-                      "text-sm font-bold font-mono mt-0.5 tabular-nums",
+                      "text-sm font-bold font-mono mt-0.5 tabular-nums ltr-nums",
                       cdAnalysis.realYieldPct >= 0 ? "text-emerald-400" : "text-amber-300",
                     )}
                   >
@@ -603,7 +714,7 @@ export function AssetDecisionModal({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
                   <h4 className="text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
-                    <CheckCircle2 size={14} /> Strengths
+                    <CheckCircle2 size={14} /> {tr("Strengths", "نقاط القوة")}
                   </h4>
                   <ul className="space-y-1.5 text-xs text-white/75">
                     {cdAnalysis.highlights.map((h, i) => (
@@ -613,7 +724,7 @@ export function AssetDecisionModal({
                 </div>
                 <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
                   <h4 className="text-xs font-semibold text-amber-300 mb-2 flex items-center gap-1.5">
-                    <AlertTriangle size={14} /> Watchouts
+                    <AlertTriangle size={14} /> {tr("Watchouts", "نقاط تستدعي الانتباه")}
                   </h4>
                   <ul className="space-y-1.5 text-xs text-white/75">
                     {cdAnalysis.cautions.map((c, i) => (
@@ -668,23 +779,23 @@ export function AssetDecisionModal({
                       >
                         {analysis.verdictLabel}
                       </span>
-                      <span className="text-xs text-white/55 font-mono tabular-nums">
-                        Score {analysis.score >= 0 ? "+" : ""}
-                        {analysis.score}/100 · Confidence {analysis.confidence}%
+                      <span className="text-xs text-white/55 font-mono tabular-nums ltr-nums">
+                        {tr("Score", "التقييم")} {analysis.score >= 0 ? "+" : ""}
+                        {analysis.score}/100 · {tr("Confidence", "الثقة")} {analysis.confidence}%
                       </span>
                     </div>
                     <div className="text-xs text-white/55">
-                      Trend:{" "}
-                      <span className="text-white font-medium capitalize">
-                        {analysis.metrics.trendDirection}
+                      {tr("Trend:", "الاتجاه:")}{" "}
+                      <span className="text-white font-medium">
+                        {trendLabel(analysis.metrics.trendDirection)}
                       </span>{" "}
-                      · Volatility:{" "}
-                      <span className="text-white font-medium capitalize">
-                        {analysis.metrics.volatilityTier}
+                      · {tr("Volatility:", "التقلب:")}{" "}
+                      <span className="text-white font-medium">
+                        {volatilityLabel(analysis.metrics.volatilityTier)}
                       </span>{" "}
-                      · Profile:{" "}
-                      <span className="text-blue-300 font-medium capitalize">
-                        {profile.riskProfile}
+                      · {tr("Profile:", "النمط:")}{" "}
+                      <span className="text-blue-300 font-medium">
+                        {profileLabel(profile.riskProfile)}
                       </span>
                     </div>
                   </div>
@@ -693,43 +804,43 @@ export function AssetDecisionModal({
                     {analysis.actionSummary}
                   </p>
                   <p className="text-xs text-white/65 leading-relaxed">
-                    <strong className="text-white/85">Action Plan:</strong>{" "}
+                    <strong className="text-white/85">{tr("Action Plan:", "خطة التنفيذ:")}</strong>{" "}
                     {analysis.suggestedPlan}
                   </p>
 
                   {/* Actionable Price Ladder */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
-                    <div className="p-2.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-500/20">
+                    <div className="p-2.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-500/20 min-w-0">
                       <span className="text-[10px] text-emerald-300/80 block">
-                        Buy / DCA Zone
+                        {tr("Buy / DCA Zone", "منطقة الشراء / التجميع")}
                       </span>
-                      <span className="text-xs sm:text-sm font-bold font-mono text-emerald-300 tabular-nums">
+                      <span className="text-xs sm:text-sm font-bold font-mono text-emerald-300 tabular-nums ltr-nums break-words">
                         {analysis.buyZone[0]} – {analysis.buyZone[1]}
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-amber-500/[0.07] border border-amber-500/20">
+                    <div className="p-2.5 rounded-xl bg-amber-500/[0.07] border border-amber-500/20 min-w-0">
                       <span className="text-[10px] text-amber-300/80 block">
-                        Take-Profit Targets
+                        {tr("Take-Profit Targets", "أهداف جني الأرباح")}
                       </span>
-                      <span className="text-xs sm:text-sm font-bold font-mono text-amber-300 tabular-nums">
+                      <span className="text-xs sm:text-sm font-bold font-mono text-amber-300 tabular-nums ltr-nums break-words">
                         T1 {analysis.target1} · T2 {analysis.target2}
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-rose-500/[0.07] border border-rose-500/20">
+                    <div className="p-2.5 rounded-xl bg-rose-500/[0.07] border border-rose-500/20 min-w-0">
                       <span className="text-[10px] text-rose-300/80 block">
-                        Protective Stop-Loss
+                        {tr("Protective Stop-Loss", "وقف الخسارة الوقائي")}
                       </span>
-                      <span className="text-xs sm:text-sm font-bold font-mono text-rose-300 tabular-nums">
+                      <span className="text-xs sm:text-sm font-bold font-mono text-rose-300 tabular-nums ltr-nums break-words">
                         {formatCurrency(analysis.stopLoss, cur)}
                       </span>
                     </div>
-                    <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+                    <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] min-w-0">
                       <span className="text-[10px] text-white/50 block">
-                        Risk / Reward (to T1)
+                        {tr("Risk / Reward (to T1)", "العائد للمخاطرة (حتى T1)")}
                       </span>
                       <span
                         className={cn(
-                          "text-xs sm:text-sm font-bold font-mono tabular-nums",
+                          "text-xs sm:text-sm font-bold font-mono tabular-nums ltr-nums",
                           analysis.riskRewardRatio >= 2
                             ? "text-emerald-400"
                             : analysis.riskRewardRatio >= 1.2
@@ -740,10 +851,10 @@ export function AssetDecisionModal({
                         1 : {analysis.riskRewardRatio.toFixed(2)}{" "}
                         <span className="text-[10px] font-sans font-normal text-white/50">
                           {analysis.riskRewardRatio >= 2
-                            ? "(Favorable)"
+                            ? tr("(Favorable)", "(ممتاز)")
                             : analysis.riskRewardRatio >= 1.2
-                              ? "(Balanced)"
-                              : "(Tight)"}
+                              ? tr("(Balanced)", "(متوازن)")
+                              : tr("(Tight)", "(ضيق)")}
                         </span>
                       </span>
                     </div>
@@ -753,45 +864,56 @@ export function AssetDecisionModal({
                 {/* 2. OWNED POSITION SUMMARY (if owned) */}
                 {holding && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                      <p className="text-[11px] text-white/45">Owned Quantity</p>
-                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
+                      <p className="text-[11px] text-white/45">
+                        {tr("Owned Quantity", "الكمية المملوكة")}
+                      </p>
+                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words", blur)}>
                         {holding.quantity.toLocaleString()}
                       </p>
-                      <p className="text-[10px] text-white/40 font-mono">
-                        Weight {portfolioWeightPct.toFixed(1)}% (cap {profile.maxSingleAssetPct}%)
+                      <p className="text-[10px] text-white/40 font-mono ltr-nums">
+                        {tr("Weight", "الوزن")} {portfolioWeightPct.toFixed(1)}% ({tr("cap", "الحد")} {profile.maxSingleAssetPct}%)
                       </p>
                     </div>
-                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
                       <p className="text-[11px] text-white/45">
-                        {egxNet?.feesApplied ? "Avg Cost / Break-Even" : "Weighted Avg Cost"}
+                        {egxNet?.feesApplied
+                          ? tr("Avg Cost / Break-Even", "متوسط التكلفة / التعادل")
+                          : tr("Weighted Avg Cost", "متوسط سعر الشراء")}
                       </p>
-                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
+                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words", blur)}>
                         {formatCurrency(holding.avgCost, cur)}
                       </p>
-                      <p className={cn("text-[10px] text-white/40 font-mono", blur)}>
+                      <p className={cn("text-[10px] text-white/40 font-mono ltr-nums break-words", blur)}>
                         {egxNet?.feesApplied
-                          ? `Break-even ${formatCurrency(egxNet.effectiveBreakEvenPerShare, cur)} (incl. fees)`
-                          : `Cost ${formatCurrency(costBasisNative, cur)}`}
+                          ? tr(
+                              `Break-even ${formatCurrency(egxNet.effectiveBreakEvenPerShare, cur)} (incl. fees)`,
+                              `التعادل ${formatCurrency(egxNet.effectiveBreakEvenPerShare, cur)} (شامل العمولة)`,
+                            )
+                          : `${tr("Cost", "التكلفة")} ${formatCurrency(costBasisNative, cur)}`}
                       </p>
                     </div>
-                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                      <p className="text-[11px] text-white/45">Market Value</p>
-                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
+                      <p className="text-[11px] text-white/45">
+                        {tr("Market Value", "القيمة السوقية")}
+                      </p>
+                      <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words", blur)}>
                         {formatCurrency(currentValNative, cur)}
                       </p>
-                      <p className={cn("text-[10px] text-white/40 font-mono", blur)}>
-                        Realized {holding.realizedPnl >= 0 ? "+" : ""}
+                      <p className={cn("text-[10px] text-white/40 font-mono ltr-nums break-words", blur)}>
+                        {tr("Realized", "محقق")} {holding.realizedPnl >= 0 ? "+" : ""}
                         {formatCurrency(holding.realizedPnl, cur)}
                       </p>
                     </div>
-                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                    <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
                       <p className="text-[11px] text-white/45">
-                        {egxNet?.feesApplied ? "Net P/L (After EGX Fees)" : "Unrealized P/L"}
+                        {egxNet?.feesApplied
+                          ? tr("Net P/L (After EGX Fees)", "صافي الربح (بعد العمولات)")
+                          : tr("Unrealized P/L", "الربح / الخسارة غير المحققة")}
                       </p>
                       <p
                         className={cn(
-                          "text-sm font-bold font-mono mt-0.5 tabular-nums",
+                          "text-sm font-bold font-mono mt-0.5 tabular-nums ltr-nums break-words",
                           unrealizedPnlNative >= 0 ? "text-emerald-400" : "text-rose-400",
                           blur,
                         )}
@@ -801,14 +923,14 @@ export function AssetDecisionModal({
                       </p>
                       <p
                         className={cn(
-                          "text-[10px] font-mono tabular-nums",
+                          "text-[10px] font-mono tabular-nums ltr-nums break-words",
                           unrealizedPnlPct >= 0 ? "text-emerald-400/80" : "text-rose-400/80",
                         )}
                       >
                         {unrealizedPnlPct >= 0 ? "+" : ""}
                         {unrealizedPnlPct.toFixed(2)}%
                         {egxNet?.feesApplied
-                          ? ` · Fees ~${formatCurrency(egxNet.totalFees, cur)}`
+                          ? ` · ${tr("Fees", "عمولة")} ~${formatCurrency(egxNet.totalFees, cur)}`
                           : ""}
                       </p>
                     </div>
@@ -820,12 +942,14 @@ export function AssetDecisionModal({
                   <div className="p-3.5 rounded-xl bg-blue-500/[0.07] border border-blue-500/25 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="text-xs text-white/80">
-                        <strong className="text-white">Watching this asset</strong>
+                        <strong className="text-white">
+                          {tr("Watching this asset", "أصل في قائمة المتابعة")}
+                        </strong>
                         {watchlistItem.targetBuyPrice ? (
                           <span className="text-white/60">
                             {" "}
-                            · Your target entry:{" "}
-                            <span className="font-mono text-blue-300 font-semibold">
+                            · {tr("Your target entry:", "سعر الشراء المستهدف:")}{" "}
+                            <span className="font-mono text-blue-300 font-semibold ltr-nums">
                               {formatCurrency(watchlistItem.targetBuyPrice, cur)}
                             </span>
                           </span>
@@ -841,7 +965,7 @@ export function AssetDecisionModal({
                         className="min-h-[38px]"
                       >
                         <ArrowRightLeft size={13} />
-                        Buy &amp; Move to Portfolio
+                        {tr("Buy & Move to Portfolio", "شراء ونقل إلى المحفظة")}
                       </Button>
                     </div>
                     {showBuyWatchlist && (
@@ -850,16 +974,16 @@ export function AssetDecisionModal({
                         className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end pt-2 border-t border-white/[0.08]"
                       >
                         <Input
-                          label="Quantity Bought"
+                          label={tr("Quantity Bought", "الكمية المشتراة")}
                           type="number"
                           step="any"
                           value={watchBuyQty}
                           onChange={(e) => setWatchBuyQty(e.target.value)}
-                          placeholder="e.g. 50"
+                          placeholder={tr("e.g. 50", "مثال: 50")}
                           required
                         />
                         <Input
-                          label={`Buy Price (${cur})`}
+                          label={tr(`Buy Price (${cur})`, `سعر الشراء (${cur})`)}
                           type="number"
                           step="any"
                           value={watchBuyPrice}
@@ -867,7 +991,7 @@ export function AssetDecisionModal({
                           required
                         />
                         <Button type="submit" size="sm" className="min-h-[42px]">
-                          Confirm Purchase
+                          {tr("Confirm Purchase", "تأكيد الشراء")}
                         </Button>
                       </form>
                     )}
@@ -879,13 +1003,20 @@ export function AssetDecisionModal({
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div>
                       <h4 className="text-xs font-semibold text-white">
-                        Price History &amp; Key Levels
+                        {tr("Price History & Key Levels", "حركة السعر والمستويات الرئيسية")}
                       </h4>
                       <p className="text-[11px] text-white/45">
-                        Overlays: {holding ? "Avg Cost" : "Target Entry"} · SMA-50 · Target 1
+                        {tr("Overlays:", "الخطوط:")}{" "}
+                        {holding
+                          ? tr("Avg Cost", "متوسط التكلفة")
+                          : tr("Target Entry", "سعر الشراء المستهدف")}{" "}
+                        · SMA-50 · {tr("Target 1", "الهدف الأول")}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.07]">
+                    <div
+                      dir="ltr"
+                      className="flex items-center gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.07]"
+                    >
                       {(["1M", "3M", "6M", "1Y"] as ChartRange[]).map((r) => (
                         <button
                           key={r}
@@ -905,7 +1036,7 @@ export function AssetDecisionModal({
                   </div>
 
                   {chartData.length >= 2 ? (
-                    <div className="w-full h-[220px]">
+                    <div dir="ltr" className="w-full h-[220px]">
                       <ResponsiveContainer width="100%" height={220}>
                         <AreaChart
                           data={chartData}
@@ -991,8 +1122,11 @@ export function AssetDecisionModal({
                       </ResponsiveContainer>
                     </div>
                   ) : (
-                    <div className="h-36 flex items-center justify-center text-xs text-white/40">
-                      Click Refresh above to load live historical candles for this symbol.
+                    <div className="h-36 flex items-center justify-center text-xs text-white/40 text-center px-4">
+                      {tr(
+                        "Click Refresh above to load live historical candles for this symbol.",
+                        "اضغط على تحديث بالأعلى لتحميل البيانات التاريخية المباشرة لهذا السهم.",
+                      )}
                     </div>
                   )}
                 </div>
@@ -1001,7 +1135,7 @@ export function AssetDecisionModal({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className="p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.07]">
                     <h4 className="text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
-                      <CheckCircle2 size={14} /> Positive / Bullish Signals
+                      <CheckCircle2 size={14} /> {tr("Positive / Bullish Signals", "إشارات إيجابية / صعودية")}
                     </h4>
                     <ul className="space-y-1.5 text-xs text-white/75 leading-relaxed">
                       {analysis.bullishFactors.map((f, i) => (
@@ -1011,7 +1145,7 @@ export function AssetDecisionModal({
                   </div>
                   <div className="p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.07]">
                     <h4 className="text-xs font-semibold text-rose-300 mb-2 flex items-center gap-1.5">
-                      <ShieldAlert size={14} /> Cautions &amp; Risk Signals
+                      <ShieldAlert size={14} /> {tr("Cautions & Risk Signals", "تنبيهات وإشارات المخاطرة")}
                     </h4>
                     <ul className="space-y-1.5 text-xs text-white/75 leading-relaxed">
                       {analysis.bearishFactors.map((f, i) => (
@@ -1028,12 +1162,12 @@ export function AssetDecisionModal({
                     value={analysis.metrics.rsi14 !== null ? String(analysis.metrics.rsi14) : "—"}
                     sub={
                       analysis.metrics.rsi14 === null
-                        ? "Needs history"
+                        ? tr("Needs history", "يحتاج بيانات تاريخية")
                         : analysis.metrics.rsi14 <= 35
-                          ? "Oversold"
+                          ? tr("Oversold", "تشبع بيعي")
                           : analysis.metrics.rsi14 >= 70
-                            ? "Overbought"
-                            : "Neutral"
+                            ? tr("Overbought", "تشبع شرائي")
+                            : tr("Neutral", "محايد")
                     }
                   />
                   <MetricBox
@@ -1043,7 +1177,11 @@ export function AssetDecisionModal({
                         ? `${analysis.metrics.macdHistogram >= 0 ? "+" : ""}${analysis.metrics.macdHistogram}`
                         : "—"
                     }
-                    sub={analysis.metrics.macdSlopePositive ? "Rising slope" : "Cooling slope"}
+                    sub={
+                      analysis.metrics.macdSlopePositive
+                        ? tr("Rising slope", "زخم صاعد")
+                        : tr("Cooling slope", "زخم هابط")
+                    }
                   />
                   <MetricBox
                     label="SMA 50 / 200"
@@ -1064,34 +1202,34 @@ export function AssetDecisionModal({
                     sub={
                       analysis.metrics.bbLower && analysis.metrics.bbUpper
                         ? `${analysis.metrics.bbLower} – ${analysis.metrics.bbUpper}`
-                        : "20D Band"
+                        : tr("20D Band", "نطاق 20 يوم")
                     }
                   />
                   <MetricBox
-                    label="Volume vs 20D"
+                    label={tr("Volume vs 20D", "السيولة مقابل 20 يوم")}
                     value={
                       analysis.metrics.volumeRatio20 !== null
                         ? `${analysis.metrics.volumeRatio20}x`
                         : "N/A"
                     }
-                    sub="Liquidity check"
+                    sub={tr("Liquidity check", "فحص السيولة")}
                   />
                   <MetricBox
-                    label="ATR Volatility"
+                    label={tr("ATR Volatility", "تقلب ATR")}
                     value={
                       analysis.metrics.atrPercent !== null
                         ? `${analysis.metrics.atrPercent}%`
                         : "—"
                     }
-                    sub={`1Y Max DD: -${analysis.metrics.maxDrawdownPct}%`}
+                    sub={`${tr("1Y Max DD:", "أقصى تراجع سنوي:")} -${analysis.metrics.maxDrawdownPct}%`}
                   />
                   <MetricBox
-                    label="Support / Resist"
+                    label={tr("Support / Resist", "الدعم / المقاومة")}
                     value={`${analysis.metrics.supportLevel} / ${analysis.metrics.resistanceLevel}`}
-                    sub="65-session pivots"
+                    sub={tr("65-session pivots", "محاور 65 جلسة")}
                   />
                   <MetricBox
-                    label="52-Week Range"
+                    label={tr("52-Week Range", "نطاق 52 أسبوع")}
                     value={`${analysis.metrics.range52Position}%`}
                     sub={`${analysis.metrics.fiftyTwoWeekLow} – ${analysis.metrics.fiftyTwoWeekHigh}`}
                   />
@@ -1103,7 +1241,7 @@ export function AssetDecisionModal({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
                         <Calculator size={14} className="text-blue-400" />
-                        What-If Decision Simulator (DCA / Partial Trim)
+                        {tr("What-If Decision Simulator (DCA / Partial Trim)", "محاكي القرار (شراء تعزيزي / بيع جزئي)")}
                       </h4>
                       <div className="flex bg-white/[0.04] rounded-lg p-0.5 border border-white/[0.08]">
                         <button
@@ -1116,7 +1254,7 @@ export function AssetDecisionModal({
                               : "text-white/55 hover:text-white",
                           )}
                         >
-                          Simulate Buy
+                          {tr("Simulate Buy", "محاكاة شراء")}
                         </button>
                         <button
                           type="button"
@@ -1128,7 +1266,7 @@ export function AssetDecisionModal({
                               : "text-white/55 hover:text-white",
                           )}
                         >
-                          Simulate Sell
+                          {tr("Simulate Sell", "محاكاة بيع")}
                         </button>
                       </div>
                     </div>
@@ -1137,17 +1275,20 @@ export function AssetDecisionModal({
                       <Input
                         label={
                           simAction === "buy"
-                            ? `Cash to Invest (${cur})`
-                            : `Amount to Trim (${cur})`
+                            ? tr(`Cash to Invest (${cur})`, `المبلغ المراد استثماره (${cur})`)
+                            : tr(`Amount to Trim (${cur})`, `المبلغ المراد بيعه (${cur})`)
                         }
                         type="number"
                         step="any"
                         value={simAmount}
                         onChange={(e) => setSimAmount(e.target.value)}
-                        placeholder="e.g. 10000"
+                        placeholder={tr("e.g. 10000", "مثال: 10000")}
                       />
                       <Input
-                        label={`Execution Price (${cur}, defaults to live)`}
+                        label={tr(
+                          `Execution Price (${cur}, defaults to live)`,
+                          `سعر التنفيذ (${cur}، افتراضياً المباشر)`,
+                        )}
                         type="number"
                         step="any"
                         value={simPrice}
@@ -1161,9 +1302,11 @@ export function AssetDecisionModal({
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-1.5 text-xs">
                           <div>
                             <span className="text-white/45 block text-[10px]">
-                              {simAction === "buy" ? "New Avg Cost" : "Realized P/L"}
+                              {simAction === "buy"
+                                ? tr("New Avg Cost", "متوسط التكلفة الجديد")
+                                : tr("Realized P/L", "الربح / الخسارة المحققة")}
                             </span>
-                            <span className="font-mono font-bold text-white tabular-nums">
+                            <span className="font-mono font-bold text-white tabular-nums ltr-nums">
                               {simAction === "buy"
                                 ? formatCurrency(simulation.newAvg, cur)
                                 : `${simulation.realizedPreview >= 0 ? "+" : "-"}${formatCurrency(Math.abs(simulation.realizedPreview), cur)}`}
@@ -1171,9 +1314,9 @@ export function AssetDecisionModal({
                           </div>
                           <div>
                             <span className="text-white/45 block text-[10px]">
-                              New Quantity
+                              {tr("New Quantity", "الكمية الجديدة")}
                             </span>
-                            <span className="font-mono font-bold text-white tabular-nums">
+                            <span className="font-mono font-bold text-white tabular-nums ltr-nums">
                               {simulation.newQty.toFixed(2)} (
                               {simAction === "buy" ? "+" : "-"}
                               {simulation.qtyDelta.toFixed(2)})
@@ -1181,16 +1324,16 @@ export function AssetDecisionModal({
                           </div>
                           <div>
                             <span className="text-white/45 block text-[10px]">
-                              New Portfolio Weight
+                              {tr("New Portfolio Weight", "الوزن الجديد بالمحفظة")}
                             </span>
                             <span
                               className={cn(
-                                "font-mono font-bold tabular-nums",
+                                "font-mono font-bold tabular-nums ltr-nums",
                                 simulation.exceedsCap ? "text-amber-300" : "text-emerald-400",
                               )}
                             >
                               {simulation.newWeight.toFixed(1)}%
-                              {simulation.exceedsCap ? " (Over cap)" : ""}
+                              {simulation.exceedsCap ? tr(" (Over cap)", " (فوق الحد)") : ""}
                             </span>
                           </div>
                         </div>
@@ -1200,7 +1343,7 @@ export function AssetDecisionModal({
                           onClick={handleCommitSimulation}
                           className="min-h-[38px]"
                         >
-                          Commit Trade
+                          {tr("Commit Trade", "تنفيذ العملية")}
                         </Button>
                       </div>
                     )}
@@ -1213,9 +1356,9 @@ export function AssetDecisionModal({
           {/* 7. TRADE & DIVIDEND LOG (Owned Holdings) */}
           {holding && (
             <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h4 className="text-xs font-semibold text-white">
-                  Position Activity &amp; Lots ({holding.lots.length})
+                  {tr("Position Activity & Lots", "سجل عمليات الأصل")} ({holding.lots.length})
                 </h4>
                 <Button
                   type="button"
@@ -1228,7 +1371,7 @@ export function AssetDecisionModal({
                   className="min-h-[36px]"
                 >
                   <Plus size={13} />
-                  Log Buy / Sell / Dividend
+                  {tr("Log Buy / Sell / Dividend", "تسجيل شراء / بيع / توزيعات")}
                 </Button>
               </div>
 
@@ -1239,20 +1382,20 @@ export function AssetDecisionModal({
                 >
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     <Select
-                      label="Action"
+                      label={tr("Action", "نوع العملية")}
                       value={tradeType}
                       onChange={(e) =>
                         setTradeType(e.target.value as "buy" | "sell" | "dividend")
                       }
                       options={[
-                        { value: "buy", label: "Buy / Add" },
-                        { value: "sell", label: "Sell / Trim" },
-                        { value: "dividend", label: "Dividend / Coupon" },
+                        { value: "buy", label: tr("Buy / Add", "شراء / إضافة") },
+                        { value: "sell", label: tr("Sell / Trim", "بيع / تخفيف") },
+                        { value: "dividend", label: tr("Dividend / Coupon", "توزيعات / كوبون") },
                       ]}
                     />
                     {tradeType !== "dividend" && (
                       <Input
-                        label="Quantity"
+                        label={tr("Quantity", "الكمية")}
                         type="number"
                         step="any"
                         value={tradeQty}
@@ -1263,8 +1406,8 @@ export function AssetDecisionModal({
                     <Input
                       label={
                         tradeType === "dividend"
-                          ? `Total Payout (${cur})`
-                          : `Price / Unit (${cur})`
+                          ? tr(`Total Payout (${cur})`, `إجمالي التوزيع (${cur})`)
+                          : tr(`Price / Unit (${cur})`, `سعر الوحدة (${cur})`)
                       }
                       type="number"
                       step="any"
@@ -1273,7 +1416,7 @@ export function AssetDecisionModal({
                       required
                     />
                     <Input
-                      label="Date"
+                      label={tr("Date", "التاريخ")}
                       type="date"
                       value={tradeDate}
                       onChange={(e) => setTradeDate(e.target.value)}
@@ -1281,7 +1424,7 @@ export function AssetDecisionModal({
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
                     <Input
-                      label="Brokerage Fee (optional)"
+                      label={tr("Brokerage Fee (optional)", "عمولة السمسرة (اختياري)")}
                       type="number"
                       step="any"
                       value={tradeFee}
@@ -1289,13 +1432,13 @@ export function AssetDecisionModal({
                       placeholder="0"
                     />
                     <Input
-                      label="Note"
+                      label={tr("Note", "ملاحظة")}
                       value={tradeNote}
                       onChange={(e) => setTradeNote(e.target.value)}
-                      placeholder="Optional note"
+                      placeholder={tr("Optional note", "ملاحظة اختيارية")}
                     />
                     <Button type="submit" size="sm" className="min-h-[42px]">
-                      Save Entry
+                      {tr("Save Entry", "حفظ العملية")}
                     </Button>
                   </div>
                 </form>
@@ -1310,7 +1453,7 @@ export function AssetDecisionModal({
                     <div className="min-w-0">
                       <span
                         className={cn(
-                          "font-semibold capitalize",
+                          "font-semibold",
                           lot.type === "buy"
                             ? "text-emerald-400"
                             : lot.type === "sell"
@@ -1318,15 +1461,15 @@ export function AssetDecisionModal({
                               : "text-amber-300",
                         )}
                       >
-                        {lot.type}
+                        {lotTypeLabel(lot.type)}
                       </span>
                       <span className="text-white/45">
                         {" "}
-                        · {formatDate(lot.date)}
+                        · <span className="ltr-nums">{formatDate(lot.date)}</span>
                         {lot.note ? ` · ${lot.note}` : ""}
                       </span>
                     </div>
-                    <div className={cn("font-mono text-right tabular-nums text-white/80 whitespace-nowrap", blur)}>
+                    <div className={cn("font-mono text-end tabular-nums ltr-nums text-white/80 whitespace-nowrap", blur)}>
                       {lot.type === "dividend"
                         ? `+${formatCurrency(lot.price * Math.max(1, lot.quantity), cur)}`
                         : `${lot.quantity} @ ${formatCurrency(lot.price, cur)}`}
@@ -1341,9 +1484,16 @@ export function AssetDecisionModal({
 
       <ConfirmDialog
         isOpen={confirmDelete}
-        title={holding ? "Remove Holding?" : "Remove from Watchlist?"}
-        message={`Remove ${activeItem.name} (${activeItem.symbol}) from your investments? This only affects your investment profile and does not touch your daily expense accounts.`}
-        confirmLabel="Remove"
+        title={
+          holding
+            ? tr("Remove Holding?", "حذف الأصل من المحفظة؟")
+            : tr("Remove from Watchlist?", "حذف من قائمة المتابعة؟")
+        }
+        message={tr(
+          `Remove ${activeItem.name} (${activeItem.symbol}) from your investments? This only affects your investment profile and does not touch your daily expense accounts.`,
+          `هل تريد حذف ${activeItem.name} (${activeItem.symbol}) من استثماراتك؟ هذا الإجراء يؤثر على محفظة الاستثمار فقط ولا يمس حسابات المصاريف اليومية.`,
+        )}
+        confirmLabel={tr("Remove", "حذف")}
         variant="danger"
         onConfirm={handleDeleteConfirm}
         onClose={() => setConfirmDelete(false)}
@@ -1363,11 +1513,11 @@ function MetricBox({
 }) {
   return (
     <div className="p-2.5 rounded-xl bg-white/[0.025] border border-white/[0.07] min-w-0">
-      <p className="text-[10px] text-white/45 truncate">{label}</p>
-      <p className="text-xs sm:text-sm font-bold font-mono text-white tabular-nums truncate mt-0.5">
+      <p className="text-[10px] text-white/45 leading-snug">{label}</p>
+      <p className="text-xs sm:text-sm font-bold font-mono text-white tabular-nums ltr-nums break-words mt-0.5">
         {value}
       </p>
-      <p className="text-[10px] text-white/40 truncate">{sub}</p>
+      <p className="text-[10px] text-white/40 ltr-nums break-words leading-snug">{sub}</p>
     </div>
   );
 }

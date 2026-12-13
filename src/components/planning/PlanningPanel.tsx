@@ -4,6 +4,7 @@ import { BudgetsPanel } from "../budgets/BudgetsPanel";
 import { SavingsGoalsPanel } from "../goals/SavingsGoalsPanel";
 import { useStore } from "../../store/useStore";
 import { cn } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 
 type Tab = "budgets" | "goals";
 
@@ -15,6 +16,7 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
   const [activeTab, setActiveTab] = useState<Tab>(initialTab);
   const budgetsCount = useStore((s) => s.budgets.length);
   const goalsCount = useStore((s) => s.savingsGoals.length);
+  const { tr } = useT();
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -29,7 +31,7 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
   }[] = [
     {
       id: "budgets",
-      label: "Budgets",
+      label: tr("Budgets", "الميزانيات"),
       count: budgetsCount,
       icon: PieChart,
       activeClass:
@@ -37,7 +39,7 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
     },
     {
       id: "goals",
-      label: "Savings Goals",
+      label: tr("Savings Goals", "أهداف الادخار"),
       count: goalsCount,
       icon: Target,
       activeClass:
@@ -49,7 +51,7 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
     <div className="space-y-3">
       <div
         role="tablist"
-        aria-label="Budgets and Savings Goals"
+        aria-label={tr("Budgets and Savings Goals", "الميزانيات وأهداف الادخار")}
         className="grid grid-cols-2 sm:inline-grid sm:grid-cols-[auto_auto] p-1 gap-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl shadow-lg shadow-black/20 w-full sm:w-auto"
       >
         {tabs.map((tab) => {
@@ -75,7 +77,7 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
               {tab.count > 0 && (
                 <span
                   className={cn(
-                    "px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono font-bold",
+                    "px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono font-bold ltr-nums",
                     isActive
                       ? "bg-black/30 text-white"
                       : "bg-white/[0.08] text-white/60",

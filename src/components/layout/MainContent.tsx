@@ -6,6 +6,7 @@ import {
   Search,
   Command,
   Lock,
+  Languages,
 } from "lucide-react";
 import { DashboardBentoView } from "../dashboard/DashboardBentoView";
 import { AccountsPanel } from "../accounts/AccountsPanel";
@@ -47,9 +48,9 @@ export function MainContent({
   onOpenQuickAdd,
   onLockApp,
 }: Props) {
-  const { privacyMode, togglePrivacyMode, settings } =
+  const { privacyMode, togglePrivacyMode, settings, updateSettings } =
     useStore();
-  const { t } = useT();
+  const { t, lang } = useT();
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
   // Global Cmd+K / Ctrl+K listener
@@ -125,6 +126,20 @@ export function MainContent({
               <Lock size={16} />
             </button>
           )}
+
+          {/* Quick Language Switcher (EN / عربي) */}
+          <button
+            type="button"
+            onClick={() =>
+              updateSettings({ language: lang === "ar" ? "en" : "ar" })
+            }
+            aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+            title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
+            className="min-h-[40px] px-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-white/75 hover:text-white transition-all inline-flex items-center gap-1.5 text-xs font-semibold"
+          >
+            <Languages size={14} className="text-blue-400" />
+            <span>{lang === "ar" ? "EN" : "عربي"}</span>
+          </button>
 
           {/* Privacy Toggle */}
           <button

@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { cn } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 import type {
   EgyptGoldMarketData,
   EgyptGoldProductQuote,
@@ -40,7 +41,9 @@ export function EgyptGoldBreakdownCard({
   onRefresh,
   className,
 }: EgyptGoldBreakdownCardProps) {
+  const { tr, isRtl } = useT();
   const safeQty = Number.isFinite(quantity) && quantity > 0 ? quantity : 1;
+  const curUnit = isRtl ? "ج.م" : "EGP";
 
   // 1. Coin or 24K Bullion Bar full Sabayek-style table
   if (product) {
@@ -58,7 +61,7 @@ export function EgyptGoldBreakdownCard({
       tone?: "default" | "highlight" | "emerald" | "amber" | "muted";
     }> = [
       {
-        label: isCoin ? "اسم العملة" : "اسم السبيكة",
+        label: isCoin ? tr("Coin", "اسم العملة") : tr("Bullion Bar", "اسم السبيكة"),
         value:
           safeQty !== 1
             ? `${product.nameAr} × ${safeQty}`
@@ -66,44 +69,48 @@ export function EgyptGoldBreakdownCard({
         tone: "default",
       },
       {
-        label: isCoin ? "سعر العملة" : "سعر السبيكة",
-        value: `${fmtEgp(totalBuy)} ج.م`,
+        label: isCoin ? tr("Buy Price", "سعر العملة") : tr("Bar Buy Price", "سعر السبيكة"),
+        value: `${fmtEgp(totalBuy)} ${curUnit}`,
         sub:
           safeQty !== 1
-            ? `سعر القطعة: ${fmtEgp(product.buyPrice)} ج.م`
-            : "شامل المصنعية",
+            ? tr(`Per piece: ${fmtEgp(product.buyPrice)} EGP`, `سعر القطعة: ${fmtEgp(product.buyPrice)} ج.م`)
+            : tr("Incl. making charge", "شامل المصنعية"),
         tone: "highlight",
       },
       {
-        label: "سعر الجرام",
-        value: `${fmtEgp(product.gramSellPrice)} بيع - ${fmtEgp(product.gramBuyPrice)} شراء`,
+        label: tr("Gram Price (Sell / Buy)", "سعر الجرام"),
+        value: isRtl
+          ? `${fmtEgp(product.gramSellPrice)} بيع - ${fmtEgp(product.gramBuyPrice)} شراء`
+          : `${fmtEgp(product.gramSellPrice)} / ${fmtEgp(product.gramBuyPrice)} EGP`,
         tone: "default",
       },
       {
-        label: "سعر المصنعية للجرام",
-        value: `${fmtEgp(product.makingChargePerGram)} ج.م`,
+        label: tr("Making Charge / g", "سعر المصنعية للجرام"),
+        value: `${fmtEgp(product.makingChargePerGram)} ${curUnit}`,
         tone: "amber",
       },
       {
-        label: "الكاش باك",
-        value: `${fmtEgp(product.cashbackPerGram)} ج.م / جرام`,
+        label: tr("Cashback / g", "الكاش باك"),
+        value: isRtl
+          ? `${fmtEgp(product.cashbackPerGram)} ج.م / جرام`
+          : `${fmtEgp(product.cashbackPerGram)} EGP / g`,
         tone: "emerald",
       },
       {
-        label: "سعر إعادة البيع",
-        value: `${fmtEgp(totalSealed)} ج.م`,
+        label: tr("Resale Price (Sealed)", "سعر إعادة البيع"),
+        value: `${fmtEgp(totalSealed)} ${curUnit}`,
         sub:
           safeQty !== 1
-            ? `بالغلاف · القطعة ${fmtEgp(product.resaleSealedPrice)}`
-            : "بالغلاف (شامل الكاش باك)",
+            ? tr(`Sealed · ${fmtEgp(product.resaleSealedPrice)} / pc`, `بالغلاف · القطعة ${fmtEgp(product.resaleSealedPrice)}`)
+            : tr("Sealed (incl. cashback)", "بالغلاف (شامل الكاش باك)"),
         tone: "emerald",
       },
       {
-        label: "سعر إعادة البيع بدون غلاف",
-        value: `${fmtEgp(totalUnsealed)} ج.م`,
+        label: tr("Resale (Unsealed)", "سعر إعادة البيع بدون غلاف"),
+        value: `${fmtEgp(totalUnsealed)} ${curUnit}`,
         sub:
           safeQty !== 1
-            ? `القطعة ${fmtEgp(product.resaleUnsealedPrice)}`
+            ? tr(`${fmtEgp(product.resaleUnsealedPrice)} / pc`, `القطعة ${fmtEgp(product.resaleUnsealedPrice)}`)
             : undefined,
         tone: "muted",
       },
@@ -111,21 +118,25 @@ export function EgyptGoldBreakdownCard({
 
     return (
       <div
-        dir="rtl"
+        dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "rounded-xl bg-amber-500/[0.07] border border-amber-400/25 overflow-hidden text-right",
+          "rounded-xl bg-amber-500/[0.07] border border-amber-400/25 overflow-hidden text-start",
           className,
         )}
       >
         <div className="px-3.5 py-2.5 bg-amber-500/10 border-b border-amber-400/20 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-bold text-amber-200 truncate">
-              سعر {product.nameAr} عيار {product.karat} بالجنيه المصري
+            <p className="text-xs font-bold text-amber-200 break-words">
+              {isRtl
+                ? `سعر ${product.nameAr} عيار ${product.karat} بالجنيه المصري`
+                : `${product.nameAr} (${product.karat}K) — Live Egypt Sagha`}
             </p>
             <p className="text-[10px] text-white/55 mt-0.5">
-              أسعار الصاغة المصرية المباشرة · Sabayek Egypt
+              {tr("Live Egypt Sagha · Sabayek Egypt", "أسعار الصاغة المصرية المباشرة · Sabayek Egypt")}
               {egyptMarket?.goldDollarEgp
-                ? ` · دولار الذهب ${fmtEgp(egyptMarket.goldDollarEgp)} ج.م`
+                ? isRtl
+                  ? ` · دولار الذهب ${fmtEgp(egyptMarket.goldDollarEgp)} ج.م`
+                  : ` · Gold USD ${fmtEgp(egyptMarket.goldDollarEgp)} EGP`
                 : ""}
             </p>
           </div>
@@ -140,7 +151,7 @@ export function EgyptGoldBreakdownCard({
                 size={11}
                 className={cn(isRefreshing && "animate-spin")}
               />
-              <span>تحديث</span>
+              <span>{tr("Refresh", "تحديث")}</span>
             </button>
           )}
         </div>
@@ -152,11 +163,11 @@ export function EgyptGoldBreakdownCard({
               className="px-3.5 py-2 flex items-center justify-between gap-3 text-xs"
             >
               <span className="text-white/65 font-medium">{r.label}</span>
-              <div className="text-left">
+              <div className="text-end min-w-0">
                 <p
                   dir="ltr"
                   className={cn(
-                    "font-mono tabular-nums font-bold",
+                    "font-mono tabular-nums font-bold break-words",
                     r.tone === "highlight"
                       ? "text-amber-200 text-sm"
                       : r.tone === "emerald"
@@ -179,9 +190,9 @@ export function EgyptGoldBreakdownCard({
         </div>
 
         <div className="px-3.5 py-2 bg-white/[0.025] border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/55">
-          <span>تكلفة الشراء مقابل إعادة البيع (بالغلاف)</span>
+          <span>{tr("Buy vs Sealed Resale Spread", "تكلفة الشراء مقابل إعادة البيع (بالغلاف)")}</span>
           <span dir="ltr" className="font-mono tabular-nums text-amber-300/90">
-            -{fmtEgp(spreadLoss)} ج.م ({spreadPct.toFixed(2)}%)
+            -{fmtEgp(spreadLoss)} {curUnit} ({spreadPct.toFixed(2)}%)
           </span>
         </div>
 
@@ -200,7 +211,6 @@ export function EgyptGoldBreakdownCard({
           const sealedPnlPct = totalCostPaid > 0 ? (sealedPnl / totalCostPaid) * 100 : 0;
           const unsealedPnl = unsealedNow - totalCostPaid;
           const unsealedPnlPct = totalCostPaid > 0 ? (unsealedPnl / totalCostPaid) * 100 : 0;
-          // Break-even market buyback gram price needed so sealed resale == totalCostPaid
           const breakEvenGramBuyback =
             ownedGrams > 0
               ? Math.max(0, totalCostPaid / ownedGrams - product.cashbackPerGram)
@@ -209,53 +219,59 @@ export function EgyptGoldBreakdownCard({
 
           return (
             <div className="px-3.5 py-3 bg-[#0C121D]/75 border-t border-amber-400/20 space-y-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-[11px] font-bold text-amber-200">
-                  حاسبة صافي الربح ونقطة التعادل
+                  {tr("Net Profit & Break-Even Calculator", "حاسبة صافي الربح ونقطة التعادل")}
                 </span>
                 <span className="text-[10px] text-white/45">
-                  بعد المصنعية والكاش باك
+                  {tr("After making charge & cashback", "بعد المصنعية والكاش باك")}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
-                  <span className="text-[10px] text-white/50 block">نقطة التعادل (للجرام شراء)</span>
+                  <span className="text-[10px] text-white/50 block">
+                    {tr("Break-Even (gram buyback)", "نقطة التعادل (للجرام شراء)")}
+                  </span>
                   <span dir="ltr" className="font-mono font-bold text-amber-300 tabular-nums">
-                    {fmtEgp(breakEvenGramBuyback)} ج.م
+                    {fmtEgp(breakEvenGramBuyback)} {curUnit}
                   </span>
                 </div>
 
                 <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
                   <span className="text-[10px] text-white/50 block">
-                    {isOwnedView ? "صافي الربح لو بعت اليوم (بالغلاف)" : "فرق البيع الفوري (بالغلاف)"}
+                    {isOwnedView
+                      ? tr("Net P/L if sold today (Sealed)", "صافي الربح لو بعت اليوم (بالغلاف)")
+                      : tr("Instant resale diff (Sealed)", "فرق البيع الفوري (بالغلاف)")}
                   </span>
                   <span
                     dir="ltr"
                     className={cn(
-                      "font-mono font-bold tabular-nums",
+                      "font-mono font-bold tabular-nums break-words",
                       sealedPnl >= 0 ? "text-emerald-400" : "text-rose-400",
                     )}
                   >
                     {sealedPnl >= 0 ? "+" : "-"}
-                    {fmtEgp(Math.abs(sealedPnl))} ج.م ({sealedPnlPct >= 0 ? "+" : ""}
+                    {fmtEgp(Math.abs(sealedPnl))} {curUnit} ({sealedPnlPct >= 0 ? "+" : ""}
                     {sealedPnlPct.toFixed(1)}%)
                   </span>
                 </div>
 
                 <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
                   <span className="text-[10px] text-white/50 block">
-                    {isOwnedView ? "لو بعت اليوم (بدون غلاف)" : "فرق البيع الفوري (بدون غلاف)"}
+                    {isOwnedView
+                      ? tr("If sold today (Unsealed)", "لو بعت اليوم (بدون غلاف)")
+                      : tr("Instant resale diff (Unsealed)", "فرق البيع الفوري (بدون غلاف)")}
                   </span>
                   <span
                     dir="ltr"
                     className={cn(
-                      "font-mono font-bold tabular-nums",
+                      "font-mono font-bold tabular-nums break-words",
                       unsealedPnl >= 0 ? "text-emerald-400" : "text-rose-400",
                     )}
                   >
                     {unsealedPnl >= 0 ? "+" : "-"}
-                    {fmtEgp(Math.abs(unsealedPnl))} ج.م ({unsealedPnlPct >= 0 ? "+" : ""}
+                    {fmtEgp(Math.abs(unsealedPnl))} {curUnit} ({unsealedPnlPct >= 0 ? "+" : ""}
                     {unsealedPnlPct.toFixed(1)}%)
                   </span>
                 </div>
@@ -271,29 +287,33 @@ export function EgyptGoldBreakdownCard({
   if (egyptMarket && goldSubtype && goldSubtype !== "gold_fund") {
     const karatInfo =
       goldSubtype === "gold_24k"
-        ? { label: "عيار 24", data: egyptMarket.karats.k24 }
+        ? { labelAr: "عيار 24", labelEn: "24K", data: egyptMarket.karats.k24 }
         : goldSubtype === "gold_18k"
-          ? { label: "عيار 18", data: egyptMarket.karats.k18 }
-          : { label: "عيار 21", data: egyptMarket.karats.k21 };
+          ? { labelAr: "عيار 18", labelEn: "18K", data: egyptMarket.karats.k18 }
+          : { labelAr: "عيار 21", labelEn: "21K", data: egyptMarket.karats.k21 };
 
     const hasQty = Number.isFinite(quantity) && quantity > 0;
     return (
       <div
-        dir="rtl"
+        dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "rounded-xl bg-amber-500/[0.07] border border-amber-400/25 overflow-hidden text-right",
+          "rounded-xl bg-amber-500/[0.07] border border-amber-400/25 overflow-hidden text-start",
           className,
         )}
       >
         <div className="px-3.5 py-2.5 bg-amber-500/10 border-b border-amber-400/20 flex items-center justify-between gap-2">
           <div>
             <p className="text-xs font-bold text-amber-200">
-              سعر جرام الذهب {karatInfo.label} في مصر اليوم
+              {isRtl
+                ? `سعر جرام الذهب ${karatInfo.labelAr} في مصر اليوم`
+                : `Egypt ${karatInfo.labelEn} Gold Gram Price Today`}
             </p>
             <p className="text-[10px] text-white/55 mt-0.5">
-              الصاغة المصرية · Sabayek Egypt
+              {tr("Egypt Sagha · Sabayek Egypt", "الصاغة المصرية · Sabayek Egypt")}
               {egyptMarket.goldDollarEgp
-                ? ` · دولار الذهب ${fmtEgp(egyptMarket.goldDollarEgp)} ج.م`
+                ? isRtl
+                  ? ` · دولار الذهب ${fmtEgp(egyptMarket.goldDollarEgp)} ج.م`
+                  : ` · Gold USD ${fmtEgp(egyptMarket.goldDollarEgp)} EGP`
                 : ""}
             </p>
           </div>
@@ -308,40 +328,47 @@ export function EgyptGoldBreakdownCard({
                 size={11}
                 className={cn(isRefreshing && "animate-spin")}
               />
-              <span>تحديث</span>
+              <span>{tr("Refresh", "تحديث")}</span>
             </button>
           )}
         </div>
 
         <div className="divide-y divide-white/[0.06] text-xs">
           <div className="px-3.5 py-2 flex items-center justify-between gap-3">
-            <span className="text-white/65">سعر الجرام</span>
+            <span className="text-white/65">{tr("Gram Price", "سعر الجرام")}</span>
             <span dir="ltr" className="font-mono font-bold text-white tabular-nums">
-              {fmtEgp(karatInfo.data.sell)} بيع - {fmtEgp(karatInfo.data.buy)} شراء
+              {isRtl
+                ? `${fmtEgp(karatInfo.data.sell)} بيع - ${fmtEgp(karatInfo.data.buy)} شراء`
+                : `${fmtEgp(karatInfo.data.sell)} sell · ${fmtEgp(karatInfo.data.buy)} buy`}
             </span>
           </div>
           {hasQty && (
             <>
               <div className="px-3.5 py-2 flex items-center justify-between gap-3">
-                <span className="text-white/65">إجمالي قيمة البيع ({quantity} جرام)</span>
+                <span className="text-white/65">
+                  {tr(`Total Sell Value (${quantity}g)`, `إجمالي قيمة البيع (${quantity} جرام)`)}
+                </span>
                 <span dir="ltr" className="font-mono font-bold text-amber-200 tabular-nums">
-                  {fmtEgp(karatInfo.data.sell * quantity)} ج.م
+                  {fmtEgp(karatInfo.data.sell * quantity)} {curUnit}
                 </span>
               </div>
               <div className="px-3.5 py-2 flex items-center justify-between gap-3">
-                <span className="text-white/65">إجمالي قيمة إعادة البيع ({quantity} جرام)</span>
+                <span className="text-white/65">
+                  {tr(`Total Resale Value (${quantity}g)`, `إجمالي قيمة إعادة البيع (${quantity} جرام)`)}
+                </span>
                 <span dir="ltr" className="font-mono font-bold text-emerald-300 tabular-nums">
-                  {fmtEgp(karatInfo.data.buy * quantity)} ج.م
+                  {fmtEgp(karatInfo.data.buy * quantity)} {curUnit}
                 </span>
               </div>
               {holdingAvgCostPerGram && holdingAvgCostPerGram > 0 && (
                 <div className="px-3.5 py-2.5 bg-[#0C121D]/75 flex items-center justify-between gap-3">
                   <div>
                     <span className="text-white/75 font-semibold block">
-                      صافي الربح لو بعت اليوم
+                      {tr("Net P/L if sold today", "صافي الربح لو بعت اليوم")}
                     </span>
                     <span className="text-[10px] text-white/45">
-                      نقطة التعادل: {fmtEgp(holdingAvgCostPerGram)} ج.م / جرام
+                      {tr("Break-even:", "نقطة التعادل:")}{" "}
+                      <span className="font-mono ltr-nums">{fmtEgp(holdingAvgCostPerGram)}</span> {curUnit}/{tr("g", "جرام")}
                     </span>
                   </div>
                   {(() => {
@@ -359,7 +386,7 @@ export function EgyptGoldBreakdownCard({
                         )}
                       >
                         {net >= 0 ? "+" : "-"}
-                        {fmtEgp(Math.abs(net))} ج.م ({pct >= 0 ? "+" : ""}
+                        {fmtEgp(Math.abs(net))} {curUnit} ({pct >= 0 ? "+" : ""}
                         {pct.toFixed(1)}%)
                       </span>
                     );

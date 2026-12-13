@@ -29,6 +29,7 @@ import {
   cn,
 } from "../../lib/utils";
 import { CATEGORY_COLORS, type Transaction } from "../../types";
+import { useT, translateCategory } from "../../lib/i18n";
 
 type PeriodMode = "30d" | "calendar" | "cycle";
 
@@ -51,6 +52,7 @@ export function ReportsPanel() {
     privacyMode,
     getAccountById,
   } = useStore();
+  const { tr, lang, isRtl } = useT();
 
   const paydayStart = settings.monthStartsOnDay ?? 1;
 
@@ -84,7 +86,7 @@ export function ReportsPanel() {
         const prevEnd = addDaysISO(-30);
         const prevStart = addDaysISO(-59);
         return {
-          periodLabel: "Last 30 Days",
+          periodLabel: tr("Last 30 Days", "آخر 30 يوماً"),
           totalDaysInPeriod: 30,
           isDateInPeriod: (d: string) => d >= start && d <= end,
           isDateInPrevPeriod: (d: string) => d >= prevStart && d <= prevEnd,
@@ -128,7 +130,7 @@ export function ReportsPanel() {
       ).getDate();
 
       return {
-        periodLabel: target.toLocaleDateString("en-US", {
+        periodLabel: target.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
           month: "long",
           year: "numeric",
         }),
@@ -136,7 +138,7 @@ export function ReportsPanel() {
         isDateInPeriod: (d: string) => d.startsWith(mKey),
         isDateInPrevPeriod: (d: string) => d.startsWith(pKey),
       };
-    }, [monthOffset, periodMode, paydayStart]);
+    }, [monthOffset, periodMode, paydayStart, lang, tr]);
 
   const stats = useMemo(() => {
     const periodTxs = transactions.filter(
@@ -251,7 +253,7 @@ export function ReportsPanel() {
                 : "text-white/55 hover:text-white hover:bg-white/[0.06]",
             )}
           >
-            Last 30 Days
+            {tr("Last 30 Days", "آخر 30 يوماً")}
           </button>
           <button
             type="button"
@@ -266,7 +268,7 @@ export function ReportsPanel() {
                 : "text-white/55 hover:text-white hover:bg-white/[0.06]",
             )}
           >
-            Monthly
+            {tr("Monthly", "شهري")}
           </button>
           {paydayStart > 1 && (
             <button
@@ -282,21 +284,21 @@ export function ReportsPanel() {
                   : "text-white/55 hover:text-white hover:bg-white/[0.06]",
               )}
             >
-              Payday Cycle
+              {tr("Payday Cycle", "دورة الراتب")}
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-1.5 ml-auto">
+        <div className="flex items-center gap-1.5 ms-auto">
           {periodMode !== "30d" ? (
             <>
               <button
                 type="button"
                 onClick={() => setMonthOffset((o) => o + 1)}
                 className="w-8 h-8 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/10 transition-all"
-                aria-label="Previous period"
+                aria-label={tr("Previous period", "الفترة السابقة")}
               >
-                <ChevronLeft size={16} />
+                {isRtl ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
               </button>
               <span className="text-xs sm:text-sm font-semibold text-white min-w-[126px] text-center font-mono">
                 {periodLabel}
@@ -306,15 +308,18 @@ export function ReportsPanel() {
                 onClick={() => setMonthOffset((o) => Math.max(0, o - 1))}
                 disabled={monthOffset === 0}
                 className="w-8 h-8 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/10 transition-all disabled:opacity-25"
-                aria-label="Next period"
+                aria-label={tr("Next period", "الفترة التالية")}
               >
-                <ChevronRight size={16} />
+                {isRtl ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
               </button>
             </>
           ) : (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.07] text-xs font-mono text-white/70">
               <Calendar size={12} className="text-blue-400" />
-              Rolling 30d ({stats.txCount} records)
+              {tr(
+                `Rolling 30d (${stats.txCount} records)`,
+                `آخر 30 يوم (${stats.txCount} حركة)`,
+              )}
             </span>
           )}
         </div>
@@ -322,10 +327,10 @@ export function ReportsPanel() {
 
       {/* Executive KPI Strip */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
-        <Card padding="sm" className="!p-3.5 min-w-0 border-blue-500/20">
-          <div className="flex items-center justify-between gap-2">
+        <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0 border-blue-500/20">
+          <div className="flex items-center justify-between gap-1.5 flex-wrap">
             <span className="text-[11px] font-medium text-white/50">
-              Net Cash Flow
+              {tr("Net Cash Flow", "صافي التدفق النقدي")}
             </span>
             <span
               className={cn(
@@ -335,12 +340,14 @@ export function ReportsPanel() {
                   : "bg-rose-500/15 text-rose-300 border-rose-500/25",
               )}
             >
-              {savingsRate >= 0 ? `${savingsRate}% saved` : "Deficit"}
+              {savingsRate >= 0
+                ? tr(`${savingsRate}% saved`, `توفير ${savingsRate}%`)
+                : tr("Deficit", "عجز")}
             </span>
           </div>
           <p
             className={cn(
-              "mt-1.5 text-base sm:text-xl font-black font-mono tabular-nums truncate",
+              "mt-1.5 text-sm sm:text-xl font-black font-mono tabular-nums ltr-nums break-words leading-snug",
               net >= 0 ? "text-emerald-400" : "text-rose-400",
               blur,
             )}
@@ -349,20 +356,23 @@ export function ReportsPanel() {
             {formatCurrency(net, defCur)}
           </p>
           <p className="text-[11px] text-white/35 mt-0.5 truncate">
-            {stats.txCount} income &amp; expense entries
+            {tr(
+              `${stats.txCount} income & expense entries`,
+              `${stats.txCount} عملية دخل ومصروف`,
+            )}
           </p>
         </Card>
 
-        <Card padding="sm" className="!p-3.5 min-w-0">
+        <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-medium text-white/50">
-              Total Inflow
+              {tr("Total Inflow", "إجمالي الدخل")}
             </span>
             <TrendingUp size={15} className="text-emerald-400 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "mt-1.5 text-base sm:text-xl font-black text-white font-mono tabular-nums truncate",
+              "mt-1.5 text-sm sm:text-xl font-black text-white font-mono tabular-nums ltr-nums break-words leading-snug",
               blur,
             )}
           >
@@ -370,7 +380,7 @@ export function ReportsPanel() {
           </p>
           <p
             className={cn(
-              "text-[11px] mt-0.5 truncate",
+              "text-[11px] mt-0.5 break-words leading-snug",
               stats.incomeChange === 0
                 ? "text-white/35"
                 : stats.incomeChange > 0
@@ -378,46 +388,67 @@ export function ReportsPanel() {
                   : "text-rose-400",
             )}
           >
-            {stats.incomeChange !== 0
-              ? `${stats.incomeChange > 0 ? "+" : ""}${stats.incomeChange.toFixed(0)}% vs prior period`
-              : "No prior period baseline"}
+            {stats.incomeChange !== 0 ? (
+              <>
+                <span className="ltr-nums">
+                  {stats.incomeChange > 0 ? "+" : ""}
+                  {stats.incomeChange.toFixed(0)}%
+                </span>{" "}
+                {tr("vs prior period", "مقارنة بالفترة السابقة")}
+              </>
+            ) : (
+              tr("No prior period baseline", "لا توجد فترة سابقة للمقارنة")
+            )}
           </p>
         </Card>
 
-        <Card padding="sm" className="!p-3.5 min-w-0">
+        <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-medium text-white/50">
-              Total Outflow
+              {tr("Total Outflow", "إجمالي المصاريف")}
             </span>
             <TrendingDown size={15} className="text-rose-400 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "mt-1.5 text-base sm:text-xl font-black text-white font-mono tabular-nums truncate",
+              "mt-1.5 text-sm sm:text-xl font-black text-white font-mono tabular-nums ltr-nums break-words leading-snug",
               blur,
             )}
           >
             {formatCurrency(stats.expenses, defCur)}
           </p>
-          <p className={cn("text-[11px] text-white/40 mt-0.5 truncate", blur)}>
-            Avg {formatCurrency(Math.round(stats.dailyAvgExpense), defCur)} / day
+          <p className={cn("text-[11px] text-white/40 mt-0.5 break-words leading-snug", blur)}>
+            {tr("Avg", "متوسط")}{" "}
+            <span className="ltr-nums">
+              {formatCurrency(Math.round(stats.dailyAvgExpense), defCur)}
+            </span>{" "}
+            {tr("/ day", "/ يوم")}
           </p>
         </Card>
 
-        <Card padding="sm" className="!p-3.5 min-w-0">
+        <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-medium text-white/50">
-              Top Spend Area
+              {tr("Top Spend Area", "أعلى فئة إنفاق")}
             </span>
             <Tag size={14} className="text-amber-400 flex-shrink-0" />
           </div>
           <p className="mt-1.5 text-sm sm:text-base font-bold text-white truncate">
-            {stats.topCategoryName ?? "None yet"}
-          </p>
-          <p className={cn("text-[11px] text-amber-300/80 font-mono mt-0.5 truncate", blur)}>
             {stats.topCategoryName
-              ? `${stats.topCatShare}% · ${formatCurrency(stats.topCategoryAmt, defCur)}`
-              : "No expenses in period"}
+              ? translateCategory(stats.topCategoryName, lang)
+              : tr("None yet", "لا يوجد بعد")}
+          </p>
+          <p className={cn("text-[11px] text-amber-300/80 font-mono mt-0.5 break-words leading-snug", blur)}>
+            {stats.topCategoryName ? (
+              <>
+                <span className="ltr-nums">{stats.topCatShare}%</span> ·{" "}
+                <span className="ltr-nums">
+                  {formatCurrency(stats.topCategoryAmt, defCur)}
+                </span>
+              </>
+            ) : (
+              tr("No expenses in period", "لا توجد مصاريف في هذه الفترة")
+            )}
           </p>
         </Card>
       </div>
@@ -434,26 +465,28 @@ export function ReportsPanel() {
           <div className="flex items-center justify-between gap-3 mb-3.5">
             <div>
               <h3 className="text-sm font-semibold text-white">
-                Category Breakdown
+                {tr("Category Breakdown", "توزيع الفئات")}
               </h3>
               <p className="text-[11px] text-white/40">{periodLabel}</p>
             </div>
             <div className="flex bg-white/[0.04] border border-white/[0.06] rounded-xl p-0.5 gap-0.5">
-              {(["spending", "income"] as const).map((t) => (
+              {(["spending", "income"] as const).map((tab) => (
                 <button
-                  key={t}
+                  key={tab}
                   type="button"
-                  onClick={() => setBreakdownTab(t)}
+                  onClick={() => setBreakdownTab(tab)}
                   className={cn(
-                    "px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all",
-                    breakdownTab === t
-                      ? t === "spending"
+                    "px-3 py-1 rounded-lg text-xs font-semibold transition-all",
+                    breakdownTab === tab
+                      ? tab === "spending"
                         ? "bg-rose-500/85 text-white shadow-sm"
                         : "bg-emerald-500/85 text-white shadow-sm"
                       : "text-white/50 hover:text-white",
                   )}
                 >
-                  {t}
+                  {tab === "spending"
+                    ? tr("Spending", "المصاريف")
+                    : tr("Income", "الدخل")}
                 </button>
               ))}
             </div>
@@ -469,8 +502,8 @@ export function ReportsPanel() {
                   <Activity size={24} className="text-white/20 mb-2" />
                   <p className="text-white/40 text-xs">
                     {isSpending
-                      ? "No expenses recorded in this period."
-                      : "No income recorded in this period."}
+                      ? tr("No expenses recorded in this period.", "لا توجد مصاريف مسجلة في هذه الفترة.")
+                      : tr("No income recorded in this period.", "لا يوجد دخل مسجل في هذه الفترة.")}
                   </p>
                 </div>
               );
@@ -504,12 +537,12 @@ export function ReportsPanel() {
                             <Icon size={13} />
                           </span>
                           <span className="text-white/85 font-medium truncate">
-                            {cat}
+                            {translateCategory(cat, lang)}
                           </span>
                         </div>
                         <span
                           className={cn(
-                            "font-mono font-semibold text-white/80 whitespace-nowrap tabular-nums",
+                            "font-mono font-semibold text-white/80 whitespace-nowrap tabular-nums ltr-nums",
                             blur,
                           )}
                         >
@@ -538,38 +571,38 @@ export function ReportsPanel() {
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
               <h3 className="text-sm font-semibold text-white">
-                Fixed vs Variable Spend
+                {tr("Fixed vs Variable Spend", "المصاريف الثابتة مقابل المتغيرة")}
               </h3>
-              <span className="text-[11px] font-mono text-white/45">
-                {fixedShare}% fixed
+              <span className="text-[11px] font-mono text-white/45 ltr-nums">
+                {tr(`${fixedShare}% fixed`, `${fixedShare}% ثابت`)}
               </span>
             </div>
             <div className="h-2.5 w-full rounded-full bg-white/[0.06] overflow-hidden flex">
               <div
                 className="h-full bg-blue-500 transition-all duration-500"
                 style={{ width: `${fixedShare}%` }}
-                title="Fixed & Essential Bills"
+                title={tr("Fixed & Essential Bills", "المصاريف والفواتير الثابتة")}
               />
               <div
                 className="h-full bg-amber-400/85 transition-all duration-500"
                 style={{
                   width: `${stats.expenses > 0 ? 100 - fixedShare : 0}%`,
                 }}
-                title="Discretionary & Variable Spend"
+                title={tr("Discretionary & Variable Spend", "المصاريف المتغيرة")}
               />
             </div>
-            <div className="flex items-center justify-between text-[11px] mt-2 text-white/55">
+            <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] mt-2 text-white/55">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-blue-500" />
-                Fixed:{" "}
-                <strong className={cn("font-mono text-white/85", blur)}>
+                {tr("Fixed:", "ثابت:")}{" "}
+                <strong className={cn("font-mono text-white/85 ltr-nums", blur)}>
                   {formatCurrency(stats.fixedExpenses, defCur)}
                 </strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
-                Variable:{" "}
-                <strong className={cn("font-mono text-white/85", blur)}>
+                {tr("Variable:", "متغير:")}{" "}
+                <strong className={cn("font-mono text-white/85 ltr-nums", blur)}>
                   {formatCurrency(stats.variableExpenses, defCur)}
                 </strong>
               </span>
@@ -580,14 +613,16 @@ export function ReportsPanel() {
             <div className="flex items-center justify-between mb-2.5">
               <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
                 <Flame size={14} className="text-rose-400" />
-                Largest Expenses
+                {tr("Largest Expenses", "أكبر المصاريف")}
               </h3>
-              <span className="text-[11px] text-white/40">Tap for details</span>
+              <span className="text-[11px] text-white/40">
+                {tr("Tap for details", "اضغط للتفاصيل")}
+              </span>
             </div>
 
             {stats.biggestExpenses.length === 0 ? (
               <p className="text-xs text-white/35 py-6 text-center my-auto">
-                No expenses in this period.
+                {tr("No expenses in this period.", "لا توجد مصاريف في هذه الفترة.")}
               </p>
             ) : (
               <ul className="divide-y divide-white/[0.05]">
@@ -601,7 +636,7 @@ export function ReportsPanel() {
                       <button
                         type="button"
                         onClick={() => setSelectedTx(tx)}
-                        className="w-full py-2 px-1.5 rounded-lg hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-2.5 text-left"
+                        className="w-full py-2 px-1.5 rounded-lg hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-2.5 text-start"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
@@ -615,16 +650,17 @@ export function ReportsPanel() {
                           </span>
                           <div className="min-w-0">
                             <p className="text-xs font-semibold text-white truncate">
-                              {tx.note || tx.category}
+                              {tx.note || translateCategory(tx.category, lang)}
                             </p>
                             <p className="text-[10px] text-white/40 truncate">
-                              {formatDayLabel(tx.date)} · {acc?.name ?? "Account"}
+                              {formatDayLabel(tx.date)} ·{" "}
+                              {acc?.name ?? tr("Account", "حساب")}
                             </p>
                           </div>
                         </div>
                         <span
                           className={cn(
-                            "text-xs font-bold font-mono text-rose-400 whitespace-nowrap tabular-nums",
+                            "text-xs font-bold font-mono text-rose-400 whitespace-nowrap tabular-nums ltr-nums",
                             blur,
                           )}
                         >

@@ -3,20 +3,22 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { formatCurrency, getFinancialCycle, tryAmountInBase, cn } from "../../lib/utils";
-import { CATEGORY_COLORS } from "../../types";
+import { CATEGORY_COLORS, type AppLanguage } from "../../types";
+import { useT, translateCategory } from "../../lib/i18n";
 
 interface CustomTooltipProps {
   active?: boolean;
   payload?: Array<{ name: string; value: number; payload: { fill: string } }>;
+  lang: AppLanguage;
 }
 
-function CustomTooltip({ active, payload }: CustomTooltipProps) {
+function CustomTooltip({ active, payload, lang }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
     <div className="bg-[#111827] border border-white/10 rounded-xl p-2.5 shadow-xl">
-      <p className="text-white/60 text-[11px] mb-0.5">{item.name}</p>
-      <p className="text-white font-bold font-mono text-xs">
+      <p className="text-white/60 text-[11px] mb-0.5">{translateCategory(item.name, lang)}</p>
+      <p className="text-white font-bold font-mono text-xs ltr-nums">
         {formatCurrency(item.value)}
       </p>
     </div>
@@ -68,6 +70,7 @@ export function SpendingDonut() {
     privacyMode,
     settings,
   } = useStore();
+  const { tr, lang } = useT();
 
   const cycle = useMemo(
     () => getFinancialCycle(new Date(), settings.monthStartsOnDay ?? 1),
@@ -108,11 +111,13 @@ export function SpendingDonut() {
     return (
       <Card className="h-full min-h-[270px] flex flex-col justify-between p-4 sm:p-5">
         <div>
-          <h3 className="text-sm font-semibold text-white">Category Breakdown</h3>
-          <p className="text-[11px] text-white/40">{cycle.cycleLabel}</p>
+          <h3 className="text-sm font-semibold text-white">
+            {tr("Category Breakdown", "توزيع المصروفات")}
+          </h3>
+          <p className="text-[11px] text-white/40 ltr-nums">{cycle.cycleLabel}</p>
         </div>
         <div className="flex-1 flex items-center justify-center text-white/30 text-xs">
-          No expense data yet for this cycle
+          {tr("No expense data yet for this cycle", "لا توجد مصروفات مسجّلة في هذه الدورة بعد")}
         </div>
       </Card>
     );
@@ -122,19 +127,23 @@ export function SpendingDonut() {
     <Card className="h-full min-h-[270px] flex flex-col justify-between p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-white">Category Breakdown</h3>
+          <h3 className="text-sm font-semibold text-white">
+            {tr("Category Breakdown", "توزيع المصروفات")}
+          </h3>
           <p
             className={cn(
-              "text-[11px] text-white/40 tabular-nums",
+              "text-[11px] text-white/40 tabular-nums flex items-center gap-1 flex-wrap",
               privacyMode && "privacy-blur",
             )}
           >
-            {cycle.cycleLabel}: {formatCurrency(total)}
+            <span className="ltr-nums">{cycle.cycleLabel}:</span>
+            <span className="font-mono ltr-nums">{formatCurrency(total)}</span>
           </p>
         </div>
       </div>
 
       <div
+        dir="ltr"
         className={cn(
           "w-full flex-1 min-h-0 relative flex items-center justify-center transition-all duration-300 py-1",
           privacyMode && "privacy-blur pointer-events-none",
@@ -162,7 +171,7 @@ export function SpendingDonut() {
                 />
               ))}
             </Pie>
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<CustomTooltip lang={lang} />} />
           </PieChart>
         </ResponsiveContainer>
       </div>
@@ -178,7 +187,7 @@ export function SpendingDonut() {
               }}
             />
             <span className="text-[10px] text-white/60 truncate">
-              {entry.name}
+              {translateCategory(entry.name, lang)}
             </span>
           </div>
         ))}

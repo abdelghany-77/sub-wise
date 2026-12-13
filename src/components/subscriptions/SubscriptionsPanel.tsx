@@ -32,6 +32,7 @@ import {
 } from "../../lib/utils";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types";
 import type { RecurringBill } from "../../types";
+import { useT, translateCategory } from "../../lib/i18n";
 
 type TypeFilter = "all" | "expense" | "income";
 type StatusFilter = "all" | "unpaid" | "paid" | "paused";
@@ -45,9 +46,9 @@ const startOfToday = () => {
   return d;
 };
 
-const formatDueDate = (dateStr: string) => {
+const formatDueDate = (dateStr: string, lang: "en" | "ar") => {
   const date = parseLocalDate(dateStr);
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
     month: "short",
     day: "numeric",
     ...(date.getFullYear() !== new Date().getFullYear()
@@ -78,6 +79,8 @@ function getDueInfo(
   frequency: "monthly" | "yearly",
   lastPaidDate: string | undefined,
   isIncome: boolean,
+  tr: (en: string, ar: string) => string,
+  lang: "en" | "ar",
 ): DueInfo {
   const days = Math.round(
     (parseLocalDate(dueDate).getTime() - today.getTime()) / DAY_MS,
@@ -85,7 +88,7 @@ function getDueInfo(
 
   if (status === "paused") {
     return {
-      label: "Paused",
+      label: tr("Paused", "متوقف"),
       badgeClass: "bg-white/[0.06] text-white/50 border-white/10",
       days,
       urgent: false,
@@ -103,7 +106,7 @@ function getDueInfo(
 
   if (days < 0) {
     return {
-      label: `Unpaid · Overdue ${Math.abs(days)}d`,
+      label: tr(`Unpaid · Overdue ${Math.abs(days)}d`, `غير مدفوع · متأخر ${Math.abs(days)} يوم`),
       badgeClass: "bg-rose-500/20 text-rose-300 border-rose-500/35",
       days,
       urgent: true,
@@ -113,7 +116,7 @@ function getDueInfo(
   }
   if (days === 0) {
     return {
-      label: "Unpaid · Due today",
+      label: tr("Unpaid · Due today", "غير مدفوع · مستحق اليوم"),
       badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/35",
       days,
       urgent: true,
@@ -123,7 +126,7 @@ function getDueInfo(
   }
   if (days === 1) {
     return {
-      label: "Unpaid · Tomorrow",
+      label: tr("Unpaid · Tomorrow", "غير مدفوع · غداً"),
       badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30",
       days,
       urgent: true,
@@ -133,7 +136,7 @@ function getDueInfo(
   }
   if (isPaidThisCycle && lastPaidDate) {
     return {
-      label: `${isIncome ? "✓ Received" : "✓ Paid"} · ${formatDueDate(lastPaidDate)}`,
+      label: `${isIncome ? tr("✓ Received", "✓ تم الاستلام") : tr("✓ Paid", "✓ مدفوع")} · ${formatDueDate(lastPaidDate, lang)}`,
       badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
       days,
       urgent: false,
@@ -143,7 +146,7 @@ function getDueInfo(
   }
   if (days <= 7) {
     return {
-      label: `Unpaid · Due in ${days}d`,
+      label: tr(`Unpaid · Due in ${days}d`, `غير مدفوع · خلال ${days} أيام`),
       badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/25",
       days,
       urgent: false,
@@ -152,7 +155,7 @@ function getDueInfo(
     };
   }
   return {
-    label: `Unpaid · In ${days}d`,
+    label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} يوم`),
     badgeClass: "bg-white/[0.06] text-white/65 border-white/15",
     days,
     urgent: false,
@@ -176,6 +179,7 @@ export function SubscriptionsPanel() {
     stopRecurringTransaction,
     privacyMode,
   } = useStore();
+  const { t, tr, lang } = useT();
 
   const [showModal, setShowModal] = useState(false);
   const [editingBill, setEditingBill] = useState<RecurringBill | null>(null);
@@ -320,6 +324,8 @@ export function SubscriptionsPanel() {
           r.frequency,
           inferredPaidByBillId.get(r.id),
           false,
+          tr,
+          lang,
         ).days <= 7,
     );
     const overdue = dueSoon.filter(
@@ -331,6 +337,8 @@ export function SubscriptionsPanel() {
           r.frequency,
           inferredPaidByBillId.get(r.id),
           false,
+          tr,
+          lang,
         ).days < 0,
     );
     const dueSoonTotal = dueSoon.reduce((s, r) => {
@@ -349,7 +357,7 @@ export function SubscriptionsPanel() {
       dueSoonTotal,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recurring, accounts, exchangeRates, todayKey, inferredPaidByBillId]);
+  }, [recurring, accounts, exchangeRates, todayKey, inferredPaidByBillId, lang]);
 
   const typeCounts = {
     all: recurring.length,
@@ -373,6 +381,8 @@ export function SubscriptionsPanel() {
             r.frequency,
             inferredPaidByBillId.get(r.id),
             r.type === "income",
+            tr,
+            lang,
           );
           return statusFilter === "paid" ? info.isPaidThisCycle : !info.isPaidThisCycle;
         }
@@ -384,7 +394,7 @@ export function SubscriptionsPanel() {
         if (aPaused !== bPaused) return aPaused - bPaused;
         return a.nextDueDate.localeCompare(b.nextDueDate);
       });
-  }, [recurring, filterType, statusFilter, todayKey, inferredPaidByBillId]);
+  }, [recurring, filterType, statusFilter, todayKey, inferredPaidByBillId, tr, lang]);
 
   const hasFilters = filterType !== "all" || statusFilter !== "all";
   const clearFilters = () => {
@@ -413,58 +423,60 @@ export function SubscriptionsPanel() {
         <Card padding="sm" className="!p-3 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="stat-label text-[10px] tracking-wider truncate">
-              Outflow / mo
+              {tr("Outflow / mo", "مصروف شهري")}
             </span>
             <TrendingDown size={14} className="text-rose-400 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-base sm:text-lg font-bold font-mono tabular-nums text-rose-400 mt-1 truncate",
+              "text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums text-rose-400 mt-1 break-words leading-snug",
               blur,
             )}
           >
             {formatCurrency(stats.outflow, "EGP")}
           </p>
-          <p className="text-[11px] text-white/40 truncate">
-            {stats.expenseCount} active ·{" "}
-            <span className={blur || undefined}>
+          <p className="text-[11px] text-white/40 break-words leading-snug">
+            {tr(`${stats.expenseCount} active`, `${stats.expenseCount} نشط`)} ·{" "}
+            <span className={cn("ltr-nums", blur || undefined)}>
               {formatCurrency(stats.outflow * 12, "EGP")}
             </span>{" "}
-            / yr
+            {tr("/ yr", "/ سنة")}
           </p>
         </Card>
 
         <Card padding="sm" className="!p-3 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="stat-label text-[10px] tracking-wider truncate">
-              Inflow / mo
+              {tr("Inflow / mo", "دخل شهري")}
             </span>
             <TrendingUp size={14} className="text-emerald-400 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-base sm:text-lg font-bold font-mono tabular-nums text-emerald-400 mt-1 truncate",
+              "text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums text-emerald-400 mt-1 break-words leading-snug",
               blur,
             )}
           >
             {formatCurrency(stats.inflow, "EGP")}
           </p>
           <p className="text-[11px] text-white/40 truncate">
-            {stats.incomeCount} active stream
-            {stats.incomeCount === 1 ? "" : "s"}
+            {tr(
+              `${stats.incomeCount} active stream${stats.incomeCount === 1 ? "" : "s"}`,
+              `${stats.incomeCount} مصدر دخل نشط`,
+            )}
           </p>
         </Card>
 
         <Card padding="sm" className="!p-3 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="stat-label text-[10px] tracking-wider truncate">
-              Net / mo
+              {tr("Net / mo", "الصافي الشهري")}
             </span>
             <Scale size={14} className="text-white/40 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-base sm:text-lg font-bold font-mono tabular-nums mt-1 truncate",
+              "text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums mt-1 break-words leading-snug",
               netPositive ? "text-emerald-400" : "text-rose-400",
               blur,
             )}
@@ -473,7 +485,7 @@ export function SubscriptionsPanel() {
             {formatCurrency(stats.net, "EGP")}
           </p>
           <p className="text-[11px] text-white/40 truncate">
-            Recurring inflow − outflow
+            {tr("Recurring inflow − outflow", "الدخل المتكرر − المصاريف")}
           </p>
         </Card>
 
@@ -490,24 +502,24 @@ export function SubscriptionsPanel() {
         >
           <div className="flex items-center justify-between gap-2">
             <span className="stat-label text-[10px] tracking-wider truncate text-amber-300/90">
-              Due ≤ 7 days
+              {tr("Due ≤ 7 days", "خلال 7 أيام")}
             </span>
             <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
           </div>
-          <p className="text-base sm:text-lg font-bold font-mono tabular-nums text-white mt-1 truncate">
-            {stats.dueSoonCount}
+          <p className="text-sm sm:text-lg font-bold font-mono tabular-nums text-white mt-1 break-words leading-snug">
+            <span className="ltr-nums">{stats.dueSoonCount}</span>
             <span className="text-xs text-white/40 font-normal">
               {" "}
-              bill{stats.dueSoonCount === 1 ? "" : "s"}
+              {tr(`bill${stats.dueSoonCount === 1 ? "" : "s"}`, "فاتورة")}
             </span>
             {stats.overdueCount > 0 && (
               <span className="text-xs text-rose-400 font-semibold">
                 {" "}
-                · {stats.overdueCount} overdue
+                · {tr(`${stats.overdueCount} overdue`, `${stats.overdueCount} متأخرة`)}
               </span>
             )}
           </p>
-          <p className={cn("text-[11px] text-amber-400/80 truncate", blur)}>
+          <p className={cn("text-[11px] text-amber-400/80 font-mono ltr-nums break-words leading-snug", blur)}>
             {formatCurrency(stats.dueSoonTotal, "EGP")}
           </p>
         </Card>
@@ -517,14 +529,14 @@ export function SubscriptionsPanel() {
       <div className="flex flex-wrap items-center gap-2">
         <div
           role="group"
-          aria-label="Filter by type"
+          aria-label={tr("Filter by type", "تصفية حسب النوع")}
           className="inline-flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-xl border border-white/[0.06]"
         >
           {(
             [
-              ["all", "All"],
-              ["expense", "Bills"],
-              ["income", "Income"],
+              ["all", tr("All", "الكل")],
+              ["expense", tr("Bills", "فواتير")],
+              ["income", tr("Income", "دخل")],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -542,7 +554,7 @@ export function SubscriptionsPanel() {
               {label}
               <span
                 className={cn(
-                  "font-mono text-[10px]",
+                  "font-mono text-[10px] ltr-nums",
                   filterType === key ? "text-white/80" : "text-white/35",
                 )}
               >
@@ -554,15 +566,15 @@ export function SubscriptionsPanel() {
 
         <div
           role="group"
-          aria-label="Filter by status"
+          aria-label={tr("Filter by status", "تصفية حسب الحالة")}
           className="inline-flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-xl border border-white/[0.06]"
         >
           {(
             [
-              ["all", "All"],
-              ["unpaid", "Unpaid"],
-              ["paid", "Paid"],
-              ["paused", "Paused"],
+              ["all", tr("All", "الكل")],
+              ["unpaid", tr("Unpaid", "غير مدفوع")],
+              ["paid", tr("Paid", "مدفوع")],
+              ["paused", tr("Paused", "متوقف")],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -589,7 +601,7 @@ export function SubscriptionsPanel() {
             className={cn(chipBase, "text-white/50 hover:text-white")}
           >
             <FilterX size={13} />
-            Clear
+            {tr("Clear", "مسح")}
           </button>
         )}
 
@@ -597,9 +609,9 @@ export function SubscriptionsPanel() {
           onClick={openAddModal}
           size="sm"
           icon={<Plus size={15} />}
-          className="ml-auto bg-blue-600 hover:bg-blue-500 text-white border border-blue-400/20 shadow-lg shadow-blue-600/20"
+          className="ms-auto bg-blue-600 hover:bg-blue-500 text-white border border-blue-400/20 shadow-lg shadow-blue-600/20"
         >
-          Add bill
+          {tr("Add bill", "إضافة فاتورة")}
         </Button>
       </div>
 
@@ -609,13 +621,19 @@ export function SubscriptionsPanel() {
           <CalendarClock size={32} className="mx-auto text-white/20 mb-2" />
           <h3 className="text-sm font-semibold text-white">
             {recurring.length === 0
-              ? "No recurring bills yet"
-              : "Nothing matches these filters"}
+              ? tr("No recurring bills yet", "لا توجد فواتير متكررة بعد")
+              : tr("Nothing matches these filters", "لا توجد نتائج مطابقة للفلاتر")}
           </h3>
           <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-4">
             {recurring.length === 0
-              ? "Add subscriptions like internet, gym or Netflix, or a recurring salary, to see what's due and what it costs per month."
-              : "Try a different type or status to see more of your recurring items."}
+              ? tr(
+                  "Add subscriptions like internet, gym or Netflix, or a recurring salary, to see what's due and what it costs per month.",
+                  "أضف اشتراكاتك مثل الإنترنت أو الجيم أو الراتب الشهري لمتابعة مواعيد الاستحقاق والتكلفة الشهرية.",
+                )
+              : tr(
+                  "Try a different type or status to see more of your recurring items.",
+                  "جرّب نوعاً أو حالة أخرى لعرض المزيد من الفواتير المتكررة.",
+                )}
           </p>
           {recurring.length === 0 ? (
             <Button
@@ -624,7 +642,7 @@ export function SubscriptionsPanel() {
               icon={<Plus size={14} />}
               className="bg-blue-600 hover:bg-blue-500 text-white mx-auto"
             >
-              Add first bill
+              {tr("Add first bill", "إضافة أول فاتورة")}
             </Button>
           ) : (
             <Button
@@ -634,7 +652,7 @@ export function SubscriptionsPanel() {
               icon={<FilterX size={14} />}
               className="mx-auto"
             >
-              Clear filters
+              {tr("Clear filters", "مسح الفلاتر")}
             </Button>
           )}
         </Card>
@@ -654,22 +672,24 @@ export function SubscriptionsPanel() {
               bill.frequency,
               lastPaidDate,
               isIncome,
+              tr,
+              lang,
             );
 
             return (
               <div
                 key={bill.id}
                 className={cn(
-                  "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border border-l-[3px] transition-colors duration-200 animate-fade-in",
+                  "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border border-s-[3px] transition-colors duration-200 animate-fade-in",
                   isPaused
-                    ? "border-white/[0.05] border-l-white/15 opacity-70"
+                    ? "border-white/[0.05] border-s-white/15 opacity-70"
                     : due.isPaidThisCycle
-                      ? "border-emerald-500/25 border-l-emerald-500 bg-emerald-500/[0.03]"
+                      ? "border-emerald-500/25 border-s-emerald-500 bg-emerald-500/[0.03]"
                       : due.isOverdue
-                        ? "border-rose-500/30 border-l-rose-500 bg-rose-500/[0.04]"
+                        ? "border-rose-500/30 border-s-rose-500 bg-rose-500/[0.04]"
                         : due.urgent
-                          ? "border-amber-500/30 border-l-amber-500"
-                          : "border-white/[0.08] border-l-amber-400/50 hover:border-white/20",
+                          ? "border-amber-500/30 border-s-amber-500"
+                          : "border-white/[0.08] border-s-amber-400/50 hover:border-white/20",
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -702,10 +722,12 @@ export function SubscriptionsPanel() {
                       {bill.name}
                     </h4>
                     <p className="text-[11px] text-white/45 truncate flex items-center gap-1">
-                      <span className="truncate">{bill.category}</span>
+                      <span className="truncate">{translateCategory(bill.category, lang)}</span>
                       <span aria-hidden>·</span>
-                      <span className="capitalize flex-shrink-0">
-                        {bill.frequency}
+                      <span className="flex-shrink-0">
+                        {bill.frequency === "monthly"
+                          ? tr("Monthly", "شهري")
+                          : tr("Yearly", "سنوي")}
                       </span>
                       <span aria-hidden>·</span>
                       <CreditCard
@@ -714,15 +736,15 @@ export function SubscriptionsPanel() {
                         aria-hidden
                       />
                       <span className="truncate">
-                        {account?.name || "No account"}
+                        {account?.name || tr("No account", "بدون حساب")}
                       </span>
                     </p>
                   </div>
 
-                  <div className="text-right flex-shrink-0">
+                  <div className="text-end flex-shrink-0">
                     <p
                       className={cn(
-                        "text-sm sm:text-base font-bold font-mono tabular-nums leading-tight",
+                        "text-sm sm:text-base font-bold font-mono tabular-nums ltr-nums leading-tight",
                         isPaused
                           ? "text-white/40"
                           : isIncome
@@ -741,7 +763,11 @@ export function SubscriptionsPanel() {
                           blur,
                         )}
                       >
-                        ≈ {formatCurrency(bill.amount / 12, currency)} / mo
+                        ≈{" "}
+                        <span className="ltr-nums">
+                          {formatCurrency(bill.amount / 12, currency)}
+                        </span>{" "}
+                        {tr("/ mo", "/ شهر")}
                       </p>
                     )}
                   </div>
@@ -759,25 +785,28 @@ export function SubscriptionsPanel() {
                     </span>
                     <span className="text-[11px] text-white/45 font-mono whitespace-nowrap">
                       {due.isPaidThisCycle
-                        ? `Next ${formatDueDate(bill.nextDueDate)}`
-                        : formatDueDate(bill.nextDueDate)}
+                        ? `${tr("Next", "القادم")} ${formatDueDate(bill.nextDueDate, lang)}`
+                        : formatDueDate(bill.nextDueDate, lang)}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1 flex-shrink-0 ml-auto">
+                  <div className="flex items-center gap-1 flex-shrink-0 ms-auto">
                     <button
                       type="button"
                       onClick={() => markBillAsPaid(bill.id)}
                       disabled={isPaused}
                       aria-label={
                         isIncome
-                          ? `Mark ${bill.name} as received`
-                          : `Mark ${bill.name} as paid`
+                          ? tr(`Mark ${bill.name} as received`, `تسجيل استلام ${bill.name}`)
+                          : tr(`Mark ${bill.name} as paid`, `تسجيل دفع ${bill.name}`)
                       }
                       title={
                         isPaused
-                          ? "Resume to log a payment"
-                          : "Log the transaction and move the due date to the next cycle"
+                          ? tr("Resume to log a payment", "استأنف لتسجيل الدفعة")
+                          : tr(
+                              "Log the transaction and move the due date to the next cycle",
+                              "تسجيل المعاملة وترحيل موعد الاستحقاق للدورة القادمة",
+                            )
                       }
                       className={cn(
                         "inline-flex h-9 sm:h-8 items-center justify-center rounded-lg border px-2.5 gap-1.5 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
@@ -791,18 +820,18 @@ export function SubscriptionsPanel() {
                       <CheckCircle2 size={14} className="flex-shrink-0" />
                       <span>
                         {due.isPaidThisCycle
-                          ? "Pay next"
+                          ? tr("Pay next", "دفع التالي")
                           : isIncome
-                            ? "Mark Received"
-                            : "Mark Paid"}
+                            ? tr("Mark Received", "تم الاستلام")
+                            : tr("Mark Paid", "تسجيل كمدفوع")}
                       </span>
                     </button>
 
                     <button
                       type="button"
                       onClick={() => openEditModal(bill)}
-                      aria-label={`Edit ${bill.name}`}
-                      title="Edit"
+                      aria-label={tr(`Edit ${bill.name}`, `تعديل ${bill.name}`)}
+                      title={t("common.edit")}
                       className={cn(
                         iconBtn,
                         "bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white border-white/10",
@@ -815,9 +844,11 @@ export function SubscriptionsPanel() {
                       type="button"
                       onClick={() => toggleRecurringStatus(bill.id)}
                       aria-label={
-                        isPaused ? `Resume ${bill.name}` : `Pause ${bill.name}`
+                        isPaused
+                          ? tr(`Resume ${bill.name}`, `استئناف ${bill.name}`)
+                          : tr(`Pause ${bill.name}`, `إيقاف ${bill.name} مؤقتاً`)
                       }
-                      title={isPaused ? "Resume" : "Pause"}
+                      title={isPaused ? tr("Resume", "استئناف") : tr("Pause", "إيقاف مؤقت")}
                       className={cn(
                         iconBtn,
                         isPaused
@@ -831,8 +862,8 @@ export function SubscriptionsPanel() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(bill)}
-                      aria-label={`Delete ${bill.name}`}
-                      title="Delete"
+                      aria-label={tr(`Delete ${bill.name}`, `حذف ${bill.name}`)}
+                      title={t("common.delete")}
                       className={cn(
                         iconBtn,
                         "bg-white/[0.05] hover:bg-rose-500/20 text-white/40 hover:text-rose-400 border-white/10",
@@ -858,10 +889,16 @@ export function SubscriptionsPanel() {
               </div>
               <div className="min-w-0">
                 <h3 className="text-xs sm:text-sm font-semibold text-white truncate">
-                  Auto-Recurring Transactions ({recurringTxTemplates.length})
+                  {tr(
+                    `Auto-Recurring Transactions (${recurringTxTemplates.length})`,
+                    `المعاملات المتكررة تلقائياً (${recurringTxTemplates.length})`,
+                  )}
                 </h3>
                 <p className="text-[11px] text-white/45 truncate">
-                  Transactions set to auto-log periodically
+                  {tr(
+                    "Transactions set to auto-log periodically",
+                    "معاملات مضبوطة للتسجيل التلقائي دورياً",
+                  )}
                 </p>
               </div>
             </div>
@@ -871,6 +908,14 @@ export function SubscriptionsPanel() {
             {recurringTxTemplates.map((tx) => {
               const acc = accounts.find((a) => a.id === tx.accountId);
               const cur = getAccountBalanceCurrency(acc);
+              const freqLabel =
+                tx.recurrenceFrequency === "daily"
+                  ? tr("Daily", "يومي")
+                  : tx.recurrenceFrequency === "weekly"
+                    ? tr("Weekly", "أسبوعي")
+                    : tx.recurrenceFrequency === "yearly"
+                      ? tr("Yearly", "سنوي")
+                      : tr("Monthly", "شهري");
               return (
                 <div
                   key={tx.id}
@@ -878,21 +923,21 @@ export function SubscriptionsPanel() {
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-xs sm:text-sm font-semibold text-white truncate">
-                      {tx.note || tx.category}
+                      {tx.note || translateCategory(tx.category, lang)}
                     </p>
                     <p className="text-[11px] text-white/45 truncate">
-                      <span className="capitalize">
-                        {tx.recurrenceFrequency ?? "monthly"}
-                      </span>
+                      <span>{freqLabel}</span>
                       {" · "}
-                      {acc?.name ?? "Account"}
-                      {tx.recurrenceEndDate ? ` · until ${tx.recurrenceEndDate}` : ""}
+                      {acc?.name ?? tr("Account", "حساب")}
+                      {tx.recurrenceEndDate
+                        ? ` · ${tr("until", "حتى")} ${tx.recurrenceEndDate}`
+                        : ""}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <span
                       className={cn(
-                        "text-xs sm:text-sm font-bold font-mono tabular-nums",
+                        "text-xs sm:text-sm font-bold font-mono tabular-nums ltr-nums",
                         tx.type === "income" ? "text-emerald-400" : "text-white",
                         blur,
                       )}
@@ -904,10 +949,10 @@ export function SubscriptionsPanel() {
                       type="button"
                       onClick={() => stopRecurringTransaction(tx.id)}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition-colors"
-                      title="Stop auto-repeating this transaction"
+                      title={tr("Stop auto-repeating this transaction", "إيقاف تكرار هذه المعاملة تلقائياً")}
                     >
                       <StopCircle size={13} />
-                      <span>Stop</span>
+                      <span>{tr("Stop", "إيقاف")}</span>
                     </button>
                   </div>
                 </div>
@@ -923,10 +968,13 @@ export function SubscriptionsPanel() {
         onConfirm={() => {
           if (deleteTarget) deleteRecurringBill(deleteTarget.id);
         }}
-        title="Delete recurring bill?"
+        title={tr("Delete recurring bill?", "حذف الفاتورة المتكررة؟")}
         message={
           deleteTarget
-            ? `"${deleteTarget.name}" will be removed. Past transactions already logged for it are kept.`
+            ? tr(
+                `"${deleteTarget.name}" will be removed. Past transactions already logged for it are kept.`,
+                `سيتم حذف "${deleteTarget.name}". تبقى المعاملات السابقة المسجلة لها محفوظة.`,
+              )
             : ""
         }
       />
@@ -936,7 +984,9 @@ export function SubscriptionsPanel() {
           isOpen={showModal}
           onClose={closeModal}
           title={
-            editingBill ? `Edit · ${editingBill.name}` : "Add recurring bill"
+            editingBill
+              ? tr(`Edit · ${editingBill.name}`, `تعديل · ${editingBill.name}`)
+              : tr("Add recurring bill", "إضافة فاتورة متكررة")
           }
         >
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -952,7 +1002,7 @@ export function SubscriptionsPanel() {
                     : "text-white/50 hover:text-white",
                 )}
               >
-                Expense / Outflow
+                {tr("Expense / Outflow", "مصروف / فاتورة")}
               </button>
               <button
                 type="button"
@@ -965,23 +1015,27 @@ export function SubscriptionsPanel() {
                     : "text-white/50 hover:text-white",
                 )}
               >
-                Income / Salary
+                {tr("Income / Salary", "دخل / راتب")}
               </button>
             </div>
 
             <Input
-              label="Name"
+              label={tr("Name", "الاسم")}
               type="text"
               required
-              placeholder="e.g. Fiber Internet, Gym Membership, Netflix"
+              placeholder={tr(
+                "e.g. Fiber Internet, Gym Membership, Netflix",
+                "مثال: إنترنت منزلي، اشتراك جيم، نتفلكس",
+              )}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
-                label="Amount"
+                label={tr("Amount", "المبلغ")}
                 type="number"
+                dir="ltr"
                 inputMode="decimal"
                 step="0.01"
                 min="0.01"
@@ -992,28 +1046,33 @@ export function SubscriptionsPanel() {
                 className="font-mono font-bold"
               />
               <Select
-                label="Frequency"
+                label={tr("Frequency", "التكرار")}
                 value={frequency}
                 onChange={(e) =>
                   setFrequency(e.target.value as "monthly" | "yearly")
                 }
                 options={[
-                  { value: "monthly", label: "Monthly" },
-                  { value: "yearly", label: "Yearly" },
+                  { value: "monthly", label: tr("Monthly", "شهري") },
+                  { value: "yearly", label: tr("Yearly", "سنوي") },
                 ]}
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select
-                label="Category"
+                label={tr("Category", "الفئة")}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                options={categoryList.map((c) => ({ value: c, label: c }))}
+                options={categoryList.map((c) => ({
+                  value: c,
+                  label: translateCategory(c, lang),
+                }))}
               />
               <Select
                 label={
-                  type === "expense" ? "Pay from account" : "Deposit to account"
+                  type === "expense"
+                    ? tr("Pay from account", "الدفع من حساب")
+                    : tr("Deposit to account", "الإيداع في حساب")
                 }
                 value={accountId}
                 required
@@ -1027,40 +1086,45 @@ export function SubscriptionsPanel() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Input
-                label="Next due date"
+                label={tr("Next due date", "تاريخ الاستحقاق القادم")}
                 type="date"
+                dir="ltr"
                 required
                 value={nextDueDate}
                 onChange={(e) => setNextDueDate(e.target.value)}
               />
               <Select
-                label="Status"
+                label={tr("Status", "الحالة")}
                 value={status}
                 onChange={(e) => setStatus(e.target.value as BillStatus)}
                 options={[
-                  { value: "active", label: "Active" },
-                  { value: "paused", label: "Paused" },
+                  { value: "active", label: t("common.active") },
+                  { value: "paused", label: t("common.paused") },
                 ]}
               />
             </div>
 
             {accounts.length === 0 && (
               <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
-                Create an account first, then you can attach recurring bills to
-                it.
+                {tr(
+                  "Create an account first, then you can attach recurring bills to it.",
+                  "أنشئ حساباً أولاً لكي تتمكن من ربط الفواتير المتكررة به.",
+                )}
               </p>
             )}
 
             <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.08]">
               <Button type="button" variant="ghost" onClick={closeModal}>
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={accounts.length === 0}
                 className="bg-blue-600 hover:bg-blue-500 text-white"
               >
-                {editingBill ? "Save changes" : "Add bill"}
+                {editingBill
+                  ? tr("Save changes", "حفظ التعديلات")
+                  : tr("Add bill", "إضافة الفاتورة")}
               </Button>
             </div>
           </form>

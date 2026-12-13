@@ -13,6 +13,7 @@ import {
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { Card } from "../ui/Card";
 import { cn, formatCurrency } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 import {
   buildPortfolioEquitySeries,
   type EquityRange,
@@ -41,6 +42,7 @@ export function PortfolioEquityChart({
   onRequestEgx30,
   privacyMode = false,
 }: PortfolioEquityChartProps) {
+  const { tr } = useT();
   const [range, setRange] = useState<EquityRange>("3M");
   const [mode, setMode] = useState<"value" | "compare">("value");
   const [showGold, setShowGold] = useState(true);
@@ -82,11 +84,11 @@ export function PortfolioEquityChart({
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="text-sm font-semibold text-white">
-              Portfolio Performance
+              {tr("Portfolio Performance", "أداء المحفظة الإجمالي")}
             </h3>
             <span
               className={cn(
-                "inline-flex items-center gap-1 text-xs font-mono font-bold tabular-nums",
+                "inline-flex items-center gap-1 text-xs font-mono font-bold tabular-nums ltr-nums",
                 isPositive ? "text-emerald-400" : "text-rose-400",
               )}
             >
@@ -96,7 +98,7 @@ export function PortfolioEquityChart({
             </span>
             <span
               className={cn(
-                "text-xs font-mono text-white/45 tabular-nums",
+                "text-xs font-mono text-white/45 tabular-nums ltr-nums",
                 privacyMode && "privacy-blur",
               )}
             >
@@ -106,8 +108,14 @@ export function PortfolioEquityChart({
           </div>
           <p className="text-[11px] text-white/45 mt-0.5">
             {mode === "value"
-              ? "Combined historical value of your Stocks, Gold & portfolio assets"
-              : "Normalized % return vs Egypt Gold 24K & EGX30"}
+              ? tr(
+                  "Combined historical value of your Stocks, Gold & portfolio assets",
+                  "القيمة التاريخية المجمّعة للأسهم والذهب وباقي أصول المحفظة",
+                )
+              : tr(
+                  "Normalized % return vs Egypt Gold 24K & EGX30",
+                  "مقارنة نسبة العائد مقابل ذهب عيار 24 ومؤشر البورصة EGX30",
+                )}
           </p>
         </div>
 
@@ -124,7 +132,7 @@ export function PortfolioEquityChart({
                   : "text-white/50 hover:text-white",
               )}
             >
-              Value
+              {tr("Value", "القيمة")}
             </button>
             <button
               type="button"
@@ -136,12 +144,12 @@ export function PortfolioEquityChart({
                   : "text-white/50 hover:text-white",
               )}
             >
-              vs Gold / EGX30
+              {tr("vs Gold / EGX30", "مقابل الذهب / EGX30")}
             </button>
           </div>
 
           {/* Time Range Selector */}
-          <div className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+          <div className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]" dir="ltr">
             {RANGES.map((r) => (
               <button
                 key={r}
@@ -166,8 +174,11 @@ export function PortfolioEquityChart({
         <div className="flex flex-wrap items-center gap-3 text-[11px]">
           <span className="inline-flex items-center gap-1.5 text-white/85 font-medium">
             <span className="w-2.5 h-0.5 rounded-full bg-blue-400 inline-block" />
-            Your Portfolio ({deltaPct >= 0 ? "+" : ""}
-            {deltaPct.toFixed(1)}%)
+            <span>{tr("Your Portfolio", "محفظتك")}</span>
+            <span className="font-mono ltr-nums">
+              ({deltaPct >= 0 ? "+" : ""}
+              {deltaPct.toFixed(1)}%)
+            </span>
           </span>
           {hasGoldBenchmark && (
             <button
@@ -179,11 +190,14 @@ export function PortfolioEquityChart({
               )}
             >
               <span className="w-2.5 h-0.5 rounded-full bg-amber-400 inline-block" />
-              Gold 24K (
-              {last.goldPct !== null
-                ? `${last.goldPct >= 0 ? "+" : ""}${last.goldPct.toFixed(1)}%`
-                : "--"}
-              )
+              <span>{tr("Gold 24K", "ذهب 24")}</span>
+              <span className="font-mono ltr-nums">
+                (
+                {last.goldPct !== null
+                  ? `${last.goldPct >= 0 ? "+" : ""}${last.goldPct.toFixed(1)}%`
+                  : "--"}
+                )
+              </span>
             </button>
           )}
           {hasEgxBenchmark && (
@@ -196,17 +210,20 @@ export function PortfolioEquityChart({
               )}
             >
               <span className="w-2.5 h-0.5 rounded-full bg-emerald-400 inline-block" />
-              EGX30 (
-              {last.egx30Pct !== null
-                ? `${last.egx30Pct >= 0 ? "+" : ""}${last.egx30Pct.toFixed(1)}%`
-                : "--"}
-              )
+              <span>EGX30</span>
+              <span className="font-mono ltr-nums">
+                (
+                {last.egx30Pct !== null
+                  ? `${last.egx30Pct >= 0 ? "+" : ""}${last.egx30Pct.toFixed(1)}%`
+                  : "--"}
+                )
+              </span>
             </button>
           )}
         </div>
       )}
 
-      <div className="h-[205px] w-full">
+      <div className="h-[205px] w-full" dir="ltr">
         <ResponsiveContainer width="100%" height={205}>
           {mode === "value" ? (
             <AreaChart data={series} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
@@ -251,7 +268,7 @@ export function PortfolioEquityChart({
                 labelStyle={{ color: "rgba(255,255,255,0.55)", marginBottom: "4px" }}
                 formatter={(val: number) => [
                   privacyMode ? "••••••" : formatCurrency(val, displayCurrency),
-                  "Portfolio",
+                  tr("Portfolio", "المحفظة"),
                 ]}
               />
               <Area
@@ -293,9 +310,9 @@ export function PortfolioEquityChart({
                 formatter={(val: number, name: string) => [
                   `${val >= 0 ? "+" : ""}${Number(val).toFixed(2)}%`,
                   name === "portfolioPct"
-                    ? "Your Portfolio"
+                    ? tr("Your Portfolio", "محفظتك")
                     : name === "goldPct"
-                      ? "Gold 24K"
+                      ? tr("Gold 24K", "ذهب 24")
                       : "EGX30",
                 ]}
               />

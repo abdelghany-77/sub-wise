@@ -136,9 +136,7 @@ export function AppLockScreen({
           {t("pin.title")}
         </h1>
         <p className="text-xs text-white/45 mt-1 text-center">
-          {bioReady
-            ? "Use fingerprint / FaceID or enter your 4-digit PIN"
-            : t("pin.subtitle")}
+          {bioReady ? t("pin.bioSubtitle") : t("pin.subtitle")}
         </p>
 
         {/* 4 PIN Dots */}

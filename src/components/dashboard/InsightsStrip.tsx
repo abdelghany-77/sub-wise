@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { Insight, InsightSeverity } from "../../hooks/useDashboardInsights";
 import { cn } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
 
 interface Props {
@@ -75,6 +76,7 @@ const SEVERITY_STYLES: Record<
 
 export function InsightsStrip({ insights, onNavigate }: Props) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { tr, isRtl } = useT();
 
   if (insights.length === 0) {
     return null;
@@ -86,7 +88,7 @@ export function InsightsStrip({ insights, onNavigate }: Props) {
         <div className="flex items-center gap-2">
           <Lightbulb size={14} className="text-amber-400" />
           <span className="text-xs font-semibold text-white/70 uppercase tracking-wider">
-            Alerts & Insights
+            {tr("Alerts & Insights", "تنبيهات ورؤى سريعة")}
           </span>
         </div>
       </div>
@@ -134,7 +136,10 @@ export function InsightsStrip({ insights, onNavigate }: Props) {
                   </div>
                   <ChevronRight
                     size={13}
-                    className="text-white/25 group-hover:text-white/60 flex-shrink-0 transition-transform group-hover:translate-x-0.5"
+                    className={cn(
+                      "text-white/25 group-hover:text-white/60 flex-shrink-0 transition-transform",
+                      isRtl ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5",
+                    )}
                   />
                 </div>
                 <p className="text-[11px] text-white/45 leading-snug mt-0.5 line-clamp-2">

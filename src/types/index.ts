@@ -363,7 +363,7 @@ export interface CustomCategory {
   color: string;
 }
 
-export type AppLanguage = "en";
+export type AppLanguage = "en" | "ar";
 
 export interface ExchangeRates {
   USD: number;

@@ -43,6 +43,7 @@ import {
   type ImportPayload,
 } from "../../lib/importValidation";
 import { PRESET_COLORS } from "../../types";
+import { useT } from "../../lib/i18n";
 
 type TabId = "general" | "data";
 
@@ -234,6 +235,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
   const exportInvestmentsSnapshot = useInvestmentsStore((s) => s.exportSnapshot);
   const importInvestmentsSnapshot = useInvestmentsStore((s) => s.importSnapshot);
   const addToast = useToastStore((s) => s.addToast);
+  const { tr, lang } = useT();
 
   const privacyLabelId = useId();
   const autoLockLabelId = useId();
@@ -442,10 +444,10 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
   };
 
   const dataStats = [
-    { label: "Accounts", value: accounts.length },
-    { label: "Transactions", value: transactions.length },
-    { label: "Plans & Bills", value: recurring.length + installments.length },
-    { label: "Budgets", value: budgets.length },
+    { label: tr("Accounts", "الحسابات"), value: accounts.length },
+    { label: tr("Transactions", "المعاملات"), value: transactions.length },
+    { label: tr("Plans & Bills", "الفواتير والأقساط"), value: recurring.length + installments.length },
+    { label: tr("Budgets", "الميزانيات"), value: budgets.length },
   ];
 
   return (
@@ -459,6 +461,10 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
         >
           {TABS.map(({ id, label, icon: Icon }) => {
             const selected = activeTab === id;
+            const localizedLabel =
+              id === "general"
+                ? tr("Preferences", "التفضيلات")
+                : tr("Backup & Data", "النسخ الاحتياطي والبيانات");
             return (
               <button
                 key={id}
@@ -477,11 +483,11 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 )}
               >
                 <Icon size={15} aria-hidden="true" />
-                <span>{label}</span>
+                <span>{localizedLabel || label}</span>
                 {id === "data" && backupNeeded && (
                   <span
-                    className="ml-auto w-2 h-2 rounded-full bg-amber-400"
-                    title="Backup recommended"
+                    className="ms-auto w-2 h-2 rounded-full bg-amber-400"
+                    title={tr("Backup recommended", "يُنصح بأخذ نسخة احتياطية")}
                   />
                 )}
               </button>
@@ -501,11 +507,47 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 <SectionHeader
                   icon={Globe}
                   tint="blue"
-                  title="Display & Localization"
-                  description="Date format and base EGP reporting"
+                  title={tr("Display & Language", "اللغة وطريقة العرض")}
+                  description={tr(
+                    "App language, RTL layout, date format, and Dashboard options",
+                    "لغة التطبيق (عربي/إنجليزي)، تنسيق التاريخ، وخيارات الرئيسية",
+                  )}
                 />
+                {/* Language Switcher */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-white/60">
+                    {tr("App Language", "لغة التطبيق")}
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+                    <button
+                      type="button"
+                      onClick={() => updateSettings({ language: "en" })}
+                      className={cn(
+                        "py-2 rounded-lg text-xs font-semibold transition-all",
+                        lang === "en"
+                          ? "bg-blue-600 text-white shadow-sm"
+                          : "text-white/55 hover:text-white",
+                      )}
+                    >
+                      English (LTR)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateSettings({ language: "ar" })}
+                      className={cn(
+                        "py-2 rounded-lg text-xs font-semibold transition-all",
+                        lang === "ar"
+                          ? "bg-blue-600 text-white shadow-sm"
+                          : "text-white/55 hover:text-white",
+                      )}
+                    >
+                      العربية (RTL)
+                    </button>
+                  </div>
+                </div>
+
                 <Select
-                  label="Date Format"
+                  label={tr("Date Format", "تنسيق التاريخ")}
                   value={settings.dateFormat}
                   onChange={(e) =>
                     updateSettings({
@@ -516,7 +558,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   options={DATE_FORMATS}
                 />
                 <div className="pt-1 flex items-center justify-between text-xs text-white/45 border-t border-white/[0.06]">
-                  <span>Base reporting currency</span>
+                  <span>{tr("Base reporting currency", "العملة الأساسية للتقارير")}</span>
                   <span className="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300 font-mono font-bold border border-blue-500/25">
                     EGP
                   </span>
@@ -527,10 +569,16 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                       id={dashboardWealthLabelId}
                       className="text-xs font-medium text-white"
                     >
-                      Show Investments in Dashboard Total Wealth
+                      {tr(
+                        "Show Investments in Dashboard Total Wealth",
+                        "عرض الاستثمارات ضمن صافي الثروة بالرئيسية",
+                      )}
                     </p>
                     <p className="text-[11px] text-white/40 leading-snug">
-                      Display a combined Cash + Stocks &amp; Gold summary card on Home
+                      {tr(
+                        "Display a combined Cash + Stocks & Gold summary card on Home",
+                        "إظهار كارت مجمّع للكاش + الأسهم والذهب في الصفحة الرئيسية",
+                      )}
                     </p>
                   </div>
                   <Switch
@@ -551,8 +599,11 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 <SectionHeader
                   icon={Shield}
                   tint="violet"
-                  title="Privacy & Security Lock"
-                  description="Hide balances and protect the app with a 4-digit PIN"
+                  title={tr("Privacy & Security Lock", "الخصوصية وقفل التطبيق")}
+                  description={tr(
+                    "Hide balances and protect the app with a 4-digit PIN & Biometrics",
+                    "إخفاء الأرصدة وحماية التطبيق برمز PIN وبصمة الجهاز",
+                  )}
                 />
                 <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <div className="min-w-0">
@@ -560,13 +611,16 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                       id={privacyLabelId}
                       className="text-sm font-medium text-white"
                     >
-                      Blur sensitive amounts
+                      {tr("Blur sensitive amounts", "إخفاء الأرقام المالية")}
                     </p>
                     <p className="text-xs text-white/40 leading-snug">
                       {privacyMode
-                        ? "Amounts are hidden."
-                        : "Amounts are visible."}{" "}
-                      You can also toggle it from the eye icon in the header.
+                        ? tr("Amounts are hidden.", "الأرقام مخفية حالياً.")
+                        : tr("Amounts are visible.", "الأرقام ظاهرة حالياً.")}{" "}
+                      {tr(
+                        "You can also toggle it from the eye icon in the header.",
+                        "يمكنك التبديل أيضاً من أيقونة العين في الشريط العلوي.",
+                      )}
                     </p>
                   </div>
                   <Switch
@@ -582,12 +636,12 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                     <div className="flex items-center gap-2 min-w-0">
                       <Lock size={14} className="text-violet-400 flex-shrink-0" />
                       <span className="text-xs font-semibold text-white">
-                        4-Digit App PIN
+                        {tr("4-Digit App PIN", "رمز قفل من 4 أرقام")}
                       </span>
                     </div>
                     {settings.pinHash && (
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                        Active
+                        {tr("Active", "مفعّل")}
                       </span>
                     )}
                   </div>
@@ -598,7 +652,11 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                         type="password"
                         inputMode="numeric"
                         maxLength={4}
-                        placeholder={settings.pinHash ? "New PIN" : "4-digit PIN"}
+                        placeholder={
+                          settings.pinHash
+                            ? tr("New PIN", "رمز جديد")
+                            : tr("4-digit PIN", "4 أرقام")
+                        }
                         value={pinInput}
                         onChange={(e) => {
                           setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4));
@@ -610,7 +668,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                         type="password"
                         inputMode="numeric"
                         maxLength={4}
-                        placeholder="Confirm PIN"
+                        placeholder={tr("Confirm PIN", "تأكيد الرمز")}
                         value={pinConfirm}
                         onChange={(e) => {
                           setPinConfirm(e.target.value.replace(/\D/g, "").slice(0, 4));
@@ -624,7 +682,9 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                     )}
                     <div className="flex items-center gap-2">
                       <Button type="submit" size="sm" className="flex-1">
-                        {settings.pinHash ? "Update PIN" : "Enable PIN Lock"}
+                        {settings.pinHash
+                          ? tr("Update PIN", "تحديث الرمز")
+                          : tr("Enable PIN Lock", "تفعيل قفل الرمز")}
                       </Button>
                       {settings.pinHash && (
                         <Button
@@ -634,7 +694,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                           onClick={handleRemovePin}
                           className="text-rose-300 hover:bg-rose-500/10"
                         >
-                          Remove
+                          {tr("Remove", "إزالة")}
                         </Button>
                       )}
                     </div>
@@ -644,7 +704,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                     <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
                       <div className="flex items-center justify-between gap-3">
                         <span id={autoLockLabelId} className="text-xs text-white/60">
-                          Auto-lock when leaving app
+                          {tr("Auto-lock when leaving app", "قفل تلقائي عند مغادرة التطبيق")}
                         </span>
                         <Switch
                           checked={settings.autoLockOnResume ?? false}
@@ -664,14 +724,26 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                             className="text-xs font-medium text-white/80 flex items-center gap-1.5"
                           >
                             <Fingerprint size={13} className="text-blue-400" />
-                            Biometric Unlock (Fingerprint / FaceID)
+                            {tr(
+                              "Biometric Unlock (Fingerprint / FaceID)",
+                              "الفتح بالبصمة (Fingerprint / FaceID)",
+                            )}
                           </span>
                           <p className="text-[11px] text-white/40 mt-0.5">
                             {biometricSupported
                               ? settings.biometricCredentialId
-                                ? "Enabled — tap the fingerprint icon on the lock screen"
-                                : "Use your device fingerprint or face alongside your PIN"
-                              : "Device biometric sensor unavailable in this browser"}
+                                ? tr(
+                                    "Enabled — tap the fingerprint icon on the lock screen",
+                                    "مفعّل — اضغط على أيقونة البصمة في شاشة القفل",
+                                  )
+                                : tr(
+                                    "Use your device fingerprint or face alongside your PIN",
+                                    "استخدم بصمة جهازك أو الوجه بجانب رمز الـ PIN",
+                                  )
+                              : tr(
+                                  "Device biometric sensor unavailable in this browser",
+                                  "مستشعر البصمة غير متاح في هذا المتصفح",
+                                )}
                           </p>
                         </div>
                         {biometricSupported ? (
@@ -687,14 +759,14 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                             )}
                           >
                             {enrollingBio
-                              ? "Verifying..."
+                              ? tr("Verifying...", "جارٍ التحقق...")
                               : settings.biometricCredentialId
-                                ? "Disable"
-                                : "Enable"}
+                                ? tr("Disable", "إيقاف")
+                                : tr("Enable", "تفعيل")}
                           </Button>
                         ) : (
                           <span className="text-[10px] font-medium text-white/35 flex-shrink-0">
-                            PIN only
+                            {tr("PIN only", "PIN فقط")}
                           </span>
                         )}
                       </div>
@@ -708,8 +780,11 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 <SectionHeader
                   icon={Tags}
                   tint="sky"
-                  title="Custom Categories"
-                  description="Create your own expense or income categories for transactions, budgets, and reports"
+                  title={tr("Custom Categories", "التصنيفات المخصصة")}
+                  description={tr(
+                    "Create your own expense or income categories for transactions, budgets, and reports",
+                    "أنشئ تصنيفاتك الخاصة للمصروفات أو الدخل في المعاملات والميزانيات والتقارير",
+                  )}
                 />
                 <form
                   onSubmit={handleAddCategory}
@@ -717,7 +792,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 >
                   <input
                     type="text"
-                    placeholder="e.g. Coffee, Pet Care, Bonus..."
+                    placeholder={tr("e.g. Coffee, Pet Care, Bonus...", "مثال: قهوة، مواصلات، مكافأة...")}
                     value={newCatName}
                     onChange={(e) => setNewCatName(e.target.value)}
                     className="input-base text-xs py-2 flex-1"
@@ -730,8 +805,8 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                     className="input-base text-xs py-2 sm:w-32 [&>option]:bg-[#111827]"
                     aria-label="Category type"
                   >
-                    <option value="expense">Expense</option>
-                    <option value="income">Income</option>
+                    <option value="expense">{tr("Expense", "مصروف")}</option>
+                    <option value="income">{tr("Income", "دخل")}</option>
                   </select>
                   <div className="flex items-center gap-1.5 justify-between sm:justify-start">
                     <div className="flex items-center gap-1">
@@ -757,7 +832,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                       icon={<Plus size={14} />}
                       disabled={!newCatName.trim()}
                     >
-                      Add
+                      {tr("Add", "إضافة")}
                     </Button>
                   </div>
                 </form>
@@ -795,12 +870,15 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 <SectionHeader
                   icon={CalendarDays}
                   tint="amber"
-                  title="Financial Month & Calendar"
-                  description="Align budget cycles and Safe-to-Spend with your payday"
+                  title={tr("Financial Month & Calendar", "الشهر المالي والتقويم")}
+                  description={tr(
+                    "Align budget cycles and Safe-to-Spend with your payday",
+                    "اضبط بداية الشهر المالي وحد الصرف اليومي حسب يوم الراتب",
+                  )}
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <Select
-                    label="Financial Month Starts On"
+                    label={tr("Financial Month Starts On", "بداية الشهر المالي")}
                     value={String(monthStartsOnDay)}
                     onChange={(e) =>
                       updateSettings({
@@ -810,7 +888,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                     options={MONTH_START_DAYS}
                   />
                   <Select
-                    label="Week Starts On"
+                    label={tr("Week Starts On", "بداية الأسبوع")}
                     value={settings.weekStartsOn}
                     onChange={(e) =>
                       updateSettings({
@@ -830,7 +908,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                         className="text-blue-400"
                         aria-hidden="true"
                       />
-                      Active cycle
+                      {tr("Active cycle", "الدورة الحالية")}
                     </span>
                     <span className="block mt-1 font-mono font-bold text-blue-300 text-sm">
                       {currentCycle.cycleLabel}
@@ -838,23 +916,28 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   </div>
                   <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.08]">
                     <span className="block text-[10px] uppercase tracking-wider font-semibold text-white/40">
-                      Cycle progress
+                      {tr("Cycle progress", "تقدّم الدورة")}
                     </span>
                     <span className="block mt-1 font-mono font-bold text-white text-sm">
-                      Day {currentCycle.currentDayInCycle} of{" "}
-                      {currentCycle.totalDays}
+                      {tr(
+                        `Day ${currentCycle.currentDayInCycle} of ${currentCycle.totalDays}`,
+                        `اليوم ${currentCycle.currentDayInCycle} من ${currentCycle.totalDays}`,
+                      )}
                     </span>
                   </div>
                   <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
                     <span className="block text-[10px] uppercase tracking-wider font-semibold text-white/40">
-                      Next payday
+                      {tr("Next payday", "الدورة القادمة")}
                     </span>
                     <span className="block mt-1 font-mono font-bold text-emerald-400 text-sm">
                       {formatShortDate(currentCycle.nextPaydayDate)}
-                      <span className="ml-1.5 text-[11px] font-semibold text-emerald-400/70">
+                      <span className="ms-1.5 text-[11px] font-semibold text-emerald-400/70">
                         {currentCycle.daysUntilPayday === 0
-                          ? "today"
-                          : `in ${currentCycle.daysUntilPayday} ${currentCycle.daysUntilPayday === 1 ? "day" : "days"}`}
+                          ? tr("today", "اليوم")
+                          : tr(
+                              `in ${currentCycle.daysUntilPayday} ${currentCycle.daysUntilPayday === 1 ? "day" : "days"}`,
+                              `بعد ${currentCycle.daysUntilPayday} يوم`,
+                            )}
                       </span>
                     </span>
                   </div>
@@ -867,8 +950,11 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   <SectionHeader
                     icon={Bell}
                     tint="emerald"
-                    title="Bill Reminders & Local Notifications"
-                    description="Receive timely alerts 1 day prior to upcoming bill & subscription due dates"
+                    title={tr("Bill Reminders & Local Notifications", "تذكيرات الفواتير والإشعارات المحلية")}
+                    description={tr(
+                      "Receive timely alerts 1 day prior to upcoming bill & subscription due dates",
+                      "استلم تنبيهاً قبل موعد استحقاق الفواتير والاشتراكات بيوم واحد",
+                    )}
                   />
                   <span
                     className={cn(
@@ -891,20 +977,23 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                       )}
                     />
                     {permStatus === "granted"
-                      ? "Notifications: Allowed"
+                      ? tr("Notifications: Allowed", "الإشعارات: مفعّلة")
                       : permStatus === "denied"
-                        ? "Notifications: Blocked"
-                        : "Notifications: Permission Needed"}
+                        ? tr("Notifications: Blocked", "الإشعارات: محظورة")
+                        : tr("Notifications: Permission Needed", "الإشعارات: تحتاج إذن")}
                   </span>
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
                   <div className="min-w-0">
                     <p id="notif-toggle-label" className="text-sm font-semibold text-white">
-                      1-Day-Prior Bill Due Alerts
+                      {tr("1-Day-Prior Bill Due Alerts", "تنبيه الفواتير قبل الموعد بيوم")}
                     </p>
                     <p className="text-xs text-white/45 leading-snug mt-0.5">
-                      Reminds you at 10:00 AM one day before active bills are due.
+                      {tr(
+                        "Reminds you at 10:00 AM one day before active bills are due.",
+                        "يُذكّرك الساعة 10 صباحاً قبل موعد استحقاق الفاتورة بيوم.",
+                      )}
                     </p>
                   </div>
                   <div className="flex items-center gap-3 flex-shrink-0">
@@ -918,19 +1007,25 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                           setPermStatus("granted");
                           addToast({
                             type: "success",
-                            message: "Test notification sent! Check your notification tray 🔔",
+                            message: tr(
+                              "Test notification sent! Check your notification tray 🔔",
+                              "تم إرسال إشعار تجريبي بنجاح 🔔",
+                            ),
                           });
                         } else {
                           addToast({
                             type: "warning",
-                            message: "Notification permission denied or blocked in system settings.",
+                            message: tr(
+                              "Notification permission denied or blocked in system settings.",
+                              "إذن الإشعارات مرفوض أو محظور في إعدادات النظام.",
+                            ),
                           });
                         }
                       }}
                       className="text-xs"
                     >
                       <Bell size={13} />
-                      Test Alert
+                      {tr("Test Alert", "اختبار تنبيه")}
                     </Button>
                     <Switch
                       checked={settings.notificationsEnabled ?? true}
@@ -987,7 +1082,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="text-sm font-semibold text-white">
-                        Backup health
+                        {tr("Backup health", "حالة النسخ الاحتياطي")}
                       </h3>
                       <span
                         className={cn(
@@ -997,11 +1092,13 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                             : "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
                         )}
                       >
-                        {backupNeeded ? "Backup recommended" : "Up to date"}
+                        {backupNeeded
+                          ? tr("Backup recommended", "يُنصح بأخذ نسخة")
+                          : tr("Up to date", "محدّث")}
                       </span>
                     </div>
                     <p className="text-xs text-white/40">
-                      Last backup:{" "}
+                      {tr("Last backup:", "آخر نسخة:")}{" "}
                       <span
                         className="font-mono text-white/70"
                         title={
@@ -1018,7 +1115,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
 
                 <dl className="flex items-center gap-4 text-xs sm:flex-shrink-0">
                   {dataStats.map((s) => (
-                    <div key={s.label} className="text-left sm:text-right">
+                    <div key={s.label} className="text-start sm:text-end">
                       <dd className="font-mono font-bold text-white text-sm leading-none">
                         {s.value}
                       </dd>
@@ -1034,8 +1131,11 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 <SectionHeader
                   icon={Database}
                   tint="blue"
-                  title="Backup & Restore"
-                  description="Backups are JSON files stored on your device"
+                  title={tr("Backup & Restore", "النسخ الاحتياطي والاستعادة")}
+                  description={tr(
+                    "Backups are JSON files stored on your device",
+                    "ملفات JSON محفوظة محلياً على جهازك",
+                  )}
                 />
                 <input
                   ref={fileInputRef}
@@ -1049,22 +1149,22 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   <ActionTile
                     icon={Download}
                     tint="blue"
-                    title="Export / Share"
-                    description="Save or share JSON backup"
+                    title={tr("Export / Share", "تصدير / مشاركة")}
+                    description={tr("Save or share JSON backup", "حفظ أو مشاركة النسخة الاحتياطية")}
                     onClick={handleExport}
                   />
                   <ActionTile
                     icon={Copy}
                     tint="violet"
-                    title="Copy JSON"
-                    description="Copy backup to clipboard"
+                    title={tr("Copy JSON", "نسخ البيانات")}
+                    description={tr("Copy backup to clipboard", "نسخ النسخة إلى الحافظة")}
                     onClick={handleCopyBackup}
                   />
                   <ActionTile
                     icon={Upload}
                     tint="sky"
-                    title="Import backup"
-                    description="Restore from a JSON file"
+                    title={tr("Import backup", "استعادة نسخة")}
+                    description={tr("Restore from a JSON file", "استيراد ملف نسخة احتياطية")}
                     onClick={() => fileInputRef.current?.click()}
                   />
                 </div>
@@ -1077,9 +1177,12 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 <SectionHeader
                   icon={Trash2}
                   tint="rose"
-                  title="Danger zone"
+                  title={tr("Danger zone", "منطقة الخطر")}
                   titleClassName="text-rose-400"
-                  description="Permanently erase all accounts, transactions and settings on this device"
+                  description={tr(
+                    "Permanently erase all accounts, transactions and settings on this device",
+                    "مسح جميع الحسابات والمعاملات والإعدادات نهائياً من هذا الجهاز",
+                  )}
                 />
                 <Button
                   variant="danger"
@@ -1088,7 +1191,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   onClick={() => setShowClearConfirm(true)}
                   className="sm:flex-shrink-0"
                 >
-                  Clear All Data
+                  {tr("Clear All Data", "مسح كل البيانات")}
                 </Button>
               </Card>
             </div>

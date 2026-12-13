@@ -15,6 +15,7 @@ import {
   getCategoryColor,
   getCategoryIcon,
 } from "../transactions/transactionMeta";
+import { useT, translateCategory } from "../../lib/i18n";
 
 interface RecentTransactionsProps {
   onViewAll: () => void;
@@ -29,6 +30,7 @@ export function RecentTransactions({
 }: RecentTransactionsProps) {
   const { transactions, getAccountById, privacyMode, customCategories } =
     useStore();
+  const { tr, lang, isRtl } = useT();
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
 
   const recent = useMemo(
@@ -36,8 +38,8 @@ export function RecentTransactions({
       [...transactions]
         .sort(
           (a, b) =>
-            b.date.localeCompare(a.date) ||
-            b.createdAt.localeCompare(a.createdAt),
+            (b.date ?? "").localeCompare(a.date ?? "") ||
+            (b.createdAt ?? "").localeCompare(a.createdAt ?? ""),
         )
         .slice(0, limit),
     [transactions, limit],
@@ -50,17 +52,19 @@ export function RecentTransactions({
     >
       <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-white/[0.06]">
         <div>
-          <h3 className="text-sm font-semibold text-white">Recent Activity</h3>
+          <h3 className="text-sm font-semibold text-white">
+            {tr("Recent Activity", "أحدث المعاملات")}
+          </h3>
           <p className="text-[11px] text-white/40">
-            Tap a row for full details
+            {tr("Tap a row for full details", "اضغط على أي عملية لعرض التفاصيل")}
           </p>
         </div>
         <button
           onClick={onViewAll}
           className="inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors min-h-[36px] px-2.5 rounded-lg hover:bg-blue-500/10"
         >
-          <span>View all</span>
-          <ArrowRight size={13} />
+          <span>{tr("View all", "عرض الكل")}</span>
+          <ArrowRight size={13} className={cn(isRtl && "rotate-180")} />
         </button>
       </div>
 
@@ -69,7 +73,7 @@ export function RecentTransactions({
           <div className="h-full flex flex-col items-center justify-center text-center py-8">
             <ReceiptText size={28} className="text-white/20 mb-2" />
             <p className="text-xs text-white/40">
-              No transactions recorded yet.
+              {tr("No transactions recorded yet.", "لا توجد معاملات مسجّلة بعد.")}
             </p>
           </div>
         ) : (
@@ -83,13 +87,17 @@ export function RecentTransactions({
               const meta = TX_TYPE_META[tx.type];
               const catColor = getCategoryColor(tx, customCategories);
               const Icon = getCategoryIcon(tx.category, tx.type);
+              const displayTitle = tx.note || translateCategory(tx.category, lang);
 
               return (
                 <li key={tx.id}>
                   <button
                     onClick={() => setSelectedTx(tx)}
                     className="w-full min-h-[48px] flex items-center gap-2.5 py-1.5 px-2 rounded-xl text-start hover:bg-white/[0.05] focus-visible:bg-white/[0.06] focus:outline-none transition-colors"
-                    aria-label={`View details for ${tx.note || tx.category}`}
+                    aria-label={tr(
+                      `View details for ${displayTitle}`,
+                      `عرض تفاصيل ${displayTitle}`,
+                    )}
                   >
                     <div
                       className="w-9 h-9 rounded-xl flex-shrink-0 flex items-center justify-center"
@@ -104,7 +112,7 @@ export function RecentTransactions({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <p className="text-xs font-semibold text-white truncate">
-                          {tx.note || tx.category}
+                          {displayTitle}
                         </p>
                         {tx.isRecurring && (
                           <Repeat
@@ -114,18 +122,21 @@ export function RecentTransactions({
                         )}
                       </div>
                       <p className="text-[10px] text-white/40 truncate">
-                        {fromAcc?.name || "Account"}
+                        {fromAcc?.name || tr("Account", "حساب")}
                         {toAcc && (
-                          <span className="text-sky-400"> → {toAcc.name}</span>
+                          <span className="text-sky-400">
+                            {" "}
+                            {isRtl ? "←" : "→"} {toAcc.name}
+                          </span>
                         )}
                         <span className="mx-1 text-white/20">•</span>
-                        {formatDayLabel(tx.date)}
+                        <span className="ltr-nums">{formatDayLabel(tx.date)}</span>
                       </p>
                     </div>
 
                     <p
                       className={cn(
-                        "text-xs sm:text-[13px] font-bold font-mono tabular-nums whitespace-nowrap",
+                        "text-xs sm:text-[13px] font-bold font-mono tabular-nums whitespace-nowrap ltr-nums flex-shrink-0",
                         meta.text,
                         privacyMode && "privacy-blur",
                       )}

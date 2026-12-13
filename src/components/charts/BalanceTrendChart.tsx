@@ -17,6 +17,7 @@ import {
   todayISO,
   cn,
 } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -28,8 +29,8 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
     <div className="bg-[#111827] border border-white/10 rounded-xl p-2.5 shadow-xl">
-      <p className="text-white/50 text-[11px] mb-0.5">{label}</p>
-      <p className="text-white font-bold font-mono text-xs tabular-nums">
+      <p className="text-white/50 text-[11px] mb-0.5 ltr-nums">{label}</p>
+      <p className="text-white font-bold font-mono text-xs tabular-nums ltr-nums">
         {payload[0].value < 0 ? "-" : ""}
         {formatCurrency(payload[0].value)}
       </p>
@@ -39,6 +40,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 
 export function BalanceTrendChart() {
   const { transactions, accounts, exchangeRates, privacyMode } = useStore();
+  const { tr } = useT();
 
   const chartData = useMemo(() => {
     if (transactions.length === 0) return [];
@@ -118,13 +120,18 @@ export function BalanceTrendChart() {
     return (
       <Card className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
         <div>
-          <h3 className="text-sm font-semibold text-white">Balance Trend</h3>
+          <h3 className="text-sm font-semibold text-white">
+            {tr("Balance Trend", "تطور الرصيد")}
+          </h3>
           <p className="text-[11px] text-white/40">
-            Total portfolio progression (EGP)
+            {tr("Total portfolio progression (EGP)", "تطور إجمالي الأرصدة (ج.م)")}
           </p>
         </div>
         <div className="flex-1 flex items-center justify-center text-white/30 text-xs text-center">
-          Need at least 2 transaction days to display trend
+          {tr(
+            "Need at least 2 transaction days to display trend",
+            "يلزم وجود يومين من المعاملات على الأقل لعرض الاتجاه",
+          )}
         </div>
       </Card>
     );
@@ -136,16 +143,18 @@ export function BalanceTrendChart() {
 
   return (
     <Card className="flex flex-col justify-between p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-2 mb-3">
+      <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
         <div>
-          <h3 className="text-sm font-semibold text-white">Portfolio Balance Trend</h3>
+          <h3 className="text-sm font-semibold text-white">
+            {tr("Portfolio Balance Trend", "تطور رصيد المحفظة")}
+          </h3>
           <p className="text-[11px] text-white/40">
-            Total balance across accounts (EGP)
+            {tr("Total balance across accounts (EGP)", "إجمالي الرصيد عبر الحسابات (ج.م)")}
           </p>
         </div>
         <span
           className={cn(
-            "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border",
+            "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ltr-nums",
             periodDelta >= 0
               ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
               : "bg-rose-500/15 text-rose-300 border-rose-500/25",
@@ -158,6 +167,7 @@ export function BalanceTrendChart() {
       </div>
 
       <div
+        dir="ltr"
         className={cn(
           "w-full h-[240px] transition-all duration-300",
           privacyMode && "privacy-blur pointer-events-none",

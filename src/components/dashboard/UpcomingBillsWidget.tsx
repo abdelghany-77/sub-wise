@@ -15,6 +15,7 @@ import {
   getAccountBalanceCurrency,
   cn,
 } from "../../lib/utils";
+import { useT, translateCategory } from "../../lib/i18n";
 
 interface Props {
   onViewAll?: () => void;
@@ -39,6 +40,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
     payInstallment,
     privacyMode,
   } = useStore();
+  const { tr, lang, isRtl } = useT();
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -63,7 +65,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
           id: bill.id,
           kind: "bill" as const,
           name: bill.name,
-          subtitle: `${account?.name || "Account"} • ${bill.category}`,
+          subtitle: `${account?.name || tr("Account", "حساب")} • ${translateCategory(bill.category, lang)}`,
           amount: bill.amount,
           currency: getAccountBalanceCurrency(account),
           dueDate: bill.nextDueDate,
@@ -96,10 +98,10 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
     const diff = Math.round(
       (parseLocalDate(dueDate).getTime() - today.getTime()) / 864e5,
     );
-    if (dueDate < todayStr) return { label: "Overdue", urgent: true };
-    if (diff <= 0) return { label: "Due today", urgent: true };
-    if (diff === 1) return { label: "Tomorrow", urgent: true };
-    return { label: `In ${diff}d`, urgent: false };
+    if (dueDate < todayStr) return { label: tr("Overdue", "متأخر"), urgent: true };
+    if (diff <= 0) return { label: tr("Due today", "مستحق اليوم"), urgent: true };
+    if (diff === 1) return { label: tr("Tomorrow", "غداً"), urgent: true };
+    return { label: tr(`In ${diff}d`, `خلال ${diff} يوم`), urgent: false };
   };
 
   return (
@@ -111,10 +113,10 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
           </div>
           <div className="flex items-center gap-2 flex-wrap min-w-0">
             <h3 className="text-sm font-semibold text-white truncate">
-              Upcoming Commitments
+              {tr("Upcoming Commitments", "الالتزامات القادمة")}
             </h3>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/25 whitespace-nowrap">
-              Next 7d · {upcomingItems.length}
+              {tr(`Next 7d · ${upcomingItems.length}`, `7 أيام قادمة · ${upcomingItems.length}`)}
             </span>
           </div>
         </div>
@@ -125,8 +127,8 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
             onClick={onViewAll}
             className="flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors py-1.5 px-2.5 rounded-lg hover:bg-amber-400/10 flex-shrink-0"
           >
-            <span>Manage</span>
-            <ChevronRight size={13} />
+            <span>{tr("Manage", "إدارة")}</span>
+            <ChevronRight size={13} className={cn(isRtl && "rotate-180")} />
           </button>
         )}
       </div>
@@ -138,10 +140,13 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
           </div>
           <div>
             <p className="text-xs font-semibold text-white">
-              All clear for the next 7 days
+              {tr("All clear for the next 7 days", "لا توجد التزامات خلال الـ 7 أيام القادمة")}
             </p>
             <p className="text-[11px] text-white/40">
-              No recurring bills or installments are due this week.
+              {tr(
+                "No recurring bills or installments are due this week.",
+                "لا توجد فواتير متكررة أو أقساط مستحقة هذا الأسبوع.",
+              )}
             </p>
           </div>
         </div>
@@ -179,7 +184,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
                   </div>
                   <span
                     className={cn(
-                      "px-1.5 py-0.5 rounded text-[9px] font-semibold border flex-shrink-0",
+                      "px-1.5 py-0.5 rounded text-[9px] font-semibold border flex-shrink-0 whitespace-nowrap",
                       daysLeft.urgent
                         ? "bg-rose-500/20 text-rose-300 border-rose-500/30"
                         : "bg-white/[0.06] text-white/60 border-white/[0.08]",
@@ -189,10 +194,10 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span
                     className={cn(
-                      "text-sm font-bold font-mono text-white tabular-nums truncate",
+                      "text-sm font-bold font-mono text-white tabular-nums ltr-nums break-words",
                       privacyMode && "privacy-blur",
                     )}
                   >
@@ -206,10 +211,13 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
                         : payInstallment(item.id)
                     }
                     className="min-h-[34px] px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 active:scale-95 text-blue-300 border border-blue-500/35 text-[11px] font-semibold flex items-center gap-1 transition-all flex-shrink-0"
-                    title="Logs payment into account and advances due date"
+                    title={tr(
+                      "Logs payment into account and advances due date",
+                      "يسجّل الدفع في الحساب ويحدّث موعد الاستحقاق القادم",
+                    )}
                   >
                     <CheckCircle2 size={12} />
-                    <span>Mark Paid</span>
+                    <span>{tr("Mark Paid", "تسجيل كمدفوع")}</span>
                   </button>
                 </div>
               </div>

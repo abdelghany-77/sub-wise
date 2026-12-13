@@ -26,6 +26,7 @@ import {
   todayISO,
 } from "../../lib/utils";
 import { EXPENSE_CATEGORIES, type Installment } from "../../types";
+import { useT, translateCategory } from "../../lib/i18n";
 
 const DAY_MS = 864e5;
 const QUICK_PROVIDERS = ["ValU", "CIB", "NBE", "Sympl", "Suhoola", "Contact", "Bank"];
@@ -36,9 +37,9 @@ const startOfToday = () => {
   return d;
 };
 
-const formatDueDate = (dateStr: string) => {
+const formatDueDate = (dateStr: string, lang: "en" | "ar") => {
   const date = parseLocalDate(dateStr);
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
     month: "short",
     day: "numeric",
     ...(date.getFullYear() !== new Date().getFullYear()
@@ -47,10 +48,15 @@ const formatDueDate = (dateStr: string) => {
   });
 };
 
-function getDueBadge(plan: Installment, today: Date) {
+function getDueBadge(
+  plan: Installment,
+  today: Date,
+  tr: (en: string, ar: string) => string,
+  lang: "en" | "ar",
+) {
   if (plan.status === "completed") {
     return {
-      label: "✓ Paid Off",
+      label: tr("✓ Paid Off", "✓ مسدّد بالكامل"),
       tone: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
       isOverdue: false,
       urgent: false,
@@ -69,7 +75,7 @@ function getDueBadge(plan: Installment, today: Date) {
 
   if (days < 0) {
     return {
-      label: `Unpaid · Overdue ${Math.abs(days)}d`,
+      label: tr(`Unpaid · Overdue ${Math.abs(days)}d`, `غير مدفوع · متأخر ${Math.abs(days)} يوم`),
       tone: "bg-rose-500/20 text-rose-300 border-rose-500/35",
       isOverdue: true,
       urgent: true,
@@ -78,7 +84,7 @@ function getDueBadge(plan: Installment, today: Date) {
   }
   if (days === 0) {
     return {
-      label: "Unpaid · Due today",
+      label: tr("Unpaid · Due today", "غير مدفوع · مستحق اليوم"),
       tone: "bg-amber-500/20 text-amber-300 border-amber-500/35",
       isOverdue: false,
       urgent: true,
@@ -87,7 +93,10 @@ function getDueBadge(plan: Installment, today: Date) {
   }
   if (isPaidThisCycle && plan.lastPaidDate) {
     return {
-      label: `✓ Paid · ${formatDueDate(plan.lastPaidDate)}`,
+      label: tr(
+        `✓ Paid · ${formatDueDate(plan.lastPaidDate, lang)}`,
+        `✓ مدفوع · ${formatDueDate(plan.lastPaidDate, lang)}`,
+      ),
       tone: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
       isOverdue: false,
       urgent: false,
@@ -96,7 +105,7 @@ function getDueBadge(plan: Installment, today: Date) {
   }
   if (days <= 7) {
     return {
-      label: `Unpaid · In ${days}d`,
+      label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} أيام`),
       tone: "bg-amber-500/15 text-amber-300 border-amber-500/25",
       isOverdue: false,
       urgent: days <= 2,
@@ -104,7 +113,7 @@ function getDueBadge(plan: Installment, today: Date) {
     };
   }
   return {
-    label: `Unpaid · In ${days}d`,
+    label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} يوم`),
     tone: "bg-white/[0.06] text-white/65 border-white/15",
     isOverdue: false,
     urgent: false,
@@ -124,6 +133,7 @@ export function InstallmentsPanel() {
     deleteInstallment,
     payInstallment,
   } = useStore();
+  const { t, tr, lang } = useT();
 
   const [statusFilter, setStatusFilter] = useState<"active" | "completed" | "all">("active");
   const [showModal, setShowModal] = useState(false);
@@ -270,34 +280,17 @@ export function InstallmentsPanel() {
   return (
     <div className="space-y-3">
       {/* KPI Strip */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <Card padding="sm" className="!p-2.5 sm:!p-3.5 min-w-0">
-          <div className="flex items-center justify-between gap-1">
-            <span className="stat-label text-[10px] tracking-wider truncate">
-              Active Plans
-            </span>
-            <Layers size={14} className="text-violet-400 flex-shrink-0" />
-          </div>
-          <p className="text-base sm:text-lg font-bold font-mono tabular-nums text-white mt-1">
-            {stats.activeCount}
-            {stats.completedCount > 0 && (
-              <span className="text-[11px] font-normal text-white/40 ml-1">
-                · {stats.completedCount} done
-              </span>
-            )}
-          </p>
-        </Card>
-
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
         <Card padding="sm" className="!p-2.5 sm:!p-3.5 min-w-0 border-amber-500/20">
           <div className="flex items-center justify-between gap-1">
             <span className="stat-label text-[10px] tracking-wider truncate">
-              Monthly / mo
+              {tr("Monthly / mo", "القسط الشهري")}
             </span>
             <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-sm sm:text-lg font-bold font-mono tabular-nums text-amber-300 mt-1 truncate",
+              "text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums text-amber-300 mt-1 break-words leading-snug",
               blur,
             )}
           >
@@ -308,17 +301,34 @@ export function InstallmentsPanel() {
         <Card padding="sm" className="!p-2.5 sm:!p-3.5 min-w-0 border-rose-500/20">
           <div className="flex items-center justify-between gap-1">
             <span className="stat-label text-[10px] tracking-wider truncate">
-              Remaining
+              {tr("Remaining", "المتبقي")}
             </span>
             <Wallet size={14} className="text-rose-400 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-sm sm:text-lg font-bold font-mono tabular-nums text-rose-400 mt-1 truncate",
+              "text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums text-rose-400 mt-1 break-words leading-snug",
               blur,
             )}
           >
             {formatCurrency(stats.totalRemaining, "EGP")}
+          </p>
+        </Card>
+
+        <Card padding="sm" className="!p-2.5 sm:!p-3.5 min-w-0 col-span-2 sm:col-span-1">
+          <div className="flex items-center justify-between gap-1">
+            <span className="stat-label text-[10px] tracking-wider truncate">
+              {tr("Active Plans", "خطط نشطة")}
+            </span>
+            <Layers size={14} className="text-violet-400 flex-shrink-0" />
+          </div>
+          <p className="text-base sm:text-lg font-bold font-mono tabular-nums text-white mt-1">
+            <span className="ltr-nums">{stats.activeCount}</span>
+            {stats.completedCount > 0 && (
+              <span className="text-[11px] font-normal text-white/40 ms-1.5">
+                · {tr(`${stats.completedCount} done`, `${stats.completedCount} مكتملة`)}
+              </span>
+            )}
           </p>
         </Card>
       </div>
@@ -327,14 +337,14 @@ export function InstallmentsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           role="group"
-          aria-label="Filter installments by status"
+          aria-label={tr("Filter installments by status", "تصفية الأقساط حسب الحالة")}
           className="inline-flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-xl border border-white/[0.06]"
         >
           {(
             [
-              ["active", "Active"],
-              ["completed", "Paid Off"],
-              ["all", "All"],
+              ["active", tr("Active", "نشطة")],
+              ["completed", tr("Paid Off", "مسدّدة")],
+              ["all", tr("All", "الكل")],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -360,7 +370,7 @@ export function InstallmentsPanel() {
           onClick={openAdd}
           className="bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/30 min-h-[38px]"
         >
-          Add Installment
+          {tr("Add Installment", "إضافة قسط")}
         </Button>
       </div>
 
@@ -370,12 +380,14 @@ export function InstallmentsPanel() {
           <Sparkles size={30} className="mx-auto text-violet-400/40 mb-2" />
           <h3 className="text-sm font-semibold text-white">
             {installments.length === 0
-              ? "No installment plans yet"
-              : "No plans match this filter"}
+              ? tr("No installment plans yet", "لا توجد خطط تقسيط بعد")
+              : tr("No plans match this filter", "لا توجد خطط مطابقة لهذا الفلتر")}
           </h3>
           <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-4">
-            Track ValU, Sympl, credit card, or device installments in one place.
-            Each payment logs automatically and updates your remaining months.
+            {tr(
+              "Track ValU, Sympl, credit card, or device installments in one place. Each payment logs automatically and updates your remaining months.",
+              "تابع أقساط فاليو وسيمبل وبطاقات الائتمان والأجهزة في مكان واحد. كل دفعة تُسجَّل تلقائياً وتحدّث الشهور المتبقية.",
+            )}
           </p>
           {installments.length === 0 && (
             <Button
@@ -384,7 +396,7 @@ export function InstallmentsPanel() {
               onClick={openAdd}
               className="bg-violet-600 hover:bg-violet-500 text-white mx-auto"
             >
-              Add first installment
+              {tr("Add first installment", "إضافة أول قسط")}
             </Button>
           )}
         </Card>
@@ -400,7 +412,7 @@ export function InstallmentsPanel() {
                 ? Math.min(100, (plan.paidMonths / plan.totalMonths) * 100)
                 : 100;
             const isDone = plan.status === "completed";
-            const due = getDueBadge(plan, today);
+            const due = getDueBadge(plan, today, tr, lang);
 
             return (
               <div
@@ -430,21 +442,25 @@ export function InstallmentsPanel() {
                     </div>
                     <p className="text-[11px] text-white/45 mt-0.5 flex items-center gap-1 truncate">
                       <CreditCard size={10} className="flex-shrink-0 text-white/35" />
-                      <span className="truncate">{acc?.name ?? "No account"}</span>
+                      <span className="truncate">{acc?.name ?? tr("No account", "بدون حساب")}</span>
                       <span>·</span>
-                      <span className="truncate">{plan.category}</span>
+                      <span className="truncate">{translateCategory(plan.category, lang)}</span>
                     </p>
                   </div>
 
-                  <div className="text-right flex-shrink-0">
+                  <div className="text-end flex-shrink-0">
                     <p
                       className={cn(
                         "text-sm sm:text-base font-bold font-mono tabular-nums text-white",
                         blur,
                       )}
                     >
-                      {formatCurrency(plan.monthlyAmount, currency)}
-                      <span className="text-[10px] font-normal text-white/40">/mo</span>
+                      <span className="ltr-nums">
+                        {formatCurrency(plan.monthlyAmount, currency)}
+                      </span>
+                      <span className="text-[10px] font-normal text-white/40">
+                        {tr("/mo", "/شهر")}
+                      </span>
                     </p>
                     <p
                       className={cn(
@@ -452,9 +468,16 @@ export function InstallmentsPanel() {
                         blur,
                       )}
                     >
-                      {isDone
-                        ? "Completed"
-                        : `${formatCurrency(remainingAmount, currency)} left`}
+                      {isDone ? (
+                        t("common.completed")
+                      ) : (
+                        <>
+                          <span className="ltr-nums">
+                            {formatCurrency(remainingAmount, currency)}
+                          </span>{" "}
+                          {tr("left", "متبقي")}
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -463,9 +486,12 @@ export function InstallmentsPanel() {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-white/55 font-mono">
-                      {plan.paidMonths} / {plan.totalMonths} months paid
+                      <span className="ltr-nums">
+                        {plan.paidMonths} / {plan.totalMonths}
+                      </span>{" "}
+                      {tr("months paid", "شهر مدفوع")}
                     </span>
-                    <span className="text-white/45 font-mono">
+                    <span className="text-white/45 font-mono ltr-nums">
                       {Math.round(pct)}%
                     </span>
                   </div>
@@ -481,8 +507,8 @@ export function InstallmentsPanel() {
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
-                  <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] flex-wrap">
+                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                     <span
                       className={cn(
                         "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap",
@@ -494,12 +520,12 @@ export function InstallmentsPanel() {
                     </span>
                     {!isDone && (
                       <span className="text-[11px] text-white/40 font-mono truncate">
-                        {formatDueDate(plan.nextDueDate)}
+                        {formatDueDate(plan.nextDueDate, lang)}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1 flex-shrink-0">
+                  <div className="flex items-center gap-1 flex-shrink-0 ms-auto">
                     {!isDone && (
                       <button
                         type="button"
@@ -512,13 +538,17 @@ export function InstallmentsPanel() {
                         )}
                       >
                         <CheckCircle2 size={14} />
-                        <span>{due.isPaidThisCycle ? "Pay Next" : "Mark Paid"}</span>
+                        <span>
+                          {due.isPaidThisCycle
+                            ? tr("Pay Next", "دفع القسط التالي")
+                            : tr("Mark Paid", "تسجيل كمدفوع")}
+                        </span>
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={() => openEdit(plan)}
-                      aria-label={`Edit ${plan.name}`}
+                      aria-label={tr(`Edit ${plan.name}`, `تعديل ${plan.name}`)}
                       className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white border border-white/10 transition-colors"
                     >
                       <Pencil size={14} />
@@ -526,7 +556,7 @@ export function InstallmentsPanel() {
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(plan)}
-                      aria-label={`Delete ${plan.name}`}
+                      aria-label={tr(`Delete ${plan.name}`, `حذف ${plan.name}`)}
                       className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-white/[0.05] hover:bg-rose-500/20 text-white/40 hover:text-rose-400 border border-white/10 transition-colors"
                     >
                       <Trash2 size={14} />
@@ -547,23 +577,30 @@ export function InstallmentsPanel() {
             setShowModal(false);
             setEditingPlan(null);
           }}
-          title={editingPlan ? `Edit · ${editingPlan.name}` : "New Installment Plan"}
+          title={
+            editingPlan
+              ? tr(`Edit · ${editingPlan.name}`, `تعديل · ${editingPlan.name}`)
+              : tr("New Installment Plan", "خطة تقسيط جديدة")
+          }
         >
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <Input
-              label="Plan / Purchase Name"
+              label={tr("Plan / Purchase Name", "اسم القسط / المشتريات")}
               type="text"
               required
-              placeholder="e.g. iPhone 16 Pro, Laptop, Home Appliances"
+              placeholder={tr(
+                "e.g. iPhone 16 Pro, Laptop, Home Appliances",
+                "مثال: آيفون، لابتوب، أجهزة منزلية",
+              )}
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
 
             <div>
               <Input
-                label="Provider (ValU, Bank, Sympl...)"
+                label={tr("Provider (ValU, Bank, Sympl...)", "جهة التقسيط (فاليو، بنك، سيمبل...)")}
                 type="text"
-                placeholder="e.g. ValU, CIB Installments"
+                placeholder={tr("e.g. ValU, CIB Installments", "مثال: ValU، تقسيط CIB")}
                 value={provider}
                 onChange={(e) => setProvider(e.target.value)}
               />
@@ -588,8 +625,9 @@ export function InstallmentsPanel() {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <Input
-                label="Monthly Payment"
+                label={tr("Monthly Payment", "القسط الشهري")}
                 type="number"
+                dir="ltr"
                 inputMode="decimal"
                 step="0.01"
                 min="0.01"
@@ -600,8 +638,9 @@ export function InstallmentsPanel() {
                 className="font-mono font-bold"
               />
               <Input
-                label="Total Months"
+                label={tr("Total Months", "إجمالي الشهور")}
                 type="number"
+                dir="ltr"
                 inputMode="numeric"
                 min="1"
                 max="120"
@@ -611,8 +650,9 @@ export function InstallmentsPanel() {
                 className="font-mono"
               />
               <Input
-                label="Already Paid"
+                label={tr("Already Paid", "المدفوع مسبقاً")}
                 type="number"
+                dir="ltr"
                 inputMode="numeric"
                 min="0"
                 max={totalMonths || "120"}
@@ -624,8 +664,10 @@ export function InstallmentsPanel() {
 
             {previewTotal > 0 && (
               <div className="px-3 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-between text-xs">
-                <span className="text-violet-200/80">Total Plan Value</span>
-                <span className="font-mono font-bold text-violet-200">
+                <span className="text-violet-200/80">
+                  {tr("Total Plan Value", "إجمالي قيمة الخطة")}
+                </span>
+                <span className="font-mono font-bold text-violet-200 ltr-nums">
                   {formatCurrency(
                     previewTotal,
                     getAccountBalanceCurrency(
@@ -638,7 +680,7 @@ export function InstallmentsPanel() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select
-                label="Pay From Account"
+                label={tr("Pay From Account", "الدفع من حساب")}
                 value={accountId}
                 required
                 onChange={(e) => setAccountId(e.target.value)}
@@ -648,8 +690,9 @@ export function InstallmentsPanel() {
                 }))}
               />
               <Input
-                label="Next Due Date"
+                label={tr("Next Due Date", "تاريخ الاستحقاق القادم")}
                 type="date"
+                dir="ltr"
                 required
                 value={nextDueDate}
                 onChange={(e) => setNextDueDate(e.target.value)}
@@ -658,15 +701,18 @@ export function InstallmentsPanel() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select
-                label="Category"
+                label={tr("Category", "الفئة")}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                options={expenseCategories.map((c) => ({ value: c, label: c }))}
+                options={expenseCategories.map((c) => ({
+                  value: c,
+                  label: translateCategory(c, lang),
+                }))}
               />
               <Input
-                label="Note (Optional)"
+                label={tr("Note (Optional)", "ملاحظة (اختياري)")}
                 type="text"
-                placeholder="e.g. 0% interest promo"
+                placeholder={tr("e.g. 0% interest promo", "مثال: عرض بدون فوائد")}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
               />
@@ -681,14 +727,16 @@ export function InstallmentsPanel() {
                   setEditingPlan(null);
                 }}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={accounts.length === 0}
                 className="bg-violet-600 hover:bg-violet-500 text-white"
               >
-                {editingPlan ? "Save Changes" : "Add Installment"}
+                {editingPlan
+                  ? tr("Save Changes", "حفظ التعديلات")
+                  : tr("Add Installment", "إضافة القسط")}
               </Button>
             </div>
           </form>
@@ -701,10 +749,13 @@ export function InstallmentsPanel() {
         onConfirm={() => {
           if (deleteTarget) deleteInstallment(deleteTarget.id);
         }}
-        title="Delete installment plan?"
+        title={tr("Delete installment plan?", "حذف خطة التقسيط؟")}
         message={
           deleteTarget
-            ? `"${deleteTarget.name}" will be removed. Past payment transactions remain in your history.`
+            ? tr(
+                `"${deleteTarget.name}" will be removed. Past payment transactions remain in your history.`,
+                `سيتم حذف "${deleteTarget.name}". تبقى الدفعات السابقة مسجلة في سجل المعاملات.`,
+              )
             : ""
         }
       />

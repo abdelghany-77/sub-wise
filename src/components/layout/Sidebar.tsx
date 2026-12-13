@@ -103,7 +103,7 @@ const MORE_NAV = PRIMARY_NAV.filter((n) =>
 
 export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
   const { isBackupNeeded, recurring, ious, installments } = useStore();
-  const { t } = useT();
+  const { t, tr } = useT();
   const [moreOpen, setMoreOpen] = useState(false);
 
   // Close the "More" sheet whenever the page changes
@@ -213,7 +213,7 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
                 Walleteer
               </span>
               <span className="block text-[11px] text-white/40 font-medium">
-                Personal Wealth
+                {tr("Personal Wealth", "إدارة الثروة الشخصية")}
               </span>
             </div>
           </div>
@@ -226,7 +226,14 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
           {PRIMARY_NAV.map(({ page, activeMatch, labelKey, icon, group }, i) => {
             const isActive = activeMatch.includes(current);
             const showGroup = i === 0 || PRIMARY_NAV[i - 1].group !== group;
-            const groupLabel = group;
+            const groupLabel =
+              group === "Overview"
+                ? tr("Overview", "نظرة عامة")
+                : group === "Manage"
+                  ? tr("Manage", "الإدارة")
+                  : group === "Wealth"
+                    ? tr("Wealth", "الثروة")
+                    : tr("System", "النظام");
 
             return (
               <div key={page}>
@@ -276,9 +283,11 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
         <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/35">
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck size={13} className="text-emerald-400/75" />
-            Local &amp; Offline Ready
+            {tr("Local & Offline Ready", "حفظ محلي ويعمل بدون إنترنت")}
           </span>
-          <span className="font-mono text-[10px] text-white/25">N = Add</span>
+          <span className="font-mono text-[10px] text-white/25" dir="ltr">
+            {tr("N = Add", "N = إضافة")}
+          </span>
         </div>
       </aside>
 

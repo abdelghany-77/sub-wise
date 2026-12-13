@@ -10,6 +10,8 @@ import {
   type FinancialCycle,
 } from "../lib/utils";
 
+import { translateCategory } from "../lib/i18n";
+import type { AppLanguage } from "../types";
 import type { Page } from "../components/layout/Sidebar";
 
 // ── Insight Types ──────────────────────────────────────────────────
@@ -338,6 +340,8 @@ export function useDashboardInsights() {
 
     // ── Build Insights ───────────────────────────────────────────
 
+    const lang: AppLanguage = settings.language === "ar" ? "ar" : "en";
+    const isAr = lang === "ar";
     const insights: Insight[] = [];
 
     // 1. Projected overspend (skip early-cycle noise before payday unless a budget target is set)
@@ -352,8 +356,10 @@ export function useDashboardInsights() {
       insights.push({
         id: "projected-overspend",
         severity: "warn",
-        title: "Projected Overspend",
-        body: `At your current pace you'll spend ~${overPct}% more than ${monthlyBudgetTarget > 0 ? "your target" : "your income"} this cycle.`,
+        title: isAr ? "توقع تجاوز الصرف" : "Projected Overspend",
+        body: isAr
+          ? `بمعدلك الحالي ستنفق نحو ${overPct}% أكثر من ${monthlyBudgetTarget > 0 ? "سقف ميزانيتك" : "دخلك"} في هذه الدورة.`
+          : `At your current pace you'll spend ~${overPct}% more than ${monthlyBudgetTarget > 0 ? "your target" : "your income"} this cycle.`,
         icon: "TrendingUp",
         targetPage: "reports",
       });
@@ -365,11 +371,14 @@ export function useDashboardInsights() {
         const changePct = Math.round(
           ((topCategoryAmount - prevTopCategoryAmount) / prevTopCategoryAmount) * 100,
         );
+        const catName = translateCategory(topCategory, lang);
         insights.push({
           id: "category-spike",
           severity: "warn",
-          title: `${topCategory} Up ${changePct}%`,
-          body: `Your top category is ${changePct}% higher than last cycle.`,
+          title: isAr ? `ارتفاع ${catName} بنسبة ${changePct}%` : `${catName} Up ${changePct}%`,
+          body: isAr
+            ? `أعلى فئة إنفاق زادت بنسبة ${changePct}% مقارنة بالدورة السابقة.`
+            : `Your top category is ${changePct}% higher than last cycle.`,
           icon: "ArrowUpRight",
           targetPage: "reports",
         });
@@ -383,12 +392,20 @@ export function useDashboardInsights() {
         severity: weekChangePercent > 0 ? "warn" : "good",
         title:
           weekChangePercent > 0
-            ? `Week Spending Up ${weekChangePercent}%`
-            : `Week Spending Down ${Math.abs(weekChangePercent)}%`,
+            ? isAr
+              ? `ارتفاع الإنفاق الأسبوعي ${weekChangePercent}%`
+              : `Week Spending Up ${weekChangePercent}%`
+            : isAr
+              ? `انخفاض الإنفاق الأسبوعي ${Math.abs(weekChangePercent)}%`
+              : `Week Spending Down ${Math.abs(weekChangePercent)}%`,
         body:
           weekChangePercent > 0
-            ? "You're spending more this week than last week at this point."
-            : "Great job — spending less than last week so far.",
+            ? isAr
+              ? "إنفاقك هذا الأسبوع أعلى من نفس الفترة الأسبوع الماضي."
+              : "You're spending more this week than last week at this point."
+            : isAr
+              ? "ممتاز — تنفق أقل من الأسبوع الماضي حتى الآن."
+              : "Great job — spending less than last week so far.",
         icon: weekChangePercent > 0 ? "TrendingUp" : "TrendingDown",
         targetPage: "transactions",
       });
@@ -401,12 +418,15 @@ export function useDashboardInsights() {
       const limitInBase = b.limit * rate;
       const spent = catSpend[b.category] ?? 0;
       const pct = limitInBase > 0 ? (spent / limitInBase) * 100 : 0;
+      const catName = translateCategory(b.category, lang);
       if (pct >= 100) {
         insights.push({
           id: `budget-over-${b.id}`,
           severity: "bad",
-          title: `${b.category} Over Budget`,
-          body: `Spent ${Math.round(pct)}% of your ${b.category} budget.`,
+          title: isAr ? `تجاوز ميزانية ${catName}` : `${catName} Over Budget`,
+          body: isAr
+            ? `أنفقت ${Math.round(pct)}% من ميزانية ${catName}.`
+            : `Spent ${Math.round(pct)}% of your ${catName} budget.`,
           icon: "AlertCircle",
           targetPage: "budgets",
         });
@@ -414,8 +434,10 @@ export function useDashboardInsights() {
         insights.push({
           id: `budget-warn-${b.id}`,
           severity: "warn",
-          title: `${b.category} at ${Math.round(pct)}%`,
-          body: `Getting close to your ${b.category} budget limit.`,
+          title: isAr ? `${catName} عند ${Math.round(pct)}%` : `${catName} at ${Math.round(pct)}%`,
+          body: isAr
+            ? `اقتربت من الحد الأقصى لميزانية ${catName}.`
+            : `Getting close to your ${catName} budget limit.`,
           icon: "AlertTriangle",
           targetPage: "budgets",
         });
@@ -427,8 +449,12 @@ export function useDashboardInsights() {
       insights.push({
         id: "overdue-bills",
         severity: "bad",
-        title: `${overdueBills} Overdue Commitment${overdueBills > 1 ? "s" : ""}`,
-        body: "You have bills or installments past their due date.",
+        title: isAr
+          ? `${overdueBills} التزامات متأخرة`
+          : `${overdueBills} Overdue Commitment${overdueBills > 1 ? "s" : ""}`,
+        body: isAr
+          ? "لديك فواتير أو أقساط تجاوزت تاريخ استحقاقها."
+          : "You have bills or installments past their due date.",
         icon: "CalendarClock",
         targetPage: "commitments",
       });
@@ -439,8 +465,12 @@ export function useDashboardInsights() {
       insights.push({
         id: "upcoming-bills",
         severity: "info",
-        title: `${upcomingBills7d} Payment${upcomingBills7d > 1 ? "s" : ""} Due Soon`,
-        body: "Bills or installments due within the next 7 days.",
+        title: isAr
+          ? `${upcomingBills7d} مدفوعات مستحقة قريباً`
+          : `${upcomingBills7d} Payment${upcomingBills7d > 1 ? "s" : ""} Due Soon`,
+        body: isAr
+          ? "فواتير أو أقساط مستحقة خلال الـ 7 أيام القادمة."
+          : "Bills or installments due within the next 7 days.",
         icon: "CalendarCheck",
         targetPage: "commitments",
       });
@@ -451,8 +481,12 @@ export function useDashboardInsights() {
       insights.push({
         id: "overdue-ious",
         severity: "warn",
-        title: `${overdueIous} Overdue IOU${overdueIous > 1 ? "s" : ""}`,
-        body: "Money lent that's past the expected return date.",
+        title: isAr
+          ? `${overdueIous} سلف متأخرة السداد`
+          : `${overdueIous} Overdue IOU${overdueIous > 1 ? "s" : ""}`,
+        body: isAr
+          ? "أموال أقرضتها وتجاوزت موعد استردادها المتوقع."
+          : "Money lent that's past the expected return date.",
         icon: "UserCheck",
         targetPage: "ious",
       });
@@ -463,8 +497,12 @@ export function useDashboardInsights() {
       insights.push({
         id: "goal-deadline",
         severity: nearestGoal.daysLeft <= 7 ? "bad" : "warn",
-        title: `"${nearestGoal.name}" ${nearestGoal.daysLeft}d Left`,
-        body: `Goal is ${nearestGoal.percent}% funded with ${nearestGoal.daysLeft} days remaining.`,
+        title: isAr
+          ? `"${nearestGoal.name}" باقي ${nearestGoal.daysLeft} يوم`
+          : `"${nearestGoal.name}" ${nearestGoal.daysLeft}d Left`,
+        body: isAr
+          ? `تم تحقيق ${nearestGoal.percent}% من الهدف وتبقى ${nearestGoal.daysLeft} يوم.`
+          : `Goal is ${nearestGoal.percent}% funded with ${nearestGoal.daysLeft} days remaining.`,
         icon: "Target",
         targetPage: "goals",
       });

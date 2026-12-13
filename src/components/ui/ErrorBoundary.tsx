@@ -21,8 +21,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex items-center justify-center min-h-[100dvh] bg-[#0B0F17] p-6">
-          <div className="text-center max-w-md space-y-6">
+        <div className="flex items-center justify-center min-h-[100dvh] bg-[#0B0F17] p-6 overflow-x-hidden">
+          <div className="text-center w-full max-w-md min-w-0 space-y-6">
             <div className="w-16 h-16 rounded-2xl bg-rose-500/20 flex items-center justify-center mx-auto">
               <AlertTriangle size={32} className="text-rose-400" />
             </div>
@@ -33,7 +33,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
               </p>
             </div>
             {this.state.error && (
-              <pre className="text-xs text-rose-400/70 bg-rose-500/10 border border-rose-500/20 rounded-xl p-4 text-left overflow-auto max-h-32">
+              <pre className="text-xs text-rose-400/70 bg-rose-500/10 border border-rose-500/20 rounded-xl p-4 text-left overflow-auto max-h-32 whitespace-pre-wrap break-words">
                 {this.state.error.message}
               </pre>
             )}

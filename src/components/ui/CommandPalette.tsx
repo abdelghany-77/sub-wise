@@ -28,6 +28,7 @@ import {
   formatDate,
   getAccountBalanceCurrency,
 } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
 
 interface CommandPaletteProps {
@@ -72,6 +73,7 @@ export function CommandPalette({
     settings,
     getAccountById,
   } = useStore();
+  const { tr } = useT();
 
   // Focus input when opened
   useEffect(() => {
@@ -111,78 +113,93 @@ export function CommandPalette({
     () => [
       {
         id: "nav-dash",
-        title: "Go to Dashboard",
-        subtitle: "Overview of wealth & metrics",
+        title: tr("Go to Dashboard", "الانتقال إلى الرئيسية"),
+        subtitle: tr("Overview of wealth & metrics", "نظرة عامة على الثروة والمصروفات"),
         icon: <LayoutDashboard size={16} />,
         action: () => onNavigate("dashboard"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
       {
         id: "nav-acc",
-        title: "Go to Accounts & Vault",
-        subtitle: `View ${accounts.length} linked accounts & vaults`,
+        title: tr("Go to Accounts & Vault", "الانتقال إلى الحسابات"),
+        subtitle: tr(
+          `View ${accounts.length} linked accounts & vaults`,
+          `عرض ${accounts.length} حساب ومحفظة`,
+        ),
         icon: <CreditCard size={16} />,
         action: () => onNavigate("accounts"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
       {
         id: "nav-tx",
-        title: "Go to Transactions",
-        subtitle: `View ${transactions.length} ledger records`,
+        title: tr("Go to Transactions", "الانتقال إلى المعاملات"),
+        subtitle: tr(
+          `View ${transactions.length} ledger records`,
+          `عرض ${transactions.length} معاملة مسجلة`,
+        ),
         icon: <ArrowLeftRight size={16} />,
         action: () => onNavigate("transactions"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
       {
         id: "nav-comm",
-        title: "Go to Bills, Installments & IOUs",
-        subtitle: "Subscriptions, installments & lent/borrowed debts",
+        title: tr("Go to Bills, Installments & IOUs", "الانتقال إلى الفواتير والأقساط والديون"),
+        subtitle: tr(
+          "Subscriptions, installments & lent/borrowed debts",
+          "الاشتراكات والأقساط والديون والسلف",
+        ),
         icon: <CalendarClock size={16} />,
         action: () => onNavigate("commitments"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
       {
         id: "nav-bud",
-        title: "Go to Budgets & Goals",
-        subtitle: "Spending limits, targets & savings milestones",
+        title: tr("Go to Budgets & Goals", "الانتقال إلى الميزانيات والأهداف"),
+        subtitle: tr(
+          "Spending limits, targets & savings milestones",
+          "حدود الصرف وأهداف الادخار",
+        ),
         icon: <PieChart size={16} />,
         action: () => onNavigate("budgets"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
       {
         id: "nav-goal",
-        title: "Go to Savings Goals",
-        subtitle: "Track progress towards targets",
+        title: tr("Go to Savings Goals", "الانتقال إلى أهداف الادخار"),
+        subtitle: tr("Track progress towards targets", "متابعة التقدم نحو الأهداف"),
         icon: <Target size={16} />,
         action: () => onNavigate("goals"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
       {
         id: "nav-rep",
-        title: "Go to Reports & Analytics",
-        subtitle: "Income vs expense analysis",
+        title: tr("Go to Reports & Analytics", "الانتقال إلى التقارير والتحليلات"),
+        subtitle: tr("Income vs expense analysis", "تحليل الدخل والمصروفات"),
         icon: <BarChart3 size={16} />,
         action: () => onNavigate("reports"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
       {
         id: "nav-inv",
-        title: "Go to Investments Portfolio",
-        subtitle: "Standalone stocks, EGX, gold, CDs & live analysis",
+        title: tr("Go to Investments Portfolio", "الانتقال إلى محفظة الاستثمارات"),
+        subtitle: tr(
+          "Standalone stocks, EGX, gold, CDs & live analysis",
+          "الأسهم المصرية والذهب والشهادات والأسعار الحية",
+        ),
         icon: <TrendingUp size={16} />,
         action: () => onNavigate("investments"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
       {
         id: "nav-set",
-        title: "Go to Settings & Backup",
-        subtitle: "Preferences, PIN lock & backup",
+        title: tr("Go to Settings & Backup", "الانتقال إلى الإعدادات والنسخ الاحتياطي"),
+        subtitle: tr("Preferences, PIN lock & backup", "اللغة والقفل والنسخ الاحتياطي"),
         icon: <Settings size={16} />,
         action: () => onNavigate("settings"),
-        category: "Navigation",
+        category: tr("Navigation", "التنقل"),
       },
     ],
-    [onNavigate, accounts.length, transactions.length],
+    [onNavigate, accounts.length, transactions.length, tr],
   );
 
   // Quick actions
@@ -190,21 +207,23 @@ export function CommandPalette({
     const items: CommandItem[] = [
       {
         id: "act-add",
-        title: "Add New Transaction",
-        subtitle: "Create an income, expense, or transfer",
+        title: tr("Add New Transaction", "إضافة معاملة جديدة"),
+        subtitle: tr("Create an income, expense, or transfer", "تسجيل دخل أو مصروف أو تحويل"),
         icon: <Plus size={16} className="text-blue-400" />,
         action: () => {
           onClose();
           onOpenAddModal();
         },
-        category: "Actions",
+        category: tr("Actions", "إجراءات"),
       },
       {
         id: "act-privacy",
-        title: privacyMode ? "Disable Privacy Mode" : "Enable Privacy Mode",
+        title: privacyMode
+          ? tr("Disable Privacy Mode", "إيقاف وضع الخصوصية")
+          : tr("Enable Privacy Mode", "تفعيل وضع الخصوصية"),
         subtitle: privacyMode
-          ? "Show real balances and amounts"
-          : "Blur all financial numbers across the app",
+          ? tr("Show real balances and amounts", "إظهار الأرصدة والأرقام الحقيقية")
+          : tr("Blur all financial numbers across the app", "إخفاء جميع الأرقام المالية في التطبيق"),
         icon: privacyMode ? (
           <Eye size={16} className="text-blue-400" />
         ) : (
@@ -214,21 +233,21 @@ export function CommandPalette({
           togglePrivacyMode();
           onClose();
         },
-        category: "Actions",
+        category: tr("Actions", "إجراءات"),
       },
     ];
 
     if (settings.pinHash && onLockApp) {
       items.push({
         id: "act-lock",
-        title: "Lock App Now",
-        subtitle: "Require PIN to access Walleteer",
+        title: tr("Lock App Now", "قفل التطبيق الآن"),
+        subtitle: tr("Require PIN to access Walleteer", "طلب الرمز أو البصمة للدخول"),
         icon: <Lock size={16} className="text-amber-400" />,
         action: () => {
           onClose();
           onLockApp();
         },
-        category: "Security",
+        category: tr("Security", "الأمان"),
       });
     }
     return items;
@@ -239,6 +258,7 @@ export function CommandPalette({
     onClose,
     onOpenAddModal,
     onLockApp,
+    tr,
   ]);
 
   // Dynamic search across Accounts, Transactions, Bills, Installments, IOUs, Goals
@@ -450,7 +470,10 @@ export function CommandPalette({
             ref={inputRef}
             type="text"
             className="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none min-h-[32px]"
-            placeholder="Search transactions, accounts, bills, IOUs, installments..."
+            placeholder={tr(
+              "Search transactions, accounts, bills, IOUs, installments...",
+              "ابحث في المعاملات، الحسابات، الفواتير، الديون، والأقساط...",
+            )}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -473,7 +496,7 @@ export function CommandPalette({
             onClick={onClose}
             className="sm:hidden text-xs text-white/50 hover:text-white px-2 py-1"
           >
-            Done
+            {tr("Done", "تم")}
           </button>
           <span className="hidden sm:inline-block text-[10px] text-white/30 border border-white/10 px-1.5 py-0.5 rounded font-mono">
             ESC
@@ -488,7 +511,7 @@ export function CommandPalette({
           {filteredItems.length === 0 ? (
             <div className="py-12 text-center text-white/40 text-sm">
               <Coins size={28} className="mx-auto mb-2 opacity-30" />
-              No results found for &ldquo;{query}&rdquo;
+              {tr(`No results found for "${query}"`, `لا توجد نتائج لـ "${query}"`)}
             </div>
           ) : (
             filteredItems.map((item, index) => {
@@ -530,7 +553,7 @@ export function CommandPalette({
                           )}
                           {item.amountText && (
                             <span
-                              className={`font-semibold text-white/75 tabular-nums flex-shrink-0 ${
+                              className={`font-semibold text-white/75 ltr-nums flex-shrink-0 ${
                                 privacyMode ? "privacy-blur" : ""
                               }`}
                             >

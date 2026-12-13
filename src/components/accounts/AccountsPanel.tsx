@@ -28,6 +28,7 @@ import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Input, Select } from "../ui/FormFields";
 import { tryAccountBalanceInBase, formatCurrency, cn } from "../../lib/utils";
 import { fetchLiveGoldAndFx } from "../../lib/marketClient";
+import { translateAccountType, useT } from "../../lib/i18n";
 import type {
   Account,
   AccountType,
@@ -196,15 +197,17 @@ const RATE_FIELDS: {
     "USD" | "EUR" | "GBP" | "SAR" | "AED" | "GOLD_24K" | "GOLD_21K"
   >;
   label: string;
+  labelAr: string;
   unit: string;
+  unitAr: string;
 }[] = [
-  { key: "USD", label: "USD — US Dollar", unit: "EGP / 1 USD" },
-  { key: "EUR", label: "EUR — Euro", unit: "EGP / 1 EUR" },
-  { key: "GBP", label: "GBP — British Pound", unit: "EGP / 1 GBP" },
-  { key: "SAR", label: "SAR — Saudi Riyal", unit: "EGP / 1 SAR" },
-  { key: "AED", label: "AED — UAE Dirham", unit: "EGP / 1 AED" },
-  { key: "GOLD_24K", label: "Gold 24K Bullion", unit: "EGP / gram" },
-  { key: "GOLD_21K", label: "Gold 21K Bullion", unit: "EGP / gram" },
+  { key: "USD", label: "USD — US Dollar", labelAr: "USD — دولار أمريكي", unit: "EGP / 1 USD", unitAr: "ج.م / 1 دولار" },
+  { key: "EUR", label: "EUR — Euro", labelAr: "EUR — يورو", unit: "EGP / 1 EUR", unitAr: "ج.م / 1 يورو" },
+  { key: "GBP", label: "GBP — British Pound", labelAr: "GBP — جنيه إسترليني", unit: "EGP / 1 GBP", unitAr: "ج.م / 1 إسترليني" },
+  { key: "SAR", label: "SAR — Saudi Riyal", labelAr: "SAR — ريال سعودي", unit: "EGP / 1 SAR", unitAr: "ج.م / 1 ريال" },
+  { key: "AED", label: "AED — UAE Dirham", labelAr: "AED — درهم إماراتي", unit: "EGP / 1 AED", unitAr: "ج.م / 1 درهم" },
+  { key: "GOLD_24K", label: "Gold 24K Bullion", labelAr: "ذهب عيار 24", unit: "EGP / gram", unitAr: "ج.م / جرام" },
+  { key: "GOLD_21K", label: "Gold 21K Bullion", labelAr: "ذهب عيار 21", unit: "EGP / gram", unitAr: "ج.م / جرام" },
 ];
 
 const PRIMARY_BTN = "bg-blue-600 hover:bg-blue-500 text-white";
@@ -273,11 +276,17 @@ export function buildAccountPayload(
   };
 }
 
-function formatRatesTimestamp(iso: string | null): string {
-  if (!iso) return "Default baseline rates (not synced yet)";
+function formatRatesTimestamp(iso: string | null, lang: "en" | "ar"): string {
+  if (!iso) {
+    return lang === "ar"
+      ? "أسعار افتراضية أساسية (لم يتم التحديث بعد)"
+      : "Default baseline rates (not synced yet)";
+  }
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "Updated recently";
-  return d.toLocaleString("en-US", {
+  if (Number.isNaN(d.getTime())) {
+    return lang === "ar" ? "تم التحديث مؤخراً" : "Updated recently";
+  }
+  return d.toLocaleString(lang === "ar" ? "ar-EG" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -304,7 +313,7 @@ function SummaryTile({
       <div className="min-w-0">
         <span
           className={cn(
-            "text-[10px] font-semibold uppercase tracking-wider block truncate",
+            "text-[10px] font-semibold uppercase tracking-wider block leading-snug",
             tone,
           )}
         >
@@ -312,7 +321,7 @@ function SummaryTile({
         </span>
         <span
           className={cn(
-            "text-sm sm:text-base font-bold font-mono text-white tabular-nums block truncate mt-0.5",
+            "text-sm sm:text-base font-bold font-mono text-white tabular-nums ltr-nums break-words leading-snug block mt-0.5",
             privacyMode && "privacy-blur",
           )}
         >
@@ -341,6 +350,7 @@ export function AccountsPanel() {
     privacyMode,
   } = useStore();
   const addToast = useToastStore((s) => s.addToast);
+  const { t, tr, lang } = useT();
 
   const [showForm, setShowForm] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
@@ -416,11 +426,16 @@ export function AccountsPanel() {
       setRateDrafts(nextDrafts);
       addToast({
         type: "success",
-        message: "Live FX & Gold rates fetched — review and click Save Rates.",
+        message: tr(
+          "Live FX & Gold rates fetched — review and click Save Rates.",
+          "تم جلب أسعار الصرف والذهب المباشرة — راجعها واضغط حفظ الأسعار.",
+        ),
       });
     } catch (err) {
       setRatesError(
-        err instanceof Error ? err.message : "Could not fetch live rates right now.",
+        err instanceof Error
+          ? err.message
+          : tr("Could not fetch live rates right now.", "تعذّر جلب الأسعار المباشرة حالياً."),
       );
     } finally {
       setFetchingLiveRates(false);
@@ -434,7 +449,9 @@ export function AccountsPanel() {
       const raw = rateDrafts[f.key];
       const num = parseFloat(raw);
       if (!Number.isFinite(num) || num <= 0) {
-        setRatesError(`Enter a valid positive rate for ${f.key}.`);
+        setRatesError(
+          tr(`Enter a valid positive rate for ${f.key}.`, `أدخل سعراً موجباً صحيحاً لـ ${f.key}.`),
+        );
         return;
       }
       parsed[f.key] = num;
@@ -516,21 +533,21 @@ export function AccountsPanel() {
       {/* Compact Accounts Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
         <SummaryTile
-          label="Total Account Balance"
+          label={tr("Total Account Balance", "إجمالي رصيد الحسابات")}
           value={`${totalAssets < 0 ? "-" : ""}${formatCurrency(totalAssets, "EGP")}`}
           tone="text-white/65"
           icon={<Wallet size={15} className="text-blue-400" />}
           privacyMode={privacyMode}
         />
         <SummaryTile
-          label="Liquid Cash & Cards"
+          label={tr("Liquid Cash & Cards", "النقد والبطاقات الجارية")}
           value={`${breakdown.liquidCash < 0 ? "-" : ""}${formatCurrency(breakdown.liquidCash, "EGP")}`}
           tone="text-blue-300"
           icon={<CreditCard size={15} className="text-sky-400" />}
           privacyMode={privacyMode}
         />
         <SummaryTile
-          label="Savings & Investments"
+          label={tr("Savings & Investments", "الادخار والاستثمار")}
           value={`${breakdown.hardAssets < 0 ? "-" : ""}${formatCurrency(breakdown.hardAssets, "EGP")}`}
           tone="text-emerald-300"
           icon={<PiggyBank size={15} className="text-emerald-400" />}
@@ -544,15 +561,18 @@ export function AccountsPanel() {
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle size={14} className="text-amber-400 flex-shrink-0" />
             <span>
-              Missing exchange rate for{" "}
-              <strong className="font-mono">
+              {tr("Missing exchange rate for", "سعر الصرف غير متوفر لعملة")}{" "}
+              <strong className="font-mono ltr-nums">
                 {breakdown.unpricedCurrencies.join(", ")}
               </strong>{" "}
-              — excluded from EGP totals rather than counted 1:1.
+              {tr(
+                "— excluded from EGP totals rather than counted 1:1.",
+                "— تم استبعادها من إجمالي الجنيه بدلاً من احتسابها 1:1.",
+              )}
             </span>
           </div>
           <Button size="sm" variant="ghost" onClick={openRatesModal}>
-            Update Rates
+            {tr("Update Rates", "تحديث الأسعار")}
           </Button>
         </div>
       )}
@@ -561,11 +581,15 @@ export function AccountsPanel() {
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
           <h2 className="section-title text-base sm:text-lg leading-tight">
-            Cards, Wallets & Bank Accounts
+            {tr("Cards, Wallets & Bank Accounts", "البطاقات والمحافظ والحسابات البنكية")}
           </h2>
           <p className="text-xs text-white/50">
-            {accounts.length} {accounts.length === 1 ? "account" : "accounts"} ·
-            FX updated: {ratesUpdatedAt ? formatRatesTimestamp(ratesUpdatedAt) : "baseline defaults"}
+            <span className="ltr-nums">{accounts.length}</span>{" "}
+            {accounts.length === 1 ? tr("account", "حساب") : tr("accounts", "حسابات")} ·{" "}
+            {tr("FX updated:", "تحديث الصرف:")}{" "}
+            {ratesUpdatedAt
+              ? formatRatesTimestamp(ratesUpdatedAt, lang)
+              : tr("baseline defaults", "أسعار افتراضية")}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -576,7 +600,7 @@ export function AccountsPanel() {
             size="sm"
             className="border border-white/10"
           >
-            Exchange Rates
+            {tr("Exchange Rates", "أسعار الصرف")}
           </Button>
           <Button
             icon={<Plus size={16} />}
@@ -584,7 +608,7 @@ export function AccountsPanel() {
             size="sm"
             className={PRIMARY_BTN}
           >
-            Add Account
+            {tr("Add Account", "إضافة حساب")}
           </Button>
         </div>
       </div>
@@ -594,7 +618,7 @@ export function AccountsPanel() {
         <div
           className="flex items-center gap-1.5 overflow-x-auto -mx-1 px-1 pb-0.5"
           role="group"
-          aria-label="Filter accounts by type"
+          aria-label={tr("Filter accounts by type", "تصفية الحسابات حسب النوع")}
         >
           {(["all", ...typeKeys] as const).map((key) => {
             const isActive = activeFilter === key;
@@ -612,10 +636,10 @@ export function AccountsPanel() {
                     : "bg-white/[0.04] border-white/[0.08] text-white/70 hover:text-white hover:bg-white/[0.08]",
                 )}
               >
-                {key === "all" ? "All" : ACCOUNT_TYPE_LABELS[key]}
+                {key === "all" ? tr("All", "الكل") : translateAccountType(key, lang)}
                 <span
                   className={cn(
-                    "text-[10px] tabular-nums",
+                    "text-[10px] tabular-nums ltr-nums",
                     isActive ? "text-blue-200/80" : "text-white/50",
                   )}
                 >
@@ -631,9 +655,14 @@ export function AccountsPanel() {
       {accounts.length === 0 ? (
         <Card className="text-center py-10 sm:py-12">
           <Wallet size={36} className="mx-auto text-white/25 mb-3" />
-          <p className="text-white/80 text-sm font-medium">No accounts yet</p>
+          <p className="text-white/80 text-sm font-medium">
+            {tr("No accounts yet", "لا توجد حسابات بعد")}
+          </p>
           <p className="text-white/50 text-xs mt-1 mb-4">
-            Add your first bank account, wallet or gold vault to start tracking.
+            {tr(
+              "Add your first bank account, wallet or gold vault to start tracking.",
+              "أضف أول حساب بنكي أو محفظة إلكترونية أو كاش لبدء المتابعة.",
+            )}
           </p>
           <Button
             icon={<Plus size={16} />}
@@ -641,7 +670,7 @@ export function AccountsPanel() {
             size="sm"
             className={PRIMARY_BTN}
           >
-            Add Account
+            {tr("Add Account", "إضافة حساب")}
           </Button>
         </Card>
       ) : (
@@ -673,7 +702,7 @@ export function AccountsPanel() {
                 }}
               >
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.22),transparent_60%)] pointer-events-none" />
-                <div className="absolute -bottom-10 -right-10 w-40 h-40 rounded-full bg-white/[0.03] pointer-events-none blur-xl" />
+                <div className="absolute -bottom-10 -end-10 w-40 h-40 rounded-full bg-white/[0.03] pointer-events-none blur-xl" />
 
                 <div className="relative z-10 flex items-center justify-between gap-2">
                   <ContactlessChip chipColor={theme.chipColor} />
@@ -683,8 +712,11 @@ export function AccountsPanel() {
                       type="button"
                       onClick={() => openReconcile(account)}
                       className={iconBtn}
-                      title="Adjust / reconcile real balance"
-                      aria-label={`Reconcile balance of ${account.name}`}
+                      title={tr("Adjust / reconcile real balance", "مطابقة الرصيد الفعلي")}
+                      aria-label={tr(
+                        `Reconcile balance of ${account.name}`,
+                        `مطابقة رصيد ${account.name}`,
+                      )}
                     >
                       <Scale size={14} />
                     </button>
@@ -692,8 +724,8 @@ export function AccountsPanel() {
                       type="button"
                       onClick={() => openEdit(account)}
                       className={iconBtn}
-                      title="Edit account details"
-                      aria-label={`Edit ${account.name}`}
+                      title={tr("Edit account details", "تعديل بيانات الحساب")}
+                      aria-label={tr(`Edit ${account.name}`, `تعديل ${account.name}`)}
                     >
                       <Edit2 size={14} />
                     </button>
@@ -704,8 +736,8 @@ export function AccountsPanel() {
                         iconBtn,
                         "hover:bg-rose-500/25 hover:text-rose-300",
                       )}
-                      title="Delete account"
-                      aria-label={`Delete ${account.name}`}
+                      title={tr("Delete account", "حذف الحساب")}
+                      aria-label={tr(`Delete ${account.name}`, `حذف ${account.name}`)}
                     >
                       <Trash2 size={14} />
                     </button>
@@ -730,12 +762,12 @@ export function AccountsPanel() {
                           )}
                         >
                           <TypeIcon size={10} strokeWidth={2.5} />
-                          <span>{ACCOUNT_TYPE_LABELS[account.type]}</span>
+                          <span>{translateAccountType(account.type, lang)}</span>
                         </span>
                       );
                     })()}
                   </div>
-                  <span className="font-mono text-xs tracking-[0.15em] text-white/70 drop-shadow block truncate">
+                  <span className="font-mono text-xs tracking-[0.15em] text-white/70 drop-shadow block truncate ltr-nums">
                     {account.accountNumberMasked || "•••• ••••"}
                   </span>
                 </div>
@@ -744,7 +776,7 @@ export function AccountsPanel() {
                   <div className="min-w-0">
                     <span
                       className={cn(
-                        "text-xl font-black font-mono tracking-tight tabular-nums text-white drop-shadow block truncate",
+                        "text-lg sm:text-xl font-black font-mono tracking-tight tabular-nums ltr-nums break-words leading-snug text-white drop-shadow block",
                         privacyMode && "privacy-blur",
                       )}
                     >
@@ -755,13 +787,13 @@ export function AccountsPanel() {
                       account.assetType !== "standard" && (
                         <span
                           className={cn(
-                            "text-[10px] text-amber-200 font-mono block",
+                            "text-[10px] text-amber-200 font-mono ltr-nums block",
                             privacyMode && "privacy-blur",
                           )}
                         >
-                          Vault: {account.unitBalance}{" "}
+                          {tr("Vault:", "الخزينة:")} {account.unitBalance}{" "}
                           {account.assetType?.includes("gold")
-                            ? "g"
+                            ? tr("g", "جم")
                             : account.currency}
                         </span>
                       )}
@@ -769,13 +801,13 @@ export function AccountsPanel() {
 
                   <div
                     className={cn(
-                      "inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full border backdrop-blur-md ml-auto",
+                      "inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full border backdrop-blur-md ms-auto ltr-nums",
                       netFlow >= 0
                         ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/40"
                         : "bg-rose-500/25 text-rose-200 border-rose-400/40",
                       privacyMode && "privacy-blur",
                     )}
-                    title="Net flow in the last 30 days"
+                    title={tr("Net flow in the last 30 days", "صافي التدفق آخر 30 يوم")}
                   >
                     {netFlow >= 0 ? (
                       <ArrowUpRight size={12} />
@@ -783,7 +815,9 @@ export function AccountsPanel() {
                       <ArrowDownLeft size={12} />
                     )}
                     <span>
-                      <span className="sr-only">30-day net flow </span>
+                      <span className="sr-only">
+                        {tr("30-day net flow ", "صافي التدفق خلال 30 يوم ")}
+                      </span>
                       {netFlow >= 0 ? "+" : "-"}
                       {formatCurrency(netFlow, displayCurrency)}
                     </span>
@@ -793,12 +827,18 @@ export function AccountsPanel() {
                 {totalAssets > 0 && (
                   <div
                     className="relative z-10 flex items-center gap-2"
-                    title={`${share.toFixed(1)}% of total assets`}
+                    title={tr(
+                      `${share.toFixed(1)}% of total assets`,
+                      `${share.toFixed(1)}% من إجمالي الأصول`,
+                    )}
                   >
                     <div
                       className="flex-1 h-1 rounded-full bg-black/30 overflow-hidden"
                       role="progressbar"
-                      aria-label={`${account.name} share of total assets`}
+                      aria-label={tr(
+                        `${account.name} share of total assets`,
+                        `نسبة ${account.name} من إجمالي الأصول`,
+                      )}
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={Math.round(share)}
@@ -808,9 +848,9 @@ export function AccountsPanel() {
                         style={{ width: `${share}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-medium text-white/70 tabular-nums">
-                      {share.toFixed(share >= 10 || share === 0 ? 0 : 1)}% of
-                      assets
+                    <span className="text-[10px] font-medium text-white/70 tabular-nums ltr-nums whitespace-nowrap">
+                      {share.toFixed(share >= 10 || share === 0 ? 0 : 1)}%{" "}
+                      {tr("of assets", "من الأصول")}
                     </span>
                   </div>
                 )}
@@ -825,20 +865,26 @@ export function AccountsPanel() {
         <Modal
           isOpen
           onClose={() => setReconcileAccount(null)}
-          title={`Adjust Real Balance · ${reconcileAccount.name}`}
+          title={tr(
+            `Adjust Real Balance · ${reconcileAccount.name}`,
+            `مطابقة الرصيد الفعلي · ${reconcileAccount.name}`,
+          )}
         >
           <form onSubmit={handleReconcileSubmit} className="space-y-3">
             <p className="text-xs text-white/60">
-              Enter the exact balance shown in your real bank app or wallet.
-              Walleteer will log a reconciliation transaction for the
-              difference.
+              {tr(
+                "Enter the exact balance shown in your real bank app or wallet. Walleteer will log a reconciliation transaction for the difference.",
+                "أدخل الرصيد الدقيق الظاهر في تطبيق البنك أو المحفظة، وسيتم تسجيل معاملة تسوية تلقائياً بالفرق.",
+              )}
             </p>
 
             <div className="bg-white/[0.03] px-3 py-2 rounded-xl border border-white/[0.06] flex items-center justify-between gap-2 text-xs font-mono">
-              <span className="text-white/60">Recorded Balance</span>
+              <span className="text-white/60 font-sans">
+                {tr("Recorded Balance", "الرصيد المسجل")}
+              </span>
               <span
                 className={cn(
-                  "font-bold text-white truncate",
+                  "font-bold text-white ltr-nums break-words",
                   privacyMode && "privacy-blur",
                 )}
               >
@@ -848,7 +894,7 @@ export function AccountsPanel() {
             </div>
 
             <Input
-              label="Actual Current Balance"
+              label={tr("Actual Current Balance", "الرصيد الفعلي الحالي")}
               type="number"
               step="0.01"
               required
@@ -861,10 +907,12 @@ export function AccountsPanel() {
 
             {reconcileDiff !== null && (
               <div className="px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between gap-2 text-xs">
-                <span className="text-blue-300">Adjustment Difference</span>
+                <span className="text-blue-300">
+                  {tr("Adjustment Difference", "فرق التسوية")}
+                </span>
                 <span
                   className={cn(
-                    "font-mono font-bold",
+                    "font-mono font-bold ltr-nums",
                     reconcileDiff >= 0 ? "text-emerald-400" : "text-rose-400",
                   )}
                 >
@@ -875,9 +923,12 @@ export function AccountsPanel() {
             )}
 
             <Input
-              label="Note (Optional)"
+              label={tr("Note (Optional)", "ملاحظة (اختياري)")}
               type="text"
-              placeholder="e.g. Month-end bank statement sync"
+              placeholder={tr(
+                "e.g. Month-end bank statement sync",
+                "مثال: مطابقة كشف الحساب الشهري",
+              )}
               value={reconcileNote}
               onChange={(e) => setReconcileNote(e.target.value)}
             />
@@ -888,14 +939,14 @@ export function AccountsPanel() {
                 variant="ghost"
                 onClick={() => setReconcileAccount(null)}
               >
-                Cancel
+                {t("common.cancel")}
               </Button>
               <Button
                 type="submit"
                 disabled={reconcileDiff === null}
                 className={PRIMARY_BTN}
               >
-                Apply & Reconcile
+                {tr("Apply & Reconcile", "تطبيق ومطابقة")}
               </Button>
             </div>
           </form>
@@ -906,25 +957,35 @@ export function AccountsPanel() {
       <Modal
         isOpen={showForm}
         onClose={() => setShowForm(false)}
-        title={editingAccount ? "Edit Account" : "Add Account"}
+        title={
+          editingAccount
+            ? tr("Edit Account", "تعديل الحساب")
+            : tr("Add Account", "إضافة حساب")
+        }
       >
         <form onSubmit={handleSubmit} className="space-y-3">
           <Input
-            label="Account Name"
-            placeholder="e.g. CIB Bank, Vodafone Cash, Pocket Wallet"
+            label={tr("Account Name", "اسم الحساب")}
+            placeholder={tr(
+              "e.g. CIB Bank, Vodafone Cash, Pocket Wallet",
+              "مثال: بنك CIB، فودافون كاش، المحفظة النقدية",
+            )}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             required
           />
 
           <Select
-            label="Account Type"
+            label={tr("Account Type", "نوع الحساب")}
             value={form.type}
             onChange={(e) =>
               setForm({ ...form, type: e.target.value as AccountType })
             }
-            options={Object.entries(ACCOUNT_TYPE_LABELS).map(
-              ([value, label]) => ({ value, label }),
+            options={(Object.keys(ACCOUNT_TYPE_LABELS) as AccountType[]).map(
+              (value) => ({
+                value,
+                label: translateAccountType(value, lang),
+              }),
             )}
           />
 
@@ -933,9 +994,11 @@ export function AccountsPanel() {
               <p className="font-semibold">
                 {ASSET_TYPE_LABELS[editingAccount.assetType]}
               </p>
-              <p className="text-[11px] text-amber-200/75 font-mono">
-                Vault units ({editingAccount.unitBalance?.toFixed(2) ?? "—"}) &amp;
-                rate ({editingAccount.exchangeRateToBase ?? "—"} EGP) are preserved on save.
+              <p className="text-[11px] text-amber-200/75 font-mono ltr-nums">
+                {tr(
+                  `Vault units (${editingAccount.unitBalance?.toFixed(2) ?? "—"}) & rate (${editingAccount.exchangeRateToBase ?? "—"} EGP) are preserved on save.`,
+                  `يتم الاحتفاظ بوحدات الخزينة (${editingAccount.unitBalance?.toFixed(2) ?? "—"}) وسعر الصرف (${editingAccount.exchangeRateToBase ?? "—"} ج.م) عند الحفظ.`,
+                )}
               </p>
             </div>
           )}
@@ -944,10 +1007,10 @@ export function AccountsPanel() {
             <Input
               label={
                 isEditingVault
-                  ? "Current Value (EGP)"
+                  ? tr("Current Value (EGP)", "القيمة الحالية (ج.م)")
                   : editingAccount
-                    ? "Current Balance"
-                    : "Starting Balance"
+                    ? tr("Current Balance", "الرصيد الحالي")
+                    : tr("Starting Balance", "الرصيد الافتتاحي")
               }
               type="number"
               step="0.01"
@@ -959,27 +1022,27 @@ export function AccountsPanel() {
             />
 
             <Select
-              label="Currency"
+              label={tr("Currency", "العملة")}
               value={form.currency}
               disabled={isEditingVault}
               onChange={(e) => setForm({ ...form, currency: e.target.value })}
               options={[
-                { value: "EGP", label: "EGP — Egyptian Pound" },
-                { value: "USD", label: "USD — US Dollar" },
-                { value: "EUR", label: "EUR — Euro" },
-                { value: "GBP", label: "GBP — British Pound" },
-                { value: "SAR", label: "SAR — Saudi Riyal" },
-                { value: "AED", label: "AED — UAE Dirham" },
+                { value: "EGP", label: tr("EGP — Egyptian Pound", "EGP — جنيه مصري") },
+                { value: "USD", label: tr("USD — US Dollar", "USD — دولار أمريكي") },
+                { value: "EUR", label: tr("EUR — Euro", "EUR — يورو") },
+                { value: "GBP", label: tr("GBP — British Pound", "GBP — جنيه إسترليني") },
+                { value: "SAR", label: tr("SAR — Saudi Riyal", "SAR — ريال سعودي") },
+                { value: "AED", label: tr("AED — UAE Dirham", "AED — درهم إماراتي") },
               ]}
             />
           </div>
 
           <div>
-            <span className="label-base">Card Theme</span>
+            <span className="label-base">{tr("Card Theme", "لون وتصميم البطاقة")}</span>
             <div
               className="grid grid-cols-2 sm:grid-cols-3 gap-2"
               role="group"
-              aria-label="Card theme"
+              aria-label={tr("Card theme", "لون البطاقة")}
             >
               {Object.values(CARD_THEMES).map((theme) => (
                 <button
@@ -1007,9 +1070,9 @@ export function AccountsPanel() {
           </div>
 
           <Input
-            label="Masked Number / Label on Card"
+            label={tr("Masked Number / Label on Card", "رقم مختصر / تسمية على البطاقة")}
             type="text"
-            placeholder="e.g. •••• 4829 or 010 •••• 9102"
+            placeholder={tr("e.g. •••• 4829 or 010 •••• 9102", "مثال: •••• 4829 أو 010 •••• 9102")}
             value={form.accountNumberMasked}
             onChange={(e) =>
               setForm({ ...form, accountNumberMasked: e.target.value })
@@ -1024,10 +1087,12 @@ export function AccountsPanel() {
               onClick={() => setShowForm(false)}
               className="flex-1"
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" className={cn("flex-1", PRIMARY_BTN)}>
-              {editingAccount ? "Save Changes" : "Create Account"}
+              {editingAccount
+                ? tr("Save Changes", "حفظ التعديلات")
+                : tr("Create Account", "إنشاء الحساب")}
             </Button>
           </div>
         </form>
@@ -1037,7 +1102,7 @@ export function AccountsPanel() {
       <Modal
         isOpen={showRatesModal}
         onClose={() => setShowRatesModal(false)}
-        title="Exchange Rates & Gold Valuation"
+        title={tr("Exchange Rates & Gold Valuation", "أسعار الصرف وتقييم الذهب")}
         size="md"
       >
         <form onSubmit={handleSaveRates} className="space-y-3.5">
@@ -1045,9 +1110,9 @@ export function AccountsPanel() {
             <div className="flex items-center gap-2 text-white/60 min-w-0">
               <Clock size={13} className="text-blue-400 flex-shrink-0" />
               <span className="truncate">
-                Last updated:{" "}
-                <strong className="text-white font-mono">
-                  {formatRatesTimestamp(ratesUpdatedAt)}
+                {tr("Last updated:", "آخر تحديث:")}{" "}
+                <strong className="text-white font-mono ltr-nums">
+                  {formatRatesTimestamp(ratesUpdatedAt, lang)}
                 </strong>
               </span>
             </div>
@@ -1065,7 +1130,9 @@ export function AccountsPanel() {
               }
               className="border border-blue-500/30 text-blue-300 hover:bg-blue-500/15"
             >
-              {fetchingLiveRates ? "Fetching..." : "Fetch Live Rates"}
+              {fetchingLiveRates
+                ? tr("Fetching...", "جارٍ التحديث...")
+                : tr("Fetch Live Rates", "جلب الأسعار المباشرة")}
             </Button>
           </div>
 
@@ -1079,7 +1146,7 @@ export function AccountsPanel() {
             {RATE_FIELDS.map((f) => (
               <div key={f.key}>
                 <Input
-                  label={`${f.label} (${f.unit})`}
+                  label={`${lang === "ar" ? f.labelAr : f.label} (${lang === "ar" ? f.unitAr : f.unit})`}
                   type="number"
                   step="any"
                   min="0.0001"
@@ -1097,8 +1164,10 @@ export function AccountsPanel() {
           </div>
 
           <p className="text-[11px] text-white/45">
-            Saving immediately updates EGP net worth, multi-currency budgets,
-            cross-currency transfers, and any Gold / Foreign Currency vaults.
+            {tr(
+              "Saving immediately updates EGP net worth, multi-currency budgets, cross-currency transfers, and any Gold / Foreign Currency vaults.",
+              "الحفظ يحدّث فوراً صافي الثروة بالجنيه والميزانيات متعددة العملات والتحويلات وخزائن الذهب والعملات.",
+            )}
           </p>
 
           <div className="flex gap-3 pt-3 border-t border-white/[0.08]">
@@ -1108,10 +1177,10 @@ export function AccountsPanel() {
               onClick={() => setShowRatesModal(false)}
               className="flex-1"
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button type="submit" className={cn("flex-1", PRIMARY_BTN)}>
-              Save Rates
+              {tr("Save Rates", "حفظ الأسعار")}
             </Button>
           </div>
         </form>
@@ -1123,8 +1192,11 @@ export function AccountsPanel() {
         onConfirm={() => {
           if (confirmDelete) deleteAccount(confirmDelete);
         }}
-        title="Delete Account?"
-        message={`This permanently deletes "${accountToDelete?.name ?? "this account"}" along with its transactions, recurring bills and IOUs. This cannot be undone.`}
+        title={tr("Delete Account?", "حذف الحساب؟")}
+        message={tr(
+          `This permanently deletes "${accountToDelete?.name ?? "this account"}" along with its transactions, recurring bills and IOUs. This cannot be undone.`,
+          `سيؤدي هذا إلى حذف "${accountToDelete?.name ?? "هذا الحساب"}" نهائياً مع كافة معاملاته والفواتير والديون المرتبطة به. لا يمكن التراجع عن ذلك.`,
+        )}
       />
     </div>
   );

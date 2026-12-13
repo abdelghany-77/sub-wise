@@ -26,6 +26,7 @@ import {
   cn,
 } from "../../lib/utils";
 import type { Iou, IouType } from "../../types";
+import { useT } from "../../lib/i18n";
 
 type TypeFilter = "all" | IouType;
 type StatusFilter = "pending" | "settled" | "all";
@@ -45,7 +46,7 @@ const DUE_TONE_CLASS: Record<DueTone, string> = {
   settled: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
 };
 
-const personKey = (name: string) => name.trim().toLowerCase();
+const personKey = (name?: string) => (name ?? "").trim().toLowerCase();
 
 function daysUntil(dateStr: string): number {
   const today = new Date();
@@ -55,34 +56,53 @@ function daysUntil(dateStr: string): number {
   );
 }
 
-function formatLocalDate(dateStr: string): string {
+function formatLocalDate(dateStr: string, lang: "en" | "ar"): string {
   const date = parseLocalDate(dateStr);
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
     month: "short",
     day: "numeric",
     ...(sameYear ? {} : { year: "numeric" }),
   });
 }
 
-function getDueBadge(iou: Iou): { label: string; tone: DueTone } | null {
+function getDueBadge(
+  iou: Iou,
+  tr: (en: string, ar: string) => string,
+  lang: "en" | "ar",
+): { label: string; tone: DueTone } | null {
   if (iou.status === "settled") {
     return {
       label: iou.settledDate
-        ? `Settled ${formatLocalDate(iou.settledDate)}`
-        : "Settled",
+        ? tr(
+            `Settled ${formatLocalDate(iou.settledDate, lang)}`,
+            `تمت التسوية ${formatLocalDate(iou.settledDate, lang)}`,
+          )
+        : tr("Settled", "تمت التسوية"),
       tone: "settled",
     };
   }
   if (!iou.dueDate) return null;
   const days = daysUntil(iou.dueDate);
   if (days < 0) {
-    return { label: `Overdue ${Math.abs(days)}d`, tone: "overdue" };
+    return {
+      label: tr(`Overdue ${Math.abs(days)}d`, `متأخر ${Math.abs(days)} يوم`),
+      tone: "overdue",
+    };
   }
-  if (days === 0) return { label: "Due today", tone: "soon" };
+  if (days === 0) return { label: tr("Due today", "مستحق اليوم"), tone: "soon" };
   if (days <= SOON_THRESHOLD_DAYS)
-    return { label: `Due in ${days}d`, tone: "soon" };
-  return { label: `Due ${formatLocalDate(iou.dueDate)}`, tone: "normal" };
+    return {
+      label: tr(`Due in ${days}d`, `خلال ${days} أيام`),
+      tone: "soon",
+    };
+  return {
+    label: tr(
+      `Due ${formatLocalDate(iou.dueDate, lang)}`,
+      `الاستحقاق ${formatLocalDate(iou.dueDate, lang)}`,
+    ),
+    tone: "normal",
+  };
 }
 
 function compareIous(a: Iou, b: Iou): number {
@@ -96,11 +116,11 @@ function compareIous(a: Iou, b: Iou): number {
     } else if (b.dueDate) {
       return 1;
     }
-    return b.createdAt.localeCompare(a.createdAt);
+    return (b.createdAt ?? "").localeCompare(a.createdAt ?? "");
   }
   return (
     (b.settledDate ?? "").localeCompare(a.settledDate ?? "") ||
-    b.createdAt.localeCompare(a.createdAt)
+    (b.createdAt ?? "").localeCompare(a.createdAt ?? "")
   );
 }
 
@@ -118,11 +138,11 @@ function MoneyValue({
   className?: string;
 }) {
   return (
-    <span className={className}>
-      <span className="text-[9px] sm:text-[10px] font-medium text-white/40 mr-1">
+    <span className={cn("ltr-nums inline-flex items-baseline gap-1", className)}>
+      <span className="text-[9px] sm:text-[10px] font-medium text-white/40">
         {currency}
       </span>
-      {formatCurrency(value, "").trim()}
+      <span>{formatCurrency(value, "").trim()}</span>
     </span>
   );
 }
@@ -133,6 +153,7 @@ interface KpiProps {
   icon: ReactNode;
   iconClass: string;
   borderClass?: string;
+  className?: string;
   title?: string;
   children: ReactNode;
 }
@@ -143,13 +164,14 @@ function Kpi({
   icon,
   iconClass,
   borderClass,
+  className,
   title,
   children,
 }: KpiProps) {
   return (
     <Card
       padding="sm"
-      className={cn("p-2.5 sm:p-3.5 min-w-0", borderClass)}
+      className={cn("p-2.5 sm:p-3.5 min-w-0", borderClass, className)}
       title={title}
     >
       <div className="flex items-center justify-between gap-1">
@@ -172,7 +194,7 @@ function Kpi({
           {icon}
         </span>
       </div>
-      <p className="mt-1.5 text-[13px] sm:text-lg font-bold font-mono tabular-nums leading-tight truncate">
+      <p className="mt-1.5 text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums break-words leading-snug">
         {children}
       </p>
     </Card>
@@ -190,6 +212,7 @@ export function IousPanel() {
     settleIou,
     privacyMode,
   } = useStore();
+  const { t, tr, lang } = useT();
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingIou, setEditingIou] = useState<Iou | null>(null);
@@ -408,40 +431,44 @@ export function IousPanel() {
 
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
         <Kpi
-          label="Lent"
-          hint="others owe you"
+          label={tr("Lent", "أقرضت")}
+          hint={tr("others owe you", "لك عند الآخرين")}
           icon={<ArrowUpRight size={14} />}
           iconClass="bg-emerald-500/20 text-emerald-400"
           borderClass="border-emerald-500/20"
-          title="Pending money others owe you"
+          title={tr("Pending money others owe you", "المبالغ المعلقة التي لك عند الآخرين")}
         >
-          <span className={cn("text-emerald-400", blur)}>
+          <span className={cn("text-emerald-400 ltr-nums", blur)}>
             {totalLent > 0 && "+"}
             <MoneyValue value={totalLent} />
           </span>
         </Kpi>
         <Kpi
-          label="Borrowed"
-          hint="you owe"
+          label={tr("Borrowed", "اقترضت")}
+          hint={tr("you owe", "عليك للآخرين")}
           icon={<ArrowDownLeft size={14} />}
           iconClass="bg-rose-500/20 text-rose-400"
           borderClass="border-rose-500/20"
-          title="Pending money you owe others"
+          title={tr("Pending money you owe others", "المبالغ المعلقة التي عليك للآخرين")}
         >
-          <span className={cn("text-rose-400", blur)}>
+          <span className={cn("text-rose-400 ltr-nums", blur)}>
             {totalBorrowed > 0 && "-"}
             <MoneyValue value={totalBorrowed} />
           </span>
         </Kpi>
         <Kpi
-          label="Net"
+          label={tr("Net", "الصافي")}
           icon={<Scale size={14} />}
           iconClass="bg-blue-500/20 text-blue-400"
-          title="Net position = lent − borrowed (pending only)"
+          className="col-span-2 sm:col-span-1"
+          title={tr(
+            "Net position = lent − borrowed (pending only)",
+            "صافي المركز = لك − عليك (المعلق فقط)",
+          )}
         >
-          <span className={cn(netTone, blur)}>
+          <span className={cn("ltr-nums", netTone, blur)}>
             {net > 0 && "+"}
             {net < 0 && "-"}
             <MoneyValue value={net} />
@@ -453,23 +480,29 @@ export function IousPanel() {
         <div className="flex items-center gap-2">
           <div
             role="group"
-            aria-label="Filter by type"
+            aria-label={tr("Filter by type", "تصفية حسب النوع")}
             className={cn(
               "flex items-center gap-1.5 overflow-x-auto flex-1 min-w-0 py-0.5",
               HIDE_SCROLLBAR,
             )}
           >
-            {(["all", "lent", "borrowed"] as const).map((t) => (
+            {(["all", "lent", "borrowed"] as const).map((tp) => (
               <button
-                key={t}
+                key={tp}
                 type="button"
-                aria-pressed={filterType === t}
-                onClick={() => setFilterType(t)}
-                className={typeChipClass(t, filterType === t)}
+                aria-pressed={filterType === tp}
+                onClick={() => setFilterType(tp)}
+                className={typeChipClass(tp, filterType === tp)}
               >
-                <span className="capitalize">{t}</span>
-                <span className="ml-1.5 font-mono text-[10px] opacity-70">
-                  {typeCounts[t]}
+                <span>
+                  {tp === "all"
+                    ? tr("All", "الكل")
+                    : tp === "lent"
+                      ? tr("Lent", "أقرضت")
+                      : tr("Borrowed", "اقترضت")}
+                </span>
+                <span className="ms-1.5 font-mono text-[10px] opacity-70 ltr-nums">
+                  {typeCounts[tp]}
                 </span>
               </button>
             ))}
@@ -481,7 +514,7 @@ export function IousPanel() {
             icon={<Plus size={15} />}
             className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-900/30 flex-shrink-0 min-h-[38px] focus:ring-indigo-400/50"
           >
-            Add IOU
+            {tr("Add IOU", "إضافة دين")}
           </Button>
         </div>
 
@@ -493,7 +526,7 @@ export function IousPanel() {
         >
           <div
             role="group"
-            aria-label="Filter by status"
+            aria-label={tr("Filter by status", "تصفية حسب الحالة")}
             className="flex items-center gap-1 bg-white/[0.04] p-0.5 rounded-xl border border-white/[0.06] flex-shrink-0"
           >
             {(["all", "pending", "settled"] as const).map((s) => (
@@ -511,10 +544,10 @@ export function IousPanel() {
                 )}
               >
                 {s === "pending"
-                  ? "Unpaid"
+                  ? tr("Unpaid", "معلّق")
                   : s === "settled"
-                    ? "Paid / Settled"
-                    : "All"}
+                    ? tr("Paid / Settled", "مسدّد")
+                    : tr("All", "الكل")}
               </button>
             ))}
           </div>
@@ -527,7 +560,10 @@ export function IousPanel() {
               />
               <div
                 role="group"
-                aria-label="Filter by person (net position)"
+                aria-label={tr(
+                  "Filter by person (net position)",
+                  "تصفية حسب الشخص (صافي الرصيد)",
+                )}
                 className="flex items-center gap-1.5"
               >
                 {people.map((p) => {
@@ -538,10 +574,14 @@ export function IousPanel() {
                       key={p.key}
                       type="button"
                       aria-pressed={selected}
-                      title={`${p.name}: ${personNet >= 0 ? "owes you" : "you owe"} ${formatCurrency(personNet)}`}
+                      title={`${p.name}: ${
+                        personNet >= 0
+                          ? tr("owes you", "مدين لك بـ")
+                          : tr("you owe", "أنت مدين بـ")
+                      } ${formatCurrency(personNet)}`}
                       onClick={() => setPersonFilter(selected ? null : p.key)}
                       className={cn(
-                        "flex items-center gap-1.5 pl-2.5 pr-2.5 min-h-[28px] rounded-full border text-xs transition-all flex-shrink-0",
+                        "flex items-center gap-1.5 px-2.5 min-h-[28px] rounded-full border text-xs transition-all flex-shrink-0",
                         FOCUS_RING,
                         selected
                           ? "bg-indigo-500/20 border-indigo-400/40 text-white"
@@ -553,7 +593,7 @@ export function IousPanel() {
                       </span>
                       <span
                         className={cn(
-                          "font-mono text-[10px] tabular-nums",
+                          "font-mono text-[10px] tabular-nums ltr-nums",
                           personNet > 0 && "text-emerald-400",
                           personNet < 0 && "text-rose-400",
                           personNet === 0 && "text-white/40",
@@ -582,10 +622,14 @@ export function IousPanel() {
           />
           {ious.length === 0 ? (
             <>
-              <h3 className="text-sm font-semibold text-white">No IOUs yet</h3>
+              <h3 className="text-sm font-semibold text-white">
+                {tr("No IOUs yet", "لا توجد ديون أو سلف بعد")}
+              </h3>
               <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-3">
-                Record money you lent or borrowed and settle it in one tap when
-                it is paid back.
+                {tr(
+                  "Record money you lent or borrowed and settle it in one tap when it is paid back.",
+                  "سجّل المبالغ التي أقرضتها أو اقترضتها وسوّها بضغطة واحدة عند السداد.",
+                )}
               </p>
               <Button
                 size="sm"
@@ -593,20 +637,23 @@ export function IousPanel() {
                 icon={<Plus size={14} />}
                 className="bg-indigo-600 hover:bg-indigo-500 text-white mx-auto"
               >
-                Record first IOU
+                {tr("Record first IOU", "سجّل أول دين")}
               </Button>
             </>
           ) : (
             <>
               <h3 className="text-sm font-semibold text-white">
                 {pendingCount === 0 && !isFiltered
-                  ? "All settled up"
-                  : "No IOUs match these filters"}
+                  ? tr("All settled up", "كل الديون مسدّدة")
+                  : tr("No IOUs match these filters", "لا توجد ديون مطابقة للفلاتر")}
               </h3>
               <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-3">
                 {pendingCount === 0 && !isFiltered
-                  ? "Nothing is pending right now."
-                  : "Try a different type, status or person."}
+                  ? tr("Nothing is pending right now.", "لا توجد مبالغ معلّقة حالياً.")
+                  : tr(
+                      "Try a different type, status or person.",
+                      "جرّب نوعاً أو حالة أو شخصاً آخر.",
+                    )}
               </p>
               {isFiltered && (
                 <Button
@@ -616,7 +663,7 @@ export function IousPanel() {
                   icon={<X size={14} />}
                   className="mx-auto"
                 >
-                  Reset filters
+                  {tr("Reset filters", "إعادة ضبط الفلاتر")}
                 </Button>
               )}
             </>
@@ -629,7 +676,7 @@ export function IousPanel() {
             const cur = getAccountBalanceCurrency(account);
             const isSettled = iou.status === "settled";
             const isLent = iou.type === "lent";
-            const due = getDueBadge(iou);
+            const due = getDueBadge(iou, tr, lang);
             const initial =
               iou.personName.trim().charAt(0).toUpperCase() || "?";
             const hasPartial =
@@ -649,15 +696,18 @@ export function IousPanel() {
             return (
               <article
                 key={iou.id}
-                title={`Created ${formatDate(iou.createdAt)}`}
+                title={tr(
+                  `Created ${formatDate(iou.createdAt)}`,
+                  `أُنشئ في ${formatDate(iou.createdAt)}`,
+                )}
                 className={cn(
-                  "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border-l-[3px] transition-all duration-200 animate-fade-in",
+                  "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border-s-[3px] transition-all duration-200 animate-fade-in",
                   "hover:bg-white/[0.07] focus-within:bg-white/[0.07]",
                   isSettled
-                    ? "opacity-75 hover:opacity-100 border-l-emerald-500/70 bg-emerald-500/[0.02]"
+                    ? "opacity-75 hover:opacity-100 border-s-emerald-500/70 bg-emerald-500/[0.02]"
                     : isLent
-                      ? "border-l-amber-400"
-                      : "border-l-rose-500/80",
+                      ? "border-s-amber-400"
+                      : "border-s-rose-500/80",
                   due?.tone === "overdue" && "ring-1 ring-rose-500/30",
                 )}
               >
@@ -687,7 +737,7 @@ export function IousPanel() {
                             : "bg-rose-500/10 text-rose-300 border-rose-500/25",
                         )}
                       >
-                        {isLent ? "Lent" : "Borrowed"}
+                        {isLent ? tr("Lent", "أقرضت") : tr("Borrowed", "اقترضت")}
                       </span>
                       <span
                         className={cn(
@@ -697,7 +747,9 @@ export function IousPanel() {
                             : "bg-amber-500/20 text-amber-300 border-amber-400/35",
                         )}
                       >
-                        {isSettled ? "✓ Paid / Settled" : "● Unpaid"}
+                        {isSettled
+                          ? tr("✓ Paid / Settled", "✓ مسدّد")
+                          : tr("● Unpaid", "● معلّق")}
                       </span>
                     </div>
                     <p
@@ -707,14 +759,14 @@ export function IousPanel() {
                       )}
                       title={iou.note}
                     >
-                      {iou.note || "No note"}
+                      {iou.note || tr("No note", "بدون ملاحظة")}
                     </p>
                   </div>
 
-                  <div className="text-right flex-shrink-0">
+                  <div className="text-end flex-shrink-0">
                     <p
                       className={cn(
-                        "text-sm sm:text-[15px] font-bold font-mono tabular-nums",
+                        "text-sm sm:text-[15px] font-bold font-mono tabular-nums ltr-nums",
                         isLent ? "text-emerald-400" : "text-rose-400",
                         blur,
                       )}
@@ -724,7 +776,10 @@ export function IousPanel() {
                     </p>
                     {hasPartial && iou.originalAmount && (
                       <p className={cn("text-[10px] font-mono text-white/40", blur)}>
-                        of {formatCurrency(iou.originalAmount, cur)}
+                        {tr("of", "من")}{" "}
+                        <span className="ltr-nums">
+                          {formatCurrency(iou.originalAmount, cur)}
+                        </span>
                       </p>
                     )}
                   </div>
@@ -739,12 +794,13 @@ export function IousPanel() {
                       />
                     </div>
                     <p className="text-[10px] text-emerald-300/80 font-mono">
-                      {settledPct}% partially settled
+                      <span className="ltr-nums">{settledPct}%</span>{" "}
+                      {tr("partially settled", "مسدّد جزئياً")}
                     </p>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06]">
+                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] flex-wrap">
                   <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-white/40">
                     {due && (
                       <span
@@ -765,7 +821,9 @@ export function IousPanel() {
                     <span
                       className="flex items-center gap-1 min-w-0"
                       title={
-                        account ? undefined : "This account no longer exists"
+                        account
+                          ? undefined
+                          : tr("This account no longer exists", "هذا الحساب لم يعد موجوداً")
                       }
                     >
                       <CreditCard
@@ -774,31 +832,37 @@ export function IousPanel() {
                         aria-hidden="true"
                       />
                       <span className="truncate">
-                        {account?.name || "Unknown account"}
+                        {account?.name || tr("Unknown account", "حساب غير معروف")}
                       </span>
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1 flex-shrink-0">
+                  <div className="flex items-center gap-1 flex-shrink-0 ms-auto">
                     {!isSettled && (
                       <>
                         <button
                           type="button"
                           onClick={() => openSettle(iou)}
-                          aria-label={`Settle IOU with ${iou.personName}`}
+                          aria-label={tr(
+                            `Settle IOU with ${iou.personName}`,
+                            `تسوية الدين مع ${iou.personName}`,
+                          )}
                           className={cn(
                             "px-2.5 min-h-[36px] rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 active:bg-indigo-500/35 text-indigo-200 border border-indigo-400/35 text-xs font-semibold flex items-center gap-1 transition-all",
                             "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60",
                           )}
                         >
                           <CheckCircle2 size={13} aria-hidden="true" />
-                          <span>Settle</span>
+                          <span>{tr("Settle", "تسوية")}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => openEdit(iou)}
-                          aria-label={`Edit IOU with ${iou.personName}`}
-                          title="Edit IOU"
+                          aria-label={tr(
+                            `Edit IOU with ${iou.personName}`,
+                            `تعديل الدين مع ${iou.personName}`,
+                          )}
+                          title={tr("Edit IOU", "تعديل الدين")}
                           className={cn(
                             "w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:bg-white/10 hover:text-white transition-colors",
                             FOCUS_RING,
@@ -811,8 +875,11 @@ export function IousPanel() {
                     <button
                       type="button"
                       onClick={() => setDeletingIouId(iou.id)}
-                      aria-label={`Delete IOU with ${iou.personName}`}
-                      title="Delete record"
+                      aria-label={tr(
+                        `Delete IOU with ${iou.personName}`,
+                        `حذف الدين مع ${iou.personName}`,
+                      )}
+                      title={tr("Delete record", "حذف السجل")}
                       className={cn(
                         "w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:bg-rose-500/15 hover:text-rose-400 active:bg-rose-500/25 transition-colors",
                         "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60",
@@ -834,7 +901,11 @@ export function IousPanel() {
           setShowAddModal(false);
           setEditingIou(null);
         }}
-        title={editingIou ? `Edit IOU · ${editingIou.personName}` : "Record IOU"}
+        title={
+          editingIou
+            ? tr(`Edit IOU · ${editingIou.personName}`, `تعديل دين · ${editingIou.personName}`)
+            : tr("Record IOU", "تسجيل دين أو سلفة")
+        }
         footer={
           <div className="flex items-center justify-end gap-3">
             <Button
@@ -845,7 +916,7 @@ export function IousPanel() {
                 setEditingIou(null);
               }}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               type="submit"
@@ -853,7 +924,9 @@ export function IousPanel() {
               disabled={accounts.length === 0}
               className="bg-indigo-600 hover:bg-indigo-500 text-white"
             >
-              {editingIou ? "Save Changes" : "Save Record"}
+              {editingIou
+                ? tr("Save Changes", "حفظ التعديلات")
+                : tr("Save Record", "حفظ السجل")}
             </Button>
           </div>
         }
@@ -861,7 +934,7 @@ export function IousPanel() {
         <form id="iou-form" onSubmit={handleSaveIou} className="space-y-4">
           <div
             role="group"
-            aria-label="IOU type"
+            aria-label={tr("IOU type", "نوع الدين")}
             className="grid grid-cols-2 gap-2 bg-white/[0.05] p-1 rounded-xl"
           >
             <button
@@ -876,7 +949,7 @@ export function IousPanel() {
                   : "text-white/50 hover:text-white",
               )}
             >
-              I Lent Money
+              {tr("I Lent Money", "أقرضت مالاً")}
             </button>
             <button
               type="button"
@@ -890,19 +963,19 @@ export function IousPanel() {
                   : "text-white/50 hover:text-white",
               )}
             >
-              I Borrowed Money
+              {tr("I Borrowed Money", "اقترضت مالاً")}
             </button>
           </div>
 
           <div>
             <label htmlFor="iou-person" className="label-base">
-              Person / Counterparty
+              {tr("Person / Counterparty", "الشخص / الطرف الآخر")}
             </label>
             <input
               id="iou-person"
               type="text"
               required
-              placeholder="e.g. Ahmed Tarek, Omar Adel"
+              placeholder={tr("e.g. Ahmed Tarek, Omar Adel", "مثال: أحمد طارق، عمر عادل")}
               value={personName}
               onChange={(e) => setPersonName(e.target.value)}
               className="input-base"
@@ -912,7 +985,7 @@ export function IousPanel() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor="iou-amount" className="label-base">
-                Amount (
+                {tr("Amount", "المبلغ")} (
                 {getAccountBalanceCurrency(
                   accounts.find((a) => a.id === formAccountId),
                 )}
@@ -921,6 +994,7 @@ export function IousPanel() {
               <input
                 id="iou-amount"
                 type="number"
+                dir="ltr"
                 inputMode="decimal"
                 step="0.01"
                 min="0.01"
@@ -933,11 +1007,12 @@ export function IousPanel() {
             </div>
             <div>
               <label htmlFor="iou-due" className="label-base">
-                Due Date (Optional)
+                {tr("Due Date (Optional)", "تاريخ السداد (اختياري)")}
               </label>
               <input
                 id="iou-due"
                 type="date"
+                dir="ltr"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
                 className="input-base"
@@ -947,11 +1022,14 @@ export function IousPanel() {
 
           <div>
             <label htmlFor="iou-account" className="label-base">
-              Linked Account
+              {tr("Linked Account", "الحساب المرتبط")}
             </label>
             {accounts.length === 0 ? (
               <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
-                Add an account first to record an IOU.
+                {tr(
+                  "Add an account first to record an IOU.",
+                  "أضف حساباً أولاً لتتمكن من تسجيل دين.",
+                )}
               </p>
             ) : (
               <select
@@ -972,12 +1050,12 @@ export function IousPanel() {
 
           <div>
             <label htmlFor="iou-note" className="label-base">
-              Note / Reason
+              {tr("Note / Reason", "ملاحظة / السبب")}
             </label>
             <input
               id="iou-note"
               type="text"
-              placeholder="e.g. Dinner split, emergency loan"
+              placeholder={tr("e.g. Dinner split, emergency loan", "مثال: تقسيم فاتورة، سلفة طارئة")}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               className="input-base"
@@ -994,8 +1072,14 @@ export function IousPanel() {
               />
               <span className="text-xs text-white/70">
                 {type === "lent"
-                  ? "Deduct money from account now (keeps account balance accurate)"
-                  : "Add borrowed cash to account balance now"}
+                  ? tr(
+                      "Deduct money from account now (keeps account balance accurate)",
+                      "خصم المبلغ من الحساب الآن (للحفاظ على دقة الرصيد)",
+                    )
+                  : tr(
+                      "Add borrowed cash to account balance now",
+                      "إضافة المبلغ المقترض إلى رصيد الحساب الآن",
+                    )}
               </span>
             </label>
           )}
@@ -1005,12 +1089,12 @@ export function IousPanel() {
       <Modal
         isOpen={!!settlingIou}
         onClose={() => setSettlingIouId(null)}
-        title="Settle IOU"
+        title={tr("Settle IOU", "تسوية الدين")}
         size="sm"
         footer={
           <div className="flex items-center justify-end gap-3">
             <Button variant="ghost" onClick={() => setSettlingIouId(null)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               onClick={handleSettleSubmit}
@@ -1020,8 +1104,8 @@ export function IousPanel() {
               {settlingIou &&
               settleAmountValid &&
               parsedSettleAmount < settlingIou.amount - 0.001
-                ? "Record Partial Payment"
-                : "Confirm Full Settlement"}
+                ? tr("Record Partial Payment", "تسجيل دفعة جزئية")
+                : tr("Confirm Full Settlement", "تأكيد التسوية الكاملة")}
             </Button>
           </div>
         }
@@ -1049,13 +1133,13 @@ export function IousPanel() {
                   </p>
                   <p className="text-xs text-white/50">
                     {settlingIou.type === "lent"
-                      ? "Pays you back"
-                      : "You pay back"}
+                      ? tr("Pays you back", "يسدّد لك")
+                      : tr("You pay back", "تسدّد له")}
                   </p>
                 </div>
                 <span
                   className={cn(
-                    "font-mono font-bold tabular-nums text-sm flex-shrink-0",
+                    "font-mono font-bold tabular-nums ltr-nums text-sm flex-shrink-0",
                     settlingIou.type === "lent"
                       ? "text-emerald-400"
                       : "text-rose-400",
@@ -1069,19 +1153,23 @@ export function IousPanel() {
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label htmlFor="iou-settle-amount" className="label-base !mb-0">
-                    Amount to Settle ({settleCur})
+                    {tr(
+                      `Amount to Settle (${settleCur})`,
+                      `مبلغ التسوية (${settleCur})`,
+                    )}
                   </label>
                   <button
                     type="button"
                     onClick={() => setSettleAmountInput(String(settlingIou.amount))}
                     className="text-[11px] font-semibold text-blue-400 hover:text-blue-300"
                   >
-                    Full amount
+                    {tr("Full amount", "المبلغ بالكامل")}
                   </button>
                 </div>
                 <input
                   id="iou-settle-amount"
                   type="number"
+                  dir="ltr"
                   inputMode="decimal"
                   step="0.01"
                   min="0.01"
@@ -1092,14 +1180,20 @@ export function IousPanel() {
                 />
                 {!settleAmountValid && (
                   <p className="text-[11px] text-rose-400 mt-1">
-                    Enter an amount between 0.01 and{" "}
-                    {formatCurrency(settlingIou.amount, settleCur)}.
+                    {tr("Enter an amount between 0.01 and", "أدخل مبلغاً بين 0.01 و")}{" "}
+                    <span className="ltr-nums">
+                      {formatCurrency(settlingIou.amount, settleCur)}
+                    </span>
+                    .
                   </p>
                 )}
                 {settleAmountValid && remainingAfter > 0 && (
                   <p className="text-[11px] text-amber-300/90 mt-1">
-                    Partial payment — remaining balance will be{" "}
-                    <strong className={cn("font-mono", blur)}>
+                    {tr(
+                      "Partial payment — remaining balance will be",
+                      "دفعة جزئية — الرصيد المتبقي سيكون",
+                    )}{" "}
+                    <strong className={cn("font-mono ltr-nums", blur)}>
                       {formatCurrency(remainingAfter, settleCur)}
                     </strong>
                     .
@@ -1110,8 +1204,8 @@ export function IousPanel() {
               <div>
                 <label htmlFor="iou-settle-account" className="label-base">
                   {settlingIou.type === "lent"
-                    ? "Deposit into account"
-                    : "Pay from account"}
+                    ? tr("Deposit into account", "الإيداع في حساب")
+                    : tr("Pay from account", "الدفع من حساب")}
                 </label>
                 <select
                   id="iou-settle-account"
@@ -1126,8 +1220,10 @@ export function IousPanel() {
                   ))}
                 </select>
                 <p className="text-[11px] text-white/40 mt-1.5">
-                  A transaction is logged and the account balance updates
-                  automatically.
+                  {tr(
+                    "A transaction is logged and the account balance updates automatically.",
+                    "سيتم تسجيل معاملة وتحديث رصيد الحساب تلقائياً.",
+                  )}
                 </p>
               </div>
             </div>
@@ -1138,7 +1234,7 @@ export function IousPanel() {
       <Modal
         isOpen={!!deletingIou}
         onClose={() => setDeletingIouId(null)}
-        title="Delete IOU?"
+        title={tr("Delete IOU?", "حذف الدين؟")}
         size="sm"
         footer={
           <div className="flex flex-col gap-2">
@@ -1150,7 +1246,7 @@ export function IousPanel() {
                   setDeletingIouId(null);
                 }}
               >
-                Delete &amp; undo balance changes
+                {tr("Delete & undo balance changes", "حذف وعكس تأثير الرصيد")}
               </Button>
             )}
             <Button
@@ -1161,11 +1257,11 @@ export function IousPanel() {
               }}
             >
               {deletingIou?.status === "pending"
-                ? "Delete record only"
-                : "Delete"}
+                ? tr("Delete record only", "حذف السجل فقط")
+                : t("common.delete")}
             </Button>
             <Button variant="ghost" onClick={() => setDeletingIouId(null)}>
-              Cancel
+              {t("common.cancel")}
             </Button>
           </div>
         }
@@ -1173,8 +1269,14 @@ export function IousPanel() {
         {deletingIou && (
           <p className="text-sm text-white/60">
             {deletingIou.status === "pending"
-              ? `Remove the ${deletingIou.type === "lent" ? "lent" : "borrowed"} record for ${deletingIou.personName}. You can also reverse the transaction that was logged when it was created, restoring your account balance.`
-              : `Remove the settled record for ${deletingIou.personName}. Its transactions stay in your history so your balances remain correct.`}
+              ? tr(
+                  `Remove the ${deletingIou.type === "lent" ? "lent" : "borrowed"} record for ${deletingIou.personName}. You can also reverse the transaction that was logged when it was created, restoring your account balance.`,
+                  `حذف سجل ${deletingIou.type === "lent" ? "الإقراض" : "الاقتراض"} مع ${deletingIou.personName}. يمكنك أيضاً عكس المعاملة المسجلة عند الإنشاء لاستعادة رصيد حسابك.`,
+                )
+              : tr(
+                  `Remove the settled record for ${deletingIou.personName}. Its transactions stay in your history so your balances remain correct.`,
+                  `حذف السجل المسدّد مع ${deletingIou.personName}. تبقى المعاملات في السجل للحفاظ على دقة أرصدتك.`,
+                )}
           </p>
         )}
       </Modal>

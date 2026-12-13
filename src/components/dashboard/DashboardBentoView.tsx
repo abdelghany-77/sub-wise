@@ -40,30 +40,44 @@ interface Props {
 
 // ── Greeting helper ──────────────────────────────────────────────
 
-function getGreeting(): { text: string; icon: React.ReactNode } {
+function getGreeting(isRtl: boolean): { text: string; icon: React.ReactNode } {
   const h = new Date().getHours();
-  if (h < 12) return { text: "Good Morning", icon: <Sunrise size={16} className="text-amber-400" /> };
-  if (h < 17) return { text: "Good Afternoon", icon: <Sun size={16} className="text-orange-400" /> };
-  return { text: "Good Evening", icon: <Moon size={16} className="text-indigo-400" /> };
+  if (h < 12)
+    return {
+      text: isRtl ? "صباح الخير" : "Good Morning",
+      icon: <Sunrise size={16} className="text-amber-400" />,
+    };
+  if (h < 17)
+    return {
+      text: isRtl ? "طاب مساؤك" : "Good Afternoon",
+      icon: <Sun size={16} className="text-orange-400" />,
+    };
+  return {
+    text: isRtl ? "مساء الخير" : "Good Evening",
+    icon: <Moon size={16} className="text-indigo-400" />,
+  };
 }
 
 // ── Safe-to-Spend status config ──────────────────────────────────
 
 const SAFE_STATUS = {
   safe: {
-    label: "On Track",
+    labelEn: "On Track",
+    labelAr: "على المسار",
     badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
     icon: <ShieldCheck size={13} className="text-emerald-400" />,
     ringColor: "#10b981",
   },
   caution: {
-    label: "Tight",
+    labelEn: "Tight",
+    labelAr: "ميزانية ضيقة",
     badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30",
     icon: <AlertTriangle size={13} className="text-amber-400" />,
     ringColor: "#f59e0b",
   },
   overpace: {
-    label: "Over Pace",
+    labelEn: "Over Pace",
+    labelAr: "تجاوز المعدل",
     badgeClass: "bg-rose-500/15 text-rose-300 border-rose-500/30",
     icon: <AlertCircle size={13} className="text-rose-400" />,
     ringColor: "#ef4444",
@@ -93,7 +107,7 @@ function ProgressRing({
   const offset = circumference - (p / 100) * circumference;
 
   return (
-    <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
+    <div className="relative inline-flex items-center justify-center flex-shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={bgColor} strokeWidth={stroke} />
         <circle
@@ -137,7 +151,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const getLiveAssetPriceAndCandles = useInvestmentsStore(
     (s) => s.getLiveAssetPriceAndCandles,
   );
-  const { t } = useT();
+  const { t, tr, isRtl } = useT();
   const [confirmStartFresh, setConfirmStartFresh] = useState(false);
 
   const { insights, stats } = useDashboardInsights();
@@ -202,7 +216,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
       ? (portfolioSummary.unrealizedEgp / portfolioSummary.costEgp) * 100
       : 0;
 
-  const greeting = getGreeting();
+  const greeting = getGreeting(isRtl);
   const awaitingIncomeEarlyCycle =
     monthlyBudgetTarget <= 0 &&
     currentDay <= 7 &&
@@ -210,14 +224,22 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const hasNoBaseYet =
     (safeData.monthlyBase <= 0 && safeData.monthToDateExpenses === 0) ||
     awaitingIncomeEarlyCycle;
+  const baseStatus = SAFE_STATUS[status];
   const safeStatusConfig = hasNoBaseYet
     ? {
-        label: awaitingIncomeEarlyCycle ? "Awaiting Income" : "Set Target",
+        label: awaitingIncomeEarlyCycle
+          ? tr("Awaiting Income", "بانتظار الدخل")
+          : tr("Set Target", "حدد سقف الصرف"),
         badgeClass: "bg-blue-500/15 text-blue-300 border-blue-500/30",
         icon: <Sparkles size={13} className="text-blue-400" />,
         ringColor: "#3b82f6",
       }
-    : SAFE_STATUS[status];
+    : {
+        label: isRtl ? baseStatus.labelAr : baseStatus.labelEn,
+        badgeClass: baseStatus.badgeClass,
+        icon: baseStatus.icon,
+        ringColor: baseStatus.ringColor,
+      };
 
   const cycle = useMemo(
     () => getFinancialCycle(new Date(), settings.monthStartsOnDay ?? 1),
@@ -303,7 +325,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
         <div className="flex items-center gap-2 flex-shrink-0">
           <div className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[11px] font-mono text-white/65 whitespace-nowrap">
             <Calendar size={11} className="inline me-1 text-blue-400" />
-            {cycle.cycleLabel}
+            <span className="ltr-nums">{cycle.cycleLabel}</span>
           </div>
         </div>
       </div>
@@ -318,25 +340,25 @@ export function DashboardBentoView({ onNavigate }: Props) {
           <div className="absolute -top-16 -right-16 w-52 h-52 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
 
           {/* Header */}
-          <div className="flex items-center justify-between gap-2 relative z-10">
+          <div className="flex items-center justify-between gap-2 flex-wrap relative z-10">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center flex-shrink-0">
                 <Wallet size={16} />
               </div>
               <span className="text-[11px] font-semibold text-blue-300/90 tracking-wider uppercase">
-                Total Net Worth
+                {tr("Total Net Worth", "صافي الثروة النقدية")}
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <span
                 className={cn(
-                  "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border font-mono",
+                  "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border font-mono ltr-nums whitespace-nowrap",
                   nwDeltaPositive
                     ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
                     : "bg-rose-500/15 text-rose-300 border-rose-500/25",
                   privacyMode && "privacy-blur",
                 )}
-                title="30-day change"
+                title={tr("30-day change", "التغير خلال 30 يوماً")}
               >
                 {nwDeltaPositive ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
                 {nwDeltaPositive ? "+" : "-"}
@@ -349,7 +371,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
           <div className="relative z-10 min-w-0">
             <p
               className={cn(
-                "text-2xl xs:text-3xl sm:text-[34px] font-black font-mono tracking-tight tabular-nums text-white drop-shadow-md leading-tight truncate",
+                "text-2xl sm:text-[32px] font-black font-mono tracking-tight tabular-nums text-white drop-shadow-md leading-tight ltr-nums break-words",
                 privacyMode && "privacy-blur",
               )}
             >
@@ -359,62 +381,73 @@ export function DashboardBentoView({ onNavigate }: Props) {
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
               <span
                 className={cn(
-                  "px-2 py-0.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[11px] font-mono text-blue-300 flex items-center gap-1",
+                  "px-2 py-0.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[11px] text-blue-300 inline-flex items-center gap-1",
                   privacyMode && "privacy-blur",
                 )}
               >
-                <Coins size={11} className="text-blue-400" />
-                Cash {breakdown.liquidCash < 0 ? "-" : ""}
-                {formatCurrency(breakdown.liquidCash, "EGP")}
+                <Coins size={11} className="text-blue-400 flex-shrink-0" />
+                <span>{tr("Cash", "السيولة")}</span>
+                <span className="font-mono font-semibold ltr-nums">
+                  {breakdown.liquidCash < 0 ? "-" : ""}
+                  {formatCurrency(breakdown.liquidCash, "EGP")}
+                </span>
               </span>
               {breakdown.hardAssets !== 0 && (
                 <span
                   className={cn(
-                    "px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300",
+                    "px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 inline-flex items-center gap-1",
                     privacyMode && "privacy-blur",
                   )}
                 >
-                  Savings {breakdown.hardAssets < 0 ? "-" : ""}
-                  {formatCurrency(breakdown.hardAssets, "EGP")}
+                  <span>{tr("Savings", "الادخار")}</span>
+                  <span className="font-mono font-semibold ltr-nums">
+                    {breakdown.hardAssets < 0 ? "-" : ""}
+                    {formatCurrency(breakdown.hardAssets, "EGP")}
+                  </span>
                 </span>
               )}
               {(breakdown.receivables > 0 || breakdown.payables > 0) && (
                 <span
                   className={cn(
-                    "px-2 py-0.5 rounded-lg bg-purple-500/10 border border-purple-500/20 text-[11px] font-mono text-purple-300",
+                    "px-2 py-0.5 rounded-lg bg-purple-500/10 border border-purple-500/20 text-[11px] text-purple-300 inline-flex items-center gap-1",
                     privacyMode && "privacy-blur",
                   )}
                 >
-                  Net IOU {netIou >= 0 ? "+" : "-"}
-                  {formatCurrency(netIou, "EGP")}
+                  <span>{tr("Net IOU", "صافي الديون")}</span>
+                  <span className="font-mono font-semibold ltr-nums">
+                    {netIou >= 0 ? "+" : "-"}
+                    {formatCurrency(netIou, "EGP")}
+                  </span>
                 </span>
               )}
             </div>
           </div>
 
           {/* Built-in Cycle Cashflow Strip */}
-          <div className="pt-3 border-t border-white/[0.06] grid grid-cols-3 gap-2 relative z-10 text-xs">
+          <div className="pt-3 border-t border-white/[0.06] grid grid-cols-3 gap-2 relative z-10">
             <div className="min-w-0">
               <span className="text-[10px] text-white/45 flex items-center gap-1">
-                <ArrowDownLeft size={11} className="text-emerald-400" /> Inflow
+                <ArrowDownLeft size={11} className="text-emerald-400 flex-shrink-0" />
+                <span>{tr("Inflow", "الدخل")}</span>
               </span>
-              <p className={cn("font-mono font-bold text-emerald-400 truncate mt-0.5", privacyMode && "privacy-blur")}>
+              <p className={cn("text-[11px] sm:text-xs font-mono font-bold text-emerald-400 ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
                 +{formatCurrency(mtdIncome, "EGP")}
               </p>
             </div>
             <div className="min-w-0">
               <span className="text-[10px] text-white/45 flex items-center gap-1">
-                <ArrowUpRight size={11} className="text-rose-400" /> Outflow
+                <ArrowUpRight size={11} className="text-rose-400 flex-shrink-0" />
+                <span>{tr("Outflow", "المصروفات")}</span>
               </span>
-              <p className={cn("font-mono font-bold text-rose-400 truncate mt-0.5", privacyMode && "privacy-blur")}>
+              <p className={cn("text-[11px] sm:text-xs font-mono font-bold text-rose-400 ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
                 -{formatCurrency(mtdExpenses, "EGP")}
               </p>
             </div>
-            <div className="min-w-0 text-right">
-              <span className="text-[10px] text-white/45 block">Cycle Net</span>
+            <div className="min-w-0 text-end">
+              <span className="text-[10px] text-white/45 block">{tr("Cycle Net", "صافي الدورة")}</span>
               <p
                 className={cn(
-                  "font-mono font-bold truncate mt-0.5",
+                  "text-[11px] sm:text-xs font-mono font-bold ltr-nums break-words mt-0.5",
                   mtdNet >= 0 ? "text-white" : "text-rose-400",
                   privacyMode && "privacy-blur",
                 )}
@@ -431,17 +464,17 @@ export function DashboardBentoView({ onNavigate }: Props) {
           {/* Header */}
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center flex-shrink-0">
                 <Sparkles size={16} />
               </div>
               <span className="text-[11px] font-semibold text-white/80 tracking-wider uppercase">
-                Safe-to-Spend
+                {tr("Safe-to-Spend", "الصرف اليومي الآمن")}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <div
                 className={cn(
-                  "flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border",
+                  "flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap",
                   safeStatusConfig.badgeClass,
                 )}
               >
@@ -455,7 +488,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
                   setIsEditingTarget(!isEditingTarget);
                 }}
                 className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-white/40 hover:text-white transition-colors"
-                title="Set spending target"
+                title={tr("Set spending target", "تحديد سقف الصرف الشهري")}
               >
                 <Edit3 size={12} />
               </button>
@@ -468,19 +501,22 @@ export function DashboardBentoView({ onNavigate }: Props) {
               onSubmit={handleSaveBudget}
               className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2 animate-fade-in"
             >
-              <span className="text-[10px] text-white/50 font-medium whitespace-nowrap">Target (EGP):</span>
+              <span className="text-[10px] text-white/50 font-medium whitespace-nowrap">
+                {tr("Target (EGP):", "السقف (ج.م):")}
+              </span>
               <input
                 type="number"
                 min="0"
                 step="100"
                 value={tempBudget}
                 onChange={(e) => setTempBudget(e.target.value)}
-                placeholder="0 = auto"
+                placeholder={tr("0 = auto", "0 = تلقائي")}
+                dir="ltr"
                 className="flex-1 bg-black/30 border border-white/10 rounded-lg px-2 py-1 text-xs text-white placeholder-white/25 focus:outline-none focus:ring-1 focus:ring-blue-500 min-w-0"
                 autoFocus
               />
-              <button type="submit" className="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-[10px] font-medium flex items-center gap-1">
-                <Check size={11} /> OK
+              <button type="submit" className="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-[10px] font-medium flex items-center gap-1">
+                <Check size={11} /> {t("common.save")}
               </button>
             </form>
           )}
@@ -494,24 +530,26 @@ export function DashboardBentoView({ onNavigate }: Props) {
               color={safeStatusConfig.ringColor}
             >
               <div className="text-center">
-                <span className="text-[10px] text-white/40 block">spent</span>
-                <span className="text-sm font-bold font-mono text-white">{spendPercent}%</span>
+                <span className="text-[10px] text-white/40 block">{tr("spent", "مُنفَق")}</span>
+                <span className="text-sm font-bold font-mono text-white ltr-nums">{spendPercent}%</span>
               </div>
             </ProgressRing>
             <div className="flex-1 min-w-0">
               <span className="text-[10px] text-white/40 uppercase tracking-wider block">
-                Daily Allowance
+                {tr("Daily Allowance", "المتاح يومياً")}
               </span>
-              <div className="flex items-baseline gap-1.5 mt-0.5">
+              <div className="flex items-baseline flex-wrap gap-1.5 mt-0.5">
                 <span
                   className={cn(
-                    "text-2xl sm:text-3xl font-black font-mono tracking-tight tabular-nums text-white",
+                    "text-xl sm:text-3xl font-black font-mono tracking-tight tabular-nums text-white ltr-nums break-words",
                     privacyMode && "privacy-blur",
                   )}
                 >
                   {formatCurrency(dailyAllowance, "EGP")}
                 </span>
-                <span className="text-[10px] font-medium text-white/30">/ day</span>
+                <span className="text-[10px] font-medium text-white/35">
+                  {tr("/ day", "/ يوم")}
+                </span>
               </div>
               {hasNoBaseYet ? (
                 <button
@@ -520,17 +558,24 @@ export function DashboardBentoView({ onNavigate }: Props) {
                     setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
                     setIsEditingTarget(true);
                   }}
-                  className="text-[11px] text-blue-300/80 hover:text-blue-300 mt-0.5 text-left transition-colors"
+                  className="text-[11px] text-blue-300/80 hover:text-blue-300 mt-0.5 text-start transition-colors"
                 >
-                  Log monthly income or set a monthly ceiling →
+                  {tr(
+                    "Log monthly income or set a monthly ceiling →",
+                    "سجّل دخلك الشهري أو حدّد سقف صرف شهري ←",
+                  )}
                 </button>
               ) : stats.projectedSpend > 0 ? (
-                <p className={cn("text-[11px] text-white/40 mt-0.5", privacyMode && "privacy-blur")}>
-                  Projected cycle spend: {formatCurrency(Math.round(stats.projectedSpend), "EGP")}
+                <p className={cn("text-[11px] text-white/45 mt-0.5", privacyMode && "privacy-blur")}>
+                  {tr("Projected cycle spend:", "الصرف المتوقع للدورة:")}{" "}
+                  <span className="font-mono ltr-nums">{formatCurrency(Math.round(stats.projectedSpend), "EGP")}</span>
                 </p>
               ) : (
                 <p className="text-[11px] text-white/40 mt-0.5">
-                  Log income or set a monthly ceiling to calculate daily pace.
+                  {tr(
+                    "Log income or set a monthly ceiling to calculate daily pace.",
+                    "سجّل دخلك أو حدّد سقف الصرف لحساب المعدل اليومي.",
+                  )}
                 </p>
               )}
             </div>
@@ -538,14 +583,20 @@ export function DashboardBentoView({ onNavigate }: Props) {
 
           {/* Cycle Progress */}
           <div className="pt-3 border-t border-white/[0.06] space-y-1.5">
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between gap-2 text-[11px] flex-wrap">
               <span className="text-white/45">
-                {safeData.fixedUpcomingBills > 0
-                  ? `${formatCurrency(safeData.fixedUpcomingBills, "EGP")} reserved for upcoming bills`
-                  : safeData.cycleLabel || "Cycle"}
+                {safeData.fixedUpcomingBills > 0 ? (
+                  <>
+                    <span className="font-mono ltr-nums">{formatCurrency(safeData.fixedUpcomingBills, "EGP")}</span>{" "}
+                    {tr("reserved for upcoming bills", "محجوز للفواتير القادمة")}
+                  </>
+                ) : (
+                  safeData.cycleLabel || tr("Cycle", "الدورة")
+                )}
               </span>
               <span className="text-white/70 font-mono">
-                <strong className="text-white">{remainingDays}d</strong> left of {daysInMonth}
+                <strong className="text-white">{remainingDays}{isRtl ? " يوم" : "d"}</strong>{" "}
+                {tr(`left of ${daysInMonth}`, `متبقٍ من ${daysInMonth}`)}
               </span>
             </div>
             <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
@@ -570,11 +621,11 @@ export function DashboardBentoView({ onNavigate }: Props) {
               </div>
               <div className="min-w-0">
                 <p className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
-                  Total Combined Wealth · صافي الثروة الكلية
+                  {tr("Total Combined Wealth", "صافي الثروة الكلية")}
                 </p>
                 <p
                   className={cn(
-                    "text-xl sm:text-2xl font-black font-mono tabular-nums text-white mt-0.5 truncate",
+                    "text-xl sm:text-2xl font-black font-mono tabular-nums text-white mt-0.5 ltr-nums break-words",
                     privacyMode && "privacy-blur",
                   )}
                 >
@@ -590,14 +641,14 @@ export function DashboardBentoView({ onNavigate }: Props) {
                 onClick={() => onNavigate("investments")}
                 className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] text-white/85 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
               >
-                <span>Investments</span>
-                <ChevronRight size={14} />
+                <span>{t("nav.investments")}</span>
+                <ChevronRight size={14} className={cn(isRtl && "rotate-180")} />
               </button>
               <button
                 type="button"
                 onClick={() => updateSettings({ showInvestmentsOnDashboard: false })}
-                title="Hide from Dashboard (re-enable anytime in Settings)"
-                aria-label="Hide combined wealth card"
+                title={tr("Hide from Dashboard (re-enable anytime in Settings)", "إخفاء من الرئيسية (يمكن إعادته من الإعدادات)")}
+                aria-label={tr("Hide combined wealth card", "إخفاء بطاقة الثروة الكلية")}
                 className="min-h-[36px] min-w-[36px] rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-white/40 hover:text-white/80 flex items-center justify-center transition-colors"
               >
                 <EyeOff size={14} />
@@ -607,31 +658,33 @@ export function DashboardBentoView({ onNavigate }: Props) {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-white/[0.06] text-xs">
             <div className="min-w-0">
-              <span className="text-[10px] text-white/45 block">Accounts &amp; Cash</span>
-              <p className={cn("font-mono font-bold text-white tabular-nums truncate mt-0.5", privacyMode && "privacy-blur")}>
+              <span className="text-[10px] text-white/45 block">{tr("Accounts & Cash", "الحسابات والكاش")}</span>
+              <p className={cn("font-mono font-bold text-white tabular-nums ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
                 {breakdown.totalNetWorth < 0 ? "-" : ""}
                 {formatCurrency(Math.abs(breakdown.totalNetWorth), "EGP")}
               </p>
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] text-blue-300/80 block">Stocks · الأسهم</span>
-              <p className={cn("font-mono font-bold text-blue-300 tabular-nums truncate mt-0.5", privacyMode && "privacy-blur")}>
+              <span className="text-[10px] text-blue-300/80 block">{tr("Stocks", "الأسهم")}</span>
+              <p className={cn("font-mono font-bold text-blue-300 tabular-nums ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
                 {formatCurrency(portfolioSummary.stocksEgp, "EGP")}
               </p>
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] text-amber-300/80 block">Gold · الذهب</span>
-              <p className={cn("font-mono font-bold text-amber-300 tabular-nums truncate mt-0.5", privacyMode && "privacy-blur")}>
+              <span className="text-[10px] text-amber-300/80 block">{tr("Gold", "الذهب")}</span>
+              <p className={cn("font-mono font-bold text-amber-300 tabular-nums ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
                 {formatCurrency(portfolioSummary.goldEgp, "EGP")}
               </p>
             </div>
             <div className="min-w-0">
               <span className="text-[10px] text-white/45 block">
-                {portfolioSummary.otherEgp > 0 ? "Portfolio P/L (+CDs)" : "Investments P/L"}
+                {portfolioSummary.otherEgp > 0
+                  ? tr("Portfolio P/L (+CDs)", "ربح المحفظة (+الشهادات)")
+                  : tr("Investments P/L", "ربح الاستثمارات")}
               </span>
               <p
                 className={cn(
-                  "font-mono font-bold tabular-nums truncate mt-0.5",
+                  "font-mono font-bold tabular-nums ltr-nums break-words mt-0.5",
                   portfolioSummary.unrealizedEgp >= 0 ? "text-emerald-400" : "text-rose-400",
                   privacyMode && "privacy-blur",
                 )}
@@ -675,9 +728,12 @@ export function DashboardBentoView({ onNavigate }: Props) {
           startFresh();
           onNavigate("accounts");
         }}
-        title="Clear Sample Data & Start Fresh?"
-        message="This removes all sample accounts, transactions, bills, and IOUs so you can start tracking your real finances from scratch."
-        confirmLabel="Start Fresh"
+        title={tr("Clear Sample Data & Start Fresh?", "مسح البيانات التجريبية والبدء من جديد؟")}
+        message={tr(
+          "This removes all sample accounts, transactions, bills, and IOUs so you can start tracking your real finances from scratch.",
+          "سيؤدي هذا إلى إزالة الحسابات والمعاملات والفواتير والديون التجريبية لتبدأ بتسجيل أرقامك الحقيقية من الصفر.",
+        )}
+        confirmLabel={t("demo.startFresh")}
         variant="primary"
       />
     </div>

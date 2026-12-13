@@ -25,6 +25,12 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
+  html[dir="rtl"] body {
+    font-family:
+      "IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui,
+      -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
   h1,
   h2,
   h3 {
@@ -172,8 +178,11 @@
     -webkit-user-select: none;
   }
 
-  /* Currency values — prevent layout shift on number changes */
-  .currency-value {
+  /* Currency values — prevent layout shift and RTL sign flipping */
+  .currency-value,
+  .ltr-nums {
+    direction: ltr;
+    unicode-bidi: isolate;
     font-variant-numeric: tabular-nums;
   }
 }

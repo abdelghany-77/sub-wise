@@ -12,6 +12,7 @@ import {
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { formatCurrency, tryAmountInBase, cn } from "../../lib/utils";
+import { useT } from "../../lib/i18n";
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -27,11 +28,14 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
       {payload.map((p) => (
         <p
           key={p.name}
-          className="text-sm font-mono font-medium tabular-nums"
+          className="text-sm font-mono font-medium tabular-nums flex items-center gap-1.5"
           style={{ color: p.color }}
         >
-          {p.name}: {p.value < 0 ? "-" : ""}
-          {formatCurrency(p.value)}
+          <span>{p.name}:</span>
+          <span className="ltr-nums">
+            {p.value < 0 ? "-" : ""}
+            {formatCurrency(p.value)}
+          </span>
         </p>
       ))}
     </div>
@@ -40,6 +44,7 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 
 export function IncomeExpenseChart() {
   const { transactions, accounts, exchangeRates, privacyMode } = useStore();
+  const { tr, lang } = useT();
 
   const chartData = useMemo(() => {
     const accMap = new Map(accounts.map((a) => [a.id, a]));
@@ -51,10 +56,11 @@ export function IncomeExpenseChart() {
       expense: number;
     }[] = [];
 
+    const locale = lang === "ar" ? "ar-EG" : "en-US";
     for (let i = 5; i >= 0; i--) {
       const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
       const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-      const label = d.toLocaleDateString("en-US", {
+      const label = d.toLocaleDateString(locale, {
         month: "short",
         year: "2-digit",
       });
@@ -84,17 +90,21 @@ export function IncomeExpenseChart() {
       return months.slice(startIdx);
     }
     return months;
-  }, [transactions, accounts, exchangeRates]);
+  }, [transactions, accounts, exchangeRates, lang]);
 
   if (chartData.every((d) => d.income === 0 && d.expense === 0)) {
     return (
       <Card padding="sm" className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
         <div>
-          <h3 className="text-sm font-semibold text-white">Income vs Expenses</h3>
-          <p className="text-[11px] text-white/40">Monthly cashflow comparison</p>
+          <h3 className="text-sm font-semibold text-white">
+            {tr("Income vs Expenses", "الدخل مقابل المصاريف")}
+          </h3>
+          <p className="text-[11px] text-white/40">
+            {tr("Monthly cashflow comparison", "مقارنة التدفق النقدي الشهري")}
+          </p>
         </div>
         <div className="flex-1 flex items-center justify-center text-white/30 text-xs">
-          No data for the last 6 months
+          {tr("No data for the last 6 months", "لا توجد بيانات لآخر 6 أشهر")}
         </div>
       </Card>
     );
@@ -104,27 +114,36 @@ export function IncomeExpenseChart() {
 
   return (
     <Card padding="sm" className="flex flex-col justify-between p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-2 mb-3">
+      <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
         <div>
-          <h3 className="text-sm font-semibold text-white">Income vs Expenses</h3>
+          <h3 className="text-sm font-semibold text-white">
+            {tr("Income vs Expenses", "الدخل مقابل المصاريف")}
+          </h3>
           <p className="text-[11px] text-white/40">
-            {chartData.length}-month cashflow comparison
+            {tr(
+              `${chartData.length}-month cashflow comparison`,
+              `مقارنة التدفق النقدي لآخر ${chartData.length} أشهر`,
+            )}
           </p>
         </div>
         <span
           className={cn(
-            "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border",
+            "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border inline-flex items-center gap-1",
             totalRangeNet >= 0
               ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
               : "bg-rose-500/15 text-rose-300 border-rose-500/25",
             privacyMode && "privacy-blur",
           )}
         >
-          Net {totalRangeNet >= 0 ? "+" : "-"}
-          {formatCurrency(totalRangeNet)}
+          <span>{tr("Net", "الصافي")}</span>
+          <span className="ltr-nums">
+            {totalRangeNet >= 0 ? "+" : "-"}
+            {formatCurrency(totalRangeNet)}
+          </span>
         </span>
       </div>
       <div
+        dir="ltr"
         className={cn(
           "w-full h-[240px] transition-all duration-300",
           privacyMode && "privacy-blur pointer-events-none",
@@ -164,7 +183,7 @@ export function IncomeExpenseChart() {
             />
             <Bar
               dataKey="income"
-              name="Income"
+              name={tr("Income", "الدخل")}
               fill="#34d399"
               radius={[5, 5, 0, 0]}
               maxBarSize={34}
@@ -172,7 +191,7 @@ export function IncomeExpenseChart() {
             />
             <Bar
               dataKey="expense"
-              name="Expenses"
+              name={tr("Expenses", "المصاريف")}
               fill="#fb7185"
               radius={[5, 5, 0, 0]}
               maxBarSize={34}

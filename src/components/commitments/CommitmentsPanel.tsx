@@ -18,7 +18,7 @@ export function CommitmentsPanel({ initialTab = "subscriptions" }: Props) {
   const recurring = useStore((s) => s.recurring);
   const installments = useStore((s) => s.installments);
   const ious = useStore((s) => s.ious);
-  const { t } = useT();
+  const { t, tr } = useT();
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -77,7 +77,7 @@ export function CommitmentsPanel({ initialTab = "subscriptions" }: Props) {
     <div className="space-y-3">
       <div
         role="tablist"
-        aria-label="Bills, Installments, and IOUs"
+        aria-label={tr("Bills, Installments, and IOUs", "الفواتير والأقساط والديون")}
         className="grid grid-cols-3 sm:inline-grid sm:grid-cols-[auto_auto_auto] p-1 gap-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl shadow-lg shadow-black/20 w-full sm:w-auto"
       >
         {tabs.map((tab) => {
@@ -108,7 +108,7 @@ export function CommitmentsPanel({ initialTab = "subscriptions" }: Props) {
               {tab.count > 0 && (
                 <span
                   className={cn(
-                    "px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono font-bold flex-shrink-0",
+                    "px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono font-bold flex-shrink-0 ltr-nums",
                     isActive ? "bg-black/30 text-white" : tab.idleBadge,
                   )}
                 >

@@ -26,6 +26,7 @@ import {
 } from "../../lib/utils";
 import { PRESET_COLORS } from "../../types";
 import type { SavingsGoal } from "../../types";
+import { useT } from "../../lib/i18n";
 
 const CURRENCIES = ["EGP", "USD", "EUR", "GBP", "SAR", "AED"];
 const QUICK_AMOUNTS = [100, 500, 1000];
@@ -74,7 +75,7 @@ function GoalRing({
           className="transition-all duration-500"
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold font-mono text-white/90">
+      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold font-mono text-white/90 ltr-nums">
         {complete ? (
           <Check size={16} className="text-emerald-400" />
         ) : (
@@ -98,21 +99,25 @@ const daysUntil = (dateStr?: string) => {
   );
 };
 
-function describeDays(days: number): { text: string; tone: string } {
+function describeDays(
+  days: number,
+  tr: (en: string, ar: string) => string,
+): { text: string; tone: string } {
   if (days < 0)
     return {
-      text: `Overdue ${Math.abs(days)}d`,
+      text: tr(`Overdue ${Math.abs(days)}d`, `متأخر ${Math.abs(days)} يوم`),
       tone: "bg-rose-500/15 text-rose-400 border-rose-500/25",
     };
   if (days === 0)
     return {
-      text: "Due today",
+      text: tr("Due today", "مستحق اليوم"),
       tone: "bg-amber-500/15 text-amber-400 border-amber-500/25",
     };
+  const monthsLeft = Math.round(days / DAYS_PER_MONTH);
   const text =
     days > 90
-      ? `${Math.round(days / DAYS_PER_MONTH)} mo left`
-      : `${days}d left`;
+      ? tr(`${monthsLeft} mo left`, `متبقي ${monthsLeft} شهر`)
+      : tr(`${days}d left`, `متبقي ${days} يوم`);
   return {
     text,
     tone:
@@ -133,6 +138,7 @@ export function SavingsGoalsPanel() {
     exchangeRates,
     privacyMode,
   } = useStore();
+  const { t, tr } = useT();
 
   const [isOpen, setIsOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<SavingsGoal | null>(null);
@@ -217,13 +223,13 @@ export function SavingsGoalsPanel() {
 
   const handleSubmit = () => {
     const e: Partial<Record<string, string>> = {};
-    if (!form.name.trim()) e.name = "Enter a goal name";
+    if (!form.name.trim()) e.name = tr("Enter a goal name", "أدخل اسم الهدف");
     if (
       !form.targetAmount ||
       isNaN(Number(form.targetAmount)) ||
       Number(form.targetAmount) <= 0
     )
-      e.targetAmount = "Enter a valid target amount";
+      e.targetAmount = tr("Enter a valid target amount", "أدخل مبلغاً مستهدفاً صحيحاً");
 
     if (Object.keys(e).length > 0) {
       setErrors(e);
@@ -254,7 +260,7 @@ export function SavingsGoalsPanel() {
     const amount = Number(contributeAmount);
     if (!contributeGoalId) return;
     if (!contributeAmount || isNaN(amount) || amount <= 0) {
-      setContributeError("Enter a valid amount");
+      setContributeError(tr("Enter a valid amount", "أدخل مبلغاً صحيحاً"));
       return;
     }
     const source = contributeFrom
@@ -273,12 +279,20 @@ export function SavingsGoalsPanel() {
             );
       if (!Number.isFinite(requiredFromSource)) {
         setContributeError(
-          `Missing exchange rate between ${contributeGoal.currency} and ${sourceCur}`,
+          tr(
+            `Missing exchange rate between ${contributeGoal.currency} and ${sourceCur}`,
+            `لا يوجد سعر صرف بين ${contributeGoal.currency} و${sourceCur}`,
+          ),
         );
         return;
       }
       if (requiredFromSource > source.balance) {
-        setContributeError(`Insufficient funds in ${source.name}`);
+        setContributeError(
+          tr(
+            `Insufficient funds in ${source.name}`,
+            `الرصيد غير كافٍ في ${source.name}`,
+          ),
+        );
         return;
       }
     }
@@ -319,8 +333,11 @@ export function SavingsGoalsPanel() {
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-white/50 min-w-0 truncate">
           {savingsGoals.length > 0
-            ? `${completedCount} of ${savingsGoals.length} goals completed`
-            : "Set targets and track milestones"}
+            ? tr(
+                `${completedCount} of ${savingsGoals.length} goals completed`,
+                `اكتمل ${completedCount} من ${savingsGoals.length} أهداف`,
+              )
+            : tr("Set targets and track milestones", "حدد أهدافك وتابع تقدمك")}
         </p>
         <Button
           size="sm"
@@ -328,21 +345,21 @@ export function SavingsGoalsPanel() {
           onClick={openAdd}
           className="flex-shrink-0"
         >
-          <span className="hidden xs:inline">Add Goal</span>
-          <span className="xs:hidden">Add</span>
+          <span className="hidden xs:inline">{tr("Add Goal", "إضافة هدف")}</span>
+          <span className="xs:hidden">{tr("Add", "إضافة")}</span>
         </Button>
       </div>
 
       {savingsGoals.length > 0 && (
         <Card padding="sm" className="space-y-2.5 !p-3 sm:!p-3.5">
-          <div className="grid grid-cols-3 gap-x-2 sm:gap-x-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2.5 sm:gap-x-4">
             <div className="min-w-0">
               <p className="text-[11px] text-white/40 flex items-center gap-1">
-                <Banknote size={12} className="text-emerald-400" /> Saved
+                <Banknote size={12} className="text-emerald-400" /> {tr("Saved", "المدّخر")}
               </p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold text-emerald-400 font-mono truncate",
+                  "text-sm sm:text-base font-bold text-emerald-400 font-mono tabular-nums ltr-nums break-words leading-snug",
                   blur,
                 )}
               >
@@ -351,22 +368,22 @@ export function SavingsGoalsPanel() {
             </div>
             <div className="min-w-0">
               <p className="text-[11px] text-white/40 flex items-center gap-1">
-                <Target size={12} className="text-blue-400" /> Target
+                <Target size={12} className="text-blue-400" /> {tr("Target", "المستهدف")}
               </p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold text-white font-mono truncate",
+                  "text-sm sm:text-base font-bold text-white font-mono tabular-nums ltr-nums break-words leading-snug",
                   blur,
                 )}
               >
                 {formatCurrency(totalTarget, primaryCurrency)}
               </p>
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 col-span-2 sm:col-span-1">
               <p className="text-[11px] text-white/40 flex items-center gap-1">
-                <Check size={12} className="text-violet-400" /> Completed
+                <Check size={12} className="text-violet-400" /> {tr("Completed", "المكتمل")}
               </p>
-              <p className="text-sm sm:text-base font-bold text-white font-mono">
+              <p className="text-sm sm:text-base font-bold text-white font-mono ltr-nums">
                 {completedCount}
                 <span className="text-white/30 font-normal">
                   {" "}
@@ -381,7 +398,7 @@ export function SavingsGoalsPanel() {
             aria-valuenow={Math.round(Math.min(totalPct, 100))}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Overall savings progress"
+            aria-label={tr("Overall savings progress", "التقدم الإجمالي في الادخار")}
           >
             <div
               className="h-full rounded-full bg-emerald-500 transition-all duration-500"
@@ -390,7 +407,10 @@ export function SavingsGoalsPanel() {
           </div>
           {hasMixedCurrencies && (
             <p className="text-[11px] text-white/40">
-              Totals include {primaryCurrency} goals only.
+              {tr(
+                `Totals include ${primaryCurrency} goals only.`,
+                `الإجماليات تشمل أهداف ${primaryCurrency} فقط.`,
+              )}
             </p>
           )}
         </Card>
@@ -402,14 +422,16 @@ export function SavingsGoalsPanel() {
             <PiggyBank size={22} className="text-emerald-400" />
           </div>
           <p className="text-sm font-medium text-white/80">
-            No savings goals yet
+            {tr("No savings goals yet", "لا توجد أهداف ادخار بعد")}
           </p>
           <p className="text-xs text-white/40 mt-1 mb-4 max-w-xs mx-auto">
-            Set a target and an optional deadline, and see how much to set aside
-            each month.
+            {tr(
+              "Set a target and an optional deadline, and see how much to set aside each month.",
+              "حدد هدفاً وموعداً اختيارياً لتعرف المبلغ الشهري المطلوب ادخاره.",
+            )}
           </p>
           <Button icon={<Plus size={16} />} onClick={openAdd}>
-            Create your first goal
+            {tr("Create your first goal", "أنشئ أول هدف")}
           </Button>
         </Card>
       ) : (
@@ -424,7 +446,7 @@ export function SavingsGoalsPanel() {
               ? accounts.find((a) => a.id === g.accountId)
               : null;
             const dayBadge =
-              !isComplete && days !== null ? describeDays(days) : null;
+              !isComplete && days !== null ? describeDays(days, tr) : null;
             const monthlyNeed =
               !isComplete && days !== null && days > 0
                 ? remaining / Math.max(1, Math.ceil(days / DAYS_PER_MONTH))
@@ -443,7 +465,10 @@ export function SavingsGoalsPanel() {
                     pct={pct}
                     color={g.color}
                     complete={isComplete}
-                    label={`${g.name} savings progress, ${Math.floor(Math.min(pct, 100))}%`}
+                    label={tr(
+                      `${g.name} savings progress, ${Math.floor(Math.min(pct, 100))}%`,
+                      `تقدم هدف ${g.name}، ${Math.floor(Math.min(pct, 100))}%`,
+                    )}
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 min-w-0">
@@ -457,7 +482,7 @@ export function SavingsGoalsPanel() {
                     </div>
                     <p
                       className={cn(
-                        "text-sm font-bold font-mono mt-0.5 truncate",
+                        "text-sm font-bold font-mono tabular-nums ltr-nums mt-0.5 break-words leading-snug",
                         blur,
                       )}
                       style={{ color: isComplete ? "#34d399" : g.color }}
@@ -466,13 +491,22 @@ export function SavingsGoalsPanel() {
                     </p>
                     <p
                       className={cn(
-                        "text-[11px] text-white/40 font-mono truncate",
+                        "text-[11px] text-white/40 font-mono break-words leading-snug",
                         blur,
                       )}
                     >
-                      of {formatCurrency(g.targetAmount, g.currency)}
+                      {tr("of", "من")}{" "}
+                      <span className="ltr-nums">
+                        {formatCurrency(g.targetAmount, g.currency)}
+                      </span>
                       {!isComplete && (
-                        <> · {formatCurrency(remaining, g.currency)} to go</>
+                        <>
+                          {" · "}
+                          <span className="ltr-nums">
+                            {formatCurrency(remaining, g.currency)}
+                          </span>{" "}
+                          {tr("to go", "متبقي")}
+                        </>
                       )}
                     </p>
                   </div>
@@ -480,7 +514,7 @@ export function SavingsGoalsPanel() {
                   <div className="flex flex-col sm:flex-row items-center flex-shrink-0 gap-0.5">
                     <button
                       type="button"
-                      aria-label={`Edit ${g.name}`}
+                      aria-label={tr(`Edit ${g.name}`, `تعديل ${g.name}`)}
                       onClick={() => openEdit(g)}
                       className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-white/50 transition-all"
                     >
@@ -488,7 +522,7 @@ export function SavingsGoalsPanel() {
                     </button>
                     <button
                       type="button"
-                      aria-label={`Delete ${g.name}`}
+                      aria-label={tr(`Delete ${g.name}`, `حذف ${g.name}`)}
                       onClick={() => setConfirmDelete(g.id)}
                       className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-white/50 transition-all"
                     >
@@ -501,7 +535,7 @@ export function SavingsGoalsPanel() {
                   <div className="flex flex-wrap items-center gap-1.5 min-w-0 text-[11px]">
                     {isComplete ? (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-400 border-emerald-500/25 font-medium">
-                        <Check size={11} /> Goal reached
+                        <Check size={11} /> {tr("Goal reached", "اكتمل الهدف")}
                       </span>
                     ) : (
                       dayBadge && (
@@ -525,12 +559,19 @@ export function SavingsGoalsPanel() {
                           blur,
                         )}
                       >
-                        Needs {formatCurrency(monthlyNeed, g.currency)}/mo
+                        {tr("Needs", "يحتاج")}{" "}
+                        <span className="ltr-nums">
+                          {formatCurrency(monthlyNeed, g.currency)}
+                        </span>
+                        {tr("/mo", "/شهر")}
                       </span>
                     )}
                     {!isComplete && days !== null && days < 0 && (
                       <span className={cn("text-white/40", blur)}>
-                        {formatCurrency(remaining, g.currency)} still needed
+                        <span className="ltr-nums">
+                          {formatCurrency(remaining, g.currency)}
+                        </span>{" "}
+                        {tr("still needed", "متبقي")}
                       </span>
                     )}
                     {linkedAcc && (
@@ -543,11 +584,11 @@ export function SavingsGoalsPanel() {
                     <button
                       type="button"
                       onClick={() => openContribute(g)}
-                      aria-label={`Contribute to ${g.name}`}
+                      aria-label={tr(`Contribute to ${g.name}`, `إضافة مبلغ إلى ${g.name}`)}
                       className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.1] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 transition-all"
                       style={{ color: g.color }}
                     >
-                      <Plus size={13} /> Add funds
+                      <Plus size={13} /> {tr("Add funds", "إضافة مبلغ")}
                     </button>
                   )}
                 </div>
@@ -560,7 +601,11 @@ export function SavingsGoalsPanel() {
       <Modal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        title={editingGoal ? "Edit Savings Goal" : "New Savings Goal"}
+        title={
+          editingGoal
+            ? tr("Edit Savings Goal", "تعديل هدف الادخار")
+            : tr("New Savings Goal", "هدف ادخار جديد")
+        }
         size="md"
         footer={
           <div className="flex gap-3">
@@ -569,26 +614,29 @@ export function SavingsGoalsPanel() {
               onClick={() => setIsOpen(false)}
               className="flex-1"
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button onClick={handleSubmit} className="flex-1">
-              {editingGoal ? "Save" : "Create"} Goal
+              {editingGoal
+                ? tr("Save Goal", "حفظ الهدف")
+                : tr("Create Goal", "إنشاء الهدف")}
             </Button>
           </div>
         }
       >
         <div className="space-y-4">
           <Input
-            label="Goal Name"
-            placeholder="e.g. Emergency Fund, Vacation"
+            label={tr("Goal Name", "اسم الهدف")}
+            placeholder={tr("e.g. Emergency Fund, Vacation", "مثال: صندوق طوارئ، سفر")}
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
             error={errors.name}
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input
-              label="Target Amount"
+              label={tr("Target Amount", "المبلغ المستهدف")}
               type="number"
+              dir="ltr"
               inputMode="decimal"
               min="0"
               step="any"
@@ -600,23 +648,24 @@ export function SavingsGoalsPanel() {
               error={errors.targetAmount}
             />
             <Select
-              label="Currency"
+              label={tr("Currency", "العملة")}
               value={form.currency}
               onChange={(e) => setForm({ ...form, currency: e.target.value })}
               options={CURRENCIES.map((c) => ({ value: c, label: c }))}
             />
             <Input
-              label="Deadline (optional)"
+              label={tr("Deadline (optional)", "الموعد النهائي (اختياري)")}
               type="date"
+              dir="ltr"
               value={form.deadline}
               onChange={(e) => setForm({ ...form, deadline: e.target.value })}
             />
             <Select
-              label="Linked Account (optional)"
+              label={tr("Linked Account (optional)", "الحساب المرتبط (اختياري)")}
               value={form.accountId}
               onChange={(e) => setForm({ ...form, accountId: e.target.value })}
               options={[
-                { value: "", label: "— None —" },
+                { value: "", label: tr("— None —", "— بدون —") },
                 ...accounts.map((a) => ({
                   value: a.id,
                   label: `${a.name} (${a.currency})`,
@@ -627,7 +676,7 @@ export function SavingsGoalsPanel() {
 
           <div>
             <label className="label-base" id="goal-color-label">
-              Color
+              {tr("Color", "اللون")}
             </label>
             <div
               className="flex gap-2 flex-wrap"
@@ -647,7 +696,7 @@ export function SavingsGoalsPanel() {
                       : "opacity-60 hover:opacity-100",
                   )}
                   style={{ backgroundColor: c }}
-                  aria-label={`Select color ${c}`}
+                  aria-label={tr(`Select color ${c}`, `اختيار اللون ${c}`)}
                 />
               ))}
             </div>
@@ -658,7 +707,11 @@ export function SavingsGoalsPanel() {
       <Modal
         isOpen={!!contributeGoal}
         onClose={closeContribute}
-        title={contributeGoal ? `Add to ${contributeGoal.name}` : "Add Funds"}
+        title={
+          contributeGoal
+            ? tr(`Add to ${contributeGoal.name}`, `إضافة إلى ${contributeGoal.name}`)
+            : tr("Add Funds", "إضافة مبلغ")
+        }
         size="sm"
         footer={
           <div className="flex gap-3">
@@ -667,14 +720,14 @@ export function SavingsGoalsPanel() {
               onClick={closeContribute}
               className="flex-1"
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               variant="income"
               onClick={handleContribute}
               className="flex-1"
             >
-              Add Funds
+              {tr("Add Funds", "إضافة المبلغ")}
             </Button>
           </div>
         }
@@ -682,14 +735,18 @@ export function SavingsGoalsPanel() {
         {contributeGoal && (
           <div className="space-y-4">
             <p className="text-sm text-white/50">
-              <span className={cn("font-mono text-white/80", blur)}>
+              <span className={cn("font-mono text-white/80 ltr-nums", blur)}>
                 {formatCurrency(contributeRemaining, contributeGoal.currency)}
               </span>{" "}
-              left to reach your target.
+              {tr("left to reach your target.", "متبقي للوصول إلى هدفك.")}
             </p>
             <Input
-              label={`Amount (${contributeGoal.currency})`}
+              label={tr(
+                `Amount (${contributeGoal.currency})`,
+                `المبلغ (${contributeGoal.currency})`,
+              )}
               type="number"
+              dir="ltr"
               inputMode="decimal"
               min="0"
               step="any"
@@ -707,7 +764,9 @@ export function SavingsGoalsPanel() {
             />
             {contributeGoal.accountId && (
               <label className="block space-y-1">
-                <span className="label-base !mb-0">Move money from</span>
+                <span className="label-base !mb-0">
+                  {tr("Move money from", "تحويل المبلغ من")}
+                </span>
                 <select
                   className="input-base text-sm [&>option]:bg-[#111827]"
                   value={contributeFrom}
@@ -716,7 +775,12 @@ export function SavingsGoalsPanel() {
                     setContributeError("");
                   }}
                 >
-                  <option value="">Just track it (don't move money)</option>
+                  <option value="">
+                    {tr(
+                      "Just track it (don't move money)",
+                      "متابعة فقط (بدون تحويل أموال)",
+                    )}
+                  </option>
                   {accounts
                     .filter((a) => a.id !== contributeGoal.accountId)
                     .map((a) => (
@@ -726,10 +790,10 @@ export function SavingsGoalsPanel() {
                     ))}
                 </select>
                 <span className="text-[11px] text-white/40">
-                  Creates a transfer into{" "}
-                  {accounts.find((a) => a.id === contributeGoal.accountId)
-                    ?.name ?? "the linked account"}
-                  .
+                  {tr(
+                    `Creates a transfer into ${accounts.find((a) => a.id === contributeGoal.accountId)?.name ?? "the linked account"}.`,
+                    `يُنشئ تحويلاً إلى ${accounts.find((a) => a.id === contributeGoal.accountId)?.name ?? "الحساب المرتبط"}.`,
+                  )}
                 </span>
               </label>
             )}
@@ -742,7 +806,10 @@ export function SavingsGoalsPanel() {
                   }
                   className="px-2.5 py-1 rounded-full text-xs border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors"
                 >
-                  Monthly need · {contributeSuggestion.toLocaleString("en-US")}
+                  {tr("Monthly need", "الاحتياج الشهري")} ·{" "}
+                  <span className="ltr-nums">
+                    {contributeSuggestion.toLocaleString("en-US")}
+                  </span>
                 </button>
               )}
               {QUICK_AMOUNTS.map((a) => (
@@ -750,7 +817,7 @@ export function SavingsGoalsPanel() {
                   key={a}
                   type="button"
                   onClick={() => setContributeAmount(String(a))}
-                  className="px-2.5 py-1 rounded-full text-xs border border-white/[0.1] bg-white/[0.04] text-white/70 hover:bg-white/[0.09] transition-colors"
+                  className="px-2.5 py-1 rounded-full text-xs border border-white/[0.1] bg-white/[0.04] text-white/70 hover:bg-white/[0.09] transition-colors ltr-nums"
                 >
                   {a.toLocaleString("en-US")}
                 </button>
@@ -763,7 +830,7 @@ export function SavingsGoalsPanel() {
                   }
                   className="px-2.5 py-1 rounded-full text-xs border border-white/[0.1] bg-white/[0.04] text-white/70 hover:bg-white/[0.09] transition-colors"
                 >
-                  Fill remaining
+                  {tr("Fill remaining", "إكمال المتبقي")}
                 </button>
               )}
             </div>
@@ -777,8 +844,11 @@ export function SavingsGoalsPanel() {
         onConfirm={() => {
           if (confirmDelete) deleteSavingsGoal(confirmDelete);
         }}
-        title="Delete Savings Goal?"
-        message="This will permanently remove this goal and its progress."
+        title={tr("Delete Savings Goal?", "حذف هدف الادخار؟")}
+        message={tr(
+          "This will permanently remove this goal and its progress.",
+          "سيؤدي هذا إلى حذف هذا الهدف وكل تقدمه نهائياً.",
+        )}
       />
     </div>
   );

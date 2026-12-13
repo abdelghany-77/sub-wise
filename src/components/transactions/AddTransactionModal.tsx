@@ -26,6 +26,7 @@ import {
   getCurrencySymbol,
   convertTransferAmount,
 } from "../../lib/utils";
+import { translateCategory, useT } from "../../lib/i18n";
 
 interface FormData {
   type: TransactionType;
@@ -77,6 +78,7 @@ export function AddTransactionModal({
     addTransaction,
     updateTransaction,
   } = useStore();
+  const { t, tr, lang } = useT();
   const [isOpen, setIsOpen] = useState(autoOpen);
   const [toAmountEdited, setToAmountEdited] = useState(false);
   const [form, setForm] = useState<FormData>({
@@ -222,19 +224,25 @@ export function AddTransactionModal({
   const validate = () => {
     const e: Partial<Record<string, string>> = {};
     if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0)
-      e.amount = "Enter a valid amount";
-    if (!form.accountId) e.accountId = "Select an account";
+      e.amount = tr("Enter a valid amount", "أدخل مبلغاً صحيحاً");
+    if (!form.accountId) e.accountId = tr("Select an account", "اختر حساباً");
     if (form.type !== "transfer" && !form.category)
-      e.category = "Select a category";
+      e.category = tr("Select a category", "اختر فئة");
     if (form.type === "transfer" && !form.toAccountId)
-      e.toAccountId = "Select destination account";
+      e.toAccountId = tr("Select destination account", "اختر الحساب المحوّل إليه");
     if (form.type === "transfer" && form.accountId === form.toAccountId)
-      e.toAccountId = "Source and destination must differ";
+      e.toAccountId = tr(
+        "Source and destination must differ",
+        "يجب أن يختلف حساب المصدر عن حساب الوجهة",
+      );
     if (
       isCrossCurrencyTransfer &&
       (!form.toAmount || isNaN(Number(form.toAmount)) || Number(form.toAmount) <= 0)
     ) {
-      e.toAmount = "Enter a valid destination amount";
+      e.toAmount = tr(
+        "Enter a valid destination amount",
+        "أدخل مبلغاً صحيحاً للحساب المستلم",
+      );
     }
 
     if (
@@ -247,7 +255,11 @@ export function AddTransactionModal({
       Number(form.amount) > 0 &&
       Number(form.amount) > availableBalance
     ) {
-      e.amount = `Insufficient funds (${displayCurrency} ${availableBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} available)`;
+      const formattedAvail = `${displayCurrency} ${availableBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      e.amount = tr(
+        `Insufficient funds (${formattedAvail} available)`,
+        `الرصيد غير كافٍ (المتاح ${formattedAvail})`,
+      );
     }
 
     return e;
@@ -314,15 +326,19 @@ export function AddTransactionModal({
     <>
       {!isEditMode && !autoOpen && (
         <Button icon={<Plus size={16} />} onClick={open}>
-          <span className="hidden xs:inline">Add Transaction</span>
-          <span className="xs:hidden">Add</span>
+          <span className="hidden xs:inline">{tr("Add Transaction", "إضافة معاملة")}</span>
+          <span className="xs:hidden">{tr("Add", "إضافة")}</span>
         </Button>
       )}
 
       <Modal
         isOpen={isOpen}
         onClose={handleClose}
-        title={isEditMode ? "Edit Transaction" : "Quick Add Transaction"}
+        title={
+          isEditMode
+            ? tr("Edit Transaction", "تعديل المعاملة")
+            : tr("Quick Add Transaction", "إضافة معاملة سريعة")
+        }
         size="md"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -345,7 +361,7 @@ export function AddTransactionModal({
               )}
             >
               <ArrowUpRight size={15} />
-              <span>Expense</span>
+              <span>{tr("Expense", "مصروف")}</span>
             </button>
 
             <button
@@ -365,7 +381,7 @@ export function AddTransactionModal({
               )}
             >
               <ArrowDownLeft size={15} />
-              <span>Income</span>
+              <span>{tr("Income", "دخل")}</span>
             </button>
 
             <button
@@ -386,17 +402,17 @@ export function AddTransactionModal({
               )}
             >
               <ArrowLeftRight size={15} />
-              <span>Transfer</span>
+              <span>{tr("Transfer", "تحويل")}</span>
             </button>
           </div>
 
           {/* 2. Massive Centered Amount Input */}
           <div className="bg-gradient-to-b from-white/[0.03] to-white/[0.01] rounded-3xl p-4 sm:p-5 border border-white/[0.08] text-center relative overflow-hidden">
             <div className="text-[10px] uppercase font-bold tracking-widest text-white/40 mb-1">
-              Amount ({displayCurrency})
+              {tr(`Amount (${displayCurrency})`, `المبلغ (${displayCurrency})`)}
             </div>
 
-            <div className="flex items-center justify-center gap-1.5">
+            <div dir="ltr" className="flex items-center justify-center gap-1.5">
               <span className="text-xl sm:text-3xl font-extrabold text-white/40">
                 {getCurrencySymbol(displayCurrency)}
               </span>
@@ -430,7 +446,10 @@ export function AddTransactionModal({
             {!errors.amount && isCreditCardOverBalance && (
               <p className="text-[11px] text-amber-300 font-medium mt-1.5 inline-flex items-center gap-1">
                 <AlertTriangle size={12} />
-                Exceeds current credit card balance — balance will go negative.
+                {tr(
+                  "Exceeds current credit card balance — balance will go negative.",
+                  "يتجاوز الرصيد الحالي لبطاقة الائتمان — سيصبح الرصيد سالباً.",
+                )}
               </p>
             )}
           </div>
@@ -439,16 +458,18 @@ export function AddTransactionModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider">
-                {form.type === "transfer" ? "From Account" : "Account"}
+                {form.type === "transfer"
+                  ? tr("From Account", "من حساب")
+                  : tr("Account", "الحساب")}
               </span>
               {selectedAccount && (
                 <span
                   className={cn(
-                    "text-[11px] text-white/40 font-mono tabular-nums",
+                    "text-[11px] text-white/40 font-mono tabular-nums ltr-nums",
                     privacyMode && "privacy-blur",
                   )}
                 >
-                  Avail: {displayCurrency}{" "}
+                  {tr("Avail:", "المتاح:")} {displayCurrency}{" "}
                   {selectedAccount.balance.toLocaleString("en-US", {
                     maximumFractionDigits: 2,
                   })}
@@ -494,7 +515,7 @@ export function AddTransactionModal({
             <div className="space-y-3">
               <div>
                 <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-1.5">
-                  To Destination Account
+                  {tr("To Destination Account", "إلى حساب الوجهة")}
                 </span>
                 <div className="flex gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
                   {accounts
@@ -538,13 +559,16 @@ export function AddTransactionModal({
                       htmlFor="transfer-dest-amount"
                       className="text-[11px] font-semibold text-sky-300 uppercase tracking-wider"
                     >
-                      Destination Receives ({destCurrency})
+                      {tr(
+                        `Destination Receives (${destCurrency})`,
+                        `المبلغ المستلم (${destCurrency})`,
+                      )}
                     </label>
-                    <span className="text-[10px] text-white/45">
+                    <span className="text-[10px] text-white/45 ltr-nums">
                       {displayCurrency} → {destCurrency}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div dir="ltr" className="flex items-center gap-2">
                     <span className="text-sm font-bold text-sky-300 font-mono">
                       {getCurrencySymbol(destCurrency)}
                     </span>
@@ -578,20 +602,20 @@ export function AddTransactionModal({
               <div className="flex items-center justify-between mb-1.5 gap-2">
                 <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider flex items-center gap-1">
                   <Sparkles size={11} className="text-blue-400" />
-                  <span>Top Categories</span>
+                  <span>{tr("Top Categories", "أكثر الفئات استخداماً")}</span>
                 </span>
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
                   className="bg-transparent text-[11px] text-blue-400 font-semibold focus:outline-none cursor-pointer max-w-[160px] truncate"
-                  aria-label="All categories"
+                  aria-label={tr("All categories", "كل الفئات")}
                 >
                   <option value="" disabled className="bg-[#111827]">
-                    More Categories...
+                    {tr("More Categories...", "فئات أخرى...")}
                   </option>
                   {allCategories.map((c) => (
                     <option key={c} value={c} className="bg-[#111827] text-white">
-                      {c}
+                      {translateCategory(c, lang)}
                     </option>
                   ))}
                 </select>
@@ -620,7 +644,7 @@ export function AddTransactionModal({
                         className="w-2 h-2 rounded-full flex-shrink-0"
                         style={{ backgroundColor: catColor }}
                       />
-                      {cat}
+                      {translateCategory(cat, lang)}
                     </button>
                   );
                 })}
@@ -635,7 +659,7 @@ export function AddTransactionModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
               <label className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-1">
-                Date
+                {tr("Date", "التاريخ")}
               </label>
               <input
                 type="date"
@@ -647,11 +671,11 @@ export function AddTransactionModal({
 
             <div>
               <label className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-1">
-                Note (Optional)
+                {tr("Note (Optional)", "ملاحظة (اختياري)")}
               </label>
               <input
                 type="text"
-                placeholder="e.g. Lunch at Arkan, Uber ride"
+                placeholder={tr("e.g. Lunch at Arkan, Uber ride", "مثال: غداء، مشوار أوبر، سوبرماركت")}
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
                 className="w-full min-h-[40px] bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -672,13 +696,15 @@ export function AddTransactionModal({
               )}
             >
               <Repeat size={13} />
-              <span>Make Recurring Commitment</span>
+              <span>{tr("Make Recurring Commitment", "اجعلها معاملة متكررة")}</span>
             </button>
 
             {form.isRecurring && (
               <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 mt-2 p-3 bg-white/[0.02] border border-white/[0.06] rounded-xl">
                 <div>
-                  <label className="label-base text-[10px]">Frequency</label>
+                  <label className="label-base text-[10px]">
+                    {tr("Frequency", "التكرار")}
+                  </label>
                   <select
                     value={form.recurrenceFrequency}
                     onChange={(e) =>
@@ -689,15 +715,17 @@ export function AddTransactionModal({
                     }
                     className="input-base text-xs py-2"
                   >
-                    <option value="daily" className="bg-[#111827]">Daily</option>
-                    <option value="weekly" className="bg-[#111827]">Weekly</option>
-                    <option value="monthly" className="bg-[#111827]">Monthly</option>
-                    <option value="yearly" className="bg-[#111827]">Yearly</option>
+                    <option value="daily" className="bg-[#111827]">{tr("Daily", "يومياً")}</option>
+                    <option value="weekly" className="bg-[#111827]">{tr("Weekly", "أسبوعياً")}</option>
+                    <option value="monthly" className="bg-[#111827]">{tr("Monthly", "شهرياً")}</option>
+                    <option value="yearly" className="bg-[#111827]">{tr("Yearly", "سنوياً")}</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="label-base text-[10px]">End Date</label>
+                  <label className="label-base text-[10px]">
+                    {tr("End Date", "تاريخ الانتهاء")}
+                  </label>
                   <input
                     type="date"
                     value={form.recurrenceEndDate}
@@ -712,7 +740,7 @@ export function AddTransactionModal({
           {/* Submit Actions */}
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
             <Button type="button" variant="ghost" onClick={handleClose} className="flex-1 min-h-[44px]">
-              Cancel
+              {t("common.cancel")}
             </Button>
             <Button
               type="submit"
@@ -725,8 +753,17 @@ export function AddTransactionModal({
               }
               className="flex-1 font-bold text-sm py-2.5 min-h-[44px] shadow-lg"
             >
-              {isEditMode ? "Update" : "Log"}{" "}
-              {form.type === "expense" ? "Expense" : form.type === "income" ? "Income" : "Transfer"}
+              {isEditMode
+                ? form.type === "expense"
+                  ? tr("Update Expense", "تحديث المصروف")
+                  : form.type === "income"
+                    ? tr("Update Income", "تحديث الدخل")
+                    : tr("Update Transfer", "تحديث التحويل")
+                : form.type === "expense"
+                  ? tr("Log Expense", "تسجيل المصروف")
+                  : form.type === "income"
+                    ? tr("Log Income", "تسجيل الدخل")
+                    : tr("Log Transfer", "تسجيل التحويل")}
             </Button>
           </div>
         </form>

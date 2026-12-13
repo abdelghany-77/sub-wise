@@ -10,7 +10,7 @@ import { useStore } from "./store/useStore";
 import { useInvestmentsStore } from "./store/useInvestmentsStore";
 import { initCapacitorApp } from "./lib/capacitorInit";
 import { NotificationService } from "./lib/NotificationService";
-import { getAccountBalanceCurrency } from "./lib/utils";
+import { getAccountBalanceCurrency, setDateFormatPreference } from "./lib/utils";
 import { App as CapApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import "./index.css";
@@ -40,6 +40,8 @@ function AppContent() {
   const pinHash = useStore((s) => s.settings.pinHash);
   const biometricCredentialId = useStore((s) => s.settings.biometricCredentialId);
   const autoLockOnResume = useStore((s) => s.settings.autoLockOnResume);
+  const language = useStore((s) => (s.settings.language === "ar" ? "ar" : "en"));
+  const dateFormat = useStore((s) => s.settings.dateFormat);
 
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [isLocked, setIsLocked] = useState<boolean>(() => Boolean(pinHash));
@@ -49,11 +51,15 @@ function AppContent() {
     if (!pinHash) setIsLocked(false);
   }, [pinHash]);
 
-  // Set LTR direction
+  // Sync HTML direction, language, and date format preference
   useEffect(() => {
-    document.documentElement.dir = "ltr";
-    document.documentElement.lang = "en";
-  }, []);
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+    document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
+    if (dateFormat) setDateFormatPreference(dateFormat);
+  }, [dateFormat]);
 
   // Hash-based routing
   const [page, setPage] = useState<Page>(() => {
