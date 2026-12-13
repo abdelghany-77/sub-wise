@@ -165,6 +165,11 @@ export interface InvestorProfile {
   maxSingleAssetPct: number; // e.g. 20%
   goldLocalPremiumPct: number; // Egypt local bullion premium/spread %
   inflationRatePct: number; // Reference annual inflation % for real yield check
+  includeEgxFees?: boolean; // Factor EGX brokerage/MCDR/FRA fees (~0.30% per side) into net P/L & break-even
+  egxFeeRatePct?: number; // Default 0.30% per trade side (Thndr / EGX)
+  gold21kAlertBelow?: number; // Smart alert when Egypt 21K gram drops to or below this EGP price
+  gold21kAlertAbove?: number; // Smart alert when Egypt 21K gram rises to or above this EGP price
+  alertsEnabled?: boolean; // Enable local smart price & CD maturity notifications
   targetAllocation: TargetAllocation;
   onboardingCompleted: boolean;
 }

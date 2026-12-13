@@ -7,6 +7,7 @@ import { OfflineBanner } from "./components/ui/OfflineBanner";
 import { AppLockScreen } from "./components/ui/AppLockScreen";
 import { AddTransactionModal } from "./components/transactions/AddTransactionModal";
 import { useStore } from "./store/useStore";
+import { useInvestmentsStore } from "./store/useInvestmentsStore";
 import { initCapacitorApp } from "./lib/capacitorInit";
 import { NotificationService } from "./lib/NotificationService";
 import { getAccountBalanceCurrency } from "./lib/utils";
@@ -37,6 +38,7 @@ function AppContent() {
     (s) => s.settings.notificationsEnabled !== false,
   );
   const pinHash = useStore((s) => s.settings.pinHash);
+  const biometricCredentialId = useStore((s) => s.settings.biometricCredentialId);
   const autoLockOnResume = useStore((s) => s.settings.autoLockOnResume);
 
   const [showQuickAdd, setShowQuickAdd] = useState(false);
@@ -107,6 +109,7 @@ function AppContent() {
         state.settings.notificationsEnabled !== false,
         map,
       ).catch(() => {});
+      useInvestmentsStore.getState().evaluateSmartAlerts().catch(() => {});
     };
 
     const handleVisibility = () => {
@@ -219,6 +222,7 @@ function AppContent() {
       {isLocked && pinHash && (
         <AppLockScreen
           expectedHash={pinHash}
+          biometricCredentialId={biometricCredentialId}
           onUnlock={() => setIsLocked(false)}
         />
       )}

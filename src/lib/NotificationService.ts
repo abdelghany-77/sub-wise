@@ -3,6 +3,15 @@ import { Capacitor } from "@capacitor/core";
 import type { RecurringBill } from "../types";
 
 const NOTIFICATION_CHANNEL_ID = "bill-reminders";
+const INVESTMENT_ALERT_CHANNEL_ID = "investment-alerts";
+const ALERT_COOLDOWN_KEY = "walleteer-investment-alert-cooldowns";
+const ALERT_COOLDOWN_MS = 12 * 60 * 60 * 1000;
+
+export interface SmartInvestmentAlert {
+  id: string;
+  title: string;
+  body: string;
+}
 
 /**
  * Converts any string ID into a deterministic positive 32-bit integer (1 to 2,147,483,646)
@@ -74,6 +83,14 @@ class NotificationServiceManager {
           description: "1-day-prior reminders for upcoming bills and recurring commitments",
           importance: 5, // Max importance for heads-up alert
           visibility: 1, // Public
+          vibration: true,
+        });
+        await LocalNotifications.createChannel({
+          id: INVESTMENT_ALERT_CHANNEL_ID,
+          name: "Investment Price & CD Alerts",
+          description: "Target buy/exit triggers, Gold 21K thresholds, and CD maturity reminders",
+          importance: 4,
+          visibility: 1,
           vibration: true,
         });
       } catch (err) {
@@ -292,6 +309,83 @@ class NotificationServiceManager {
     }
 
     return true;
+  }
+
+  /**
+   * Fires deduplicated local notifications for investment triggers (watchlist target hits,
+   * Gold 21K price thresholds, or bank CDs maturing within 7 days). Each alert ID fires at
+   * most once per 12 hours unless its key changes.
+   */
+  async notifyInvestmentAlerts(
+    alerts: SmartInvestmentAlert[],
+  ): Promise<SmartInvestmentAlert[]> {
+    if (!alerts || alerts.length === 0) return [];
+    await this.init();
+
+    let cooldowns: Record<string, number> = {};
+    try {
+      const raw = localStorage.getItem(ALERT_COOLDOWN_KEY);
+      if (raw) cooldowns = JSON.parse(raw) as Record<string, number>;
+    } catch {
+      cooldowns = {};
+    }
+
+    const now = Date.now();
+    const fresh: SmartInvestmentAlert[] = [];
+    for (const a of alerts) {
+      const last = cooldowns[a.id] ?? 0;
+      if (now - last >= ALERT_COOLDOWN_MS) {
+        fresh.push(a);
+        cooldowns[a.id] = now;
+      }
+    }
+
+    if (fresh.length === 0) return [];
+
+    try {
+      // Prune entries older than 7 days
+      const pruned: Record<string, number> = {};
+      for (const [k, ts] of Object.entries(cooldowns)) {
+        if (now - ts < 7 * 24 * 3600 * 1000) pruned[k] = ts;
+      }
+      localStorage.setItem(ALERT_COOLDOWN_KEY, JSON.stringify(pruned));
+    } catch {
+      // ignore storage quota errors
+    }
+
+    const perm = await this.checkPermissions();
+    if (perm !== "granted") {
+      // Still return fresh alerts so UI can show an in-app toast cleanly
+      return fresh;
+    }
+
+    if (Capacitor.isNativePlatform()) {
+      try {
+        await LocalNotifications.schedule({
+          notifications: fresh.slice(0, 4).map((a, idx) => ({
+            id: stringToNotificationId(`inv-${a.id}`),
+            title: a.title,
+            body: a.body,
+            schedule: { at: new Date(Date.now() + (idx + 1) * 1500) },
+            channelId: INVESTMENT_ALERT_CHANNEL_ID,
+            smallIcon: "ic_stat_icon_config_sample",
+            iconColor: "#3b82f6",
+          })),
+        });
+      } catch (err) {
+        console.warn("[NotificationService] investment alert schedule failed:", err);
+      }
+    } else if (typeof window !== "undefined" && "Notification" in window) {
+      for (const a of fresh.slice(0, 2)) {
+        try {
+          new Notification(a.title, { body: a.body, icon: "./icon-192x192.png" });
+        } catch {
+          // ignore browser notification restrictions
+        }
+      }
+    }
+
+    return fresh;
   }
 }
 

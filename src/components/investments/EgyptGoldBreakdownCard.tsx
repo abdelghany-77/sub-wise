@@ -12,6 +12,10 @@ interface EgyptGoldBreakdownCardProps {
   goldSubtype?: GoldSubtype;
   /** Number of coins/bars when product is set, or grams when custom karat */
   quantity?: number;
+  /** User's average cost per gram (in EGP) for owned gold holdings to compute exact net P/L & break-even */
+  holdingAvgCostPerGram?: number;
+  /** User's total owned grams for this holding */
+  holdingGrams?: number;
   isRefreshing?: boolean;
   onRefresh?: () => void;
   className?: string;
@@ -30,6 +34,8 @@ export function EgyptGoldBreakdownCard({
   egyptMarket,
   goldSubtype,
   quantity = 1,
+  holdingAvgCostPerGram,
+  holdingGrams,
   isRefreshing = false,
   onRefresh,
   className,
@@ -178,6 +184,85 @@ export function EgyptGoldBreakdownCard({
             -{fmtEgp(spreadLoss)} ج.م ({spreadPct.toFixed(2)}%)
           </span>
         </div>
+
+        {/* Quick Gold Profit & Break-Even Calculator (after making charge & cashback) */}
+        {(() => {
+          const ownedGrams =
+            holdingGrams && holdingGrams > 0 ? holdingGrams : product.grams * safeQty;
+          const totalCostPaid =
+            holdingAvgCostPerGram && holdingAvgCostPerGram > 0
+              ? holdingAvgCostPerGram * ownedGrams
+              : totalBuy;
+          const pieceCount = ownedGrams / product.grams;
+          const sealedNow = product.resaleSealedPrice * pieceCount;
+          const unsealedNow = product.resaleUnsealedPrice * pieceCount;
+          const sealedPnl = sealedNow - totalCostPaid;
+          const sealedPnlPct = totalCostPaid > 0 ? (sealedPnl / totalCostPaid) * 100 : 0;
+          const unsealedPnl = unsealedNow - totalCostPaid;
+          const unsealedPnlPct = totalCostPaid > 0 ? (unsealedPnl / totalCostPaid) * 100 : 0;
+          // Break-even market buyback gram price needed so sealed resale == totalCostPaid
+          const breakEvenGramBuyback =
+            ownedGrams > 0
+              ? Math.max(0, totalCostPaid / ownedGrams - product.cashbackPerGram)
+              : product.gramBuyPrice;
+          const isOwnedView = Boolean(holdingAvgCostPerGram && holdingAvgCostPerGram > 0);
+
+          return (
+            <div className="px-3.5 py-3 bg-[#0C121D]/75 border-t border-amber-400/20 space-y-2 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold text-amber-200">
+                  حاسبة صافي الربح ونقطة التعادل
+                </span>
+                <span className="text-[10px] text-white/45">
+                  بعد المصنعية والكاش باك
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                  <span className="text-[10px] text-white/50 block">نقطة التعادل (للجرام شراء)</span>
+                  <span dir="ltr" className="font-mono font-bold text-amber-300 tabular-nums">
+                    {fmtEgp(breakEvenGramBuyback)} ج.م
+                  </span>
+                </div>
+
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                  <span className="text-[10px] text-white/50 block">
+                    {isOwnedView ? "صافي الربح لو بعت اليوم (بالغلاف)" : "فرق البيع الفوري (بالغلاف)"}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className={cn(
+                      "font-mono font-bold tabular-nums",
+                      sealedPnl >= 0 ? "text-emerald-400" : "text-rose-400",
+                    )}
+                  >
+                    {sealedPnl >= 0 ? "+" : "-"}
+                    {fmtEgp(Math.abs(sealedPnl))} ج.م ({sealedPnlPct >= 0 ? "+" : ""}
+                    {sealedPnlPct.toFixed(1)}%)
+                  </span>
+                </div>
+
+                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+                  <span className="text-[10px] text-white/50 block">
+                    {isOwnedView ? "لو بعت اليوم (بدون غلاف)" : "فرق البيع الفوري (بدون غلاف)"}
+                  </span>
+                  <span
+                    dir="ltr"
+                    className={cn(
+                      "font-mono font-bold tabular-nums",
+                      unsealedPnl >= 0 ? "text-emerald-400" : "text-rose-400",
+                    )}
+                  >
+                    {unsealedPnl >= 0 ? "+" : "-"}
+                    {fmtEgp(Math.abs(unsealedPnl))} ج.م ({unsealedPnlPct >= 0 ? "+" : ""}
+                    {unsealedPnlPct.toFixed(1)}%)
+                  </span>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
     );
   }
@@ -249,6 +334,38 @@ export function EgyptGoldBreakdownCard({
                   {fmtEgp(karatInfo.data.buy * quantity)} ج.م
                 </span>
               </div>
+              {holdingAvgCostPerGram && holdingAvgCostPerGram > 0 && (
+                <div className="px-3.5 py-2.5 bg-[#0C121D]/75 flex items-center justify-between gap-3">
+                  <div>
+                    <span className="text-white/75 font-semibold block">
+                      صافي الربح لو بعت اليوم
+                    </span>
+                    <span className="text-[10px] text-white/45">
+                      نقطة التعادل: {fmtEgp(holdingAvgCostPerGram)} ج.م / جرام
+                    </span>
+                  </div>
+                  {(() => {
+                    const net = (karatInfo.data.buy - holdingAvgCostPerGram) * quantity;
+                    const pct =
+                      holdingAvgCostPerGram > 0
+                        ? ((karatInfo.data.buy - holdingAvgCostPerGram) / holdingAvgCostPerGram) * 100
+                        : 0;
+                    return (
+                      <span
+                        dir="ltr"
+                        className={cn(
+                          "font-mono font-bold tabular-nums",
+                          net >= 0 ? "text-emerald-400" : "text-rose-400",
+                        )}
+                      >
+                        {net >= 0 ? "+" : "-"}
+                        {fmtEgp(Math.abs(net))} ج.م ({pct >= 0 ? "+" : ""}
+                        {pct.toFixed(1)}%)
+                      </span>
+                    );
+                  })()}
+                </div>
+              )}
             </>
           )}
         </div>

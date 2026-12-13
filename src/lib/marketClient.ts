@@ -11,6 +11,19 @@ import {
   searchMarketDirectory,
 } from "./marketDirectory";
 import { parseSabayekEgyptHtml } from "./egyptGoldParser";
+import {
+  TRADINGVIEW_EGX_SCAN_URL,
+  buildEgxQuoteFromTradingView,
+  buildStockAnalysisEgxHistoryUrl,
+  buildTradingViewEgxCatalogBody,
+  buildTradingViewEgxScanBody,
+  extractEgxCode,
+  isEgxSymbol,
+  searchTradingViewEgxCatalog,
+  type StockAnalysisHistoryResponse,
+  type TradingViewScanResponse,
+  type TradingViewScanRow,
+} from "./egxTradingView";
 
 const OZ_TO_GRAM = 31.1034768;
 
@@ -103,6 +116,116 @@ async function fetchJsonDirect<T>(url: string, timeoutMs = 10_000): Promise<T> {
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function postJsonDirect<T>(
+  url: string,
+  body: unknown,
+  timeoutMs = 10_000,
+): Promise<T> {
+  const headers = {
+    ...MOBILE_HEADERS,
+    "Content-Type": "application/json",
+    Origin: "https://www.tradingview.com",
+    Referer: "https://www.tradingview.com/",
+  };
+
+  if (isNativeApp()) {
+    const res = await CapacitorHttp.post({
+      url,
+      headers,
+      data: body,
+      connectTimeout: timeoutMs,
+      readTimeout: timeoutMs,
+    });
+    if (res.status < 200 || res.status >= 300) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    if (typeof res.data === "string") {
+      return JSON.parse(res.data) as T;
+    }
+    return res.data as T;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const text = await res.text();
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error(`Non-JSON response (${res.status})`);
+    }
+    if (!res.ok) {
+      throw new Error(`Request failed (${res.status})`);
+    }
+    return parsed as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let nativeEgxCatalogCache: { expires: number; rows: TradingViewScanRow[] } | null = null;
+
+async function getNativeEgxCatalog(): Promise<TradingViewScanRow[]> {
+  if (nativeEgxCatalogCache && nativeEgxCatalogCache.expires > Date.now()) {
+    return nativeEgxCatalogCache.rows;
+  }
+  try {
+    const data = await postJsonDirect<TradingViewScanResponse>(
+      TRADINGVIEW_EGX_SCAN_URL,
+      buildTradingViewEgxCatalogBody(),
+      10_000,
+    );
+    const rows = Array.isArray(data?.data) ? data.data : [];
+    if (rows.length > 0) {
+      nativeEgxCatalogCache = { expires: Date.now() + 6 * 3600 * 1000, rows };
+    }
+    return rows;
+  } catch {
+    return nativeEgxCatalogCache?.rows ?? [];
+  }
+}
+
+async function fetchEgxTradingViewDirect(
+  symbol: string,
+  range: "1mo" | "3mo" | "6mo" | "1y" = "1y",
+): Promise<MarketQuoteCache> {
+  const code = extractEgxCode(symbol);
+  if (!/^[A-Z0-9]{1,12}$/.test(code)) {
+    throw new Error(`Invalid EGX stock code: ${symbol}`);
+  }
+
+  const [tvRes, saRes] = await Promise.all([
+    postJsonDirect<TradingViewScanResponse>(
+      TRADINGVIEW_EGX_SCAN_URL,
+      buildTradingViewEgxScanBody([code]),
+      10_000,
+    ),
+    fetchJsonDirect<StockAnalysisHistoryResponse>(
+      buildStockAnalysisEgxHistoryUrl(code),
+      10_000,
+    ).catch(() => null),
+  ]);
+
+  const tvRow = tvRes?.data?.[0];
+  if (!tvRow || !Array.isArray(tvRow.d)) {
+    throw new Error(`No live EGX quote found on TradingView for ${code}`);
+  }
+
+  return buildEgxQuoteFromTradingView({
+    tvRow,
+    saHistory: saRes,
+    requestedSymbol: symbol,
+    range,
+  });
 }
 
 async function apiGet<T>(url: string): Promise<T> {
@@ -326,15 +449,25 @@ export async function searchMarketSymbols(
     merged.push(h);
   }
 
-  // On native Capacitor (Android/iOS), query Yahoo directly via CapacitorHttp (no CORS restrictions)
+  // On native Capacitor (Android/iOS), search TradingView EGX catalog for Egyptian stocks
+  // and Yahoo Finance for Global/Crypto via CapacitorHttp (no CORS restrictions)
   if (isNativeApp()) {
+    if (market === "egx" || market === "all") {
+      const catalog = await getNativeEgxCatalog();
+      const tvHits = searchTradingViewEgxCatalog(catalog, q, 12);
+      for (const hit of tvHits) {
+        const sym = hit.symbol.toUpperCase();
+        if (seen.has(sym)) continue;
+        seen.add(sym);
+        merged.push(hit);
+      }
+    }
+
     const latinQ = q.replace(/[^a-zA-Z0-9.\s&^=-]/g, "").trim().slice(0, 50);
     const hasArabic = /[\u0600-\u06FF]/.test(q);
-    if (latinQ.length >= 2 && (!hasArabic || merged.length === 0)) {
+    if (market !== "egx" && latinQ.length >= 2 && (!hasArabic || merged.length === 0)) {
       const queries = [latinQ];
-      if (market === "egx" && !latinQ.toUpperCase().endsWith(".CA")) {
-        queries.push(`${latinQ.toUpperCase()}.CA`);
-      } else if (market === "crypto" && !latinQ.toUpperCase().includes("-USD")) {
+      if (market === "crypto" && !latinQ.toUpperCase().includes("-USD")) {
         queries.push(`${latinQ.toUpperCase()}-USD`);
       }
 
@@ -366,7 +499,7 @@ export async function searchMarketSymbols(
             }
             const exchange = String(item.exchDisp || item.exchange || "");
             const assetClass = classifyQuote(sym, exchange, qt);
-            if (market === "egx" && assetClass !== "egx_stock") continue;
+            if (assetClass === "egx_stock") continue;
             if (market === "crypto" && assetClass !== "crypto") continue;
             if (market === "global" && assetClass !== "global_stock" && assetClass !== "gold") {
               continue;
@@ -375,12 +508,12 @@ export async function searchMarketSymbols(
             seen.add(sym);
             merged.push({
               symbol: sym,
-              egxCode: known?.egxCode ?? (sym.endsWith(".CA") ? sym.replace(/\.CA$/i, "") : undefined),
+              egxCode: known?.egxCode,
               name: known?.nameEn || String(item.longname || item.shortname || sym),
               nameAr: known?.nameAr,
-              exchange: known?.exchange || exchange || (sym.endsWith(".CA") ? "EGX" : "Global"),
+              exchange: known?.exchange || exchange || "Global",
               quoteType: qt,
-              currency: known?.currency || (sym.endsWith(".CA") ? "EGP" : "USD"),
+              currency: known?.currency || "USD",
               assetClass,
             });
           }
@@ -421,7 +554,10 @@ export async function fetchSymbolChart(
     }
   }
 
-  // Native Capacitor app: fetch directly from Yahoo Finance via CapacitorHttp
+  // Native Capacitor app: EGX stocks use live TradingView + StockAnalysis (never stale Yahoo .CA)
+  if (isEgxSymbol(resolvedSym)) {
+    return fetchEgxTradingViewDirect(resolvedSym, range);
+  }
   return fetchYahooChartDirect(resolvedSym, range);
 }
 

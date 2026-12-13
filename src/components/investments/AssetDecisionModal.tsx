@@ -42,6 +42,7 @@ import {
   type WatchlistItem,
 } from "../../types/investments";
 import { resolveEgyptGoldProductId } from "../../lib/egyptGoldParser";
+import { calculateEgxNetMetrics } from "../../lib/egxFees";
 import { EgyptGoldBreakdownCard } from "./EgyptGoldBreakdownCard";
 
 interface AssetDecisionModalProps {
@@ -133,6 +134,17 @@ export function AssetDecisionModal({
 
   const isFixed = activeItem?.assetClass === "fixed_income";
 
+  const egxNet =
+    holding && live && holding.assetClass === "egx_stock"
+      ? calculateEgxNetMetrics({
+          quantity: holding.quantity,
+          avgCost: holding.avgCost,
+          livePrice: live.price,
+          feeRatePct: profile.egxFeeRatePct,
+          includeFees: profile.includeEgxFees !== false,
+        })
+      : null;
+
   const currentValNative =
     holding && live
       ? isFixed
@@ -144,9 +156,14 @@ export function AssetDecisionModal({
       ? holding.fixedIncome?.principal ?? holding.avgCost
       : holding.quantity * holding.avgCost
     : 0;
-  const unrealizedPnlNative = currentValNative - costBasisNative;
-  const unrealizedPnlPct =
-    costBasisNative > 0 ? (unrealizedPnlNative / costBasisNative) * 100 : 0;
+  const unrealizedPnlNative = egxNet?.feesApplied
+    ? egxNet.netPnl
+    : currentValNative - costBasisNative;
+  const unrealizedPnlPct = egxNet?.feesApplied
+    ? egxNet.netPnlPct
+    : costBasisNative > 0
+      ? (unrealizedPnlNative / costBasisNative) * 100
+      : 0;
 
   const currentValDisplay = activeItem
     ? convertToDisplayCurrency(currentValNative, activeItem.currency)
@@ -627,6 +644,8 @@ export function AssetDecisionModal({
                             : holding.quantity
                           : 1
                       }
+                      holdingAvgCostPerGram={holding?.avgCost}
+                      holdingGrams={holding?.quantity}
                       isRefreshing={refreshing}
                       onRefresh={() => {
                         setRefreshing(true);
@@ -744,12 +763,16 @@ export function AssetDecisionModal({
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                      <p className="text-[11px] text-white/45">Weighted Avg Cost</p>
+                      <p className="text-[11px] text-white/45">
+                        {egxNet?.feesApplied ? "Avg Cost / Break-Even" : "Weighted Avg Cost"}
+                      </p>
                       <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums", blur)}>
                         {formatCurrency(holding.avgCost, cur)}
                       </p>
                       <p className={cn("text-[10px] text-white/40 font-mono", blur)}>
-                        Cost {formatCurrency(costBasisNative, cur)}
+                        {egxNet?.feesApplied
+                          ? `Break-even ${formatCurrency(egxNet.effectiveBreakEvenPerShare, cur)} (incl. fees)`
+                          : `Cost ${formatCurrency(costBasisNative, cur)}`}
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
@@ -763,7 +786,9 @@ export function AssetDecisionModal({
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                      <p className="text-[11px] text-white/45">Unrealized P/L</p>
+                      <p className="text-[11px] text-white/45">
+                        {egxNet?.feesApplied ? "Net P/L (After EGX Fees)" : "Unrealized P/L"}
+                      </p>
                       <p
                         className={cn(
                           "text-sm font-bold font-mono mt-0.5 tabular-nums",
@@ -782,6 +807,9 @@ export function AssetDecisionModal({
                       >
                         {unrealizedPnlPct >= 0 ? "+" : ""}
                         {unrealizedPnlPct.toFixed(2)}%
+                        {egxNet?.feesApplied
+                          ? ` · Fees ~${formatCurrency(egxNet.totalFees, cur)}`
+                          : ""}
                       </p>
                     </div>
                   </div>

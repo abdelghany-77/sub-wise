@@ -58,6 +58,8 @@ export interface AppSettings {
   language: AppLanguage;
   pinHash: string | null;
   autoLockOnResume: boolean;
+  biometricCredentialId: string | null;
+  showInvestmentsOnDashboard: boolean;
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -69,6 +71,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   language: "en",
   pinHash: null,
   autoLockOnResume: false,
+  biometricCredentialId: null,
+  showInvestmentsOnDashboard: true,
 };
 
 const INITIAL_RECURRING: RecurringBill[] = [

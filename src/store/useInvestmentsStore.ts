@@ -9,6 +9,14 @@ import {
   isValidMarketQuote,
 } from "../lib/marketClient";
 import { resolveEgyptGoldProductId } from "../lib/egyptGoldParser";
+import { isEgxSymbol } from "../lib/egxTradingView";
+import { DEFAULT_EGX_FEE_RATE_PCT } from "../lib/egxFees";
+import { analyzeFixedIncome } from "../lib/technicalAnalysis";
+import {
+  NotificationService,
+  type SmartInvestmentAlert,
+} from "../lib/NotificationService";
+import { useToastStore } from "./useToastStore";
 import {
   RISK_PROFILE_PRESETS,
   type CandlePoint,
@@ -36,6 +44,7 @@ interface InvestmentsState {
   watchlist: WatchlistItem[];
   quotes: Record<string, MarketQuoteCache>;
   goldFx: GoldFxSnapshot | null;
+  egx30Candles: CandlePoint[];
   isRefreshing: boolean;
   lastRefreshAt: string | null;
   symbolErrors: Record<string, string>;
@@ -88,6 +97,8 @@ interface InvestmentsState {
   // Live Market Sync (STRICTLY fetches only user's own holdings & watchlist symbols)
   refreshAllMarketData: (force?: boolean) => Promise<{ updated: number; failed: number }>;
   refreshSingleSymbol: (symbol: string, force?: boolean) => Promise<boolean>;
+  fetchEgx30Benchmark: () => Promise<void>;
+  evaluateSmartAlerts: () => Promise<SmartInvestmentAlert[]>;
   setGoldFxSnapshot: (snap: GoldFxSnapshot) => void;
   setQuoteCache: (quote: MarketQuoteCache) => void;
 
@@ -123,6 +134,9 @@ const DEFAULT_PROFILE: InvestorProfile = {
   maxSingleAssetPct: RISK_PROFILE_PRESETS.balanced.maxSingleAssetPct,
   goldLocalPremiumPct: 0,
   inflationRatePct: 18,
+  includeEgxFees: true,
+  egxFeeRatePct: DEFAULT_EGX_FEE_RATE_PCT,
+  alertsEnabled: true,
   targetAllocation: { ...RISK_PROFILE_PRESETS.balanced.targetAllocation },
   onboardingCompleted: false,
 };
@@ -142,6 +156,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
       watchlist: [],
       quotes: {},
       goldFx: null,
+      egx30Candles: [],
       isRefreshing: false,
       lastRefreshAt: null,
       symbolErrors: {},
@@ -415,6 +430,103 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         }
       },
 
+      fetchEgx30Benchmark: async () => {
+        if (get().egx30Candles.length > 10) return;
+        try {
+          const quote = await fetchSymbolChart("EGX30.CA", "1y", false);
+          if (isValidMarketQuote(quote) && quote.candles.length > 0) {
+            set({ egx30Candles: quote.candles });
+          }
+        } catch {
+          // Benchmark is optional; fail silently
+        }
+      },
+
+      evaluateSmartAlerts: async () => {
+        const { profile, holdings, watchlist, goldFx, getLiveAssetPriceAndCandles } = get();
+        if (profile.alertsEnabled === false) return [];
+
+        const candidates: SmartInvestmentAlert[] = [];
+
+        // 1. Watchlist Target Buy Price Hits
+        for (const item of watchlist) {
+          if (!item.targetBuyPrice || item.targetBuyPrice <= 0) continue;
+          const live = getLiveAssetPriceAndCandles({
+            assetClass: item.assetClass,
+            symbol: item.symbol,
+            currency: item.currency,
+            goldSubtype: item.goldSubtype,
+            goldProductId: item.goldProductId,
+          });
+          if (live.price > 0 && live.price <= item.targetBuyPrice) {
+            candidates.push({
+              id: `watch-buy-${item.symbol}-${item.targetBuyPrice}`,
+              title: `Target Buy Hit: ${item.symbol}`,
+              body: `${item.name} reached ${item.currency} ${live.price.toFixed(2)} (target ≤ ${item.targetBuyPrice.toFixed(2)}).`,
+            });
+          }
+        }
+
+        // 2. Owned Holding Target Exit Hits & Bank CDs Maturing within 7 Days
+        for (const h of holdings) {
+          if (h.assetClass === "fixed_income" && h.fixedIncome) {
+            const cd = analyzeFixedIncome(h.fixedIncome, profile.inflationRatePct);
+            if (cd.isMatured || (cd.daysRemaining >= 0 && cd.daysRemaining <= 7)) {
+              candidates.push({
+                id: `cd-mat-${h.id}-${cd.maturityDate}`,
+                title: cd.isMatured ? `CD Matured: ${h.name}` : `CD Maturing in ${cd.daysRemaining}d`,
+                body: `${h.fixedIncome.institution} (${h.currency} ${h.fixedIncome.principal.toLocaleString()}) matures on ${cd.maturityDate}.`,
+              });
+            }
+          } else if (h.targetExitPrice && h.targetExitPrice > 0) {
+            const live = getLiveAssetPriceAndCandles({
+              assetClass: h.assetClass,
+              symbol: h.symbol,
+              currency: h.currency,
+              goldSubtype: h.goldSubtype,
+              goldProductId: h.goldProductId,
+              manualPrice: h.manualPrice,
+              avgCost: h.avgCost,
+            });
+            if (live.price >= h.targetExitPrice) {
+              candidates.push({
+                id: `hold-exit-${h.symbol}-${h.targetExitPrice}`,
+                title: `Exit Target Hit: ${h.symbol}`,
+                body: `${h.name} hit ${h.currency} ${live.price.toFixed(2)} (target ≥ ${h.targetExitPrice.toFixed(2)}).`,
+              });
+            }
+          }
+        }
+
+        // 3. Egypt Gold 21K Price Threshold Alerts
+        const k21 = goldFx?.egyptMarket?.karats?.k21?.sell ?? goldFx?.gold21kEgp ?? 0;
+        if (k21 > 0) {
+          if (profile.gold21kAlertBelow && profile.gold21kAlertBelow > 0 && k21 <= profile.gold21kAlertBelow) {
+            candidates.push({
+              id: `gold21k-below-${profile.gold21kAlertBelow}`,
+              title: "Gold 21K Drop Alert",
+              body: `Egypt 21K gold is now EGP ${k21.toLocaleString()}/g (≤ your EGP ${profile.gold21kAlertBelow.toLocaleString()} alert).`,
+            });
+          }
+          if (profile.gold21kAlertAbove && profile.gold21kAlertAbove > 0 && k21 >= profile.gold21kAlertAbove) {
+            candidates.push({
+              id: `gold21k-above-${profile.gold21kAlertAbove}`,
+              title: "Gold 21K Surge Alert",
+              body: `Egypt 21K gold reached EGP ${k21.toLocaleString()}/g (≥ your EGP ${profile.gold21kAlertAbove.toLocaleString()} alert).`,
+            });
+          }
+        }
+
+        const fired = await NotificationService.notifyInvestmentAlerts(candidates);
+        if (fired.length > 0) {
+          useToastStore.getState().addToast({
+            type: "info",
+            message: `${fired[0].title} — ${fired[0].body}`,
+          });
+        }
+        return fired;
+      },
+
       refreshAllMarketData: async (force = false) => {
         const { holdings, watchlist } = get();
         if (holdings.length === 0 && watchlist.length === 0) {
@@ -492,6 +604,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
           isRefreshing: false,
           lastRefreshAt: new Date().toISOString(),
         });
+        void get().evaluateSmartAlerts();
         return { updated, failed };
       },
 
@@ -685,7 +798,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
     }),
     {
       name: "walleteer-investments-portfolio",
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => safeStorage),
       partialize: (state) => ({
         profile: state.profile,
@@ -695,14 +808,19 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         goldFx: state.goldFx,
         lastRefreshAt: state.lastRefreshAt,
       }),
-      migrate: (persistedState: unknown) => {
+      migrate: (persistedState: unknown, version: number) => {
         const persisted = (persistedState ?? {}) as Partial<InvestmentsState>;
         const cleanQuotes: Record<string, MarketQuoteCache> = {};
+        let purgedEgxCache = false;
         if (persisted.quotes && typeof persisted.quotes === "object") {
           for (const [k, v] of Object.entries(persisted.quotes)) {
-            if (isValidMarketQuote(v)) {
-              cleanQuotes[k] = v;
+            if (!isValidMarketQuote(v)) continue;
+            // v3 migration: purge legacy stale Yahoo Finance .CA quotes so TradingView EGX prices load fresh
+            if (version < 3 && isEgxSymbol(k)) {
+              purgedEgxCache = true;
+              continue;
             }
+            cleanQuotes[k] = v;
           }
         }
         return {
@@ -723,9 +841,11 @@ export const useInvestmentsStore = create<InvestmentsState>()(
             ? persisted.goldFx
             : null,
           lastRefreshAt:
-            typeof persisted.lastRefreshAt === "string"
-              ? persisted.lastRefreshAt
-              : null,
+            purgedEgxCache
+              ? null
+              : typeof persisted.lastRefreshAt === "string"
+                ? persisted.lastRefreshAt
+                : null,
         };
       },
       merge: (persistedState, currentState) => {

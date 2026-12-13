@@ -19,6 +19,10 @@ import {
   Coins,
   Scale,
   RotateCcw,
+  TrendingUp,
+  Bell,
+  Clock,
+  Layers,
 } from "lucide-react";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
@@ -26,6 +30,8 @@ import { Input } from "../ui/FormFields";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { AddInvestmentModal } from "./AddInvestmentModal";
 import { AssetDecisionModal } from "./AssetDecisionModal";
+import { Sparkline } from "./Sparkline";
+import { PortfolioEquityChart } from "./PortfolioEquityChart";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
@@ -34,11 +40,14 @@ import {
   analyzeMarketAsset,
   VERDICT_META,
 } from "../../lib/technicalAnalysis";
+import { getEgxMarketStatus } from "../../lib/marketHours";
+import { calculateEgxNetMetrics, DEFAULT_EGX_FEE_RATE_PCT } from "../../lib/egxFees";
 import { cn, formatCurrency } from "../../lib/utils";
 import {
   ASSET_CLASS_META,
   RISK_PROFILE_PRESETS,
   type AssetDecisionAnalysis,
+  type CandlePoint,
   type FixedIncomeAnalysis,
   type InvestmentAssetClass,
   type InvestmentHolding,
@@ -47,18 +56,23 @@ import {
 } from "../../types/investments";
 
 type SubTab = "holdings" | "watchlist" | "analytics";
+type HoldingGroupFilter = "all" | "stocks" | "gold" | "other";
 
 interface EvaluatedHolding {
   holding: InvestmentHolding;
   livePrice: number;
   changePercent: number;
+  candles: CandlePoint[];
   isLive: boolean;
   valueNative: number;
   costNative: number;
   pnlNative: number;
   pnlPct: number;
+  feesApplied: boolean;
+  breakEvenPrice?: number;
   valueDisplay: number;
   costDisplay: number;
+  pnlDisplay: number;
   todayChangeDisplay: number;
   weightPct: number;
   marketAnalysis: AssetDecisionAnalysis | null;
@@ -69,6 +83,7 @@ interface EvaluatedWatchlist {
   item: WatchlistItem;
   livePrice: number;
   changePercent: number;
+  candles: CandlePoint[];
   isLive: boolean;
   analysis: AssetDecisionAnalysis;
   hitTargetEntry: boolean;
@@ -79,12 +94,15 @@ export function InvestmentsPanel() {
     profile,
     holdings,
     watchlist,
+    quotes,
     goldFx,
+    egx30Candles,
     isRefreshing,
     lastRefreshAt,
     updateProfile,
     applyRiskProfilePreset,
     refreshAllMarketData,
+    fetchEgx30Benchmark,
     getLiveAssetPriceAndCandles,
     convertToDisplayCurrency,
     resetPortfolio,
@@ -93,7 +111,7 @@ export function InvestmentsPanel() {
   const addToast = useToastStore((s) => s.addToast);
 
   const [tab, setTab] = useState<SubTab>("holdings");
-  const [classFilter, setClassFilter] = useState<InvestmentAssetClass | "all">("all");
+  const [groupFilter, setGroupFilter] = useState<HoldingGroupFilter>("all");
   const [searchText, setSearchText] = useState("");
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [addModalMode, setAddModalMode] = useState<"holding" | "watchlist">("holding");
@@ -103,13 +121,28 @@ export function InvestmentsPanel() {
 
   const blur = privacyMode && "privacy-blur";
   const dispCur = profile.displayCurrency;
+  const egxMarketStatus = useMemo(() => getEgxMarketStatus(), [lastRefreshAt]);
 
-  // Auto-refresh ONLY the user's own added holdings & watchlist on mount (if stale > 3m) & every 5m
+  // Auto-refresh ONLY the user's own added holdings & watchlist on mount (if stale > 3m or any symbol lacks a live quote) & every 5m
   useEffect(() => {
     if (holdings.length === 0 && watchlist.length === 0) return;
     const isStale =
       !lastRefreshAt || Date.now() - new Date(lastRefreshAt).getTime() > 3 * 60 * 1000;
-    if (isStale) {
+    const allItems = [...holdings, ...watchlist];
+    const hasMissingQuote = allItems.some((item) => {
+      if (
+        item.assetClass === "egx_stock" ||
+        item.assetClass === "global_stock" ||
+        item.assetClass === "crypto"
+      ) {
+        return !quotes[item.symbol];
+      }
+      if (item.assetClass === "gold" || item.currency !== "EGP") {
+        return !goldFx;
+      }
+      return false;
+    });
+    if (isStale || hasMissingQuote) {
       void refreshAllMarketData(false);
     }
     const timer = setInterval(() => {
@@ -136,8 +169,11 @@ export function InvestmentsPanel() {
     }
   };
 
-  // Evaluate all user holdings
-  const { evaluatedHoldings, totals } = useMemo(() => {
+  // Evaluate all user holdings (with optional EGX trading fees factored into net P/L)
+  const { evaluatedHoldings, totals, groupTotals } = useMemo(() => {
+    const includeEgxFees = profile.includeEgxFees !== false;
+    const egxFeeRate = profile.egxFeeRatePct ?? DEFAULT_EGX_FEE_RATE_PCT;
+
     const prelim = holdings.map((h) => {
       const live = getLiveAssetPriceAndCandles({
         assetClass: h.assetClass,
@@ -150,16 +186,33 @@ export function InvestmentsPanel() {
         fixedIncome: h.fixedIncome,
       });
       const isFixed = h.assetClass === "fixed_income";
+      const isEgx = h.assetClass === "egx_stock";
+      const egxNet =
+        isEgx
+          ? calculateEgxNetMetrics({
+              quantity: h.quantity,
+              avgCost: h.avgCost,
+              livePrice: live.price,
+              feeRatePct: egxFeeRate,
+              includeFees: includeEgxFees,
+            })
+          : null;
+
       const valueNative = isFixed
         ? h.fixedIncome?.principal ?? h.avgCost
         : h.quantity * live.price;
       const costNative = isFixed
         ? h.fixedIncome?.principal ?? h.avgCost
         : h.quantity * h.avgCost;
-      const pnlNative = valueNative - costNative;
-      const pnlPct = costNative > 0 ? (pnlNative / costNative) * 100 : 0;
+      const pnlNative = egxNet?.feesApplied ? egxNet.netPnl : valueNative - costNative;
+      const pnlPct = egxNet?.feesApplied
+        ? egxNet.netPnlPct
+        : costNative > 0
+          ? (pnlNative / costNative) * 100
+          : 0;
       const valueDisplay = convertToDisplayCurrency(valueNative, h.currency);
       const costDisplay = convertToDisplayCurrency(costNative, h.currency);
+      const pnlDisplay = convertToDisplayCurrency(pnlNative, h.currency);
       const prevValueNative =
         !isFixed && live.changePercent !== 0
           ? valueNative / (1 + live.changePercent / 100)
@@ -176,15 +229,18 @@ export function InvestmentsPanel() {
         costNative,
         pnlNative,
         pnlPct,
+        feesApplied: Boolean(egxNet?.feesApplied),
+        breakEvenPrice: egxNet?.feesApplied ? egxNet.effectiveBreakEvenPerShare : undefined,
         valueDisplay,
         costDisplay,
+        pnlDisplay,
         todayChangeDisplay,
       };
     });
 
     const totalValue = prelim.reduce((s, x) => s + x.valueDisplay, 0);
     const totalCost = prelim.reduce((s, x) => s + x.costDisplay, 0);
-    const totalUnrealized = totalValue - totalCost;
+    const totalUnrealized = prelim.reduce((s, x) => s + x.pnlDisplay, 0);
     const totalUnrealizedPct = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
     const totalTodayChange = prelim.reduce((s, x) => s + x.todayChangeDisplay, 0);
     const totalRealized = holdings.reduce(
@@ -231,19 +287,43 @@ export function InvestmentsPanel() {
         holding: p.holding,
         livePrice: p.live.price,
         changePercent: p.live.changePercent,
+        candles: p.live.candles,
         isLive: p.live.isLive,
         valueNative: p.valueNative,
         costNative: p.costNative,
         pnlNative: p.pnlNative,
         pnlPct: p.pnlPct,
+        feesApplied: p.feesApplied,
+        breakEvenPrice: p.breakEvenPrice,
         valueDisplay: p.valueDisplay,
         costDisplay: p.costDisplay,
+        pnlDisplay: p.pnlDisplay,
         todayChangeDisplay: p.todayChangeDisplay,
         weightPct,
         marketAnalysis,
         cdAnalysis,
       };
     });
+
+    const summarize = (items: EvaluatedHolding[]) => {
+      const value = items.reduce((s, e) => s + e.valueDisplay, 0);
+      const cost = items.reduce((s, e) => s + e.costDisplay, 0);
+      const pnl = items.reduce((s, e) => s + e.pnlDisplay, 0);
+      const pnlPct = cost > 0 ? (pnl / cost) * 100 : 0;
+      const pctOfTotal = totalValue > 0 ? (value / totalValue) * 100 : 0;
+      return { count: items.length, value, cost, pnl, pnlPct, pctOfTotal };
+    };
+
+    const stocksItems = evaluated.filter(
+      (e) => e.holding.assetClass === "egx_stock" || e.holding.assetClass === "global_stock",
+    );
+    const goldItems = evaluated.filter((e) => e.holding.assetClass === "gold");
+    const otherItems = evaluated.filter(
+      (e) => e.holding.assetClass === "fixed_income" || e.holding.assetClass === "crypto",
+    );
+    const totalGoldGrams = goldItems
+      .filter((e) => e.holding.goldSubtype !== "gold_fund")
+      .reduce((s, e) => s + e.holding.quantity, 0);
 
     return {
       evaluatedHoldings: evaluated,
@@ -256,10 +336,17 @@ export function InvestmentsPanel() {
         totalRealized,
         totalDividends,
         monthlyPassiveDisplay,
+        anyEgxFeesApplied: evaluated.some((e) => e.feesApplied),
+      },
+      groupTotals: {
+        stocks: summarize(stocksItems),
+        gold: { ...summarize(goldItems), totalGrams: Number(totalGoldGrams.toFixed(2)) },
+        other: summarize(otherItems),
       },
     };
   }, [
     holdings,
+    quotes,
     goldFx,
     profile,
     getLiveAssetPriceAndCandles,
@@ -292,12 +379,13 @@ export function InvestmentsPanel() {
         item,
         livePrice: live.price,
         changePercent: live.changePercent,
+        candles: live.candles,
         isLive: live.isLive,
         analysis,
         hitTargetEntry,
       };
     });
-  }, [watchlist, goldFx, profile.riskProfile, getLiveAssetPriceAndCandles]);
+  }, [watchlist, quotes, goldFx, profile.riskProfile, getLiveAssetPriceAndCandles]);
 
   // Actionable Radar — surfaces ONLY urgent triggers on the user's own added stocks/assets
   const radarAlerts = useMemo(() => {
@@ -374,17 +462,17 @@ export function InvestmentsPanel() {
     return alerts.slice(0, 6);
   }, [evaluatedHoldings, evaluatedWatchlist, profile.maxSingleAssetPct]);
 
-  // Only show asset class filter pills for classes the user actually holds
-  const presentAssetClasses = useMemo(() => {
-    const set = new Set<InvestmentAssetClass>();
-    holdings.forEach((h) => set.add(h.assetClass));
-    return Array.from(set);
-  }, [holdings]);
-
   const filteredHoldings = useMemo(() => {
     const q = searchText.trim().toLowerCase();
     return evaluatedHoldings.filter((eh) => {
-      if (classFilter !== "all" && eh.holding.assetClass !== classFilter) {
+      const cls = eh.holding.assetClass;
+      if (groupFilter === "stocks" && cls !== "egx_stock" && cls !== "global_stock") {
+        return false;
+      }
+      if (groupFilter === "gold" && cls !== "gold") {
+        return false;
+      }
+      if (groupFilter === "other" && cls !== "fixed_income" && cls !== "crypto") {
         return false;
       }
       if (
@@ -396,7 +484,31 @@ export function InvestmentsPanel() {
       }
       return true;
     });
-  }, [evaluatedHoldings, classFilter, searchText]);
+  }, [evaluatedHoldings, groupFilter, searchText]);
+
+  const separatedSections = useMemo(() => {
+    const stocks = filteredHoldings.filter(
+      (e) => e.holding.assetClass === "egx_stock" || e.holding.assetClass === "global_stock",
+    );
+    const gold = filteredHoldings.filter((e) => e.holding.assetClass === "gold");
+    const other = filteredHoldings.filter(
+      (e) => e.holding.assetClass === "fixed_income" || e.holding.assetClass === "crypto",
+    );
+    return { stocks, gold, other };
+  }, [filteredHoldings]);
+
+  const equityChartInputs = useMemo(
+    () =>
+      evaluatedHoldings.map((eh) => ({
+        id: eh.holding.id,
+        assetClass: eh.holding.assetClass,
+        quantity: eh.holding.quantity,
+        currency: eh.holding.currency,
+        currentPrice: eh.livePrice,
+        candles: eh.candles,
+      })),
+    [evaluatedHoldings],
+  );
 
   // Allocation & Rebalancing breakdown
   const allocationRows = useMemo(() => {
@@ -548,12 +660,43 @@ export function InvestmentsPanel() {
       ) : (
         /* POPULATED PORTFOLIO WORKSPACE (STRICTLY USER'S OWN ASSETS) */
         <>
-          {/* Compact Top Control Bar */}
-          <div className="glass-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              {/* Instant Risk Profile Switcher */}
+          {/* Clean Top Control Bar + EGX Market Session Status */}
+          <div className="glass-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3 min-w-0">
+              {/* Live EGX Session Indicator (Quiet unboxed metadata) */}
+              <div className="flex items-center gap-2 text-xs min-w-0">
+                <Clock
+                  size={13}
+                  className={egxMarketStatus.isOpen ? "text-emerald-400" : "text-white/40"}
+                />
+                <span
+                  className={cn(
+                    "font-semibold whitespace-nowrap",
+                    egxMarketStatus.isOpen ? "text-emerald-400" : "text-white/70",
+                  )}
+                >
+                  {egxMarketStatus.label}
+                </span>
+                <span className="text-white/25" aria-hidden="true">·</span>
+                <span className="text-[11px] text-white/45 truncate">
+                  {egxMarketStatus.detail}
+                </span>
+              </div>
+
+              {goldFx &&
+                Number.isFinite(goldFx.usdEgp) &&
+                Number.isFinite(goldFx.gold21kEgp) && (
+                  <span className="hidden xl:inline text-[11px] font-mono text-white/45 tabular-nums">
+                    · 21K {Math.round(goldFx.gold21kEgp).toLocaleString()} EGP · USD{" "}
+                    {goldFx.usdEgp.toFixed(2)}
+                  </span>
+                )}
+            </div>
+
+            <div className="flex items-center gap-2 flex-wrap ms-auto">
+              {/* Compact Risk Switcher */}
               <div
-                className="inline-flex p-0.5 rounded-xl bg-white/[0.04] border border-white/[0.08]"
+                className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
                 role="group"
                 aria-label="Risk profile"
               >
@@ -570,10 +713,10 @@ export function InvestmentsPanel() {
                         });
                       }}
                       className={cn(
-                        "px-2.5 py-1.5 min-h-[34px] rounded-lg text-[11px] font-semibold capitalize transition-colors whitespace-nowrap",
+                        "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-semibold capitalize transition-colors whitespace-nowrap",
                         profile.riskProfile === rk
-                          ? "bg-blue-600 text-white shadow-sm"
-                          : "text-white/55 hover:text-white",
+                          ? "bg-blue-600 text-white"
+                          : "text-white/50 hover:text-white",
                       )}
                     >
                       {rk}
@@ -583,14 +726,14 @@ export function InvestmentsPanel() {
               </div>
 
               {/* Currency Switch */}
-              <div className="inline-flex p-0.5 rounded-xl bg-white/[0.04] border border-white/[0.08]">
+              <div className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]">
                 {(["EGP", "USD"] as const).map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => updateProfile({ displayCurrency: c })}
                     className={cn(
-                      "px-2.5 py-1.5 min-h-[34px] rounded-lg text-[11px] font-mono font-semibold transition-colors",
+                      "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-mono font-semibold transition-colors",
                       dispCur === c
                         ? "bg-white/[0.14] text-white"
                         : "text-white/50 hover:text-white",
@@ -601,29 +744,17 @@ export function InvestmentsPanel() {
                 ))}
               </div>
 
-              {goldFx &&
-                Number.isFinite(goldFx.usdEgp) &&
-                Number.isFinite(goldFx.gold24kEgp) && (
-                  <span className="hidden xl:inline text-[11px] font-mono text-white/45">
-                    USD/EGP {goldFx.usdEgp.toFixed(2)} · 21K{" "}
-                    {Math.round(goldFx.gold21kEgp).toLocaleString()} · 24K{" "}
-                    {Math.round(goldFx.gold24kEgp).toLocaleString()}
-                  </span>
-                )}
-            </div>
-
-            <div className="flex items-center gap-2 ms-auto">
               <Button
                 type="button"
                 size="sm"
                 variant="ghost"
                 onClick={handleManualRefresh}
                 disabled={isRefreshing}
-                className="min-h-[38px]"
+                className="min-h-[36px]"
               >
                 <RefreshCw size={13} className={cn(isRefreshing && "animate-spin")} />
                 <span className="hidden xs:inline">
-                  {isRefreshing ? "Syncing..." : "Refresh Live"}
+                  {isRefreshing ? "Syncing..." : "Refresh"}
                 </span>
               </Button>
               <Button
@@ -634,30 +765,79 @@ export function InvestmentsPanel() {
                   setAddModalOpen(true);
                 }}
                 icon={<Plus size={15} />}
-                className="min-h-[38px]"
+                className="min-h-[36px]"
               >
                 Add Asset
               </Button>
             </div>
           </div>
 
-          {/* Executive KPI Strip */}
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
-            <Card padding="sm" className="!p-3.5 min-w-0">
-              <p className="text-[11px] text-white/50">Total Portfolio Value</p>
-              <p className={cn("text-lg sm:text-2xl font-extrabold font-mono text-white tabular-nums truncate mt-1", blur)}>
+          {/* Combined Executive KPI Strip (Stocks + Gold + Other unified at top) */}
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+            <Card padding="sm" className="!p-4 min-w-0 space-y-1.5">
+              <p className="text-[11px] font-medium text-white/50">Combined Portfolio</p>
+              <p className={cn("text-xl sm:text-2xl font-extrabold font-mono text-white tabular-nums truncate", blur)}>
                 {formatCurrency(totals.totalValue, dispCur)}
               </p>
-              <p className="text-[11px] text-white/40 mt-0.5 truncate">
-                {holdings.length} owned · {watchlist.length} watched
-              </p>
+              <div className="flex items-center gap-2 text-[11px] text-white/45 truncate">
+                <span>{holdings.length} assets</span>
+                <span aria-hidden="true">·</span>
+                <span>{watchlist.length} watched</span>
+              </div>
+              {/* Clean proportional Stocks vs Gold split bar */}
+              {totals.totalValue > 0 && (
+                <div className="pt-1 space-y-1">
+                  <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden flex">
+                    {groupTotals.stocks.pctOfTotal > 0 && (
+                      <div
+                        className="h-full bg-blue-500"
+                        style={{ width: `${groupTotals.stocks.pctOfTotal}%` }}
+                        title={`Stocks ${groupTotals.stocks.pctOfTotal.toFixed(0)}%`}
+                      />
+                    )}
+                    {groupTotals.gold.pctOfTotal > 0 && (
+                      <div
+                        className="h-full bg-amber-400"
+                        style={{ width: `${groupTotals.gold.pctOfTotal}%` }}
+                        title={`Gold ${groupTotals.gold.pctOfTotal.toFixed(0)}%`}
+                      />
+                    )}
+                    {groupTotals.other.pctOfTotal > 0 && (
+                      <div
+                        className="h-full bg-emerald-400"
+                        style={{ width: `${groupTotals.other.pctOfTotal}%` }}
+                        title={`CDs & Crypto ${groupTotals.other.pctOfTotal.toFixed(0)}%`}
+                      />
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 text-[10px] font-mono text-white/45 tabular-nums truncate">
+                    {groupTotals.stocks.count > 0 && (
+                      <span className="text-blue-300/85">
+                        Stocks {groupTotals.stocks.pctOfTotal.toFixed(0)}%
+                      </span>
+                    )}
+                    {groupTotals.gold.count > 0 && (
+                      <span className="text-amber-300/85">
+                        Gold {groupTotals.gold.pctOfTotal.toFixed(0)}%
+                      </span>
+                    )}
+                    {groupTotals.other.count > 0 && (
+                      <span className="text-emerald-300/85">
+                        Other {groupTotals.other.pctOfTotal.toFixed(0)}%
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
             </Card>
 
-            <Card padding="sm" className="!p-3.5 min-w-0">
-              <p className="text-[11px] text-white/50">Unrealized P/L</p>
+            <Card padding="sm" className="!p-4 min-w-0 space-y-1.5">
+              <p className="text-[11px] font-medium text-white/50">
+                {totals.anyEgxFeesApplied ? "Net Unrealized P/L" : "Unrealized P/L"}
+              </p>
               <p
                 className={cn(
-                  "text-lg sm:text-2xl font-extrabold font-mono tabular-nums truncate mt-1",
+                  "text-xl sm:text-2xl font-extrabold font-mono tabular-nums truncate",
                   totals.totalUnrealized >= 0 ? "text-emerald-400" : "text-rose-400",
                   blur,
                 )}
@@ -665,7 +845,7 @@ export function InvestmentsPanel() {
                 {totals.totalUnrealized >= 0 ? "+" : "-"}
                 {formatCurrency(Math.abs(totals.totalUnrealized), dispCur)}
               </p>
-              <p className="text-[11px] text-white/45 font-mono tabular-nums mt-0.5 truncate">
+              <p className="text-[11px] text-white/45 font-mono tabular-nums truncate">
                 <span
                   className={
                     totals.totalUnrealizedPct >= 0
@@ -676,21 +856,17 @@ export function InvestmentsPanel() {
                   {totals.totalUnrealizedPct >= 0 ? "+" : ""}
                   {totals.totalUnrealizedPct.toFixed(2)}%
                 </span>
-                {totals.totalRealized !== 0 && (
-                  <span className={cn("text-white/40", blur)}>
-                    {" "}
-                    · Realized {totals.totalRealized >= 0 ? "+" : ""}
-                    {formatCurrency(totals.totalRealized, dispCur)}
-                  </span>
+                {totals.anyEgxFeesApplied && (
+                  <span className="text-white/40"> · incl. EGX fees</span>
                 )}
               </p>
             </Card>
 
-            <Card padding="sm" className="!p-3.5 min-w-0">
-              <p className="text-[11px] text-white/50">Today&apos;s Market Move</p>
+            <Card padding="sm" className="!p-4 min-w-0 space-y-1.5">
+              <p className="text-[11px] font-medium text-white/50">Today&apos;s Move</p>
               <p
                 className={cn(
-                  "text-lg sm:text-2xl font-extrabold font-mono tabular-nums truncate mt-1",
+                  "text-xl sm:text-2xl font-extrabold font-mono tabular-nums truncate",
                   totals.totalTodayChange >= 0 ? "text-emerald-400" : "text-rose-400",
                   blur,
                 )}
@@ -698,25 +874,57 @@ export function InvestmentsPanel() {
                 {totals.totalTodayChange >= 0 ? "+" : "-"}
                 {formatCurrency(Math.abs(totals.totalTodayChange), dispCur)}
               </p>
-              <p className="text-[11px] text-white/40 mt-0.5 truncate">
+              <p className="text-[11px] text-white/45 truncate">
                 {lastRefreshAt
-                  ? `Synced ${new Date(lastRefreshAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-                  : "Tap Refresh Live"}
+                  ? `Updated ${new Date(lastRefreshAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+                  : "Tap Refresh for live quotes"}
               </p>
             </Card>
 
-            <Card padding="sm" className="!p-3.5 min-w-0">
-              <p className="text-[11px] text-white/50">Est. Monthly Yield</p>
-              <p className={cn("text-lg sm:text-2xl font-extrabold font-mono text-sky-300 tabular-nums truncate mt-1", blur)}>
-                {formatCurrency(totals.monthlyPassiveDisplay, dispCur)}
+            <Card padding="sm" className="!p-4 min-w-0 space-y-1.5">
+              <p className="text-[11px] font-medium text-white/50">
+                {groupTotals.gold.count > 0 && totals.monthlyPassiveDisplay <= 0
+                  ? "Gold Holdings"
+                  : "Est. Monthly Yield"}
               </p>
-              <p className={cn("text-[11px] text-white/40 mt-0.5 truncate", blur)}>
-                {totals.totalDividends > 0
-                  ? `Dividends logged: ${formatCurrency(totals.totalDividends, dispCur)}`
-                  : "From bank CDs & fixed income"}
-              </p>
+              {groupTotals.gold.count > 0 && totals.monthlyPassiveDisplay <= 0 ? (
+                <>
+                  <p className={cn("text-xl sm:text-2xl font-extrabold font-mono text-amber-300 tabular-nums truncate", blur)}>
+                    {formatCurrency(groupTotals.gold.value, dispCur)}
+                  </p>
+                  <p className={cn("text-[11px] text-white/45 font-mono tabular-nums truncate", blur)}>
+                    {groupTotals.gold.totalGrams > 0
+                      ? `${groupTotals.gold.totalGrams.toLocaleString()}g total`
+                      : `${groupTotals.gold.count} gold assets`}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className={cn("text-xl sm:text-2xl font-extrabold font-mono text-sky-300 tabular-nums truncate", blur)}>
+                    {formatCurrency(totals.monthlyPassiveDisplay, dispCur)}
+                  </p>
+                  <p className={cn("text-[11px] text-white/45 truncate", blur)}>
+                    {totals.totalDividends > 0
+                      ? `Dividends: ${formatCurrency(totals.totalDividends, dispCur)}`
+                      : "From bank CDs & fixed income"}
+                  </p>
+                </>
+              )}
             </Card>
           </div>
+
+          {/* Combined Portfolio Equity Curve (1M/3M/6M/1Y + Gold/EGX30 benchmark compare) */}
+          {equityChartInputs.length > 0 && (
+            <PortfolioEquityChart
+              holdings={equityChartInputs}
+              displayCurrency={dispCur}
+              convertToDisplayCurrency={convertToDisplayCurrency}
+              goldCandles24k={goldFx?.candles24kEgp}
+              egx30Candles={egx30Candles}
+              onRequestEgx30={() => void fetchEgx30Benchmark()}
+              privacyMode={privacyMode}
+            />
+          )}
 
           {/* Your Action Radar (STRICTLY triggers on the user's own added assets) */}
           {radarAlerts.length > 0 && (
@@ -811,40 +1019,50 @@ export function InvestmentsPanel() {
             )}
           </div>
 
-          {/* TAB 1: MY HOLDINGS */}
+          {/* TAB 1: MY HOLDINGS — SEPARATED STOCKS & GOLD + COMBINED SUMMARY */}
           {tab === "holdings" && (
-            <div className="space-y-3">
-              {/* Filter bar showing ONLY asset classes present in the user's portfolio */}
-              {presentAssetClasses.length > 1 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                  <button
-                    type="button"
-                    onClick={() => setClassFilter("all")}
-                    className={cn(
-                      "px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-medium whitespace-nowrap border transition-colors",
-                      classFilter === "all"
-                        ? "bg-white/[0.12] border-white/25 text-white font-semibold"
-                        : "bg-white/[0.02] border-white/[0.07] text-white/55 hover:text-white",
-                    )}
-                  >
-                    All ({holdings.length})
-                  </button>
-                  {presentAssetClasses.map((cls) => (
-                    <button
-                      key={cls}
-                      type="button"
-                      onClick={() => setClassFilter(cls)}
-                      className={cn(
-                        "px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-medium whitespace-nowrap border transition-colors",
-                        classFilter === cls
-                          ? "bg-white/[0.12] border-white/25 text-white font-semibold"
-                          : "bg-white/[0.02] border-white/[0.07] text-white/55 hover:text-white",
-                      )}
-                    >
-                      {ASSET_CLASS_META[cls].shortLabel} (
-                      {holdings.filter((h) => h.assetClass === cls).length})
-                    </button>
-                  ))}
+            <div className="space-y-4">
+              {/* Segmented group filter: Combined Separated | Stocks | Gold | CDs & Crypto */}
+              {(Number(groupTotals.stocks.count > 0) +
+                Number(groupTotals.gold.count > 0) +
+                Number(groupTotals.other.count > 0)) > 1 && (
+                <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                  {(
+                    [
+                      { id: "all" as const, label: `All Separated (${holdings.length})`, show: true },
+                      {
+                        id: "stocks" as const,
+                        label: `Stocks · الأسهم (${groupTotals.stocks.count})`,
+                        show: groupTotals.stocks.count > 0,
+                      },
+                      {
+                        id: "gold" as const,
+                        label: `Gold · الذهب (${groupTotals.gold.count})`,
+                        show: groupTotals.gold.count > 0,
+                      },
+                      {
+                        id: "other" as const,
+                        label: `CDs & Crypto (${groupTotals.other.count})`,
+                        show: groupTotals.other.count > 0,
+                      },
+                    ]
+                  )
+                    .filter((item) => item.show)
+                    .map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setGroupFilter(item.id)}
+                        className={cn(
+                          "px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
+                          groupFilter === item.id
+                            ? "bg-white/[0.12] text-white font-semibold"
+                            : "text-white/55 hover:text-white",
+                        )}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
                 </div>
               )}
 
@@ -870,179 +1088,314 @@ export function InvestmentsPanel() {
                   )}
                 </Card>
               ) : (
-                <Card padding="sm" className="!p-0 overflow-hidden divide-y divide-white/[0.06]">
-                  {/* Desktop Table Header */}
-                  <div className="hidden lg:grid lg:grid-cols-12 gap-3 px-4 py-2.5 text-[11px] font-medium text-white/45 bg-white/[0.02]">
-                    <div className="col-span-3">Asset</div>
-                    <div className="col-span-2 text-right">Live Price</div>
-                    <div className="col-span-2 text-right">Holdings / Avg</div>
-                    <div className="col-span-2 text-right">Value &amp; P/L</div>
-                    <div className="col-span-3 text-right">Decision Signal &amp; Buy Zone</div>
-                  </div>
-
-                  {filteredHoldings.map((eh) => {
-                    const { holding } = eh;
-                    const clsMeta = ASSET_CLASS_META[holding.assetClass];
-                    const isFixed = holding.assetClass === "fixed_income";
-
-                    return (
-                      <button
-                        key={holding.id}
-                        type="button"
-                        onClick={() => setSelectedHoldingId(holding.id)}
-                        className="w-full text-left px-3.5 sm:px-4 py-3 hover:bg-white/[0.035] transition-colors grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3 items-center min-h-[68px]"
+                <div className="space-y-4">
+                  {/* Helper renderer for each separated asset section */}
+                  {(
+                    [
+                      {
+                        key: "stocks",
+                        title: "Stocks",
+                        titleAr: "الأسهم (EGX & Global)",
+                        items: separatedSections.stocks,
+                        subtotal: groupTotals.stocks,
+                        icon: <TrendingUp size={15} className="text-blue-400" />,
+                        headerBg: "bg-blue-500/[0.06] border-blue-500/15",
+                        accentText: "text-blue-300",
+                        extraMeta: totals.anyEgxFeesApplied
+                          ? `Net after ${profile.egxFeeRatePct ?? DEFAULT_EGX_FEE_RATE_PCT}% EGX fee`
+                          : undefined,
+                      },
+                      {
+                        key: "gold",
+                        title: "Gold",
+                        titleAr: "الذهب (سبائك وجنيهات وعيارات)",
+                        items: separatedSections.gold,
+                        subtotal: groupTotals.gold,
+                        icon: <Coins size={15} className="text-amber-400" />,
+                        headerBg: "bg-amber-500/[0.06] border-amber-500/15",
+                        accentText: "text-amber-300",
+                        extraMeta:
+                          groupTotals.gold.totalGrams > 0
+                            ? `${groupTotals.gold.totalGrams.toLocaleString()}g total`
+                            : undefined,
+                      },
+                      {
+                        key: "other",
+                        title: "CDs & Crypto",
+                        titleAr: "الشهادات والعملات الرقمية",
+                        items: separatedSections.other,
+                        subtotal: groupTotals.other,
+                        icon: <Landmark size={15} className="text-emerald-400" />,
+                        headerBg: "bg-emerald-500/[0.06] border-emerald-500/15",
+                        accentText: "text-emerald-300",
+                        extraMeta: undefined,
+                      },
+                    ] as const
+                  )
+                    .filter((sec) => sec.items.length > 0)
+                    .map((sec) => (
+                      <Card
+                        key={sec.key}
+                        padding="sm"
+                        className="!p-0 overflow-hidden"
                       >
-                        {/* Asset Identity */}
-                        <div className="lg:col-span-3 flex items-center justify-between lg:justify-start gap-2.5 min-w-0">
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-bold text-white truncate">
-                                {holding.name}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-white/45 truncate mt-0.5">
-                              <span className="font-mono text-white/65">
-                                {holding.symbol}
-                              </span>{" "}
-                              · {clsMeta.shortLabel} · {eh.weightPct.toFixed(1)}% weight
-                            </p>
-                          </div>
-
-                          {/* Mobile Verdict Badge */}
-                          <div className="lg:hidden flex-shrink-0">
-                            {eh.marketAnalysis ? (
-                              <span
-                                className={cn(
-                                  "px-2 py-0.5 rounded-md text-[10px] font-bold border whitespace-nowrap",
-                                  VERDICT_META[eh.marketAnalysis.verdict].badgeClass,
-                                )}
-                              >
-                                {eh.marketAnalysis.verdictLabel}
-                              </span>
-                            ) : eh.cdAnalysis ? (
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/25 whitespace-nowrap">
-                                {holding.fixedIncome?.annualYieldPct}% APY
-                              </span>
-                            ) : null}
-                          </div>
-                        </div>
-
-                        {/* Live Price */}
-                        <div className="lg:col-span-2 flex items-center justify-between lg:block lg:text-right text-xs">
-                          <span className="lg:hidden text-white/45">
-                            {isFixed ? "Yield / Maturity" : "Live Price"}
-                          </span>
-                          {isFixed && eh.cdAnalysis ? (
-                            <div className="text-right">
-                              <p className="font-mono font-bold text-emerald-400 tabular-nums">
-                                {holding.fixedIncome?.annualYieldPct}% / yr
-                              </p>
-                              <p className="text-[11px] text-white/45 font-mono">
-                                {eh.cdAnalysis.daysRemaining}d left
-                              </p>
-                            </div>
-                          ) : (
-                            <div className="text-right">
-                              <p className={cn("font-mono font-bold text-white tabular-nums", blur)}>
-                                {formatCurrency(eh.livePrice, holding.currency)}
-                              </p>
-                              <p
-                                className={cn(
-                                  "text-[11px] font-mono tabular-nums",
-                                  eh.changePercent >= 0
-                                    ? "text-emerald-400"
-                                    : "text-rose-400",
-                                )}
-                              >
-                                {eh.changePercent >= 0 ? "+" : ""}
-                                {eh.changePercent.toFixed(2)}%
-                              </p>
-                            </div>
+                        {/* Section Header with Subtotal */}
+                        <div
+                          className={cn(
+                            "px-4 py-3 border-b flex flex-wrap items-center justify-between gap-2",
+                            sec.headerBg,
                           )}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            {sec.icon}
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h3 className="text-sm font-bold text-white">
+                                  {sec.title}
+                                </h3>
+                                <span className="text-xs text-white/50">
+                                  {sec.titleAr}
+                                </span>
+                                {sec.extraMeta && (
+                                  <span className="text-[11px] font-mono text-white/45">
+                                    · {sec.extraMeta}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 text-xs font-mono tabular-nums ms-auto">
+                            <span className={cn("font-bold text-white", blur)}>
+                              {formatCurrency(sec.subtotal.value, dispCur)}
+                            </span>
+                            <span
+                              className={cn(
+                                "font-semibold",
+                                sec.subtotal.pnl >= 0
+                                  ? "text-emerald-400"
+                                  : "text-rose-400",
+                                blur,
+                              )}
+                            >
+                              {sec.subtotal.pnl >= 0 ? "+" : "-"}
+                              {formatCurrency(Math.abs(sec.subtotal.pnl), dispCur)} (
+                              {sec.subtotal.pnlPct >= 0 ? "+" : ""}
+                              {sec.subtotal.pnlPct.toFixed(1)}%)
+                            </span>
+                          </div>
                         </div>
 
-                        {/* Holdings Qty & Avg Cost */}
-                        <div className="lg:col-span-2 hidden sm:flex lg:block items-center justify-between lg:text-right text-xs">
-                          <span className="lg:hidden text-white/45">Position</span>
-                          <div className="text-right">
-                            <p className={cn("font-mono text-white/85 tabular-nums", blur)}>
-                              {isFixed
-                                ? holding.fixedIncome?.institution
-                                : holding.assetClass === "gold" &&
-                                    holding.goldSubtype !== "gold_fund"
-                                  ? `${holding.quantity.toLocaleString()}g`
-                                  : `${holding.quantity.toLocaleString()} units`}
+                        {/* Desktop Table Column Labels */}
+                        <div className="hidden lg:grid lg:grid-cols-12 gap-3 px-4 py-2 text-[11px] font-medium text-white/40 bg-white/[0.015] border-b border-white/[0.05]">
+                          <div className="col-span-3">Asset</div>
+                          <div className="col-span-2 text-center">30D Trend</div>
+                          <div className="col-span-2 text-right">Live Price</div>
+                          <div className="col-span-2 text-right">Value &amp; P/L</div>
+                          <div className="col-span-3 text-right">Signal &amp; Zone</div>
+                        </div>
+
+                        <div className="divide-y divide-white/[0.055]">
+                          {sec.items.map((eh) => {
+                            const { holding } = eh;
+                            const clsMeta = ASSET_CLASS_META[holding.assetClass];
+                            const isFixed = holding.assetClass === "fixed_income";
+
+                            return (
+                              <button
+                                key={holding.id}
+                                type="button"
+                                onClick={() => setSelectedHoldingId(holding.id)}
+                                className="w-full text-left px-4 py-3.5 hover:bg-white/[0.03] transition-colors grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3 items-center min-h-[68px]"
+                              >
+                                {/* Asset Identity */}
+                                <div className="lg:col-span-3 flex items-center justify-between lg:justify-start gap-2.5 min-w-0">
+                                  <div className="min-w-0">
+                                    <p className="text-sm font-bold text-white truncate">
+                                      {holding.name}
+                                    </p>
+                                    <p className="text-[11px] text-white/45 truncate mt-0.5">
+                                      <span className="font-mono text-white/65">
+                                        {holding.symbol}
+                                      </span>
+                                      {" · "}
+                                      {isFixed
+                                        ? holding.fixedIncome?.institution
+                                        : holding.assetClass === "gold" &&
+                                            holding.goldSubtype !== "gold_fund"
+                                          ? `${holding.quantity.toLocaleString()}g`
+                                          : `${holding.quantity.toLocaleString()} sh`}
+                                      {" · "}
+                                      {clsMeta.shortLabel}
+                                    </p>
+                                  </div>
+
+                                  {/* Mobile Inline Sparkline */}
+                                  {!isFixed && (
+                                    <div className="lg:hidden flex-shrink-0">
+                                      <Sparkline candles={eh.candles} width={68} height={24} />
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Desktop 30-Day Sparkline */}
+                                <div className="hidden lg:flex lg:col-span-2 items-center justify-center">
+                                  {!isFixed ? (
+                                    <Sparkline candles={eh.candles} width={84} height={28} />
+                                  ) : (
+                                    <span className="text-[11px] font-mono text-emerald-400/80">
+                                      {holding.fixedIncome?.annualYieldPct}% APY
+                                    </span>
+                                  )}
+                                </div>
+
+                                {/* Live Price & Avg Cost */}
+                                <div className="lg:col-span-2 flex items-center justify-between lg:block lg:text-right text-xs">
+                                  <span className="lg:hidden text-white/45">
+                                    {isFixed ? "Yield / Maturity" : "Live Price"}
+                                  </span>
+                                  {isFixed && eh.cdAnalysis ? (
+                                    <div className="text-right">
+                                      <p className="font-mono font-bold text-emerald-400 tabular-nums">
+                                        {holding.fixedIncome?.annualYieldPct}% / yr
+                                      </p>
+                                      <p className="text-[11px] text-white/45 font-mono">
+                                        {eh.cdAnalysis.daysRemaining}d left
+                                      </p>
+                                    </div>
+                                  ) : (
+                                    <div className="text-right">
+                                      <p className={cn("font-mono font-bold text-white tabular-nums", blur)}>
+                                        {formatCurrency(eh.livePrice, holding.currency)}
+                                      </p>
+                                      <p className="text-[11px] font-mono tabular-nums">
+                                        <span
+                                          className={
+                                            eh.changePercent >= 0
+                                              ? "text-emerald-400"
+                                              : "text-rose-400"
+                                          }
+                                        >
+                                          {eh.changePercent >= 0 ? "+" : ""}
+                                          {eh.changePercent.toFixed(2)}%
+                                        </span>
+                                        <span className={cn("text-white/35", blur)}>
+                                          {" "}· Avg {formatCurrency(holding.avgCost, holding.currency)}
+                                        </span>
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {/* Current Value & Net P/L */}
+                                <div className="lg:col-span-2 flex items-center justify-between lg:block lg:text-right text-xs">
+                                  <span className="lg:hidden text-white/45">Value &amp; P/L</span>
+                                  <div className="text-right">
+                                    <p className={cn("font-mono font-bold text-white tabular-nums", blur)}>
+                                      {formatCurrency(eh.valueNative, holding.currency)}
+                                    </p>
+                                    {isFixed && eh.cdAnalysis ? (
+                                      <p className={cn("text-[11px] text-emerald-400 font-mono tabular-nums", blur)}>
+                                        +{formatCurrency(eh.cdAnalysis.accruedInterestToDate, holding.currency)} accrued
+                                      </p>
+                                    ) : (
+                                      <p
+                                        className={cn(
+                                          "text-[11px] font-mono font-semibold tabular-nums",
+                                          eh.pnlNative >= 0 ? "text-emerald-400" : "text-rose-400",
+                                          blur,
+                                        )}
+                                      >
+                                        {eh.pnlNative >= 0 ? "+" : "-"}
+                                        {formatCurrency(Math.abs(eh.pnlNative), holding.currency)} (
+                                        {eh.pnlPct >= 0 ? "+" : ""}
+                                        {eh.pnlPct.toFixed(1)}%)
+                                      </p>
+                                    )}
+                                  </div>
+                                </div>
+
+                                {/* Decision Signal & Buy Zone */}
+                                <div className="lg:col-span-3 flex items-center justify-between lg:justify-end gap-2">
+                                  {eh.marketAnalysis ? (
+                                    <div className="lg:text-right min-w-0">
+                                      <span
+                                        className={cn(
+                                          "inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border",
+                                          VERDICT_META[eh.marketAnalysis.verdict].badgeClass,
+                                        )}
+                                      >
+                                        {eh.marketAnalysis.verdictLabel}
+                                      </span>
+                                      <p className="text-[11px] text-white/45 font-mono tabular-nums mt-0.5 truncate">
+                                        Buy {eh.marketAnalysis.buyZone[0]}–{eh.marketAnalysis.buyZone[1]}
+                                      </p>
+                                    </div>
+                                  ) : eh.cdAnalysis ? (
+                                    <div className="lg:text-right min-w-0">
+                                      <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/25">
+                                        {eh.cdAnalysis.verdictLabel}
+                                      </span>
+                                      <p className="text-[11px] text-white/45 mt-0.5 truncate">
+                                        Real yield {eh.cdAnalysis.realYieldPct >= 0 ? "+" : ""}
+                                        {eh.cdAnalysis.realYieldPct}%
+                                      </p>
+                                    </div>
+                                  ) : null}
+                                  <ChevronRight size={16} className="text-white/30 flex-shrink-0" />
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </Card>
+                    ))}
+
+                  {/* Combined Portfolio Grand Total Summary Footer */}
+                  {groupFilter === "all" && holdings.length > 0 && (
+                    <Card className="p-4 bg-[#111827]/95 border-blue-500/20">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <Layers size={16} className="text-blue-400 flex-shrink-0" />
+                          <div>
+                            <p className="text-xs font-bold text-white">
+                              Combined Investments Total · الإجمالي المجمّع
                             </p>
-                            <p className={cn("text-[11px] text-white/45 font-mono tabular-nums", blur)}>
-                              {isFixed && eh.cdAnalysis
-                                ? `~${formatCurrency(eh.cdAnalysis.monthlyIncome, holding.currency)}/mo`
-                                : `Avg ${formatCurrency(holding.avgCost, holding.currency)}`}
+                            <p className={cn("text-[11px] font-mono text-white/50 tabular-nums mt-0.5", blur)}>
+                              {groupTotals.stocks.count > 0 &&
+                                `Stocks ${formatCurrency(groupTotals.stocks.value, dispCur)}`}
+                              {groupTotals.stocks.count > 0 && groupTotals.gold.count > 0 && " + "}
+                              {groupTotals.gold.count > 0 &&
+                                `Gold ${formatCurrency(groupTotals.gold.value, dispCur)}`}
+                              {(groupTotals.stocks.count > 0 || groupTotals.gold.count > 0) &&
+                                groupTotals.other.count > 0 &&
+                                " + "}
+                              {groupTotals.other.count > 0 &&
+                                `Other ${formatCurrency(groupTotals.other.value, dispCur)}`}
                             </p>
                           </div>
                         </div>
 
-                        {/* Current Value & P/L */}
-                        <div className="lg:col-span-2 flex items-center justify-between lg:block lg:text-right text-xs">
-                          <span className="lg:hidden text-white/45">Value &amp; P/L</span>
-                          <div className="text-right">
-                            <p className={cn("font-mono font-bold text-white tabular-nums", blur)}>
-                              {formatCurrency(eh.valueNative, holding.currency)}
-                            </p>
-                            {isFixed && eh.cdAnalysis ? (
-                              <p className={cn("text-[11px] text-emerald-400 font-mono tabular-nums", blur)}>
-                                +{formatCurrency(eh.cdAnalysis.accruedInterestToDate, holding.currency)} accrued
-                              </p>
-                            ) : (
-                              <p
-                                className={cn(
-                                  "text-[11px] font-mono font-semibold tabular-nums",
-                                  eh.pnlNative >= 0 ? "text-emerald-400" : "text-rose-400",
-                                  blur,
-                                )}
-                              >
-                                {eh.pnlNative >= 0 ? "+" : "-"}
-                                {formatCurrency(Math.abs(eh.pnlNative), holding.currency)} (
-                                {eh.pnlPct >= 0 ? "+" : ""}
-                                {eh.pnlPct.toFixed(1)}%)
-                              </p>
+                        <div className="text-right font-mono tabular-nums ms-auto">
+                          <p className={cn("text-base sm:text-lg font-extrabold text-white", blur)}>
+                            {formatCurrency(totals.totalValue, dispCur)}
+                          </p>
+                          <p
+                            className={cn(
+                              "text-xs font-semibold",
+                              totals.totalUnrealized >= 0 ? "text-emerald-400" : "text-rose-400",
+                              blur,
                             )}
-                          </div>
+                          >
+                            {totals.totalUnrealized >= 0 ? "+" : "-"}
+                            {formatCurrency(Math.abs(totals.totalUnrealized), dispCur)} (
+                            {totals.totalUnrealizedPct >= 0 ? "+" : ""}
+                            {totals.totalUnrealizedPct.toFixed(2)}%)
+                          </p>
                         </div>
-
-                        {/* Decision Signal & Buy Zone */}
-                        <div className="lg:col-span-3 flex items-center justify-between lg:justify-end gap-2">
-                          {eh.marketAnalysis ? (
-                            <div className="lg:text-right min-w-0">
-                              <span
-                                className={cn(
-                                  "hidden lg:inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold border",
-                                  VERDICT_META[eh.marketAnalysis.verdict].badgeClass,
-                                )}
-                              >
-                                {eh.marketAnalysis.verdictLabel}
-                              </span>
-                              <p className="text-[11px] text-white/50 font-mono tabular-nums mt-0.5 truncate">
-                                Buy {eh.marketAnalysis.buyZone[0]}–{eh.marketAnalysis.buyZone[1]} · T1{" "}
-                                {eh.marketAnalysis.target1}
-                              </p>
-                            </div>
-                          ) : eh.cdAnalysis ? (
-                            <div className="lg:text-right min-w-0">
-                              <span className="hidden lg:inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/25">
-                                {eh.cdAnalysis.verdictLabel}
-                              </span>
-                              <p className="text-[11px] text-white/45 mt-0.5 truncate">
-                                Real yield {eh.cdAnalysis.realYieldPct >= 0 ? "+" : ""}
-                                {eh.cdAnalysis.realYieldPct}%
-                              </p>
-                            </div>
-                          ) : null}
-                          <ChevronRight size={16} className="text-white/30 flex-shrink-0" />
-                        </div>
-                      </button>
-                    );
-                  })}
-                </Card>
+                      </div>
+                    </Card>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -1100,7 +1453,7 @@ export function InvestmentsPanel() {
                           </span>
                         </div>
 
-                        <div className="flex items-baseline justify-between gap-2">
+                        <div className="flex items-center justify-between gap-2">
                           <div className="flex items-baseline gap-2">
                             <span className="text-lg font-extrabold font-mono text-white tabular-nums">
                               {formatCurrency(ew.livePrice, item.currency)}
@@ -1117,9 +1470,7 @@ export function InvestmentsPanel() {
                               {ew.changePercent.toFixed(2)}%
                             </span>
                           </div>
-                          <span className="text-xs font-mono text-white/55 tabular-nums">
-                            R:R 1:{analysis.riskRewardRatio.toFixed(1)}
-                          </span>
+                          <Sparkline candles={ew.candles} width={78} height={26} />
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-white/[0.06]">
@@ -1346,6 +1697,127 @@ export function InvestmentsPanel() {
                       updateProfile({ horizonYears: v });
                     }}
                   />
+                </div>
+
+                {/* EGX Brokerage & Clearing Fee Calibration (Thndr / MCDR / FRA) */}
+                <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.07] space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-xs font-semibold text-white">
+                        EGX Trading Fees (Thndr / MCDR)
+                      </p>
+                      <p className="text-[11px] text-white/45">
+                        Auto-factor buy &amp; sell fees into EGX net P/L and break-even
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={profile.includeEgxFees !== false}
+                      onClick={() =>
+                        updateProfile({
+                          includeEgxFees: !(profile.includeEgxFees !== false),
+                        })
+                      }
+                      className={cn(
+                        "relative w-11 h-6 rounded-full transition-colors flex-shrink-0",
+                        profile.includeEgxFees !== false ? "bg-blue-600" : "bg-white/15",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform",
+                          profile.includeEgxFees !== false && "translate-x-5",
+                        )}
+                      />
+                    </button>
+                  </div>
+                  {profile.includeEgxFees !== false && (
+                    <Input
+                      label="Fee Rate per Side (% — default 0.30%)"
+                      type="number"
+                      step="0.05"
+                      min="0"
+                      max="3"
+                      value={String(profile.egxFeeRatePct ?? DEFAULT_EGX_FEE_RATE_PCT)}
+                      onChange={(e) => {
+                        const v = Number(e.target.value);
+                        if (Number.isFinite(v) && v >= 0 && v <= 3) {
+                          updateProfile({ egxFeeRatePct: v });
+                        }
+                      }}
+                    />
+                  )}
+                </div>
+
+                {/* Smart Gold 21K & Watchlist Local Alerts */}
+                <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.07] space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Bell size={13} className="text-amber-400" />
+                      <div>
+                        <p className="text-xs font-semibold text-white">
+                          Smart Price &amp; CD Alerts
+                        </p>
+                        <p className="text-[11px] text-white/45">
+                          Notify on watchlist target hits, CD maturity, &amp; Gold 21K thresholds
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={profile.alertsEnabled !== false}
+                      onClick={() =>
+                        updateProfile({
+                          alertsEnabled: !(profile.alertsEnabled !== false),
+                        })
+                      }
+                      className={cn(
+                        "relative w-11 h-6 rounded-full transition-colors flex-shrink-0",
+                        profile.alertsEnabled !== false ? "bg-blue-600" : "bg-white/15",
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          "absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform",
+                          profile.alertsEnabled !== false && "translate-x-5",
+                        )}
+                      />
+                    </button>
+                  </div>
+                  {profile.alertsEnabled !== false && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <Input
+                        label="Gold 21K Alert ≤ (EGP)"
+                        type="number"
+                        step="10"
+                        min="0"
+                        placeholder="e.g. 5800"
+                        value={profile.gold21kAlertBelow ? String(profile.gold21kAlertBelow) : ""}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          updateProfile({
+                            gold21kAlertBelow: Number.isFinite(v) && v > 0 ? v : undefined,
+                          });
+                        }}
+                      />
+                      <Input
+                        label="Gold 21K Alert ≥ (EGP)"
+                        type="number"
+                        step="10"
+                        min="0"
+                        placeholder="e.g. 6200"
+                        value={profile.gold21kAlertAbove ? String(profile.gold21kAlertAbove) : ""}
+                        onChange={(e) => {
+                          const v = Number(e.target.value);
+                          updateProfile({
+                            gold21kAlertAbove: Number.isFinite(v) && v > 0 ? v : undefined,
+                          });
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
 
                 {/* Live Market Benchmark Summary (only shown if fetched) */}

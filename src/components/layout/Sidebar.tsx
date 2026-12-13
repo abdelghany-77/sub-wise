@@ -98,7 +98,7 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 const MORE_NAV = PRIMARY_NAV.filter((n) =>
-  ["investments", "commitments", "budgets", "settings"].includes(n.page),
+  ["transactions", "commitments", "budgets", "settings"].includes(n.page),
 );
 
 export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
@@ -209,16 +209,11 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
               className="w-9 h-9 rounded-xl object-cover shadow-lg shadow-emerald-500/15 ring-1 ring-white/15 flex-shrink-0"
             />
             <div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-white font-extrabold text-base tracking-tight">
-                  Walleteer
-                </span>
-                <span className="px-1.5 py-px rounded text-[9px] font-bold bg-blue-500/15 text-blue-300 border border-blue-500/25">
-                  PRO
-                </span>
-              </div>
-              <span className="block text-[10px] text-white/35 font-medium tracking-wider uppercase">
-                Personal Finance
+              <span className="block text-white font-extrabold text-base tracking-tight whitespace-nowrap">
+                Walleteer
+              </span>
+              <span className="block text-[11px] text-white/40 font-medium">
+                Personal Wealth
               </span>
             </div>
           </div>
@@ -377,10 +372,10 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
           </div>
 
           {mobileTab(
-            "transactions",
-            t("nav.activity"),
-            <ArrowLeftRight size={20} />,
-            ["transactions", "reports"],
+            "investments",
+            t("nav.investments"),
+            <TrendingUp size={20} />,
+            ["investments"],
           )}
 
           {/* More Tab */}

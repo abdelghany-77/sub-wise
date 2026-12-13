@@ -1,18 +1,60 @@
-import { useState, useEffect, useCallback } from "react";
-import { Delete, Lock, ShieldCheck } from "lucide-react";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { Delete, Fingerprint, Lock, ShieldCheck } from "lucide-react";
 import { hashPin } from "../../lib/utils";
+import { isBiometricAvailable, verifyBiometric } from "../../lib/biometricAuth";
 import { useT } from "../../lib/i18n";
 
 interface AppLockScreenProps {
   expectedHash: string;
+  biometricCredentialId?: string | null;
   onUnlock: () => void;
 }
 
-export function AppLockScreen({ expectedHash, onUnlock }: AppLockScreenProps) {
+export function AppLockScreen({
+  expectedHash,
+  biometricCredentialId,
+  onUnlock,
+}: AppLockScreenProps) {
   const { t } = useT();
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [bioReady, setBioReady] = useState(false);
+  const [bioBusy, setBioBusy] = useState(false);
+  const autoPromptedRef = useRef(false);
+
+  const handleBiometricUnlock = useCallback(async () => {
+    if (!biometricCredentialId || bioBusy) return;
+    setBioBusy(true);
+    setError(false);
+    try {
+      const ok = await verifyBiometric(biometricCredentialId);
+      if (ok) {
+        onUnlock();
+      }
+    } finally {
+      setBioBusy(false);
+    }
+  }, [biometricCredentialId, bioBusy, onUnlock]);
+
+  useEffect(() => {
+    if (!biometricCredentialId) {
+      setBioReady(false);
+      return;
+    }
+    let active = true;
+    isBiometricAvailable().then((avail) => {
+      if (!active) return;
+      setBioReady(avail);
+      if (avail && !autoPromptedRef.current) {
+        autoPromptedRef.current = true;
+        handleBiometricUnlock();
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [biometricCredentialId, handleBiometricUnlock]);
 
   const verifyPin = useCallback(
     async (candidate: string) => {
@@ -66,7 +108,7 @@ export function AppLockScreen({ expectedHash, onUnlock }: AppLockScreenProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handleDigit, handleBackspace]);
 
-  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "del"];
+  const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "bio", "0", "del"];
 
   return (
     <div
@@ -94,7 +136,9 @@ export function AppLockScreen({ expectedHash, onUnlock }: AppLockScreenProps) {
           {t("pin.title")}
         </h1>
         <p className="text-xs text-white/45 mt-1 text-center">
-          {t("pin.subtitle")}
+          {bioReady
+            ? "Use fingerprint / FaceID or enter your 4-digit PIN"
+            : t("pin.subtitle")}
         </p>
 
         {/* 4 PIN Dots */}
@@ -130,8 +174,20 @@ export function AppLockScreen({ expectedHash, onUnlock }: AppLockScreenProps) {
         {/* Mobile-Ergonomic Numeric Keypad */}
         <div className="grid grid-cols-3 gap-3.5 w-full max-w-[260px]">
           {keys.map((k, idx) => {
-            if (k === "") {
-              return <div key={`empty-${idx}`} />;
+            if (k === "bio") {
+              if (!bioReady) return <div key={`empty-${idx}`} />;
+              return (
+                <button
+                  key="bio"
+                  type="button"
+                  onClick={handleBiometricUnlock}
+                  disabled={bioBusy}
+                  aria-label="Unlock with Biometrics"
+                  className="h-14 rounded-2xl bg-blue-500/15 hover:bg-blue-500/25 active:scale-95 border border-blue-500/30 flex items-center justify-center text-blue-300 transition-all disabled:opacity-50"
+                >
+                  <Fingerprint size={22} />
+                </button>
+              );
             }
             if (k === "del") {
               return (

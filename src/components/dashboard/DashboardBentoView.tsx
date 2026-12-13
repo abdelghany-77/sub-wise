@@ -18,8 +18,12 @@ import {
   Sunrise,
   RotateCcw,
   X,
+  Briefcase,
+  ChevronRight,
+  EyeOff,
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
+import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useDashboardInsights } from "../../hooks/useDashboardInsights";
 import { InsightsStrip } from "./InsightsStrip";
 import { SpendingDonut } from "../charts/SpendingDonut";
@@ -121,9 +125,18 @@ export function DashboardBentoView({ onNavigate }: Props) {
     dismissDemoMode,
     startFresh,
     settings,
+    updateSettings,
+    exchangeRates,
     monthlyBudgetTarget,
     setMonthlyBudgetTarget,
   } = useStore();
+  const invHoldings = useInvestmentsStore((s) => s.holdings);
+  const invQuotes = useInvestmentsStore((s) => s.quotes);
+  const invGoldFx = useInvestmentsStore((s) => s.goldFx);
+  const invProfile = useInvestmentsStore((s) => s.profile);
+  const getLiveAssetPriceAndCandles = useInvestmentsStore(
+    (s) => s.getLiveAssetPriceAndCandles,
+  );
   const { t } = useT();
   const [confirmStartFresh, setConfirmStartFresh] = useState(false);
 
@@ -131,6 +144,63 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const breakdown = getNetWorthBreakdown();
   const safeData = getSafeToSpend();
   const { dailyAllowance, remainingDays, daysInMonth, currentDay, status } = safeData;
+
+  const portfolioSummary = useMemo(() => {
+    if (invHoldings.length === 0) {
+      return { totalEgp: 0, stocksEgp: 0, goldEgp: 0, otherEgp: 0, unrealizedEgp: 0, costEgp: 0 };
+    }
+    const usdToEgp = invGoldFx?.usdEgp || exchangeRates.USD || 50;
+    const toEgp = (amount: number, currency: string): number => {
+      const c = currency.toUpperCase();
+      if (c === "EGP") return amount;
+      if (c === "USD") return amount * usdToEgp;
+      const r = exchangeRates[c];
+      return r && r > 0 ? amount * r : amount;
+    };
+
+    let stocksEgp = 0;
+    let goldEgp = 0;
+    let otherEgp = 0;
+    let costEgp = 0;
+
+    for (const h of invHoldings) {
+      const live = getLiveAssetPriceAndCandles(h);
+      const valEgp = toEgp(h.quantity * live.price, h.currency);
+      const cEgp = toEgp(h.quantity * h.avgCost, h.currency);
+      costEgp += cEgp;
+      if (h.assetClass === "egx_stock" || h.assetClass === "global_stock") {
+        stocksEgp += valEgp;
+      } else if (h.assetClass === "gold") {
+        goldEgp += valEgp;
+      } else {
+        otherEgp += valEgp;
+      }
+    }
+    const totalEgp = stocksEgp + goldEgp + otherEgp;
+    return {
+      totalEgp,
+      stocksEgp,
+      goldEgp,
+      otherEgp,
+      costEgp,
+      unrealizedEgp: totalEgp - costEgp,
+    };
+  }, [
+    invHoldings,
+    invQuotes,
+    invGoldFx,
+    invProfile.goldLocalPremiumPct,
+    exchangeRates,
+    getLiveAssetPriceAndCandles,
+  ]);
+
+  const showInvestmentsCard =
+    settings.showInvestmentsOnDashboard !== false && invHoldings.length > 0;
+  const combinedTotalWealth = breakdown.totalNetWorth + portfolioSummary.totalEgp;
+  const portfolioPnlPct =
+    portfolioSummary.costEgp > 0
+      ? (portfolioSummary.unrealizedEgp / portfolioSummary.costEgp) * 100
+      : 0;
 
   const greeting = getGreeting();
   const awaitingIncomeEarlyCycle =
@@ -487,6 +557,94 @@ export function DashboardBentoView({ onNavigate }: Props) {
           </div>
         </div>
       </div>
+
+      {/* ═══════════════════════════════════════════════════════════
+          OPTIONAL TOTAL COMBINED WEALTH (Accounts + Investments & Gold)
+          ═══════════════════════════════════════════════════════════ */}
+      {showInvestmentsCard && (
+        <div className="rounded-2xl bg-[#111827]/90 border border-white/[0.08] p-4 sm:p-5 flex flex-col gap-3.5 transition-colors hover:border-blue-500/25">
+          <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/25 flex items-center justify-center flex-shrink-0">
+                <Briefcase size={15} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                  Total Combined Wealth · صافي الثروة الكلية
+                </p>
+                <p
+                  className={cn(
+                    "text-xl sm:text-2xl font-black font-mono tabular-nums text-white mt-0.5 truncate",
+                    privacyMode && "privacy-blur",
+                  )}
+                >
+                  {combinedTotalWealth < 0 ? "-" : ""}
+                  {formatCurrency(Math.abs(combinedTotalWealth), "EGP")}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate("investments")}
+                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] text-white/85 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+              >
+                <span>Investments</span>
+                <ChevronRight size={14} />
+              </button>
+              <button
+                type="button"
+                onClick={() => updateSettings({ showInvestmentsOnDashboard: false })}
+                title="Hide from Dashboard (re-enable anytime in Settings)"
+                aria-label="Hide combined wealth card"
+                className="min-h-[36px] min-w-[36px] rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-white/40 hover:text-white/80 flex items-center justify-center transition-colors"
+              >
+                <EyeOff size={14} />
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-white/[0.06] text-xs">
+            <div className="min-w-0">
+              <span className="text-[10px] text-white/45 block">Accounts &amp; Cash</span>
+              <p className={cn("font-mono font-bold text-white tabular-nums truncate mt-0.5", privacyMode && "privacy-blur")}>
+                {breakdown.totalNetWorth < 0 ? "-" : ""}
+                {formatCurrency(Math.abs(breakdown.totalNetWorth), "EGP")}
+              </p>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] text-blue-300/80 block">Stocks · الأسهم</span>
+              <p className={cn("font-mono font-bold text-blue-300 tabular-nums truncate mt-0.5", privacyMode && "privacy-blur")}>
+                {formatCurrency(portfolioSummary.stocksEgp, "EGP")}
+              </p>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] text-amber-300/80 block">Gold · الذهب</span>
+              <p className={cn("font-mono font-bold text-amber-300 tabular-nums truncate mt-0.5", privacyMode && "privacy-blur")}>
+                {formatCurrency(portfolioSummary.goldEgp, "EGP")}
+              </p>
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] text-white/45 block">
+                {portfolioSummary.otherEgp > 0 ? "Portfolio P/L (+CDs)" : "Investments P/L"}
+              </span>
+              <p
+                className={cn(
+                  "font-mono font-bold tabular-nums truncate mt-0.5",
+                  portfolioSummary.unrealizedEgp >= 0 ? "text-emerald-400" : "text-rose-400",
+                  privacyMode && "privacy-blur",
+                )}
+              >
+                {portfolioSummary.unrealizedEgp >= 0 ? "+" : "-"}
+                {formatCurrency(Math.abs(portfolioSummary.unrealizedEgp), "EGP")} (
+                {portfolioPnlPct >= 0 ? "+" : ""}
+                {portfolioPnlPct.toFixed(1)}%)
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════
           ACTIONABLE ALERTS (Only rendered when present)

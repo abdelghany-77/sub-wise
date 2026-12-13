@@ -129,6 +129,8 @@ export function Modal({
       {/* Modal — bottom sheet for compact on mobile, full-screen for rich forms, centered dialog on desktop */}
       <div
         ref={modalRef}
+        role="dialog"
+        aria-modal="true"
         className={cn(
           "relative z-10 w-full bg-[#111827] border-white/10 shadow-2xl animate-slide-up flex flex-col",
           isCompactMobile

@@ -18,8 +18,10 @@ import {
   Plus,
   Copy,
   X,
+  Fingerprint,
 } from "lucide-react";
 import { NotificationService } from "../../lib/NotificationService";
+import { enrollBiometric, isBiometricAvailable } from "../../lib/biometricAuth";
 import { useStore } from "../../store/useStore";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useToastStore } from "../../store/useToastStore";
@@ -235,8 +237,12 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
 
   const privacyLabelId = useId();
   const autoLockLabelId = useId();
+  const dashboardWealthLabelId = useId();
+  const biometricLabelId = useId();
   const [activeTab, setActiveTab] = useState<TabId>(initialTab);
   const [permStatus, setPermStatus] = useState<"granted" | "denied" | "prompt">("prompt");
+  const [biometricSupported, setBiometricSupported] = useState(false);
+  const [enrollingBio, setEnrollingBio] = useState(false);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -254,6 +260,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
 
   useEffect(() => {
     NotificationService.checkPermissions().then(setPermStatus);
+    isBiometricAvailable().then(setBiometricSupported);
   }, []);
 
   const monthStartsOnDay = settings.monthStartsOnDay ?? 1;
@@ -344,8 +351,38 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
   };
 
   const handleRemovePin = () => {
-    updateSettings({ pinHash: null, autoLockOnResume: false });
+    updateSettings({
+      pinHash: null,
+      autoLockOnResume: false,
+      biometricCredentialId: null,
+    });
     addToast({ type: "info", message: "App Lock PIN removed." });
+  };
+
+  const handleToggleBiometric = async () => {
+    if (settings.biometricCredentialId) {
+      updateSettings({ biometricCredentialId: null });
+      addToast({ type: "info", message: "Biometric unlock disabled." });
+      return;
+    }
+    setEnrollingBio(true);
+    try {
+      const credId = await enrollBiometric();
+      if (credId) {
+        updateSettings({ biometricCredentialId: credId });
+        addToast({
+          type: "success",
+          message: "Fingerprint / FaceID unlock enabled alongside your PIN.",
+        });
+      } else {
+        addToast({
+          type: "warning",
+          message: "Biometric enrollment was cancelled or unavailable on this device.",
+        });
+      }
+    } finally {
+      setEnrollingBio(false);
+    }
   };
 
   const handleAddCategory = (e: React.FormEvent) => {
@@ -484,6 +521,30 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                     EGP
                   </span>
                 </div>
+                <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-white/[0.06]">
+                  <div className="min-w-0">
+                    <p
+                      id={dashboardWealthLabelId}
+                      className="text-xs font-medium text-white"
+                    >
+                      Show Investments in Dashboard Total Wealth
+                    </p>
+                    <p className="text-[11px] text-white/40 leading-snug">
+                      Display a combined Cash + Stocks &amp; Gold summary card on Home
+                    </p>
+                  </div>
+                  <Switch
+                    checked={settings.showInvestmentsOnDashboard !== false}
+                    onChange={() =>
+                      updateSettings({
+                        showInvestmentsOnDashboard: !(
+                          settings.showInvestmentsOnDashboard !== false
+                        ),
+                      })
+                    }
+                    labelledBy={dashboardWealthLabelId}
+                  />
+                </div>
               </Card>
 
               <Card padding="sm" className="space-y-3">
@@ -580,19 +641,63 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   </form>
 
                   {settings.pinHash && (
-                    <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/[0.06]">
-                      <span id={autoLockLabelId} className="text-xs text-white/60">
-                        Auto-lock when leaving app
-                      </span>
-                      <Switch
-                        checked={settings.autoLockOnResume ?? false}
-                        onChange={() =>
-                          updateSettings({
-                            autoLockOnResume: !(settings.autoLockOnResume ?? false),
-                          })
-                        }
-                        labelledBy={autoLockLabelId}
-                      />
+                    <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
+                      <div className="flex items-center justify-between gap-3">
+                        <span id={autoLockLabelId} className="text-xs text-white/60">
+                          Auto-lock when leaving app
+                        </span>
+                        <Switch
+                          checked={settings.autoLockOnResume ?? false}
+                          onChange={() =>
+                            updateSettings({
+                              autoLockOnResume: !(settings.autoLockOnResume ?? false),
+                            })
+                          }
+                          labelledBy={autoLockLabelId}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/[0.06]">
+                        <div className="min-w-0">
+                          <span
+                            id={biometricLabelId}
+                            className="text-xs font-medium text-white/80 flex items-center gap-1.5"
+                          >
+                            <Fingerprint size={13} className="text-blue-400" />
+                            Biometric Unlock (Fingerprint / FaceID)
+                          </span>
+                          <p className="text-[11px] text-white/40 mt-0.5">
+                            {biometricSupported
+                              ? settings.biometricCredentialId
+                                ? "Enabled — tap the fingerprint icon on the lock screen"
+                                : "Use your device fingerprint or face alongside your PIN"
+                              : "Device biometric sensor unavailable in this browser"}
+                          </p>
+                        </div>
+                        {biometricSupported ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={settings.biometricCredentialId ? "ghost" : "primary"}
+                            disabled={enrollingBio}
+                            onClick={handleToggleBiometric}
+                            className={cn(
+                              "flex-shrink-0 text-xs",
+                              settings.biometricCredentialId && "text-rose-300 hover:bg-rose-500/10",
+                            )}
+                          >
+                            {enrollingBio
+                              ? "Verifying..."
+                              : settings.biometricCredentialId
+                                ? "Disable"
+                                : "Enable"}
+                          </Button>
+                        ) : (
+                          <span className="text-[10px] font-medium text-white/35 flex-shrink-0">
+                            PIN only
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
