@@ -21,34 +21,34 @@ interface MoneyValueProps {
 
 const SIZE_MAP: Record<MoneySize, { normal: string; long: string; extraLong: string }> = {
   xs: {
-    normal: "text-[11px] sm:text-xs",
-    long: "text-[11px] sm:text-xs",
-    extraLong: "text-[10px] sm:text-[11px]",
+    normal: "text-[13.5px] sm:text-[14.5px]",
+    long: "text-[13px] sm:text-sm",
+    extraLong: "text-[12.5px] sm:text-[13.5px]",
   },
   sm: {
-    normal: "text-xs sm:text-sm",
-    long: "text-[11px] sm:text-sm",
-    extraLong: "text-[11px] sm:text-xs",
+    normal: "text-[15px] sm:text-base",
+    long: "text-[14px] sm:text-[15.5px]",
+    extraLong: "text-[13.5px] sm:text-[14.5px]",
   },
   md: {
-    normal: "text-sm sm:text-base",
-    long: "text-[13px] sm:text-[15px]",
-    extraLong: "text-xs sm:text-sm",
+    normal: "text-[17px] sm:text-[19px]",
+    long: "text-[16px] sm:text-[18px]",
+    extraLong: "text-[14.5px] sm:text-[16.5px]",
   },
   lg: {
-    normal: "text-base sm:text-lg",
-    long: "text-[15px] sm:text-lg",
-    extraLong: "text-[13px] sm:text-base",
+    normal: "text-[20px] sm:text-[24px]",
+    long: "text-[18px] sm:text-[22px]",
+    extraLong: "text-[16.5px] sm:text-[19px]",
   },
   xl: {
-    normal: "text-lg sm:text-2xl",
-    long: "text-[15px] xs:text-base sm:text-xl",
-    extraLong: "text-sm xs:text-[15px] sm:text-lg",
+    normal: "text-[24px] sm:text-[30px]",
+    long: "text-[21px] sm:text-[26px]",
+    extraLong: "text-[18px] sm:text-[22px]",
   },
   hero: {
-    normal: "text-2xl sm:text-[34px]",
-    long: "text-xl xs:text-2xl sm:text-[32px]",
-    extraLong: "text-lg xs:text-xl sm:text-[28px]",
+    normal: "text-[34px]",
+    long: "text-[28px] sm:text-[34px]",
+    extraLong: "text-[24px] sm:text-[30px]",
   },
 };
 
@@ -93,7 +93,7 @@ export function MoneyValue({
   return (
     <span
       className={cn(
-        "inline-flex items-baseline flex-nowrap whitespace-nowrap font-mono tabular-nums tracking-tight leading-none ltr-nums",
+        "inline-flex items-baseline flex-nowrap whitespace-nowrap font-sans tabular-nums tracking-[-0.02em] leading-none ltr-nums",
         responsiveSize,
         privacyMode && "privacy-blur",
         className,
@@ -104,7 +104,7 @@ export function MoneyValue({
         <span
           className={cn(
             compactCurrency
-              ? "text-[0.62em] font-semibold opacity-65 me-[0.3em] tracking-normal"
+              ? "text-[0.62em] font-semibold opacity-80 me-[0.28em] tracking-normal"
               : "me-[0.28em]",
           )}
         >
@@ -113,7 +113,7 @@ export function MoneyValue({
       )}
       <span>{intPart}</span>
       {decPart && (
-        <span className={cn(softDecimals && "opacity-60 text-[0.8em] font-semibold")}>
+        <span className={cn(softDecimals && "opacity-85 text-[0.84em] font-semibold")}>
           {decPart}
         </span>
       )}

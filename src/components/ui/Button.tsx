@@ -2,7 +2,7 @@ import React from "react";
 import { cn } from "../../lib/utils";
 
 interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "ghost" | "danger" | "income" | "expense";
+  variant?: "primary" | "secondary" | "ghost" | "danger" | "income" | "expense";
   size?: "sm" | "md" | "lg";
   isLoading?: boolean;
   icon?: React.ReactNode;
@@ -21,25 +21,21 @@ export function Button({
   ...props
 }: Props) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-medium rounded-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500/40";
+    "inline-flex items-center justify-center gap-2 font-semibold rounded-xl min-h-[44px] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
 
   const variants = {
-    primary:
-      "bg-blue-500 hover:bg-blue-400 active:bg-blue-600 text-white shadow-lg shadow-blue-900/30",
-    ghost:
-      "bg-white/[0.05] hover:bg-white/[0.09] text-white/80 border border-white/[0.08]",
-    danger:
-      "bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/20",
-    income:
-      "bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/20",
-    expense:
-      "bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/20",
+    primary: "bg-accent hover:bg-accent/90 active:bg-accent/80 text-on-accent border border-accent",
+    secondary: "bg-transparent hover:bg-accent/10 active:bg-accent/15 text-accent border border-accent",
+    ghost: "bg-card hover:border-accent/50 text-ink border border-border",
+    danger: "bg-down/15 hover:bg-down/25 text-down border border-down/30",
+    income: "bg-up/15 hover:bg-up/25 text-up border border-up/30",
+    expense: "bg-down/15 hover:bg-down/25 text-down border border-down/30",
   };
 
   const sizes = {
-    sm: "px-3 py-1.5 text-sm",
+    sm: "px-3.5 py-2 text-xs sm:text-sm",
     md: "px-4 py-2.5 text-sm",
-    lg: "px-6 py-3 text-base",
+    lg: "px-5 py-3 text-base",
   };
 
   return (

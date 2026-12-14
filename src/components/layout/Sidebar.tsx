@@ -5,7 +5,6 @@ import {
   ArrowLeftRight,
   CalendarClock,
   Settings,
-  Plus,
   PieChart,
   MoreHorizontal,
   ShieldCheck,
@@ -16,6 +15,7 @@ import { cn, addDaysISO } from "../../lib/utils";
 import { useStore } from "../../store/useStore";
 import { registerBackHandler } from "../../lib/backButtonManager";
 import { useT } from "../../lib/i18n";
+import { BrandLogo } from "../ui/BrandLogo";
 
 export type Page =
   | "dashboard"
@@ -54,11 +54,11 @@ const PRIMARY_NAV: NavItem[] = [
     icon: <LayoutDashboard size={18} />,
   },
   {
-    page: "accounts",
-    activeMatch: ["accounts"],
-    labelKey: "nav.accounts",
+    page: "investments",
+    activeMatch: ["investments"],
+    labelKey: "nav.investments",
     group: "Overview",
-    icon: <CreditCard size={18} />,
+    icon: <TrendingUp size={18} />,
   },
   {
     page: "transactions",
@@ -68,13 +68,6 @@ const PRIMARY_NAV: NavItem[] = [
     icon: <ArrowLeftRight size={18} />,
   },
   {
-    page: "commitments",
-    activeMatch: ["commitments", "subscriptions", "ious"],
-    labelKey: "nav.commitments",
-    group: "Manage",
-    icon: <CalendarClock size={18} />,
-  },
-  {
     page: "budgets",
     activeMatch: ["budgets", "goals"],
     labelKey: "nav.budgets",
@@ -82,11 +75,18 @@ const PRIMARY_NAV: NavItem[] = [
     icon: <PieChart size={18} />,
   },
   {
-    page: "investments",
-    activeMatch: ["investments"],
-    labelKey: "nav.investments",
-    group: "Wealth",
-    icon: <TrendingUp size={18} />,
+    page: "accounts",
+    activeMatch: ["accounts"],
+    labelKey: "nav.accounts",
+    group: "Manage",
+    icon: <CreditCard size={18} />,
+  },
+  {
+    page: "commitments",
+    activeMatch: ["commitments", "subscriptions", "ious"],
+    labelKey: "nav.commitments",
+    group: "Manage",
+    icon: <CalendarClock size={18} />,
   },
   {
     page: "settings",
@@ -97,16 +97,16 @@ const PRIMARY_NAV: NavItem[] = [
   },
 ];
 
+// Mobile "More" sheet holds the remaining pages not on the 5-item bottom bar
 const MORE_NAV = PRIMARY_NAV.filter((n) =>
-  ["transactions", "commitments", "budgets", "settings"].includes(n.page),
+  ["accounts", "commitments", "settings"].includes(n.page),
 );
 
-export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
+export function Sidebar({ current, onChange }: Props) {
   const { isBackupNeeded, recurring, ious, installments } = useStore();
   const { t, tr } = useT();
   const [moreOpen, setMoreOpen] = useState(false);
 
-  // Close the "More" sheet whenever the page changes
   useEffect(() => {
     setMoreOpen(false);
   }, [current]);
@@ -127,7 +127,6 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
     };
   }, [moreOpen]);
 
-  // Overdue & upcoming bills & installments due within 7 days (local date safe)
   const upcomingBillsCount = useMemo(() => {
     const in7Days = addDaysISO(7);
     const billsDue = recurring.filter(
@@ -165,29 +164,18 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
         onClick={() => onChange(page)}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "flex flex-col items-center justify-center flex-1 min-h-[46px] min-w-0 py-0.5 transition-all duration-200 group relative",
-          isActive
-            ? "text-blue-400"
-            : "text-white/45 hover:text-white/75 active:scale-95",
+          "flex flex-col items-center justify-center flex-1 min-h-[50px] min-w-0 py-1 transition-colors duration-150 relative",
+          isActive ? "text-accent" : "text-muted hover:text-ink",
         )}
       >
         <div className="relative flex items-center justify-center">
-          <span
-            className={cn(
-              "p-1.5 rounded-xl transition-all duration-200 flex items-center justify-center",
-              isActive
-                ? "bg-blue-500/15 text-blue-400 shadow-sm shadow-blue-500/20"
-                : "text-white/45 group-hover:text-white/75",
-            )}
-          >
-            {icon}
-          </span>
+          <span className="flex items-center justify-center">{icon}</span>
           {badge}
         </div>
         <span
           className={cn(
-            "text-[10px] mt-0.5 tracking-tight truncate max-w-full px-0.5 transition-colors duration-200",
-            isActive ? "font-semibold text-blue-400" : "font-medium text-white/45",
+            "text-[11px] mt-1 truncate max-w-full px-0.5 leading-none",
+            isActive ? "font-semibold text-accent" : "font-medium text-muted",
           )}
         >
           {label}
@@ -198,24 +186,19 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
 
   return (
     <>
-      {/* Desktop Sidebar (md: and up) */}
-      <aside className="hidden md:flex md:w-60 lg:w-64 flex-col bg-[#070A0F] border-e border-white/[0.06] flex-shrink-0 z-30 select-none">
-        <div className="flex items-center px-5 h-16 border-b border-white/[0.06] flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <img
-              src="./logo.png"
-              alt="Walleteer"
-              referrerPolicy="no-referrer"
-              className="w-8 h-8 rounded-xl object-cover ring-1 ring-white/15 flex-shrink-0"
-            />
-            <span className="text-white font-extrabold text-[15px] tracking-tight whitespace-nowrap">
+      {/* Desktop Sidebar (220px fixed width, active item = accent fill) */}
+      <aside className="hidden md:flex md:w-[220px] flex-col bg-bg border-e border-border flex-shrink-0 z-30 select-none">
+        <div className="flex items-center px-4 h-16 border-b border-border flex-shrink-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <BrandLogo className="w-8 h-8 rounded-xl border border-border" />
+            <span className="text-ink font-bold text-[15px] tracking-tight truncate">
               Walleteer
             </span>
           </div>
         </div>
 
         <nav
-          className="flex-1 px-3 py-3 overflow-y-auto space-y-0.5"
+          className="flex-1 px-3 py-3 overflow-y-auto space-y-1"
           aria-label="Main navigation"
         >
           {PRIMARY_NAV.map(({ page, activeMatch, labelKey, icon, group }, i) => {
@@ -226,14 +209,12 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
                 ? tr("Overview", "نظرة عامة")
                 : group === "Manage"
                   ? tr("Manage", "الإدارة")
-                  : group === "Wealth"
-                    ? tr("Wealth", "الثروة")
-                    : tr("System", "النظام");
+                  : tr("System", "النظام");
 
             return (
               <div key={page}>
                 {showGroup && (
-                  <p className="px-3 pt-4 first:pt-1 pb-1.5 text-[11px] font-medium text-white/30">
+                  <p className="px-3 pt-4 first:pt-1 pb-1.5 text-xs font-bold uppercase tracking-wider text-muted">
                     {groupLabel}
                   </p>
                 )}
@@ -242,29 +223,24 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
                   onClick={() => onChange(page)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-white/60 hover:text-white hover:bg-white/[0.045] transition-colors duration-150 group relative",
-                    isActive &&
-                      "bg-white/[0.075] text-white font-semibold",
+                    "w-full flex items-center gap-2.5 px-3 min-h-[44px] rounded-xl text-sm transition-colors duration-150",
+                    isActive
+                      ? "bg-accent text-on-accent font-semibold"
+                      : "text-muted hover:text-ink hover:bg-card font-medium",
                   )}
                 >
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute start-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-e-full bg-blue-500"
-                    />
-                  )}
-                  <span
-                    className={cn(
-                      "text-white/45 group-hover:text-white/80 transition-colors flex-shrink-0",
-                      isActive && "text-blue-400",
-                    )}
-                  >
-                    {icon}
-                  </span>
+                  <span className="flex-shrink-0">{icon}</span>
                   <span className="truncate">{t(labelKey)}</span>
 
                   {page === "commitments" && totalCommitmentAlerts > 0 && (
-                    <span className="ms-auto text-[11px] font-mono font-semibold text-amber-400 tabular-nums ltr-nums">
+                    <span
+                      className={cn(
+                        "ms-auto min-w-[20px] h-5 px-1.5 rounded-md text-xs font-bold flex items-center justify-center tabular-nums ltr-nums",
+                        isActive
+                          ? "bg-on-accent/15 text-on-accent"
+                          : "bg-down/15 text-down",
+                      )}
+                    >
                       {totalCommitmentAlerts}
                     </span>
                   )}
@@ -272,7 +248,10 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
                   {page === "settings" && backupNeeded && (
                     <span
                       title={tr("Backup recommended", "يُنصح بنسخة احتياطية")}
-                      className="ms-auto text-[10px] font-medium text-amber-400/90"
+                      className={cn(
+                        "ms-auto text-[11px] font-semibold",
+                        isActive ? "text-on-accent" : "text-accent",
+                      )}
                     >
                       {tr("Backup", "نسخة")}
                     </span>
@@ -283,18 +262,23 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
           })}
         </nav>
 
-        <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/35">
+        <div className="px-4 py-3 border-t border-border flex items-center justify-between text-xs text-muted">
           <span className="inline-flex items-center gap-1.5 truncate">
-            <ShieldCheck size={13} className="text-emerald-400/75 flex-shrink-0" />
-            <span className="truncate">{tr("Private & Offline", "محلي ويعمل بدون إنترنت")}</span>
+            <ShieldCheck size={14} className="text-up flex-shrink-0" />
+            <span className="truncate">
+              {tr("Offline Local", "محلي بدون إنترنت")}
+            </span>
           </span>
-          <kbd className="font-mono text-[10px] text-white/35 bg-white/[0.05] px-1.5 py-0.5 rounded border border-white/[0.07] flex-shrink-0" dir="ltr">
+          <kbd
+            className="text-[11px] font-semibold text-muted bg-card px-1.5 py-0.5 rounded border border-border flex-shrink-0"
+            dir="ltr"
+          >
             N
           </kbd>
         </div>
       </aside>
 
-      {/* "More" bottom sheet (mobile) */}
+      {/* "More" bottom sheet (mobile — holds Accounts, Commitments, Settings) */}
       {moreOpen && (
         <div
           className="md:hidden fixed inset-0 z-50 flex items-end"
@@ -302,27 +286,26 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
             if (e.target === e.currentTarget) setMoreOpen(false);
           }}
         >
-          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in pointer-events-none" />
+          <div className="absolute inset-0 bg-bg/80 animate-fade-in pointer-events-none" />
           <div
             role="dialog"
             aria-label="More pages"
-            className="relative w-full max-h-[80dvh] overflow-y-auto rounded-t-3xl bg-[#10151F] border-t border-white/[0.1] px-4 pt-3 pb-[calc(5.25rem+env(safe-area-inset-bottom))] animate-slide-up shadow-2xl"
+            className="relative w-full max-h-[80dvh] overflow-y-auto rounded-t-card bg-card border-t border-border px-4 pt-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] animate-slide-up"
           >
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-1 rounded-full bg-white/15 absolute left-1/2 -translate-x-1/2 top-2" />
-              <h2 className="text-sm font-semibold text-white mt-2">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted">
                 {t("nav.more")}
               </h2>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
                 aria-label="Close"
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center mt-1 rounded-xl text-white/50 hover:text-white bg-white/[0.06]"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-muted hover:text-ink bg-bg border border-border"
               >
                 <X size={16} />
               </button>
             </div>
-            <div className="grid grid-cols-1 xs:grid-cols-2 gap-2.5">
+            <div className="space-y-2">
               {MORE_NAV.map(({ page, labelKey, icon, activeMatch }) => {
                 const isActive = activeMatch.includes(current);
                 return (
@@ -331,28 +314,33 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
                     type="button"
                     onClick={() => onChange(page)}
                     className={cn(
-                      "flex items-center gap-3 p-3.5 min-h-[52px] rounded-xl border text-start text-xs font-semibold transition-colors relative active:scale-[0.98]",
+                      "w-full flex items-center gap-3 px-4 min-h-[52px] rounded-card border text-start text-sm font-semibold transition-colors",
                       isActive
-                        ? "bg-blue-600/15 border-blue-500/35 text-white"
-                        : "bg-white/[0.035] border-white/[0.07] text-white/75 hover:bg-white/[0.07]",
+                        ? "bg-accent border-accent text-on-accent"
+                        : "bg-bg border-border text-ink hover:border-accent/50",
                     )}
                   >
-                    <span
-                      className={cn(
-                        "text-white/50 flex-shrink-0",
-                        isActive && "text-blue-400",
-                      )}
-                    >
-                      {icon}
-                    </span>
+                    <span className="flex-shrink-0">{icon}</span>
                     <span className="truncate">{t(labelKey)}</span>
                     {page === "commitments" && totalCommitmentAlerts > 0 && (
-                      <span className="ms-auto text-[11px] font-mono font-bold text-amber-400 tabular-nums ltr-nums">
+                      <span
+                        className={cn(
+                          "ms-auto min-w-[22px] h-5 px-1.5 rounded-md text-xs font-bold flex items-center justify-center tabular-nums ltr-nums",
+                          isActive
+                            ? "bg-on-accent/15 text-on-accent"
+                            : "bg-down/15 text-down",
+                        )}
+                      >
                         {totalCommitmentAlerts}
                       </span>
                     )}
                     {page === "settings" && backupNeeded && (
-                      <span className="ms-auto text-[10px] font-medium text-amber-400">
+                      <span
+                        className={cn(
+                          "ms-auto text-xs font-semibold",
+                          isActive ? "text-on-accent" : "text-accent",
+                        )}
+                      >
                         {tr("Backup", "نسخة")}
                       </span>
                     )}
@@ -364,32 +352,30 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation Bar (< md) */}
+      {/* Mobile Bottom Navigation Bar: Home, Portfolio, Activity, Plan, More */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-[60] bg-[#070A0F]/95 backdrop-blur-xl border-t border-white/[0.08] pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1"
+        className="md:hidden fixed bottom-0 inset-x-0 z-[60] bg-card border-t border-border pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1"
         aria-label="Main navigation"
       >
-        <div className="flex items-center justify-around px-1.5">
-          {mobileTab("dashboard", t("nav.home"), <LayoutDashboard size={19} />)}
-          {mobileTab("accounts", t("nav.accounts"), <CreditCard size={19} />)}
-
-          {/* Centered Quick Add Action Button */}
-          <div className="flex items-center justify-center flex-1">
-            <button
-              type="button"
-              onClick={onOpenQuickAdd}
-              aria-label={t("nav.addTransaction")}
-              className="w-11 h-11 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-950/60 border border-blue-400/30 flex items-center justify-center active:scale-95 transition-all duration-150"
-            >
-              <Plus size={21} strokeWidth={2.5} />
-            </button>
-          </div>
-
+        <div className="flex items-center justify-around px-1">
+          {mobileTab("dashboard", tr("Home", "الرئيسية"), <LayoutDashboard size={19} />)}
           {mobileTab(
             "investments",
-            t("nav.investments"),
+            tr("Portfolio", "المحفظة"),
             <TrendingUp size={19} />,
             ["investments"],
+          )}
+          {mobileTab(
+            "transactions",
+            tr("Activity", "النشاط"),
+            <ArrowLeftRight size={19} />,
+            ["transactions", "reports"],
+          )}
+          {mobileTab(
+            "budgets",
+            tr("Plan", "الخطط"),
+            <PieChart size={19} />,
+            ["budgets", "goals"],
           )}
 
           {/* More Tab */}
@@ -398,38 +384,27 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
             className={cn(
-              "flex flex-col items-center justify-center flex-1 min-h-[46px] min-w-0 py-0.5 transition-colors duration-150 group relative",
-              moreActive || moreOpen
-                ? "text-blue-400"
-                : "text-white/45 hover:text-white/75 active:scale-95",
+              "flex flex-col items-center justify-center flex-1 min-h-[50px] min-w-0 py-1 transition-colors duration-150 relative",
+              moreActive || moreOpen ? "text-accent" : "text-muted hover:text-ink",
             )}
           >
             <div className="relative flex items-center justify-center">
-              <span
-                className={cn(
-                  "p-1.5 rounded-xl transition-colors duration-150 flex items-center justify-center",
-                  moreActive || moreOpen
-                    ? "bg-blue-500/15 text-blue-400"
-                    : "text-white/45 group-hover:text-white/75",
-                )}
-              >
-                <MoreHorizontal size={19} />
-              </span>
+              <MoreHorizontal size={19} />
               {totalCommitmentAlerts > 0 && (
-                <span className="absolute -top-1 -end-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-500 text-[9px] font-bold text-black flex items-center justify-center ring-2 ring-[#070A0F] tabular-nums ltr-nums">
+                <span className="absolute -top-1.5 -end-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-down text-[10px] font-bold text-on-accent flex items-center justify-center tabular-nums ltr-nums">
                   {totalCommitmentAlerts}
                 </span>
               )}
             </div>
             <span
               className={cn(
-                "text-[10px] mt-0.5 truncate max-w-full px-0.5 transition-colors duration-150",
+                "text-[11px] mt-1 truncate max-w-full px-0.5 leading-none",
                 moreActive || moreOpen
-                  ? "font-semibold text-blue-400"
-                  : "font-medium text-white/45",
+                  ? "font-semibold text-accent"
+                  : "font-medium text-muted",
               )}
             >
-              {t("nav.more")}
+              {tr("More", "المزيد")}
             </span>
           </button>
         </div>

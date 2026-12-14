@@ -1,24 +1,10 @@
 import { useState, useMemo } from "react";
 import {
-  Wallet,
-  Sparkles,
-  TrendingUp,
-  TrendingDown,
   Calendar,
-  ShieldCheck,
-  AlertTriangle,
-  AlertCircle,
-  Coins,
-  ArrowUpRight,
-  ArrowDownLeft,
   Edit3,
   Check,
-  Sun,
-  Moon,
-  Sunrise,
   RotateCcw,
   X,
-  Briefcase,
   ChevronRight,
   EyeOff,
 } from "lucide-react";
@@ -30,8 +16,18 @@ import { SpendingDonut } from "../charts/SpendingDonut";
 import { RecentTransactions } from "./RecentTransactions";
 import { UpcomingBillsWidget } from "./UpcomingBillsWidget";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { Card } from "../ui/Card";
+import { HeroStat, type HeroStatPoint } from "../ui/HeroStat";
+import { Progress } from "../ui/Progress";
+import { SectionTitle } from "../ui/SectionTitle";
 import { MoneyValue } from "../ui/MoneyValue";
-import { getFinancialCycle, cn } from "../../lib/utils";
+import {
+  getFinancialCycle,
+  tryAccountBalanceInBase,
+  tryAmountInBase,
+  todayISO,
+  cn,
+} from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
 
@@ -39,100 +35,10 @@ interface Props {
   onNavigate: (page: Page) => void;
 }
 
-// ── Greeting helper ──────────────────────────────────────────────
-
-function getGreeting(isRtl: boolean): { text: string; icon: React.ReactNode } {
-  const h = new Date().getHours();
-  if (h < 12)
-    return {
-      text: isRtl ? "صباح الخير" : "Good Morning",
-      icon: <Sunrise size={16} className="text-amber-400" />,
-    };
-  if (h < 17)
-    return {
-      text: isRtl ? "طاب مساؤك" : "Good Afternoon",
-      icon: <Sun size={16} className="text-orange-400" />,
-    };
-  return {
-    text: isRtl ? "مساء الخير" : "Good Evening",
-    icon: <Moon size={16} className="text-indigo-400" />,
-  };
-}
-
-// ── Safe-to-Spend status config ──────────────────────────────────
-
-const SAFE_STATUS = {
-  safe: {
-    labelEn: "On Track",
-    labelAr: "على المسار",
-    badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-    icon: <ShieldCheck size={13} className="text-emerald-400" />,
-    ringColor: "#10b981",
-  },
-  caution: {
-    labelEn: "Tight",
-    labelAr: "ميزانية ضيقة",
-    badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-    icon: <AlertTriangle size={13} className="text-amber-400" />,
-    ringColor: "#f59e0b",
-  },
-  overpace: {
-    labelEn: "Over Pace",
-    labelAr: "تجاوز المعدل",
-    badgeClass: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-    icon: <AlertCircle size={13} className="text-rose-400" />,
-    ringColor: "#ef4444",
-  },
-} as const;
-
-// ── Progress Ring Component ──────────────────────────────────────
-
-function ProgressRing({
-  percent,
-  size = 100,
-  stroke = 6,
-  color = "#3b82f6",
-  bgColor = "rgba(255,255,255,0.08)",
-  children,
-}: {
-  percent: number;
-  size?: number;
-  stroke?: number;
-  color?: string;
-  bgColor?: string;
-  children?: React.ReactNode;
-}) {
-  const radius = (size - stroke) / 2;
-  const circumference = 2 * Math.PI * radius;
-  const p = Math.min(100, Math.max(0, percent));
-  const offset = circumference - (p / 100) * circumference;
-
-  return (
-    <div className="relative inline-flex items-center justify-center flex-shrink-0" style={{ width: size, height: size }}>
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke={bgColor} strokeWidth={stroke} />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={color}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          className="transition-all duration-700 ease-out"
-        />
-      </svg>
-      <div className="absolute inset-0 flex items-center justify-center">{children}</div>
-    </div>
-  );
-}
-
-// ── Main Dashboard Component ─────────────────────────────────────
-
 export function DashboardBentoView({ onNavigate }: Props) {
   const {
+    accounts,
+    transactions,
     getNetWorthBreakdown,
     getSafeToSpend,
     privacyMode,
@@ -160,9 +66,74 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const safeData = getSafeToSpend();
   const { dailyAllowance, remainingDays, daysInMonth, currentDay, status } = safeData;
 
+  // Compute balance trend series for the main HeroStat area chart (visual display only)
+  const balanceSeries = useMemo<HeroStatPoint[]>(() => {
+    if (transactions.length === 0) return [];
+    const accMap = new Map(accounts.map((a) => [a.id, a]));
+    const currentTotalBase = accounts.reduce(
+      (sum, acc) => sum + (tryAccountBalanceInBase(acc, exchangeRates) ?? 0),
+      0,
+    );
+    const dailyChange = new Map<string, number>();
+    const dateSet = new Set<string>();
+
+    for (const tx of transactions) {
+      dateSet.add(tx.date);
+      let delta = 0;
+      if (tx.type === "income") {
+        delta =
+          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
+          0;
+      } else if (tx.type === "expense") {
+        delta = -(
+          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
+          0
+        );
+      } else if (tx.type === "transfer" && tx.toAccountId) {
+        const outBase =
+          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
+          0;
+        const inBase =
+          tryAmountInBase(
+            tx.toAmount ?? tx.amount,
+            accMap.get(tx.toAccountId),
+            exchangeRates,
+          ) ?? 0;
+        delta = inBase - outBase;
+      }
+      dailyChange.set(tx.date, (dailyChange.get(tx.date) ?? 0) + delta);
+    }
+
+    const todayStr = todayISO();
+    const uniqueDates = Array.from(dateSet)
+      .filter((d) => d <= todayStr)
+      .sort();
+    if (uniqueDates.length === 0) return [];
+
+    let running = currentTotalBase;
+    const history: HeroStatPoint[] = [];
+    const lastTxDate = uniqueDates[uniqueDates.length - 1];
+    if (lastTxDate !== todayStr) {
+      history.unshift({ label: todayStr.slice(5), value: Math.round(running) });
+    }
+    for (let i = uniqueDates.length - 1; i >= 0; i--) {
+      const d = uniqueDates[i];
+      history.unshift({ label: d.slice(5), value: Math.round(running) });
+      running -= dailyChange.get(d) ?? 0;
+    }
+    return history.slice(-14);
+  }, [transactions, accounts, exchangeRates]);
+
   const portfolioSummary = useMemo(() => {
     if (invHoldings.length === 0) {
-      return { totalEgp: 0, stocksEgp: 0, goldEgp: 0, otherEgp: 0, unrealizedEgp: 0, costEgp: 0 };
+      return {
+        totalEgp: 0,
+        stocksEgp: 0,
+        goldEgp: 0,
+        otherEgp: 0,
+        unrealizedEgp: 0,
+        costEgp: 0,
+      };
     }
     const usdToEgp = invGoldFx?.usdEgp || exchangeRates.USD || 50;
     const toEgp = (amount: number, currency: string): number => {
@@ -217,7 +188,6 @@ export function DashboardBentoView({ onNavigate }: Props) {
       ? (portfolioSummary.unrealizedEgp / portfolioSummary.costEgp) * 100
       : 0;
 
-  const greeting = getGreeting(isRtl);
   const awaitingIncomeEarlyCycle =
     monthlyBudgetTarget <= 0 &&
     currentDay <= 7 &&
@@ -225,43 +195,29 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const hasNoBaseYet =
     (safeData.monthlyBase <= 0 && safeData.monthToDateExpenses === 0) ||
     awaitingIncomeEarlyCycle;
-  const baseStatus = SAFE_STATUS[status];
-  const safeStatusConfig = hasNoBaseYet
-    ? {
-        label: awaitingIncomeEarlyCycle
-          ? tr("Awaiting Income", "بانتظار الدخل")
-          : tr("Set Target", "حدد سقف الصرف"),
-        badgeClass: "bg-blue-500/15 text-blue-300 border-blue-500/30",
-        icon: <Sparkles size={13} className="text-blue-400" />,
-        ringColor: "#3b82f6",
-      }
-    : {
-        label: isRtl ? baseStatus.labelAr : baseStatus.labelEn,
-        badgeClass: baseStatus.badgeClass,
-        icon: baseStatus.icon,
-        ringColor: baseStatus.ringColor,
-      };
 
   const cycle = useMemo(
     () => getFinancialCycle(new Date(), settings.monthStartsOnDay ?? 1),
     [settings.monthStartsOnDay],
   );
 
-  // Month-to-date cashflow (converted to base currency & matching insights)
   const mtdIncome = stats.income;
   const mtdExpenses = stats.expenses;
   const mtdNet = mtdIncome - mtdExpenses;
   const netIou = breakdown.receivables - breakdown.payables;
 
-  // Budget progress percent
-  const monthDayPercent = Math.min(100, Math.round((currentDay / daysInMonth) * 100));
-  const spendPercent = safeData.monthlyBase > 0
-    ? Math.min(100, Math.round((safeData.monthToDateExpenses / safeData.monthlyBase) * 100))
-    : 0;
+  const spendPercent =
+    safeData.monthlyBase > 0
+      ? Math.min(
+          100,
+          Math.round((safeData.monthToDateExpenses / safeData.monthlyBase) * 100),
+        )
+      : 0;
 
-  // Inline budget target editor
   const [isEditingTarget, setIsEditingTarget] = useState(false);
-  const [tempBudget, setTempBudget] = useState(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
+  const [tempBudget, setTempBudget] = useState(
+    monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "",
+  );
 
   const handleSaveBudget = (e: React.FormEvent) => {
     e.preventDefault();
@@ -270,512 +226,416 @@ export function DashboardBentoView({ onNavigate }: Props) {
     setIsEditingTarget(false);
   };
 
-  // Net worth 30-day delta
   const nwDelta30d = stats.netWorthChange30d;
-  const nwDeltaPositive = nwDelta30d >= 0;
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      {/* ═══════════════════════════════════════════════════════════
-          DEMO DATA ONBOARDING BANNER
-          ═══════════════════════════════════════════════════════════ */}
+    <div className="space-y-5">
+      {/* Demo Data Banner */}
       {isDemoData && (
-        <div className="rounded-2xl bg-gradient-to-r from-blue-500/12 via-indigo-500/10 to-sky-500/10 border border-blue-500/25 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center flex-shrink-0">
-              <Sparkles size={15} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-white">{t("demo.title")}</p>
-              <p className="text-[11px] text-white/55 leading-snug">
-                {t("demo.desc")}
-              </p>
-            </div>
+        <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-ink">{t("demo.title")}</p>
+            <p className="text-xs text-muted mt-0.5">{t("demo.desc")}</p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
               type="button"
               onClick={() => setConfirmStartFresh(true)}
-              className="min-h-[36px] px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 whitespace-nowrap"
+              className="min-h-[44px] px-4 rounded-xl bg-accent hover:bg-accent/90 text-on-accent text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
-              <RotateCcw size={13} />
+              <RotateCcw size={14} />
               <span>{t("demo.startFresh")}</span>
             </button>
             <button
               type="button"
               onClick={dismissDemoMode}
               aria-label={t("demo.dismiss")}
-              className="min-h-[36px] min-w-[36px] rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white/60 hover:text-white flex items-center justify-center transition-colors"
+              className="min-h-[44px] min-w-[44px] rounded-xl bg-bg border border-border hover:border-accent/50 text-muted hover:text-ink flex items-center justify-center transition-colors"
             >
-              <X size={14} />
+              <X size={15} />
             </button>
           </div>
-        </div>
+        </Card>
       )}
 
-      {/* ═══════════════════════════════════════════════════════════
-          GREETING ROW
-          ═══════════════════════════════════════════════════════════ */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          {greeting.icon}
-          <h2 className="text-base sm:text-xl font-bold text-white tracking-tight truncate">
-            {greeting.text}
-          </h2>
-        </div>
-        <div className="flex items-center gap-1.5 text-xs text-white/50 flex-shrink-0 whitespace-nowrap">
-          <Calendar size={13} className="text-blue-400 flex-shrink-0" />
-          <span className="font-mono ltr-nums">{cycle.cycleLabel}</span>
-        </div>
-      </div>
+      {/* Cycle Header */}
+      <SectionTitle
+        action={
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted ltr-nums">
+            <Calendar size={13} className="text-accent" />
+            <span>{cycle.cycleLabel}</span>
+          </span>
+        }
+      >
+        {tr("Overview", "نظرة عامة")}
+      </SectionTitle>
 
       {/* ═══════════════════════════════════════════════════════════
-          HERO ROW: Net Worth + Cashflow · Safe-to-Spend
+          UNIFIED CASH & CYCLE SUMMARY CARD + SAFE-TO-SPEND CARD
           ═══════════════════════════════════════════════════════════ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-
-        {/* ─── Card 1: Net Worth + Cycle Cashflow ─── */}
-        <div className="lg:col-span-6 glass-card p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between gap-4 border-blue-500/20 bg-gradient-to-br from-[#121927] via-[#10151F] to-[#0D111A]">
-          <div className="absolute -top-20 -end-20 w-56 h-56 rounded-full bg-blue-500/[0.07] blur-3xl pointer-events-none" />
-
-          {/* Header */}
-          <div className="flex items-center justify-between gap-2 flex-wrap relative z-10">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center justify-center flex-shrink-0">
-                <Wallet size={15} />
-              </div>
-              <span className="text-xs font-semibold text-white/65">
-                {tr("Total Net Worth", "صافي الثروة النقدية")}
+        {/* Unified Overview Card: Liquid Cash, Savings, Cycle Inflow, Outflow & Net */}
+        <Card className="lg:col-span-8 flex flex-col justify-between gap-4">
+          {/* Liquidity Row */}
+          <div className="grid grid-cols-1 xs:grid-cols-2 gap-4 pb-3.5 border-b border-border">
+            <div className="min-w-0 space-y-1">
+              <span className="text-[13px] font-medium text-muted block">
+                {tr("Liquid Cash", "السيولة النقدية")}
               </span>
-            </div>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap",
-                nwDeltaPositive ? "text-emerald-400" : "text-rose-400",
-              )}
-              title={tr("30-day change", "التغير خلال 30 يوماً")}
-            >
-              {nwDeltaPositive ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
               <MoneyValue
-                amount={nwDelta30d}
+                amount={breakdown.liquidCash}
                 currency="EGP"
-                showPlus
-                size="xs"
+                size="lg"
                 privacyMode={privacyMode}
-              />
-            </span>
-          </div>
-
-          {/* Hero Figure + Unboxed Metadata Breakdown */}
-          <div className="relative z-10 min-w-0 space-y-2.5">
-            <div className="min-w-0">
-              <MoneyValue
-                amount={breakdown.totalNetWorth}
-                currency="EGP"
-                size="hero"
-                privacyMode={privacyMode}
-                className="font-extrabold text-white"
+                className="font-bold text-ink"
               />
             </div>
-
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-white/55">
-              <span className="inline-flex items-center gap-1.5">
-                <Coins size={12} className="text-blue-400 flex-shrink-0" />
-                <span>{tr("Cash", "السيولة")}</span>
-                <MoneyValue
-                  amount={breakdown.liquidCash}
-                  currency="EGP"
-                  size="xs"
-                  privacyMode={privacyMode}
-                  className="font-semibold text-white/90"
-                />
+            <div className="min-w-0 space-y-1 xs:border-s xs:border-border xs:ps-4">
+              <span className="text-[13px] font-medium text-muted block">
+                {tr("Savings", "الادخار")}
               </span>
-
-              {breakdown.hardAssets !== 0 && (
-                <>
-                  <span className="text-white/20" aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span>{tr("Savings", "الادخار")}</span>
-                    <MoneyValue
-                      amount={breakdown.hardAssets}
-                      currency="EGP"
-                      size="xs"
-                      privacyMode={privacyMode}
-                      className="font-semibold text-emerald-300"
-                    />
-                  </span>
-                </>
-              )}
-
-              {(breakdown.receivables > 0 || breakdown.payables > 0) && (
-                <>
-                  <span className="text-white/20" aria-hidden="true">·</span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span>{tr("Net IOU", "صافي الديون")}</span>
-                    <MoneyValue
-                      amount={netIou}
-                      currency="EGP"
-                      showPlus
-                      size="xs"
-                      privacyMode={privacyMode}
-                      className="font-semibold text-sky-300"
-                    />
-                  </span>
-                </>
-              )}
+              <MoneyValue
+                amount={breakdown.hardAssets}
+                currency="EGP"
+                size="lg"
+                privacyMode={privacyMode}
+                className="font-bold text-ink"
+              />
             </div>
           </div>
 
-          {/* Built-in Cycle Cashflow Strip — stacks cleanly on mobile so long numbers never wrap */}
-          <div className="pt-3.5 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 relative z-10">
+          {/* Cycle Cashflow Row */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
             <div className="flex items-center justify-between sm:block min-w-0">
-              <span className="text-[11px] text-white/45 inline-flex items-center gap-1">
-                <ArrowDownLeft size={12} className="text-emerald-400 flex-shrink-0" />
-                <span>{tr("Inflow", "الدخل")}</span>
+              <span className="text-xs font-medium text-muted block">
+                {tr("Cycle Inflow", "دخل الدورة")}
               </span>
               <div className="sm:mt-1">
                 <MoneyValue
                   amount={mtdIncome}
                   currency="EGP"
                   sign="+"
-                  size="xs"
+                  size="md"
                   privacyMode={privacyMode}
-                  className="font-bold text-emerald-400"
+                  className="font-bold text-up"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-between sm:block min-w-0">
-              <span className="text-[11px] text-white/45 inline-flex items-center gap-1">
-                <ArrowUpRight size={12} className="text-rose-400 flex-shrink-0" />
-                <span>{tr("Outflow", "المصروفات")}</span>
+
+            <div className="flex items-center justify-between sm:block min-w-0 sm:border-s sm:border-border sm:ps-4">
+              <span className="text-xs font-medium text-muted block">
+                {tr("Cycle Outflow", "مصروفات الدورة")}
               </span>
               <div className="sm:mt-1">
                 <MoneyValue
                   amount={mtdExpenses}
                   currency="EGP"
                   sign="-"
-                  size="xs"
+                  size="md"
                   privacyMode={privacyMode}
-                  className="font-bold text-rose-400"
+                  className="font-bold text-down"
                 />
               </div>
             </div>
-            <div className="flex items-center justify-between sm:block sm:text-end min-w-0">
-              <span className="text-[11px] text-white/45 block">{tr("Cycle Net", "صافي الدورة")}</span>
+
+            <div className="flex items-center justify-between sm:block min-w-0 sm:border-s sm:border-border sm:ps-4">
+              <span className="text-xs font-medium text-muted block">
+                {tr("Cycle Net", "صافي الدورة")}
+              </span>
               <div className="sm:mt-1">
                 <MoneyValue
                   amount={mtdNet}
                   currency="EGP"
-                  showPlus
-                  size="xs"
+                  sign={mtdNet >= 0 ? "+" : "-"}
+                  size="md"
                   privacyMode={privacyMode}
-                  className={cn("font-bold", mtdNet >= 0 ? "text-white" : "text-rose-400")}
+                  className={cn("font-bold", mtdNet >= 0 ? "text-up" : "text-down")}
                 />
               </div>
             </div>
           </div>
-        </div>
+        </Card>
 
-        {/* ─── Card 2: Safe-to-Spend ─── */}
-        <div className="lg:col-span-6 glass-card p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between gap-4">
-          {/* Header */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-500/12 text-blue-400 border border-blue-500/20 flex items-center justify-center flex-shrink-0">
-                <Sparkles size={15} />
-              </div>
-              <span className="text-xs font-semibold text-white/65">
-                {tr("Safe-to-Spend", "الصرف اليومي الآمن")}
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap",
-                  hasNoBaseYet
-                    ? "text-blue-300"
-                    : status === "safe"
-                      ? "text-emerald-400"
-                      : status === "caution"
-                        ? "text-amber-400"
-                        : "text-rose-400",
-                )}
-              >
-                {safeStatusConfig.icon}
-                {safeStatusConfig.label}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
-                  setIsEditingTarget(!isEditingTarget);
-                }}
-                className="min-h-[34px] min-w-[34px] rounded-lg bg-white/[0.045] hover:bg-white/[0.09] border border-white/[0.07] text-white/50 hover:text-white flex items-center justify-center transition-colors"
-                title={tr("Set spending target", "تحديد سقف الصرف الشهري")}
-              >
-                <Edit3 size={13} />
-              </button>
-            </div>
+        {/* Safe-to-Spend + 6px Progress (accent <=85%, down >85%) */}
+        <Card className="lg:col-span-4 flex flex-col justify-between gap-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-medium text-muted truncate">
+              {tr("Safe-to-Spend", "الصرف اليومي الآمن")}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setTempBudget(
+                  monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "",
+                );
+                setIsEditingTarget(!isEditingTarget);
+              }}
+              aria-label={tr("Set spending target", "تحديد سقف الصرف الشهري")}
+              className="min-h-[32px] min-w-[32px] rounded-lg bg-bg border border-border hover:border-accent/50 text-muted hover:text-ink flex items-center justify-center transition-colors flex-shrink-0"
+            >
+              <Edit3 size={13} />
+            </button>
           </div>
 
-          {/* Inline target editor */}
-          {isEditingTarget && (
-            <form
-              onSubmit={handleSaveBudget}
-              className="p-2.5 rounded-xl bg-[#0C1018] border border-white/[0.08] flex items-center gap-2 animate-fade-in"
-            >
-              <span className="text-xs text-white/55 font-medium whitespace-nowrap">
-                {tr("Target (EGP):", "السقف (ج.م):")}
-              </span>
+          {isEditingTarget ? (
+            <form onSubmit={handleSaveBudget} className="flex items-center gap-1.5">
               <input
                 type="number"
                 min="0"
                 step="100"
                 value={tempBudget}
                 onChange={(e) => setTempBudget(e.target.value)}
-                placeholder={tr("0 = auto", "0 = تلقائي")}
+                placeholder={tr("Target EGP", "السقف ج.م")}
                 dir="ltr"
-                className="flex-1 bg-[#10151F] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-white/25 focus:outline-none focus:ring-1 focus:ring-blue-500 min-w-0"
+                className="flex-1 min-w-0 bg-bg border border-border rounded-lg px-2.5 min-h-[38px] text-xs text-ink placeholder-muted focus:outline-none focus:border-accent"
                 autoFocus
               />
-              <button type="submit" className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1 whitespace-nowrap">
-                <Check size={12} /> {t("common.save")}
+              <button
+                type="submit"
+                aria-label={t("common.save")}
+                className="min-h-[38px] min-w-[38px] rounded-lg bg-accent text-on-accent flex items-center justify-center flex-shrink-0"
+              >
+                <Check size={14} />
               </button>
             </form>
+          ) : (
+            <div className="flex items-baseline gap-1.5 flex-wrap">
+              <MoneyValue
+                amount={dailyAllowance}
+                currency="EGP"
+                size="lg"
+                privacyMode={privacyMode}
+                className="font-bold text-ink"
+              />
+              <span className="text-xs text-muted">{tr("/ day", "/ يوم")}</span>
+            </div>
           )}
 
-          {/* Ring + Daily Allowance */}
-          <div className="flex items-center gap-4 sm:gap-5">
-            <ProgressRing
-              percent={spendPercent}
-              size={84}
-              stroke={6}
-              color={safeStatusConfig.ringColor}
-            >
-              <div className="text-center">
-                <span className="text-[10px] text-white/45 block">{tr("spent", "مُنفَق")}</span>
-                <span className="text-sm font-bold font-mono text-white ltr-nums">{spendPercent}%</span>
-              </div>
-            </ProgressRing>
-            <div className="flex-1 min-w-0 space-y-1">
-              <span className="text-xs text-white/45 block">
-                {tr("Daily Allowance", "المتاح يومياً")}
-              </span>
-              <div className="flex items-baseline flex-wrap gap-1.5">
-                <MoneyValue
-                  amount={dailyAllowance}
-                  currency="EGP"
-                  size="xl"
-                  privacyMode={privacyMode}
-                  className="font-extrabold text-white"
-                />
-                <span className="text-xs font-medium text-white/40">
-                  {tr("/ day", "/ يوم")}
-                </span>
-              </div>
-              {hasNoBaseYet ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
-                    setIsEditingTarget(true);
-                  }}
-                  className="text-xs text-blue-400 hover:text-blue-300 text-start transition-colors"
-                >
-                  {tr(
-                    "Log monthly income or set a monthly ceiling →",
-                    "سجّل دخلك الشهري أو حدّد سقف صرف شهري ←",
-                  )}
-                </button>
-              ) : stats.projectedSpend > 0 ? (
-                <p className="text-xs text-white/45 flex items-center flex-wrap gap-1">
-                  <span>{tr("Projected cycle:", "المتوقع للدورة:")}</span>
-                  <MoneyValue
-                    amount={Math.round(stats.projectedSpend)}
-                    currency="EGP"
-                    decimals={0}
-                    size="xs"
-                    privacyMode={privacyMode}
-                    className="text-white/70 font-semibold"
-                  />
-                </p>
-              ) : (
-                <p className="text-xs text-white/45">
-                  {tr(
-                    "Log income or set a monthly ceiling to calculate daily pace.",
-                    "سجّل دخلك أو حدّد سقف الصرف لحساب المعدل اليومي.",
-                  )}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Cycle Progress */}
-          <div className="pt-3.5 border-t border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
-              <span className="text-white/45">
-                {safeData.fixedUpcomingBills > 0 ? (
-                  <span className="inline-flex items-center gap-1.5 flex-wrap">
-                    <MoneyValue
-                      amount={safeData.fixedUpcomingBills}
-                      currency="EGP"
-                      size="xs"
-                      privacyMode={privacyMode}
-                      className="text-white/75 font-semibold"
-                    />
-                    <span>{tr("reserved for upcoming bills", "محجوز للفواتير القادمة")}</span>
-                  </span>
-                ) : (
-                  safeData.cycleLabel || tr("Cycle", "الدورة")
+          <div className="space-y-1.5">
+            <Progress value={spendPercent} />
+            <div className="flex items-center justify-between gap-2 text-xs text-muted">
+              <span
+                className={cn(
+                  "font-semibold ltr-nums",
+                  spendPercent > 85 || status === "overpace"
+                    ? "text-down"
+                    : "text-muted",
                 )}
+              >
+                {hasNoBaseYet
+                  ? tr("Set target", "حدد السقف")
+                  : `${spendPercent}% ${tr("used", "مُنفَق")}`}
               </span>
-              <span className="text-white/60 text-xs">
-                <strong className="text-white font-mono ltr-nums">{remainingDays}{isRtl ? " يوم" : "d"}</strong>{" "}
-                {tr(`left of ${daysInMonth}`, `متبقٍ من ${daysInMonth}`)}
+              <span className="ltr-nums">
+                {remainingDays}
+                {isRtl ? " يوم" : "d"} / {daysInMonth}
               </span>
-            </div>
-            <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-              <div
-                className="h-full bg-blue-500 rounded-full transition-all duration-500"
-                style={{ width: `${monthDayPercent}%` }}
-              />
             </div>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════
-          OPTIONAL TOTAL COMBINED WEALTH (Accounts + Investments & Gold)
+          MAIN DESKTOP SPLIT: Hero Chart 2/3 (col-span-8) + List 1/3 (col-span-4)
           ═══════════════════════════════════════════════════════════ */}
-      {showInvestmentsCard && (
-        <div className="glass-card p-5 sm:p-6 flex flex-col gap-4 transition-colors hover:border-white/[0.12]">
-          <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/12 text-amber-400 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
-                <Briefcase size={16} />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-medium text-white/55">
-                  {tr("Total Combined Wealth", "صافي الثروة الكلية")}
-                </p>
-                <div className="mt-1">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="lg:col-span-8 min-w-0 space-y-4">
+          <HeroStat
+            label={tr("Total Net Worth", "صافي الثروة النقدية")}
+            amount={breakdown.totalNetWorth}
+            currency="EGP"
+            changeAmount={nwDelta30d}
+            changeLabel={tr("30d", "30 يوم")}
+            data={balanceSeries}
+            chartHeight={210}
+            privacyMode={privacyMode}
+            footer={
+              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-xs text-muted">
+                <span className="inline-flex items-center gap-1.5">
+                  <span>{tr("Reserved for bills:", "محجوز للفواتير:")}</span>
                   <MoneyValue
-                    amount={combinedTotalWealth}
+                    amount={safeData.fixedUpcomingBills}
                     currency="EGP"
-                    size="xl"
+                    size="xs"
                     privacyMode={privacyMode}
-                    className="font-extrabold text-white"
+                    className="font-semibold text-ink"
                   />
+                </span>
+                {(breakdown.receivables > 0 || breakdown.payables > 0) && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>{tr("Net IOU:", "صافي الديون:")}</span>
+                    <MoneyValue
+                      amount={netIou}
+                      currency="EGP"
+                      sign={netIou >= 0 ? "+" : "-"}
+                      size="xs"
+                      privacyMode={privacyMode}
+                      className={cn(
+                        "font-semibold",
+                        netIou >= 0 ? "text-up" : "text-down",
+                      )}
+                    />
+                  </span>
+                )}
+                {stats.projectedSpend > 0 && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>{tr("Projected spend:", "الصرف المتوقع:")}</span>
+                    <MoneyValue
+                      amount={Math.round(stats.projectedSpend)}
+                      currency="EGP"
+                      decimals={0}
+                      size="xs"
+                      privacyMode={privacyMode}
+                      className="font-semibold text-ink"
+                    />
+                  </span>
+                )}
+              </div>
+            }
+          />
+
+          {/* Optional Combined Wealth Card (Accounts + Investments & Gold) */}
+          {showInvestmentsCard && (
+            <Card className="space-y-4">
+              <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">
+                <div className="min-w-0">
+                  <p className="text-[13px] font-medium text-muted">
+                    {tr("Total Combined Wealth", "صافي الثروة الكلية")}
+                  </p>
+                  <div className="mt-1">
+                    <MoneyValue
+                      amount={combinedTotalWealth}
+                      currency="EGP"
+                      size="hero"
+                      privacyMode={privacyMode}
+                      className="font-bold text-ink"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate("investments")}
+                    className="min-h-[44px] px-4 rounded-xl bg-transparent hover:bg-accent/10 border border-accent text-accent text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap"
+                  >
+                    <span>{tr("Portfolio", "المحفظة")}</span>
+                    <ChevronRight size={14} className={cn(isRtl && "rotate-180")} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateSettings({ showInvestmentsOnDashboard: false })
+                    }
+                    title={tr(
+                      "Hide from Dashboard (re-enable anytime in Settings)",
+                      "إخفاء من الرئيسية (يمكن إعادته من الإعدادات)",
+                    )}
+                    aria-label={tr(
+                      "Hide combined wealth card",
+                      "إخفاء بطاقة الثروة الكلية",
+                    )}
+                    className="min-h-[44px] min-w-[44px] rounded-xl bg-bg border border-border hover:border-accent/50 text-muted hover:text-ink flex items-center justify-center transition-colors"
+                  >
+                    <EyeOff size={15} />
+                  </button>
                 </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => onNavigate("investments")}
-                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.075] text-white/85 text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap"
-              >
-                <span>{t("nav.investments")}</span>
-                <ChevronRight size={14} className={cn(isRtl && "rotate-180")} />
-              </button>
-              <button
-                type="button"
-                onClick={() => updateSettings({ showInvestmentsOnDashboard: false })}
-                title={tr("Hide from Dashboard (re-enable anytime in Settings)", "إخفاء من الرئيسية (يمكن إعادته من الإعدادات)")}
-                aria-label={tr("Hide combined wealth card", "إخفاء بطاقة الثروة الكلية")}
-                className="min-h-[36px] min-w-[36px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-white/45 hover:text-white/85 flex items-center justify-center transition-colors"
-              >
-                <EyeOff size={14} />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-4 border-t border-white/[0.06]">
-            <div className="min-w-0 space-y-1">
-              <span className="text-[11px] text-white/45 block">{tr("Accounts & Cash", "الحسابات والكاش")}</span>
-              <MoneyValue
-                amount={breakdown.totalNetWorth}
-                currency="EGP"
-                size="sm"
-                privacyMode={privacyMode}
-                className="font-bold text-white"
-              />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <span className="text-[11px] text-blue-300/80 block">{tr("Stocks", "الأسهم")}</span>
-              <MoneyValue
-                amount={portfolioSummary.stocksEgp}
-                currency="EGP"
-                size="sm"
-                privacyMode={privacyMode}
-                className="font-bold text-blue-300"
-              />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <span className="text-[11px] text-amber-300/80 block">{tr("Gold", "الذهب")}</span>
-              <MoneyValue
-                amount={portfolioSummary.goldEgp}
-                currency="EGP"
-                size="sm"
-                privacyMode={privacyMode}
-                className="font-bold text-amber-300"
-              />
-            </div>
-            <div className="min-w-0 space-y-1">
-              <span className="text-[11px] text-white/45 block">
-                {portfolioSummary.otherEgp > 0
-                  ? tr("Portfolio P/L (+CDs)", "ربح المحفظة (+الشهادات)")
-                  : tr("Investments P/L", "ربح الاستثمارات")}
-              </span>
-              <div className="flex items-baseline flex-wrap gap-1.5">
-                <MoneyValue
-                  amount={portfolioSummary.unrealizedEgp}
-                  currency="EGP"
-                  showPlus
-                  size="sm"
-                  privacyMode={privacyMode}
-                  className={cn(
-                    "font-bold",
-                    portfolioSummary.unrealizedEgp >= 0 ? "text-emerald-400" : "text-rose-400",
-                  )}
-                />
-                <span
-                  className={cn(
-                    "text-[11px] font-mono font-semibold ltr-nums",
-                    portfolioSummary.unrealizedEgp >= 0 ? "text-emerald-400/80" : "text-rose-400/80",
-                    privacyMode && "privacy-blur",
-                  )}
-                >
-                  ({portfolioPnlPct >= 0 ? "+" : ""}{portfolioPnlPct.toFixed(1)}%)
-                </span>
+              <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-3 pt-3.5 border-t border-border">
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted block">
+                    {tr("Accounts", "الحسابات")}
+                  </span>
+                  <MoneyValue
+                    amount={breakdown.totalNetWorth}
+                    currency="EGP"
+                    size="sm"
+                    privacyMode={privacyMode}
+                    className="font-bold text-ink"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted block">
+                    {tr("Stocks", "الأسهم")}
+                  </span>
+                  <MoneyValue
+                    amount={portfolioSummary.stocksEgp}
+                    currency="EGP"
+                    size="sm"
+                    privacyMode={privacyMode}
+                    className="font-bold text-ink"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted block">
+                    {tr("Gold", "الذهب")}
+                  </span>
+                  <MoneyValue
+                    amount={portfolioSummary.goldEgp}
+                    currency="EGP"
+                    size="sm"
+                    privacyMode={privacyMode}
+                    className="font-bold text-ink"
+                  />
+                </div>
+                <div className="min-w-0 space-y-1">
+                  <span className="text-xs text-muted block">
+                    {tr("Investments P/L", "ربح الاستثمارات")}
+                  </span>
+                  <div className="flex items-baseline flex-wrap gap-1.5">
+                    <MoneyValue
+                      amount={portfolioSummary.unrealizedEgp}
+                      currency="EGP"
+                      sign={portfolioSummary.unrealizedEgp >= 0 ? "+" : "-"}
+                      size="sm"
+                      privacyMode={privacyMode}
+                      className={cn(
+                        "font-bold",
+                        portfolioSummary.unrealizedEgp >= 0
+                          ? "text-up"
+                          : "text-down",
+                      )}
+                    />
+                    <span
+                      className={cn(
+                        "text-xs font-semibold ltr-nums",
+                        portfolioSummary.unrealizedEgp >= 0
+                          ? "text-up"
+                          : "text-down",
+                        privacyMode && "privacy-blur",
+                      )}
+                    >
+                      ({portfolioPnlPct >= 0 ? "+" : ""}
+                      {portfolioPnlPct.toFixed(1)}%)
+                    </span>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
+            </Card>
+          )}
         </div>
-      )}
 
-      {/* ═══════════════════════════════════════════════════════════
-          ACTIONABLE ALERTS (Only rendered when present)
-          ═══════════════════════════════════════════════════════════ */}
+        {/* Right 1/3 List: Recent Activity as separate ListRow cards with 8px gap */}
+        <div className="lg:col-span-4 min-w-0">
+          <RecentTransactions
+            onViewAll={() => onNavigate("transactions")}
+            limit={5}
+          />
+        </div>
+      </div>
+
+      {/* Actionable Insights Strip */}
       <InsightsStrip insights={insights} onNavigate={onNavigate} />
 
-      {/* ═══════════════════════════════════════════════════════════
-          RECENT ACTIVITY + CATEGORY BREAKDOWN
-          ═══════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:auto-rows-[300px]">
-        <div className="lg:col-span-7 min-h-[270px]">
-          <RecentTransactions onViewAll={() => onNavigate("transactions")} />
+      {/* Bottom Row: Upcoming Commitments + Category Breakdown */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div className="lg:col-span-7 min-w-0">
+          <UpcomingBillsWidget onViewAll={() => onNavigate("commitments")} />
         </div>
-        <div className="lg:col-span-5 min-h-[270px]">
+        <div className="lg:col-span-5 min-w-0">
           <SpendingDonut />
         </div>
       </div>
-
-      {/* ═══════════════════════════════════════════════════════════
-          UPCOMING BILLS & INSTALLMENTS
-          ═══════════════════════════════════════════════════════════ */}
-      <UpcomingBillsWidget onViewAll={() => onNavigate("commitments")} />
 
       <ConfirmDialog
         isOpen={confirmStartFresh}
@@ -784,7 +644,10 @@ export function DashboardBentoView({ onNavigate }: Props) {
           startFresh();
           onNavigate("accounts");
         }}
-        title={tr("Clear Sample Data & Start Fresh?", "مسح البيانات التجريبية والبدء من جديد؟")}
+        title={tr(
+          "Clear Sample Data & Start Fresh?",
+          "مسح البيانات التجريبية والبدء من جديد؟",
+        )}
         message={tr(
           "This removes all sample accounts, transactions, bills, and IOUs so you can start tracking your real finances from scratch.",
           "سيؤدي هذا إلى إزالة الحسابات والمعاملات والفواتير والديون التجريبية لتبدأ بتسجيل أرقامك الحقيقية من الصفر.",

@@ -310,17 +310,17 @@ function SummaryTile({
   privacyMode: boolean;
 }) {
   return (
-    <div className="glass-card px-4 py-3.5 min-w-0 flex items-center justify-between gap-3">
-      <div className="min-w-0 space-y-1">
+    <div className="glass-card px-4 py-4 min-w-0 flex items-center justify-between gap-3">
+      <div className="min-w-0 space-y-1.5">
         <span className={cn("text-xs font-medium block leading-snug", tone)}>
           {label}
         </span>
         <MoneyValue
           amount={amount}
           currency="EGP"
-          size="md"
+          size="lg"
           privacyMode={privacyMode}
-          className="font-extrabold text-white"
+          className="font-bold text-[#F5F7FA]"
         />
       </div>
       <div className="w-9 h-9 rounded-xl bg-white/[0.045] border border-white/[0.07] flex items-center justify-center flex-shrink-0 text-white/60">
@@ -772,9 +772,9 @@ export function AccountsPanel() {
                     <MoneyValue
                       amount={account.balance}
                       currency={displayCurrency}
-                      size="lg"
+                      size="xl"
                       privacyMode={privacyMode}
-                      className="font-extrabold text-white drop-shadow"
+                      className="font-bold text-white"
                     />
                     {account.unitBalance !== undefined &&
                       account.assetType !== "standard" && (

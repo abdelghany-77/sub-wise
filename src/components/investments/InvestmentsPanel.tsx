@@ -1361,22 +1361,22 @@ export function InvestmentsPanel() {
                                     </div>
                                   ) : (
                                     <div className="text-end min-w-0">
-                                      <p className={cn("font-mono font-bold text-white tabular-nums ltr-nums break-words", blur)}>
+                                      <p className={cn("text-[15px] font-bold text-[#F5F7FA] tabular-nums ltr-nums break-words", blur)}>
                                         {formatCurrency(eh.livePrice, holding.currency)}
                                       </p>
-                                      <p className="text-[11px] font-mono tabular-nums flex items-center justify-end gap-1 flex-wrap">
+                                      <p className="text-xs tabular-nums flex items-center justify-end gap-1.5 flex-wrap mt-0.5">
                                         <span
                                           className={cn(
-                                            "ltr-nums",
+                                            "ltr-nums font-semibold",
                                             eh.changePercent >= 0
-                                              ? "text-emerald-400"
-                                              : "text-rose-400",
+                                              ? "text-emerald-300"
+                                              : "text-rose-300",
                                           )}
                                         >
                                           {eh.changePercent >= 0 ? "+" : ""}
                                           {eh.changePercent.toFixed(2)}%
                                         </span>
-                                        <span className={cn("text-white/35 ltr-nums", blur)}>
+                                        <span className={cn("text-white/45 ltr-nums", blur)}>
                                           · {tr("Avg", "متوسط")} {formatCurrency(holding.avgCost, holding.currency)}
                                         </span>
                                       </p>
@@ -1388,19 +1388,19 @@ export function InvestmentsPanel() {
                                 <div className="lg:col-span-2 flex items-center justify-between lg:block lg:text-end text-xs gap-2">
                                   <span className="lg:hidden text-white/45">{tr("Value & P/L", "القيمة والربح")}</span>
                                   <div className="text-end min-w-0">
-                                    <p className={cn("font-mono font-bold text-white tabular-nums ltr-nums break-words", blur)}>
+                                    <p className={cn("text-[15px] font-bold text-[#F5F7FA] tabular-nums ltr-nums break-words", blur)}>
                                       {formatCurrency(eh.valueNative, holding.currency)}
                                     </p>
                                     {isFixed && eh.cdAnalysis ? (
-                                      <p className={cn("text-[11px] text-emerald-400 font-mono tabular-nums ltr-nums", blur)}>
+                                      <p className={cn("text-xs text-emerald-300 tabular-nums ltr-nums mt-0.5", blur)}>
                                         +{formatCurrency(eh.cdAnalysis.accruedInterestToDate, holding.currency)}{" "}
-                                        <span className="font-sans">{tr("accrued", "مستحق")}</span>
+                                        <span>{tr("accrued", "مستحق")}</span>
                                       </p>
                                     ) : (
                                       <p
                                         className={cn(
-                                          "text-[11px] font-mono font-semibold tabular-nums ltr-nums break-words",
-                                          eh.pnlNative >= 0 ? "text-emerald-400" : "text-rose-400",
+                                          "text-xs font-semibold tabular-nums ltr-nums break-words mt-0.5",
+                                          eh.pnlNative >= 0 ? "text-emerald-300" : "text-rose-300",
                                           blur,
                                         )}
                                       >
@@ -1451,15 +1451,15 @@ export function InvestmentsPanel() {
 
                   {/* Combined Portfolio Grand Total Summary Footer */}
                   {groupFilter === "all" && holdings.length > 0 && (
-                    <Card className="p-4 bg-[#111827]/95 border-blue-500/20">
+                    <Card className="p-4 sm:p-5">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <Layers size={16} className="text-blue-400 flex-shrink-0" />
+                          <Layers size={16} className="text-blue-300 flex-shrink-0" />
                           <div className="min-w-0">
-                            <p className="text-xs font-bold text-white">
+                            <p className="text-[13px] font-semibold text-[#F1F3F6]">
                               {tr("Combined Investments Total", "الإجمالي المجمّع للاستثمارات")}
                             </p>
-                            <p className={cn("text-[11px] font-mono text-white/50 tabular-nums mt-0.5 flex flex-wrap items-center gap-1.5", blur)}>
+                            <p className={cn("text-xs text-white/55 tabular-nums mt-1 flex flex-wrap items-center gap-2", blur)}>
                               {groupTotals.stocks.count > 0 && (
                                 <span className="ltr-nums">
                                   {tr("Stocks", "الأسهم")}: {formatCurrency(groupTotals.stocks.value, dispCur)}
@@ -1482,14 +1482,18 @@ export function InvestmentsPanel() {
                           </div>
                         </div>
 
-                        <div className="text-end font-mono tabular-nums ms-auto">
-                          <p className={cn("text-base sm:text-lg font-extrabold text-white ltr-nums", blur)}>
-                            {formatCurrency(totals.totalValue, dispCur)}
-                          </p>
+                        <div className="text-end tabular-nums ms-auto space-y-1">
+                          <MoneyValue
+                            amount={totals.totalValue}
+                            currency={dispCur}
+                            size="lg"
+                            privacyMode={privacyMode}
+                            className="font-bold text-[#F5F7FA]"
+                          />
                           <p
                             className={cn(
-                              "text-xs font-semibold ltr-nums",
-                              totals.totalUnrealized >= 0 ? "text-emerald-400" : "text-rose-400",
+                              "text-[13px] font-semibold ltr-nums",
+                              totals.totalUnrealized >= 0 ? "text-emerald-300" : "text-rose-300",
                               blur,
                             )}
                           >

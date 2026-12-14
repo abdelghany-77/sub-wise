@@ -3,6 +3,7 @@ import { Delete, Fingerprint, Lock, ShieldCheck } from "lucide-react";
 import { hashPin } from "../../lib/utils";
 import { isBiometricAvailable, verifyBiometric } from "../../lib/biometricAuth";
 import { useT } from "../../lib/i18n";
+import { BrandLogo } from "./BrandLogo";
 
 interface AppLockScreenProps {
   expectedHash: string;
@@ -117,13 +118,8 @@ export function AppLockScreen({
     >
       <div className="w-full max-w-xs flex flex-col items-center">
         <div className="relative mb-5">
-          <img
-            src="./logo.png"
-            alt="Walleteer"
-            referrerPolicy="no-referrer"
-            className="w-16 h-16 rounded-2xl object-cover shadow-xl shadow-emerald-500/20 ring-1 ring-white/20"
-          />
-          <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-[#0F172A] border border-white/15 flex items-center justify-center shadow-lg">
+          <BrandLogo className="w-16 h-16 rounded-2xl border border-border" />
+          <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-card border border-border flex items-center justify-center">
             {checking && !error ? (
               <ShieldCheck size={14} className="text-emerald-400" />
             ) : (

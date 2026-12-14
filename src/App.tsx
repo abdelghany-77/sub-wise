@@ -207,7 +207,7 @@ function AppContent() {
   }, []);
 
   return (
-    <div className="flex h-[100dvh] bg-[#090C12] overflow-hidden text-[#F1F5F9] font-sans antialiased selection:bg-blue-500/30 selection:text-blue-200">
+    <div className="flex h-[100dvh] bg-bg overflow-hidden text-ink font-sans antialiased selection:bg-accent/25 selection:text-ink">
       <Sidebar
         current={page}
         onChange={setPage}

@@ -280,17 +280,17 @@ export function InstallmentsPanel() {
   return (
     <div className="space-y-3">
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-        <Card padding="sm" className="!p-2.5 sm:!p-3.5 min-w-0 border-amber-500/20">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
           <div className="flex items-center justify-between gap-1">
-            <span className="stat-label text-[10px] tracking-wider truncate">
+            <span className="text-xs text-white/55 font-medium truncate">
               {tr("Monthly / mo", "القسط الشهري")}
             </span>
             <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums text-amber-300 mt-1 break-words leading-snug",
+              "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-amber-300 leading-snug",
               blur,
             )}
           >
@@ -298,16 +298,16 @@ export function InstallmentsPanel() {
           </p>
         </Card>
 
-        <Card padding="sm" className="!p-2.5 sm:!p-3.5 min-w-0 border-rose-500/20">
+        <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
           <div className="flex items-center justify-between gap-1">
-            <span className="stat-label text-[10px] tracking-wider truncate">
+            <span className="text-xs text-white/55 font-medium truncate">
               {tr("Remaining", "المتبقي")}
             </span>
             <Wallet size={14} className="text-rose-400 flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums text-rose-400 mt-1 break-words leading-snug",
+              "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-rose-300 leading-snug",
               blur,
             )}
           >
@@ -315,17 +315,17 @@ export function InstallmentsPanel() {
           </p>
         </Card>
 
-        <Card padding="sm" className="!p-2.5 sm:!p-3.5 min-w-0 col-span-2 sm:col-span-1">
+        <Card padding="sm" className="!p-3.5 min-w-0 xs:col-span-2 sm:col-span-1 space-y-1">
           <div className="flex items-center justify-between gap-1">
-            <span className="stat-label text-[10px] tracking-wider truncate">
+            <span className="text-xs text-white/55 font-medium truncate">
               {tr("Active Plans", "خطط نشطة")}
             </span>
             <Layers size={14} className="text-violet-400 flex-shrink-0" />
           </div>
-          <p className="text-base sm:text-lg font-bold font-mono tabular-nums text-white mt-1">
-            <span className="ltr-nums">{stats.activeCount}</span>
+          <p className="text-lg sm:text-xl font-bold text-[#F5F7FA] leading-snug">
+            <span className="tabular-nums ltr-nums">{stats.activeCount}</span>
             {stats.completedCount > 0 && (
-              <span className="text-[11px] font-normal text-white/40 ms-1.5">
+              <span className="text-xs font-normal text-white/45 ms-1.5">
                 · {tr(`${stats.completedCount} done`, `${stats.completedCount} مكتملة`)}
               </span>
             )}

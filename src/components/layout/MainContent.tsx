@@ -3,8 +3,6 @@ import {
   Eye,
   EyeOff,
   Plus,
-  Search,
-  Command,
   Lock,
   Languages,
 } from "lucide-react";
@@ -16,6 +14,7 @@ import { PlanningPanel } from "../planning/PlanningPanel";
 import { InvestmentsPanel } from "../investments/InvestmentsPanel";
 import { SettingsPanel } from "../settings/SettingsPanel";
 import { CommandPalette } from "../ui/CommandPalette";
+import { BrandLogo } from "../ui/BrandLogo";
 import type { Page } from "./Sidebar";
 import { useStore } from "../../store/useStore";
 import { useT } from "../../lib/i18n";
@@ -53,7 +52,6 @@ export function MainContent({
   const { t, lang } = useT();
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
-  // Global Cmd+K / Ctrl+K listener
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -66,68 +64,44 @@ export function MainContent({
   }, []);
 
   return (
-    <main className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-[#090C12] bg-[radial-gradient(ellipse_80%_45%_at_50%_-10%,rgba(59,130,246,0.06),transparent_65%)]">
-      {/* Top Bar — compact on mobile to stay well within 15% sticky cap */}
-      <header className="sticky top-0 z-20 bg-[#090C12]/88 backdrop-blur-xl border-b border-white/[0.06] px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.25rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          {/* Mobile Logo */}
+    <main className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-bg">
+      {/* Flat sticky top bar with 1px border */}
+      <header className="sticky top-0 z-20 bg-bg border-b border-border px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.5rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
           <div className="md:hidden flex items-center flex-shrink-0">
-            <img
-              src="./logo.png"
-              alt="Walleteer"
-              referrerPolicy="no-referrer"
-              className="w-7 h-7 rounded-lg object-cover ring-1 ring-white/15"
-            />
+            <BrandLogo className="w-8 h-8 rounded-lg border border-border" />
           </div>
-          <div className="min-w-0">
-            <h1 className="text-[15px] sm:text-lg font-bold text-white truncate tracking-tight">
-              {t(PAGE_TITLE_KEYS[page] || "nav.dashboard")}
-            </h1>
-          </div>
+          <h1 className="text-base sm:text-lg font-bold text-ink truncate tracking-tight">
+            {t(PAGE_TITLE_KEYS[page] || "nav.dashboard")}
+          </h1>
         </div>
 
-        {/* Right Toolbar */}
+        {/* Right Toolbar — 44px min touch targets, clean at 360px */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          {/* Global Search / Command Bar Trigger */}
-          <button
-            type="button"
-            onClick={() => setIsCommandOpen(true)}
-            className="min-h-[38px] min-w-[38px] sm:min-w-0 flex items-center justify-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.075] text-white/60 hover:text-white transition-colors text-xs whitespace-nowrap"
-            aria-label="Open search"
-          >
-            <Search size={14} className="text-white/50 flex-shrink-0" />
-            <span className="hidden md:inline text-white/50">
-              {t("nav.search")}
-            </span>
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono bg-white/[0.07] px-1.5 py-0.5 rounded text-white/55" dir="ltr">
-              <Command size={10} />K
-            </kbd>
-          </button>
-
-          {/* Quick-Add Button (Desktop top bar) */}
+          {/* Primary Quick-Add Button (accent fill, 44px min height) */}
           <button
             type="button"
             onClick={onOpenQuickAdd}
-            className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap"
+            aria-label={t("nav.addTransaction")}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 sm:px-4 rounded-xl bg-accent hover:bg-accent/90 text-on-accent text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
           >
-            <Plus size={14} strokeWidth={2.5} />
-            <span>{t("nav.addTransaction")}</span>
+            <Plus size={16} strokeWidth={2.5} />
+            <span className="hidden sm:inline">{t("nav.addTransaction")}</span>
           </button>
 
-          {/* Quick Lock App Button (only shown if PIN is configured) */}
           {settings.pinHash && onLockApp && (
             <button
               type="button"
               onClick={onLockApp}
               aria-label={t("nav.lockApp")}
               title={t("nav.lockApp")}
-              className="min-h-[38px] min-w-[38px] rounded-xl text-amber-400/80 hover:text-amber-300 hover:bg-amber-500/12 transition-colors flex items-center justify-center"
+              className="min-h-[44px] min-w-[44px] rounded-xl bg-card border border-border text-muted hover:text-ink hover:border-accent/50 transition-colors flex items-center justify-center"
             >
               <Lock size={15} />
             </button>
           )}
 
-          {/* Quick Language Switcher (EN / عربي) */}
+          {/* Language Switcher — icon-only */}
           <button
             type="button"
             onClick={() =>
@@ -135,10 +109,9 @@ export function MainContent({
             }
             aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
             title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-            className="min-h-[38px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.075] text-white/75 hover:text-white transition-colors inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap"
+            className="min-h-[44px] min-w-[44px] rounded-xl bg-card hover:border-accent/50 border border-border text-accent transition-colors inline-flex items-center justify-center"
           >
-            <Languages size={14} className="text-blue-400 flex-shrink-0" />
-            <span>{lang === "ar" ? "EN" : "عربي"}</span>
+            <Languages size={16} />
           </button>
 
           {/* Privacy Toggle */}
@@ -150,10 +123,10 @@ export function MainContent({
             }
             aria-pressed={privacyMode ? "true" : "false"}
             title={privacyMode ? t("nav.showAmounts") : t("nav.hideAmounts")}
-            className={`min-h-[38px] min-w-[38px] rounded-xl flex items-center justify-center transition-colors duration-150 ${
+            className={`min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center border transition-colors duration-150 ${
               privacyMode
-                ? "bg-blue-500/18 text-blue-400 border border-blue-500/30"
-                : "text-white/50 hover:text-white hover:bg-white/[0.06] border border-transparent"
+                ? "bg-accent text-on-accent border-accent"
+                : "bg-card text-muted hover:text-ink border-border hover:border-accent/50"
             }`}
           >
             {privacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -162,7 +135,7 @@ export function MainContent({
       </header>
 
       {/* Main Page Content */}
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 pb-28 md:pb-10 animate-fade-in">
+      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 pb-28 md:pb-10">
         {page === "dashboard" && (
           <DashboardBentoView onNavigate={onChangePage} />
         )}

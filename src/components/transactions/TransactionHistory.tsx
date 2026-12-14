@@ -354,7 +354,7 @@ export function TransactionHistory() {
         ].map((s) => (
           <div
             key={s.key}
-            className="glass-card px-4 py-3.5 flex items-center gap-3 min-w-0"
+            className="glass-card px-4 py-4 flex items-center gap-3 min-w-0"
           >
             <div
               className={cn(
@@ -364,17 +364,17 @@ export function TransactionHistory() {
             >
               {s.icon}
             </div>
-            <div className="min-w-0 space-y-0.5">
-              <p className="text-xs text-white/50 font-medium">
+            <div className="min-w-0 space-y-1">
+              <p className="text-xs text-white/55 font-medium">
                 {s.label}
               </p>
               <MoneyValue
                 amount={s.value}
                 currency="EGP"
                 sign={s.sign}
-                size="md"
+                size="lg"
                 privacyMode={privacyMode}
-                className={cn("font-extrabold", s.valueTone)}
+                className={cn("font-bold", s.valueTone)}
               />
             </div>
           </div>
@@ -410,17 +410,18 @@ export function TransactionHistory() {
             )}
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="flex-1 lg:flex-none flex bg-white/[0.04] border border-white/[0.06] rounded-xl p-0.5 gap-0.5">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            <div className="grid grid-cols-4 sm:flex bg-bg border border-border rounded-xl p-1 gap-1 min-w-0">
               {typeTabs.map((t) => (
                 <button
                   key={t.id}
+                  type="button"
                   onClick={() => setFilterType(t.id)}
                   className={cn(
-                    "flex-1 lg:flex-none px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-all",
+                    "min-h-[38px] px-1.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors truncate",
                     filterType === t.id
-                      ? "bg-blue-500 text-white shadow-sm"
-                      : "text-white/50 hover:text-white hover:bg-white/[0.05]",
+                      ? "bg-accent text-on-accent"
+                      : "text-muted hover:text-ink",
                   )}
                 >
                   {t.label}
@@ -428,34 +429,38 @@ export function TransactionHistory() {
               ))}
             </div>
 
-            <button
-              onClick={() => setShowFilters((v) => !v)}
-              aria-expanded={showFilters}
-              className={cn(
-                "relative flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-all",
-                showFilters || activeFilterCount > 0
-                  ? "bg-blue-500/15 border-blue-500/30 text-blue-300"
-                  : "bg-white/[0.04] border-white/[0.08] text-white/60 hover:text-white hover:bg-white/[0.08]",
-              )}
-            >
-              <SlidersHorizontal size={14} />
-              <span className="hidden sm:inline">{tr("Filters", "تصفية")}</span>
-              {activeFilterCount > 0 && (
-                <span className="min-w-[16px] h-4 px-1 rounded-full bg-blue-500 text-white text-[10px] font-bold flex items-center justify-center ltr-nums">
-                  {activeFilterCount}
-                </span>
-              )}
-            </button>
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => setShowFilters((v) => !v)}
+                aria-expanded={showFilters}
+                className={cn(
+                  "flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold border transition-colors",
+                  showFilters || activeFilterCount > 0
+                    ? "bg-accent/15 border-accent text-accent"
+                    : "bg-bg border-border text-muted hover:text-ink hover:border-accent/50",
+                )}
+              >
+                <SlidersHorizontal size={14} />
+                <span>{tr("Filters", "تصفية")}</span>
+                {activeFilterCount > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-accent text-on-accent text-[10px] font-bold flex items-center justify-center ltr-nums">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
 
-            <button
-              onClick={handleExportCSV}
-              title={tr("Export filtered transactions to CSV", "تصدير المعاملات المصفاة كملف CSV")}
-              aria-label={tr("Export CSV", "تصدير CSV")}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/[0.04] border border-white/[0.08] text-white/60 hover:text-white hover:bg-white/[0.08] transition-all"
-            >
-              <Download size={14} />
-              <span className="hidden md:inline">CSV</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleExportCSV}
+                title={tr("Export filtered transactions to CSV", "تصدير المعاملات المصفاة كملف CSV")}
+                aria-label={tr("Export CSV", "تصدير CSV")}
+                className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold bg-bg border border-border text-muted hover:text-ink hover:border-accent/50 transition-colors"
+              >
+                <Download size={14} />
+                <span>CSV</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -721,20 +726,18 @@ export function TransactionHistory() {
                         </div>
 
                         <div className="text-end flex-shrink-0">
-                          <p
-                            className={cn(
-                              "text-xs sm:text-sm font-bold font-mono tabular-nums ltr-nums whitespace-nowrap",
-                              meta.text,
-                              privacyMode && "privacy-blur",
-                            )}
-                          >
-                            {meta.sign}
-                            {formatCurrency(tx.amount, fromCur)}
-                          </p>
+                          <MoneyValue
+                            amount={tx.amount}
+                            currency={fromCur}
+                            sign={meta.sign === "+" ? "+" : meta.sign === "-" ? "-" : "none"}
+                            size="sm"
+                            privacyMode={privacyMode}
+                            className={cn("font-bold", meta.text)}
+                          />
                           {hasCrossCredit && tx.toAmount !== undefined && (
                             <p
                               className={cn(
-                                "text-[10px] font-mono text-sky-300/80 ltr-nums whitespace-nowrap",
+                                "text-[11px] text-sky-300/80 ltr-nums whitespace-nowrap mt-0.5",
                                 privacyMode && "privacy-blur",
                               )}
                             >

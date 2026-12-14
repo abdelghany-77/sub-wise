@@ -194,7 +194,7 @@ function Kpi({
           {icon}
         </span>
       </div>
-      <p className="mt-1.5 text-sm sm:text-lg font-bold font-mono tabular-nums ltr-nums break-words leading-snug">
+      <p className="mt-1.5 text-lg sm:text-xl font-bold tabular-nums ltr-nums break-words leading-snug">
         {children}
       </p>
     </Card>

@@ -6,7 +6,7 @@ interface Props extends React.HTMLAttributes<HTMLDivElement> {
   glass?: boolean;
   hover?: boolean;
   glow?: "violet" | "income" | "expense" | false;
-  padding?: "sm" | "md" | "lg";
+  padding?: "none" | "sm" | "md" | "lg";
 }
 
 export function Card({
@@ -14,22 +14,17 @@ export function Card({
   className,
   glass = true,
   hover = false,
-  glow = false,
   padding = "md",
   ...props
 }: Props) {
   return (
     <div
       className={cn(
-        glass ? "glass-card" : "",
-        hover ? "glass-card-hover cursor-pointer" : "",
-        glow === "violet" && "shadow-glow",
-        glow === "income" && "shadow-glow-income",
-        glow === "expense" && "shadow-glow-expense",
-        padding === "sm" && "p-3 sm:p-4",
-        padding === "md" && "p-4 sm:p-6",
-        padding === "lg" && "p-5 sm:p-8",
-        "animate-fade-in",
+        glass && "bg-card border border-border rounded-card",
+        hover && "transition-colors duration-150 hover:border-accent/50 cursor-pointer",
+        padding === "sm" && "p-4",
+        padding === "md" && "p-4 sm:p-[18px]",
+        padding === "lg" && "p-[18px] sm:p-5",
         className,
       )}
       {...props}

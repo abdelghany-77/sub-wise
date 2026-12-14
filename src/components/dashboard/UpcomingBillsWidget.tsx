@@ -1,5 +1,4 @@
 import {
-  CalendarClock,
   CheckCircle2,
   ChevronRight,
   Layers,
@@ -7,8 +6,9 @@ import {
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
+import { SectionTitle } from "../ui/SectionTitle";
+import { MoneyValue } from "../ui/MoneyValue";
 import {
-  formatCurrency,
   parseLocalDate,
   todayISO,
   addDaysISO,
@@ -65,7 +65,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
           id: bill.id,
           kind: "bill" as const,
           name: bill.name,
-          subtitle: `${account?.name || tr("Account", "حساب")} • ${translateCategory(bill.category, lang)}`,
+          subtitle: `${account?.name || tr("Account", "حساب")} · ${translateCategory(bill.category, lang)}`,
           amount: bill.amount,
           currency: getAccountBalanceCurrency(account),
           dueDate: bill.nextDueDate,
@@ -84,7 +84,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
           id: inst.id,
           kind: "installment" as const,
           name: inst.name,
-          subtitle: `${inst.provider ? `${inst.provider} • ` : ""}${inst.paidMonths + 1}/${inst.totalMonths}`,
+          subtitle: `${inst.provider ? `${inst.provider} · ` : ""}${inst.paidMonths + 1}/${inst.totalMonths}`,
           amount: inst.monthlyAmount,
           currency: getAccountBalanceCurrency(account),
           dueDate: inst.nextDueDate,
@@ -105,104 +105,87 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
   };
 
   return (
-    <Card padding="sm" className="relative overflow-hidden">
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/25 flex items-center justify-center flex-shrink-0">
-            <CalendarClock size={16} />
-          </div>
-          <div className="flex items-center gap-2 flex-wrap min-w-0">
-            <h3 className="text-sm font-semibold text-white truncate">
-              {tr("Upcoming Commitments", "الالتزامات القادمة")}
-            </h3>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/25 whitespace-nowrap">
-              {tr(`Next 7d · ${upcomingItems.length}`, `7 أيام قادمة · ${upcomingItems.length}`)}
-            </span>
-          </div>
-        </div>
-
-        {onViewAll && (
-          <button
-            type="button"
-            onClick={onViewAll}
-            className="flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors py-1.5 px-2.5 rounded-lg hover:bg-amber-400/10 flex-shrink-0"
-          >
-            <span>{tr("Manage", "إدارة")}</span>
-            <ChevronRight size={13} className={cn(isRtl && "rotate-180")} />
-          </button>
-        )}
-      </div>
+    <div className="space-y-3 h-full flex flex-col">
+      <SectionTitle
+        action={
+          onViewAll && (
+            <button
+              type="button"
+              onClick={onViewAll}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent/80 transition-colors min-h-[36px] px-2 rounded-lg"
+            >
+              <span>{tr("Manage", "إدارة")}</span>
+              <ChevronRight size={13} className={cn(isRtl && "rotate-180")} />
+            </button>
+          )
+        }
+      >
+        {tr("Upcoming Commitments", "الالتزامات القادمة")} (
+        {tr(`${upcomingItems.length} in 7d`, `${upcomingItems.length} خلال 7 أيام`)})
+      </SectionTitle>
 
       {upcomingItems.length === 0 ? (
-        <div className="flex items-center gap-3 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/15 px-3 py-2.5">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 flex-shrink-0">
-            <Sparkles size={15} />
+        <Card className="flex items-center gap-3 flex-1">
+          <div className="w-9 h-9 rounded-xl bg-up/15 text-up flex items-center justify-center border border-up/30 flex-shrink-0">
+            <Sparkles size={16} />
           </div>
-          <div>
-            <p className="text-xs font-semibold text-white">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-ink">
               {tr("All clear for the next 7 days", "لا توجد التزامات خلال الـ 7 أيام القادمة")}
             </p>
-            <p className="text-[11px] text-white/40">
+            <p className="text-xs text-muted mt-0.5">
               {tr(
                 "No recurring bills or installments are due this week.",
                 "لا توجد فواتير متكررة أو أقساط مستحقة هذا الأسبوع.",
               )}
             </p>
           </div>
-        </div>
+        </Card>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+        <div className="space-y-2">
           {upcomingItems.map((item) => {
             const daysLeft = getDaysLeft(item.dueDate);
 
             return (
-              <div
+              <Card
                 key={`${item.kind}-${item.id}`}
+                padding="sm"
                 className={cn(
-                  "rounded-xl border px-3 py-2.5 flex flex-col gap-2",
-                  daysLeft.urgent
-                    ? "bg-amber-500/[0.06] border-amber-500/20"
-                    : "bg-white/[0.03] border-white/[0.07]",
+                  "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+                  daysLeft.urgent && "border-down/40",
                 )}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      {item.kind === "installment" && (
-                        <Layers
-                          size={11}
-                          className="text-indigo-400 flex-shrink-0"
-                        />
-                      )}
-                      <p className="text-xs font-semibold text-white truncate">
-                        {item.name}
-                      </p>
-                    </div>
-                    <p className="text-[10px] text-white/40 truncate">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                  <span
-                    className={cn(
-                      "px-1.5 py-0.5 rounded text-[9px] font-semibold border flex-shrink-0 whitespace-nowrap",
-                      daysLeft.urgent
-                        ? "bg-rose-500/20 text-rose-300 border-rose-500/30"
-                        : "bg-white/[0.06] text-white/60 border-white/[0.08]",
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {item.kind === "installment" && (
+                      <Layers size={13} className="text-accent flex-shrink-0" />
                     )}
-                  >
-                    {daysLeft.label}
-                  </span>
+                    <p className="text-sm font-semibold text-ink truncate">
+                      {item.name}
+                    </p>
+                    <span
+                      className={cn(
+                        "text-xs font-semibold whitespace-nowrap",
+                        daysLeft.urgent ? "text-down" : "text-muted",
+                      )}
+                    >
+                      · {daysLeft.label}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted truncate mt-0.5">
+                    {item.subtitle}
+                  </p>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span
-                    className={cn(
-                      "text-sm font-bold font-mono text-white tabular-nums ltr-nums break-words",
-                      privacyMode && "privacy-blur",
-                    )}
-                  >
-                    {formatCurrency(item.amount, item.currency)}
-                  </span>
+                <div className="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
+                  <MoneyValue
+                    amount={item.amount}
+                    currency={item.currency}
+                    sign="-"
+                    size="sm"
+                    privacyMode={privacyMode}
+                    className="font-bold text-down"
+                  />
                   <button
                     type="button"
                     onClick={() =>
@@ -210,21 +193,21 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
                         ? markBillAsPaid(item.id)
                         : payInstallment(item.id)
                     }
-                    className="min-h-[34px] px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 active:scale-95 text-blue-300 border border-blue-500/35 text-[11px] font-semibold flex items-center gap-1 transition-all flex-shrink-0"
+                    className="min-h-[44px] px-3.5 rounded-xl bg-transparent hover:bg-accent/10 text-accent border border-accent text-xs font-semibold inline-flex items-center gap-1.5 transition-colors flex-shrink-0"
                     title={tr(
                       "Logs payment into account and advances due date",
                       "يسجّل الدفع في الحساب ويحدّث موعد الاستحقاق القادم",
                     )}
                   >
-                    <CheckCircle2 size={12} />
+                    <CheckCircle2 size={14} />
                     <span>{tr("Mark Paid", "تسجيل كمدفوع")}</span>
                   </button>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
       )}
-    </Card>
+    </div>
   );
 }

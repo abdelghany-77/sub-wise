@@ -12,9 +12,9 @@ import {
   ShieldAlert,
   Crosshair,
   ChevronRight,
-  Lightbulb,
 } from "lucide-react";
 import type { Insight, InsightSeverity } from "../../hooks/useDashboardInsights";
+import { SectionTitle } from "../ui/SectionTitle";
 import { cn } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
@@ -36,42 +36,14 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
   Target,
   ShieldAlert,
   Crosshair,
-  // PiggyBank doesn't exist in lucide-react so we alias:
   PiggyBank: TrendingUp,
 };
 
-const SEVERITY_STYLES: Record<
-  InsightSeverity,
-  { border: string; bg: string; iconBg: string; iconColor: string; dot: string }
-> = {
-  bad: {
-    border: "border-rose-500/30",
-    bg: "bg-rose-500/[0.06]",
-    iconBg: "bg-rose-500/15",
-    iconColor: "text-rose-400",
-    dot: "bg-rose-400",
-  },
-  warn: {
-    border: "border-amber-500/25",
-    bg: "bg-amber-500/[0.06]",
-    iconBg: "bg-amber-500/15",
-    iconColor: "text-amber-400",
-    dot: "bg-amber-400",
-  },
-  good: {
-    border: "border-emerald-500/25",
-    bg: "bg-emerald-500/[0.06]",
-    iconBg: "bg-emerald-500/15",
-    iconColor: "text-emerald-400",
-    dot: "bg-emerald-400",
-  },
-  info: {
-    border: "border-blue-500/20",
-    bg: "bg-blue-500/[0.04]",
-    iconBg: "bg-blue-500/15",
-    iconColor: "text-blue-400",
-    dot: "bg-blue-400",
-  },
+const SEVERITY_ICON: Record<InsightSeverity, string> = {
+  bad: "bg-down/15 text-down border-down/30",
+  warn: "bg-down/15 text-down border-down/30",
+  good: "bg-up/15 text-up border-up/30",
+  info: "bg-accent/15 text-accent border-accent/30",
 };
 
 export function InsightsStrip({ insights, onNavigate }: Props) {
@@ -84,56 +56,44 @@ export function InsightsStrip({ insights, onNavigate }: Props) {
 
   return (
     <div className="space-y-2.5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Lightbulb size={14} className="text-amber-400" />
-          <span className="text-xs font-semibold text-white/65">
-            {tr("Alerts & Insights", "تنبيهات ورؤى سريعة")}
-          </span>
-        </div>
-      </div>
+      <SectionTitle>{tr("Alerts & Insights", "تنبيهات ورؤى سريعة")}</SectionTitle>
 
-      {/* Mobile: horizontal snap scroll */}
       <div
         ref={scrollRef}
-        className="flex gap-3 overflow-x-auto pb-1 snap-x snap-mandatory md:grid md:grid-cols-2 lg:grid-cols-3 md:overflow-visible md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex gap-2.5 overflow-x-auto pb-1 snap-x snap-mandatory md:grid md:grid-cols-2 lg:grid-cols-3 md:overflow-visible md:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {insights.map((insight) => {
-          const style = SEVERITY_STYLES[insight.severity];
+          const iconClass = SEVERITY_ICON[insight.severity];
           const IconComp = ICON_MAP[insight.icon] ?? AlertCircle;
           return (
             <button
               type="button"
               key={insight.id}
               onClick={() => onNavigate(insight.targetPage ?? "reports")}
-              className={cn(
-                "snap-start flex-shrink-0 w-[264px] xs:w-[285px] md:w-auto rounded-2xl border p-3.5 flex items-start gap-3 text-start transition-colors hover:bg-white/[0.04] active:scale-[0.99] cursor-pointer group bg-[#10151F]",
-                style.border,
-              )}
+              className="snap-start flex-shrink-0 w-[272px] sm:w-[295px] md:w-auto rounded-card border border-border bg-card hover:border-accent/50 p-4 flex items-start gap-3 text-start transition-colors cursor-pointer group min-h-[44px]"
             >
               <div
                 className={cn(
-                  "w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0",
-                  style.iconBg,
-                  style.iconColor,
+                  "w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0",
+                  iconClass,
                 )}
               >
-                <IconComp size={15} />
+                <IconComp size={16} />
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1.5">
-                  <p className="text-xs font-semibold text-white truncate">
+                  <p className="text-sm font-semibold text-ink truncate">
                     {insight.title}
                   </p>
                   <ChevronRight
-                    size={13}
+                    size={14}
                     className={cn(
-                      "text-white/30 group-hover:text-white/70 flex-shrink-0 transition-transform",
-                      isRtl ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5",
+                      "text-muted group-hover:text-accent flex-shrink-0 transition-colors",
+                      isRtl && "rotate-180",
                     )}
                   />
                 </div>
-                <p className="text-[11px] text-white/50 leading-snug mt-0.5 line-clamp-2">
+                <p className="text-xs text-muted leading-snug mt-0.5 line-clamp-2">
                   {insight.body}
                 </p>
               </div>
@@ -144,4 +104,3 @@ export function InsightsStrip({ insights, onNavigate }: Props) {
     </div>
   );
 }
-

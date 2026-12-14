@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
+import { SectionTitle } from "../ui/SectionTitle";
 import { formatCurrency, getFinancialCycle, tryAmountInBase, cn } from "../../lib/utils";
 import { CATEGORY_COLORS, type AppLanguage } from "../../types";
 import { useT, translateCategory } from "../../lib/i18n";
@@ -16,9 +17,9 @@ function CustomTooltip({ active, payload, lang }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   const item = payload[0];
   return (
-    <div className="bg-[#111827] border border-white/10 rounded-xl p-2.5 shadow-xl">
-      <p className="text-white/60 text-[11px] mb-0.5">{translateCategory(item.name, lang)}</p>
-      <p className="text-white font-bold font-mono text-xs ltr-nums">
+    <div className="bg-card border border-border rounded-xl p-2.5">
+      <p className="text-muted text-xs mb-0.5">{translateCategory(item.name, lang)}</p>
+      <p className="text-ink font-bold text-sm ltr-nums tabular-nums">
         {formatCurrency(item.value)}
       </p>
     </div>
@@ -50,10 +51,10 @@ function CustomLabel({
     <text
       x={x}
       y={y}
-      fill="white"
+      fill="var(--on-accent)"
       textAnchor="middle"
       dominantBaseline="central"
-      fontSize={9}
+      fontSize={10}
       fontWeight="700"
     >
       {`${(percent * 100).toFixed(0)}%`}
@@ -102,96 +103,93 @@ export function SpendingDonut() {
     return Array.from(byCategory.entries())
       .map(([name, value]) => ({ name, value }))
       .sort((a, b) => b.value - a.value)
-      .slice(0, 6); // top 6 categories
+      .slice(0, 6);
   }, [transactions, accounts, exchangeRates, cycle]);
 
   const total = data.reduce((s, d) => s + d.value, 0);
 
   if (data.length === 0) {
     return (
-      <Card className="h-full min-h-[270px] flex flex-col justify-between p-4 sm:p-5">
-        <div>
-          <h3 className="text-sm font-semibold text-white">
-            {tr("Category Breakdown", "توزيع المصروفات")}
-          </h3>
-          <p className="text-[11px] text-white/40 ltr-nums">{cycle.cycleLabel}</p>
-        </div>
-        <div className="flex-1 flex items-center justify-center text-white/30 text-xs">
-          {tr("No expense data yet for this cycle", "لا توجد مصروفات مسجّلة في هذه الدورة بعد")}
-        </div>
-      </Card>
+      <div className="space-y-3 h-full flex flex-col">
+        <SectionTitle>{tr("Category Breakdown", "توزيع المصروفات")}</SectionTitle>
+        <Card className="flex-1 min-h-[240px] flex flex-col justify-between">
+          <p className="text-xs text-muted ltr-nums">{cycle.cycleLabel}</p>
+          <div className="flex-1 flex items-center justify-center text-muted text-xs">
+            {tr("No expense data yet for this cycle", "لا توجد مصروفات مسجّلة في هذه الدورة بعد")}
+          </div>
+        </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="h-full min-h-[270px] flex flex-col justify-between p-4 sm:p-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-sm font-semibold text-white">
-            {tr("Category Breakdown", "توزيع المصروفات")}
-          </h3>
-          <p
+    <div className="space-y-3 h-full flex flex-col">
+      <SectionTitle>
+        {tr("Category Breakdown", "توزيع المصروفات")}
+      </SectionTitle>
+      <Card className="flex-1 min-h-[260px] flex flex-col justify-between gap-3">
+        <div className="flex items-baseline justify-between gap-2 flex-wrap">
+          <span className="text-xs text-muted ltr-nums">{cycle.cycleLabel}</span>
+          <span
             className={cn(
-              "text-[11px] text-white/40 tabular-nums flex items-center gap-1 flex-wrap",
+              "text-sm font-bold text-down ltr-nums tabular-nums",
               privacyMode && "privacy-blur",
             )}
           >
-            <span className="ltr-nums">{cycle.cycleLabel}:</span>
-            <span className="font-mono ltr-nums">{formatCurrency(total)}</span>
-          </p>
+            -{formatCurrency(total)}
+          </span>
         </div>
-      </div>
 
-      <div
-        dir="ltr"
-        className={cn(
-          "w-full flex-1 min-h-0 relative flex items-center justify-center transition-all duration-300 py-1",
-          privacyMode && "privacy-blur pointer-events-none",
-        )}
-      >
-        <ResponsiveContainer width="100%" height={160}>
-          <PieChart>
-            <Pie
-              data={data}
-              cx="50%"
-              cy="50%"
-              innerRadius={42}
-              outerRadius={74}
-              paddingAngle={3}
-              dataKey="value"
-              labelLine={false}
-              label={CustomLabel}
-              isAnimationActive={false}
-            >
-              {data.map((entry) => (
-                <Cell
-                  key={entry.name}
-                  fill={colorLookup[entry.name] ?? "#7c3aed"}
-                  stroke="transparent"
-                />
-              ))}
-            </Pie>
-            <Tooltip content={<CustomTooltip lang={lang} />} />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
+        <div
+          dir="ltr"
+          className={cn(
+            "w-full flex-1 min-h-[156px] relative flex items-center justify-center",
+            privacyMode && "privacy-blur pointer-events-none",
+          )}
+        >
+          <ResponsiveContainer width="100%" height={156}>
+            <PieChart>
+              <Pie
+                data={data}
+                cx="50%"
+                cy="50%"
+                innerRadius={42}
+                outerRadius={72}
+                paddingAngle={2}
+                dataKey="value"
+                labelLine={false}
+                label={CustomLabel}
+                isAnimationActive={false}
+              >
+                {data.map((entry) => (
+                  <Cell
+                    key={entry.name}
+                    fill={colorLookup[entry.name] ?? "var(--accent)"}
+                    stroke="transparent"
+                  />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomTooltip lang={lang} />} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
 
-      {/* Custom Compact Legend Grid */}
-      <div className="grid grid-cols-2 gap-x-3 gap-y-1 pt-2 border-t border-white/[0.04]">
-        {data.slice(0, 4).map((entry) => (
-          <div key={entry.name} className="flex items-center gap-1.5 min-w-0">
-            <span
-              className="w-2 h-2 rounded-full flex-shrink-0"
-              style={{
-                backgroundColor: colorLookup[entry.name] ?? "#7c3aed",
-              }}
-            />
-            <span className="text-[10px] text-white/60 truncate">
-              {translateCategory(entry.name, lang)}
-            </span>
-          </div>
-        ))}
-      </div>
-    </Card>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-3 border-t border-border">
+          {data.slice(0, 4).map((entry) => (
+            <div key={entry.name} className="flex items-center gap-2 min-w-0">
+              <span
+                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                style={{
+                  backgroundColor: colorLookup[entry.name] ?? "var(--accent)",
+                }}
+              />
+              <span className="text-xs text-muted truncate">
+                {translateCategory(entry.name, lang)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </Card>
+    </div>
   );
 }
