@@ -38,47 +38,36 @@ export function CommitmentsPanel({ initialTab = "subscriptions" }: Props) {
     longLabel: string;
     icon: typeof CalendarClock;
     count: number;
-    activeClass: string;
-    idleBadge: string;
   }[] = [
     {
       id: "subscriptions",
-      shortLabel: t("nav.bills"),
+      shortLabel: tr("Bills", "الفواتير"),
       longLabel: t("tab.bills"),
       icon: CalendarClock,
       count: activeBillsCount,
-      activeClass:
-        "bg-gradient-to-r from-blue-600 to-indigo-600 shadow-md shadow-blue-600/30 border-blue-400/25",
-      idleBadge: "bg-white/[0.08] text-white/60",
     },
     {
       id: "installments",
-      shortLabel: t("nav.installments"),
+      shortLabel: tr("Plans", "الأقساط"),
       longLabel: t("tab.installments"),
       icon: Layers,
       count: activeInstallmentsCount,
-      activeClass:
-        "bg-gradient-to-r from-violet-600 to-purple-600 shadow-md shadow-violet-600/30 border-violet-400/25",
-      idleBadge: "bg-violet-500/20 text-violet-300",
     },
     {
       id: "ious",
-      shortLabel: t("nav.ious"),
+      shortLabel: tr("IOUs", "الديون"),
       longLabel: t("tab.ious"),
       icon: Users2,
       count: pendingIousCount,
-      activeClass:
-        "bg-gradient-to-r from-indigo-600 to-violet-600 shadow-md shadow-indigo-600/30 border-indigo-400/25",
-      idleBadge: "bg-indigo-500/20 text-indigo-300",
     },
   ];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div
         role="tablist"
         aria-label={tr("Bills, Installments, and IOUs", "الفواتير والأقساط والديون")}
-        className="grid grid-cols-3 sm:inline-grid sm:grid-cols-[auto_auto_auto] p-1 gap-1 rounded-2xl bg-white/[0.04] border border-white/[0.08] backdrop-blur-xl shadow-lg shadow-black/20 w-full sm:w-auto"
+        className="grid grid-cols-3 sm:inline-grid sm:grid-cols-[auto_auto_auto] gap-1 segmented-bar w-full sm:w-auto"
       >
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -93,23 +82,20 @@ export function CommitmentsPanel({ initialTab = "subscriptions" }: Props) {
               aria-controls="commitments-tabpanel"
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex items-center justify-center gap-1.5 sm:gap-2 px-2 sm:px-4 py-2 min-h-[42px] rounded-xl border text-xs sm:text-sm font-semibold transition-all duration-200 min-w-0",
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60",
-                isActive
-                  ? cn("text-white", tab.activeClass)
-                  : "border-transparent text-white/50 hover:text-white hover:bg-white/[0.04]",
+                "segmented-tab px-2 sm:px-4 min-w-0",
+                isActive ? "segmented-tab-active" : "segmented-tab-idle",
               )}
             >
-              <Icon size={14} className="flex-shrink-0 hidden xs:block" aria-hidden="true" />
-              <span className="sm:hidden truncate">{tab.shortLabel}</span>
+              <Icon size={14} className="flex-shrink-0 hidden sm:block" aria-hidden="true" />
+              <span className="sm:hidden whitespace-nowrap">{tab.shortLabel}</span>
               <span className="hidden sm:inline whitespace-nowrap">
                 {tab.longLabel}
               </span>
               {tab.count > 0 && (
                 <span
                   className={cn(
-                    "px-1.5 py-0.5 rounded-full text-[10px] leading-none font-mono font-bold flex-shrink-0 ltr-nums",
-                    isActive ? "bg-black/30 text-white" : tab.idleBadge,
+                    "text-[11px] font-mono font-bold flex-shrink-0 ltr-nums",
+                    isActive ? "text-blue-100" : "text-white/40",
                   )}
                 >
                   {tab.count}

@@ -28,6 +28,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/FormFields";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { MoneyValue } from "../ui/MoneyValue";
 import { AddInvestmentModal } from "./AddInvestmentModal";
 import { AssetDecisionModal } from "./AssetDecisionModal";
 import { Sparkline } from "./Sparkline";
@@ -816,14 +817,20 @@ export function InvestmentsPanel() {
           </div>
 
           {/* Combined Executive KPI Strip (Stocks + Gold + Other unified at top) */}
-          <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-            <Card padding="sm" className="!p-3.5 sm:!p-4 min-w-0 space-y-1.5">
-              <p className="text-[11px] font-medium text-white/50">
+          <div className="grid grid-cols-1 xs:grid-cols-2 xl:grid-cols-4 gap-3">
+            <Card padding="sm" className="!p-4 min-w-0 space-y-2">
+              <p className="text-xs font-medium text-white/50">
                 {tr("Combined Portfolio", "إجمالي المحفظة")}
               </p>
-              <p className={cn("text-base xs:text-lg sm:text-2xl font-extrabold font-mono text-white tabular-nums ltr-nums break-words leading-snug", blur)}>
-                {formatCurrency(totals.totalValue, dispCur)}
-              </p>
+              <div className="min-w-0">
+                <MoneyValue
+                  amount={totals.totalValue}
+                  currency={dispCur}
+                  size="xl"
+                  privacyMode={privacyMode}
+                  className="font-extrabold text-white"
+                />
+              </div>
               <div className="flex items-center gap-1.5 text-[11px] text-white/45 flex-wrap">
                 <span>{tr(`${holdings.length} assets`, `${holdings.length} أصل`)}</span>
                 <span aria-hidden="true">·</span>
@@ -831,7 +838,7 @@ export function InvestmentsPanel() {
               </div>
               {/* Clean proportional Stocks vs Gold split bar */}
               {totals.totalValue > 0 && (
-                <div className="pt-1 space-y-1">
+                <div className="pt-1 space-y-1.5">
                   <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden flex">
                     {groupTotals.stocks.pctOfTotal > 0 && (
                       <div
@@ -855,20 +862,20 @@ export function InvestmentsPanel() {
                       />
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono text-white/45 tabular-nums">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-white/45">
                     {groupTotals.stocks.count > 0 && (
                       <span className="text-blue-300/85">
-                        {tr("Stocks", "أسهم")} {groupTotals.stocks.pctOfTotal.toFixed(0)}%
+                        {tr("Stocks", "أسهم")} <span className="font-mono ltr-nums">{groupTotals.stocks.pctOfTotal.toFixed(0)}%</span>
                       </span>
                     )}
                     {groupTotals.gold.count > 0 && (
                       <span className="text-amber-300/85">
-                        {tr("Gold", "ذهب")} {groupTotals.gold.pctOfTotal.toFixed(0)}%
+                        {tr("Gold", "ذهب")} <span className="font-mono ltr-nums">{groupTotals.gold.pctOfTotal.toFixed(0)}%</span>
                       </span>
                     )}
                     {groupTotals.other.count > 0 && (
                       <span className="text-emerald-300/85">
-                        {tr("Other", "أخرى")} {groupTotals.other.pctOfTotal.toFixed(0)}%
+                        {tr("Other", "أخرى")} <span className="font-mono ltr-nums">{groupTotals.other.pctOfTotal.toFixed(0)}%</span>
                       </span>
                     )}
                   </div>
@@ -876,26 +883,29 @@ export function InvestmentsPanel() {
               )}
             </Card>
 
-            <Card padding="sm" className="!p-3.5 sm:!p-4 min-w-0 space-y-1.5">
-              <p className="text-[11px] font-medium text-white/50">
+            <Card padding="sm" className="!p-4 min-w-0 space-y-2">
+              <p className="text-xs font-medium text-white/50">
                 {totals.anyEgxFeesApplied
                   ? tr("Net Unrealized P/L", "صافي الربح/الخسارة")
                   : tr("Unrealized P/L", "الربح/الخسارة")}
               </p>
-              <p
-                className={cn(
-                  "text-base xs:text-lg sm:text-2xl font-extrabold font-mono tabular-nums ltr-nums break-words leading-snug",
-                  totals.totalUnrealized >= 0 ? "text-emerald-400" : "text-rose-400",
-                  blur,
-                )}
-              >
-                {totals.totalUnrealized >= 0 ? "+" : "-"}
-                {formatCurrency(Math.abs(totals.totalUnrealized), dispCur)}
-              </p>
-              <p className="text-[11px] text-white/45 font-mono tabular-nums flex items-center gap-1 flex-wrap">
+              <div className="min-w-0">
+                <MoneyValue
+                  amount={totals.totalUnrealized}
+                  currency={dispCur}
+                  showPlus
+                  size="xl"
+                  privacyMode={privacyMode}
+                  className={cn(
+                    "font-extrabold",
+                    totals.totalUnrealized >= 0 ? "text-emerald-400" : "text-rose-400",
+                  )}
+                />
+              </div>
+              <p className="text-[11px] text-white/45 flex items-center gap-1.5 flex-wrap">
                 <span
                   className={cn(
-                    "ltr-nums",
+                    "font-mono font-semibold ltr-nums",
                     totals.totalUnrealizedPct >= 0
                       ? "text-emerald-400/90"
                       : "text-rose-400/90",
@@ -905,27 +915,30 @@ export function InvestmentsPanel() {
                   {totals.totalUnrealizedPct.toFixed(2)}%
                 </span>
                 {totals.anyEgxFeesApplied && (
-                  <span className="text-white/40 font-sans">
+                  <span className="text-white/45">
                     · {tr("incl. EGX fees", "بعد عمولة البورصة")}
                   </span>
                 )}
               </p>
             </Card>
 
-            <Card padding="sm" className="!p-3.5 sm:!p-4 min-w-0 space-y-1.5">
-              <p className="text-[11px] font-medium text-white/50">
+            <Card padding="sm" className="!p-4 min-w-0 space-y-2">
+              <p className="text-xs font-medium text-white/50">
                 {tr("Today's Move", "تغيّر اليوم")}
               </p>
-              <p
-                className={cn(
-                  "text-base xs:text-lg sm:text-2xl font-extrabold font-mono tabular-nums ltr-nums break-words leading-snug",
-                  totals.totalTodayChange >= 0 ? "text-emerald-400" : "text-rose-400",
-                  blur,
-                )}
-              >
-                {totals.totalTodayChange >= 0 ? "+" : "-"}
-                {formatCurrency(Math.abs(totals.totalTodayChange), dispCur)}
-              </p>
+              <div className="min-w-0">
+                <MoneyValue
+                  amount={totals.totalTodayChange}
+                  currency={dispCur}
+                  showPlus
+                  size="xl"
+                  privacyMode={privacyMode}
+                  className={cn(
+                    "font-extrabold",
+                    totals.totalTodayChange >= 0 ? "text-emerald-400" : "text-rose-400",
+                  )}
+                />
+              </div>
               <p className="text-[11px] text-white/45">
                 {lastRefreshAt
                   ? tr(
@@ -936,18 +949,24 @@ export function InvestmentsPanel() {
               </p>
             </Card>
 
-            <Card padding="sm" className="!p-3.5 sm:!p-4 min-w-0 space-y-1.5">
-              <p className="text-[11px] font-medium text-white/50">
+            <Card padding="sm" className="!p-4 min-w-0 space-y-2">
+              <p className="text-xs font-medium text-white/50">
                 {groupTotals.gold.count > 0 && totals.monthlyPassiveDisplay <= 0
                   ? tr("Gold Holdings", "محفظة الذهب")
                   : tr("Est. Monthly Yield", "العائد الشهري المتوقع")}
               </p>
               {groupTotals.gold.count > 0 && totals.monthlyPassiveDisplay <= 0 ? (
                 <>
-                  <p className={cn("text-base xs:text-lg sm:text-2xl font-extrabold font-mono text-amber-300 tabular-nums ltr-nums break-words leading-snug", blur)}>
-                    {formatCurrency(groupTotals.gold.value, dispCur)}
-                  </p>
-                  <p className={cn("text-[11px] text-white/45 font-mono tabular-nums", blur)}>
+                  <div className="min-w-0">
+                    <MoneyValue
+                      amount={groupTotals.gold.value}
+                      currency={dispCur}
+                      size="xl"
+                      privacyMode={privacyMode}
+                      className="font-extrabold text-amber-300"
+                    />
+                  </div>
+                  <p className={cn("text-[11px] text-white/45", blur)}>
                     {groupTotals.gold.totalGrams > 0
                       ? tr(
                           `${groupTotals.gold.totalGrams.toLocaleString()}g total`,
@@ -961,9 +980,15 @@ export function InvestmentsPanel() {
                 </>
               ) : (
                 <>
-                  <p className={cn("text-base xs:text-lg sm:text-2xl font-extrabold font-mono text-sky-300 tabular-nums ltr-nums break-words leading-snug", blur)}>
-                    {formatCurrency(totals.monthlyPassiveDisplay, dispCur)}
-                  </p>
+                  <div className="min-w-0">
+                    <MoneyValue
+                      amount={totals.monthlyPassiveDisplay}
+                      currency={dispCur}
+                      size="xl"
+                      privacyMode={privacyMode}
+                      className="font-extrabold text-sky-300"
+                    />
+                  </div>
                   <p className={cn("text-[11px] text-white/45", blur)}>
                     {totals.totalDividends > 0
                       ? tr(

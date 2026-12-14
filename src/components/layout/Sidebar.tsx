@@ -199,23 +199,18 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
   return (
     <>
       {/* Desktop Sidebar (md: and up) */}
-      <aside className="hidden md:flex md:w-60 lg:w-64 flex-col bg-[#060910] border-e border-white/[0.06] flex-shrink-0 z-30 select-none">
+      <aside className="hidden md:flex md:w-60 lg:w-64 flex-col bg-[#070A0F] border-e border-white/[0.06] flex-shrink-0 z-30 select-none">
         <div className="flex items-center px-5 h-16 border-b border-white/[0.06] flex-shrink-0">
           <div className="flex items-center gap-3">
             <img
               src="./logo.png"
               alt="Walleteer"
               referrerPolicy="no-referrer"
-              className="w-9 h-9 rounded-xl object-cover shadow-lg shadow-emerald-500/15 ring-1 ring-white/15 flex-shrink-0"
+              className="w-8 h-8 rounded-xl object-cover ring-1 ring-white/15 flex-shrink-0"
             />
-            <div>
-              <span className="block text-white font-extrabold text-base tracking-tight whitespace-nowrap">
-                Walleteer
-              </span>
-              <span className="block text-[11px] text-white/40 font-medium">
-                {tr("Personal Wealth", "إدارة الثروة الشخصية")}
-              </span>
-            </div>
+            <span className="text-white font-extrabold text-[15px] tracking-tight whitespace-nowrap">
+              Walleteer
+            </span>
           </div>
         </div>
 
@@ -238,7 +233,7 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
             return (
               <div key={page}>
                 {showGroup && (
-                  <p className="px-3.5 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-white/25">
+                  <p className="px-3 pt-4 first:pt-1 pb-1.5 text-[11px] font-medium text-white/30">
                     {groupLabel}
                   </p>
                 )}
@@ -247,32 +242,40 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
                   onClick={() => onChange(page)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-medium text-white/60 hover:text-white hover:bg-white/[0.05] transition-all duration-200 group relative border border-transparent",
+                    "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium text-white/60 hover:text-white hover:bg-white/[0.045] transition-colors duration-150 group relative",
                     isActive &&
-                      "bg-gradient-to-r from-blue-600/20 to-indigo-600/10 text-white border-blue-500/30 shadow-sm shadow-blue-500/10 font-semibold",
+                      "bg-white/[0.075] text-white font-semibold",
                   )}
                 >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute start-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-e-full bg-blue-500"
+                    />
+                  )}
                   <span
                     className={cn(
-                      "text-white/50 group-hover:text-blue-400 transition-colors",
+                      "text-white/45 group-hover:text-white/80 transition-colors flex-shrink-0",
                       isActive && "text-blue-400",
                     )}
                   >
                     {icon}
                   </span>
-                  <span className="tracking-wide truncate">{t(labelKey)}</span>
+                  <span className="truncate">{t(labelKey)}</span>
 
                   {page === "commitments" && totalCommitmentAlerts > 0 && (
-                    <span className="ms-auto bg-amber-500/90 text-black text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center justify-center tabular-nums">
+                    <span className="ms-auto text-[11px] font-mono font-semibold text-amber-400 tabular-nums ltr-nums">
                       {totalCommitmentAlerts}
                     </span>
                   )}
 
                   {page === "settings" && backupNeeded && (
                     <span
-                      title="Backup recommended"
-                      className="ms-auto w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-amber-400/20"
-                    />
+                      title={tr("Backup recommended", "يُنصح بنسخة احتياطية")}
+                      className="ms-auto text-[10px] font-medium text-amber-400/90"
+                    >
+                      {tr("Backup", "نسخة")}
+                    </span>
                   )}
                 </button>
               </div>
@@ -281,13 +284,13 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
         </nav>
 
         <div className="px-4 py-3 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-white/35">
-          <span className="inline-flex items-center gap-1.5">
-            <ShieldCheck size={13} className="text-emerald-400/75" />
-            {tr("Local & Offline Ready", "حفظ محلي ويعمل بدون إنترنت")}
+          <span className="inline-flex items-center gap-1.5 truncate">
+            <ShieldCheck size={13} className="text-emerald-400/75 flex-shrink-0" />
+            <span className="truncate">{tr("Private & Offline", "محلي ويعمل بدون إنترنت")}</span>
           </span>
-          <span className="font-mono text-[10px] text-white/25" dir="ltr">
-            {tr("N = Add", "N = إضافة")}
-          </span>
+          <kbd className="font-mono text-[10px] text-white/35 bg-white/[0.05] px-1.5 py-0.5 rounded border border-white/[0.07] flex-shrink-0" dir="ltr">
+            N
+          </kbd>
         </div>
       </aside>
 
@@ -299,11 +302,11 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
             if (e.target === e.currentTarget) setMoreOpen(false);
           }}
         >
-          <div className="absolute inset-0 bg-black/65 backdrop-blur-sm animate-fade-in pointer-events-none" />
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in pointer-events-none" />
           <div
             role="dialog"
             aria-label="More pages"
-            className="relative w-full max-h-[80dvh] overflow-y-auto rounded-t-3xl bg-[#0F1521] border-t border-white/[0.1] px-4 pt-3 pb-[calc(5.25rem+env(safe-area-inset-bottom))] animate-slide-up shadow-2xl"
+            className="relative w-full max-h-[80dvh] overflow-y-auto rounded-t-3xl bg-[#10151F] border-t border-white/[0.1] px-4 pt-3 pb-[calc(5.25rem+env(safe-area-inset-bottom))] animate-slide-up shadow-2xl"
           >
             <div className="flex items-center justify-between mb-3">
               <div className="w-10 h-1 rounded-full bg-white/15 absolute left-1/2 -translate-x-1/2 top-2" />
@@ -328,10 +331,10 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
                     type="button"
                     onClick={() => onChange(page)}
                     className={cn(
-                      "flex items-center gap-3 p-3.5 min-h-[52px] rounded-2xl border text-start text-xs font-semibold transition-colors relative active:scale-[0.98]",
+                      "flex items-center gap-3 p-3.5 min-h-[52px] rounded-xl border text-start text-xs font-semibold transition-colors relative active:scale-[0.98]",
                       isActive
-                        ? "bg-blue-500/15 border-blue-500/30 text-white"
-                        : "bg-white/[0.04] border-white/[0.07] text-white/75 hover:bg-white/[0.08]",
+                        ? "bg-blue-600/15 border-blue-500/35 text-white"
+                        : "bg-white/[0.035] border-white/[0.07] text-white/75 hover:bg-white/[0.07]",
                     )}
                   >
                     <span
@@ -344,12 +347,14 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
                     </span>
                     <span className="truncate">{t(labelKey)}</span>
                     {page === "commitments" && totalCommitmentAlerts > 0 && (
-                      <span className="ms-auto bg-amber-500 text-black text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums">
+                      <span className="ms-auto text-[11px] font-mono font-bold text-amber-400 tabular-nums ltr-nums">
                         {totalCommitmentAlerts}
                       </span>
                     )}
                     {page === "settings" && backupNeeded && (
-                      <span className="ms-auto w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#0F1521]" />
+                      <span className="ms-auto text-[10px] font-medium text-amber-400">
+                        {tr("Backup", "نسخة")}
+                      </span>
                     )}
                   </button>
                 );
@@ -361,12 +366,12 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
 
       {/* Mobile Bottom Navigation Bar (< md) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-[60] bg-[#080B11]/95 backdrop-blur-2xl border-t border-white/[0.08] shadow-[0_-8px_30px_rgba(0,0,0,0.5)] pb-[max(0.45rem,env(safe-area-inset-bottom))] pt-1"
+        className="md:hidden fixed bottom-0 inset-x-0 z-[60] bg-[#070A0F]/95 backdrop-blur-xl border-t border-white/[0.08] pb-[max(0.4rem,env(safe-area-inset-bottom))] pt-1"
         aria-label="Main navigation"
       >
         <div className="flex items-center justify-around px-1.5">
-          {mobileTab("dashboard", t("nav.home"), <LayoutDashboard size={20} />)}
-          {mobileTab("accounts", t("nav.accounts"), <CreditCard size={20} />)}
+          {mobileTab("dashboard", t("nav.home"), <LayoutDashboard size={19} />)}
+          {mobileTab("accounts", t("nav.accounts"), <CreditCard size={19} />)}
 
           {/* Centered Quick Add Action Button */}
           <div className="flex items-center justify-center flex-1">
@@ -374,16 +379,16 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
               type="button"
               onClick={onOpenQuickAdd}
               aria-label={t("nav.addTransaction")}
-              className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-blue-400 text-white shadow-lg shadow-blue-500/35 border border-white/20 flex items-center justify-center active:scale-90 hover:brightness-110 transition-all duration-200 -translate-y-0.5"
+              className="w-11 h-11 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white shadow-lg shadow-blue-950/60 border border-blue-400/30 flex items-center justify-center active:scale-95 transition-all duration-150"
             >
-              <Plus size={22} strokeWidth={2.5} className="drop-shadow" />
+              <Plus size={21} strokeWidth={2.5} />
             </button>
           </div>
 
           {mobileTab(
             "investments",
             t("nav.investments"),
-            <TrendingUp size={20} />,
+            <TrendingUp size={19} />,
             ["investments"],
           )}
 
@@ -393,7 +398,7 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
             className={cn(
-              "flex flex-col items-center justify-center flex-1 min-h-[46px] min-w-0 py-0.5 transition-all duration-200 group relative",
+              "flex flex-col items-center justify-center flex-1 min-h-[46px] min-w-0 py-0.5 transition-colors duration-150 group relative",
               moreActive || moreOpen
                 ? "text-blue-400"
                 : "text-white/45 hover:text-white/75 active:scale-95",
@@ -402,25 +407,23 @@ export function Sidebar({ current, onChange, onOpenQuickAdd }: Props) {
             <div className="relative flex items-center justify-center">
               <span
                 className={cn(
-                  "p-1.5 rounded-xl transition-all duration-200 flex items-center justify-center",
+                  "p-1.5 rounded-xl transition-colors duration-150 flex items-center justify-center",
                   moreActive || moreOpen
-                    ? "bg-blue-500/15 text-blue-400 shadow-sm shadow-blue-500/20"
+                    ? "bg-blue-500/15 text-blue-400"
                     : "text-white/45 group-hover:text-white/75",
                 )}
               >
-                <MoreHorizontal size={20} />
+                <MoreHorizontal size={19} />
               </span>
-              {totalCommitmentAlerts > 0 ? (
-                <span className="absolute -top-1 -end-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-500 text-[9px] font-bold text-black flex items-center justify-center ring-2 ring-[#080B11] shadow-sm tabular-nums">
+              {totalCommitmentAlerts > 0 && (
+                <span className="absolute -top-1 -end-1.5 min-w-[15px] h-[15px] px-1 rounded-full bg-amber-500 text-[9px] font-bold text-black flex items-center justify-center ring-2 ring-[#070A0F] tabular-nums ltr-nums">
                   {totalCommitmentAlerts}
                 </span>
-              ) : backupNeeded ? (
-                <span className="absolute top-0 end-0 w-2 h-2 rounded-full bg-amber-400 ring-2 ring-[#080B11]" />
-              ) : null}
+              )}
             </div>
             <span
               className={cn(
-                "text-[10px] mt-0.5 tracking-tight truncate max-w-full px-0.5 transition-colors duration-200",
+                "text-[10px] mt-0.5 truncate max-w-full px-0.5 transition-colors duration-150",
                 moreActive || moreOpen
                   ? "font-semibold text-blue-400"
                   : "font-medium text-white/45",

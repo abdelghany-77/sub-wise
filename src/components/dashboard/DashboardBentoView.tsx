@@ -30,7 +30,8 @@ import { SpendingDonut } from "../charts/SpendingDonut";
 import { RecentTransactions } from "./RecentTransactions";
 import { UpcomingBillsWidget } from "./UpcomingBillsWidget";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
-import { formatCurrency, getFinancialCycle, cn } from "../../lib/utils";
+import { MoneyValue } from "../ui/MoneyValue";
+import { getFinancialCycle, cn } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
 
@@ -318,179 +319,201 @@ export function DashboardBentoView({ onNavigate }: Props) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           {greeting.icon}
-          <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
+          <h2 className="text-base sm:text-xl font-bold text-white tracking-tight truncate">
             {greeting.text}
           </h2>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <div className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-[11px] font-mono text-white/65 whitespace-nowrap">
-            <Calendar size={11} className="inline me-1 text-blue-400" />
-            <span className="ltr-nums">{cycle.cycleLabel}</span>
-          </div>
+        <div className="flex items-center gap-1.5 text-xs text-white/50 flex-shrink-0 whitespace-nowrap">
+          <Calendar size={13} className="text-blue-400 flex-shrink-0" />
+          <span className="font-mono ltr-nums">{cycle.cycleLabel}</span>
         </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════
           HERO ROW: Net Worth + Cashflow · Safe-to-Spend
           ═══════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
         {/* ─── Card 1: Net Worth + Cycle Cashflow ─── */}
-        <div className="lg:col-span-6 rounded-2xl bg-gradient-to-br from-[#12192B]/95 via-[#0D121F]/95 to-[#0A0E17]/95 border border-blue-500/25 p-4 sm:p-5 shadow-xl relative overflow-hidden flex flex-col justify-between gap-3">
-          <div className="absolute -top-16 -right-16 w-52 h-52 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+        <div className="lg:col-span-6 glass-card p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between gap-4 border-blue-500/20 bg-gradient-to-br from-[#121927] via-[#10151F] to-[#0D111A]">
+          <div className="absolute -top-20 -end-20 w-56 h-56 rounded-full bg-blue-500/[0.07] blur-3xl pointer-events-none" />
 
           {/* Header */}
           <div className="flex items-center justify-between gap-2 flex-wrap relative z-10">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center justify-center flex-shrink-0">
-                <Wallet size={16} />
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 border border-blue-500/25 flex items-center justify-center flex-shrink-0">
+                <Wallet size={15} />
               </div>
-              <span className="text-[11px] font-semibold text-blue-300/90 tracking-wider uppercase">
+              <span className="text-xs font-semibold text-white/65">
                 {tr("Total Net Worth", "صافي الثروة النقدية")}
               </span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border font-mono ltr-nums whitespace-nowrap",
-                  nwDeltaPositive
-                    ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
-                    : "bg-rose-500/15 text-rose-300 border-rose-500/25",
-                  privacyMode && "privacy-blur",
-                )}
-                title={tr("30-day change", "التغير خلال 30 يوماً")}
-              >
-                {nwDeltaPositive ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
-                {nwDeltaPositive ? "+" : "-"}
-                {formatCurrency(nwDelta30d, "EGP")}
-              </span>
-            </div>
-          </div>
-
-          {/* Big Number + pills */}
-          <div className="relative z-10 min-w-0">
-            <p
+            <span
               className={cn(
-                "text-2xl sm:text-[32px] font-black font-mono tracking-tight tabular-nums text-white drop-shadow-md leading-tight ltr-nums break-words",
-                privacyMode && "privacy-blur",
+                "inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap",
+                nwDeltaPositive ? "text-emerald-400" : "text-rose-400",
               )}
+              title={tr("30-day change", "التغير خلال 30 يوماً")}
             >
-              {breakdown.totalNetWorth < 0 ? "-" : ""}
-              {formatCurrency(breakdown.totalNetWorth, "EGP")}
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              <span
-                className={cn(
-                  "px-2 py-0.5 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[11px] text-blue-300 inline-flex items-center gap-1",
-                  privacyMode && "privacy-blur",
-                )}
-              >
-                <Coins size={11} className="text-blue-400 flex-shrink-0" />
+              {nwDeltaPositive ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+              <MoneyValue
+                amount={nwDelta30d}
+                currency="EGP"
+                showPlus
+                size="xs"
+                privacyMode={privacyMode}
+              />
+            </span>
+          </div>
+
+          {/* Hero Figure + Unboxed Metadata Breakdown */}
+          <div className="relative z-10 min-w-0 space-y-2.5">
+            <div className="min-w-0">
+              <MoneyValue
+                amount={breakdown.totalNetWorth}
+                currency="EGP"
+                size="hero"
+                privacyMode={privacyMode}
+                className="font-extrabold text-white"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-white/55">
+              <span className="inline-flex items-center gap-1.5">
+                <Coins size={12} className="text-blue-400 flex-shrink-0" />
                 <span>{tr("Cash", "السيولة")}</span>
-                <span className="font-mono font-semibold ltr-nums">
-                  {breakdown.liquidCash < 0 ? "-" : ""}
-                  {formatCurrency(breakdown.liquidCash, "EGP")}
-                </span>
+                <MoneyValue
+                  amount={breakdown.liquidCash}
+                  currency="EGP"
+                  size="xs"
+                  privacyMode={privacyMode}
+                  className="font-semibold text-white/90"
+                />
               </span>
+
               {breakdown.hardAssets !== 0 && (
-                <span
-                  className={cn(
-                    "px-2 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-300 inline-flex items-center gap-1",
-                    privacyMode && "privacy-blur",
-                  )}
-                >
-                  <span>{tr("Savings", "الادخار")}</span>
-                  <span className="font-mono font-semibold ltr-nums">
-                    {breakdown.hardAssets < 0 ? "-" : ""}
-                    {formatCurrency(breakdown.hardAssets, "EGP")}
+                <>
+                  <span className="text-white/20" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>{tr("Savings", "الادخار")}</span>
+                    <MoneyValue
+                      amount={breakdown.hardAssets}
+                      currency="EGP"
+                      size="xs"
+                      privacyMode={privacyMode}
+                      className="font-semibold text-emerald-300"
+                    />
                   </span>
-                </span>
+                </>
               )}
+
               {(breakdown.receivables > 0 || breakdown.payables > 0) && (
-                <span
-                  className={cn(
-                    "px-2 py-0.5 rounded-lg bg-purple-500/10 border border-purple-500/20 text-[11px] text-purple-300 inline-flex items-center gap-1",
-                    privacyMode && "privacy-blur",
-                  )}
-                >
-                  <span>{tr("Net IOU", "صافي الديون")}</span>
-                  <span className="font-mono font-semibold ltr-nums">
-                    {netIou >= 0 ? "+" : "-"}
-                    {formatCurrency(netIou, "EGP")}
+                <>
+                  <span className="text-white/20" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span>{tr("Net IOU", "صافي الديون")}</span>
+                    <MoneyValue
+                      amount={netIou}
+                      currency="EGP"
+                      showPlus
+                      size="xs"
+                      privacyMode={privacyMode}
+                      className="font-semibold text-sky-300"
+                    />
                   </span>
-                </span>
+                </>
               )}
             </div>
           </div>
 
-          {/* Built-in Cycle Cashflow Strip */}
-          <div className="pt-3 border-t border-white/[0.06] grid grid-cols-3 gap-2 relative z-10">
-            <div className="min-w-0">
-              <span className="text-[10px] text-white/45 flex items-center gap-1">
-                <ArrowDownLeft size={11} className="text-emerald-400 flex-shrink-0" />
+          {/* Built-in Cycle Cashflow Strip — stacks cleanly on mobile so long numbers never wrap */}
+          <div className="pt-3.5 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 relative z-10">
+            <div className="flex items-center justify-between sm:block min-w-0">
+              <span className="text-[11px] text-white/45 inline-flex items-center gap-1">
+                <ArrowDownLeft size={12} className="text-emerald-400 flex-shrink-0" />
                 <span>{tr("Inflow", "الدخل")}</span>
               </span>
-              <p className={cn("text-[11px] sm:text-xs font-mono font-bold text-emerald-400 ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
-                +{formatCurrency(mtdIncome, "EGP")}
-              </p>
+              <div className="sm:mt-1">
+                <MoneyValue
+                  amount={mtdIncome}
+                  currency="EGP"
+                  sign="+"
+                  size="xs"
+                  privacyMode={privacyMode}
+                  className="font-bold text-emerald-400"
+                />
+              </div>
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] text-white/45 flex items-center gap-1">
-                <ArrowUpRight size={11} className="text-rose-400 flex-shrink-0" />
+            <div className="flex items-center justify-between sm:block min-w-0">
+              <span className="text-[11px] text-white/45 inline-flex items-center gap-1">
+                <ArrowUpRight size={12} className="text-rose-400 flex-shrink-0" />
                 <span>{tr("Outflow", "المصروفات")}</span>
               </span>
-              <p className={cn("text-[11px] sm:text-xs font-mono font-bold text-rose-400 ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
-                -{formatCurrency(mtdExpenses, "EGP")}
-              </p>
+              <div className="sm:mt-1">
+                <MoneyValue
+                  amount={mtdExpenses}
+                  currency="EGP"
+                  sign="-"
+                  size="xs"
+                  privacyMode={privacyMode}
+                  className="font-bold text-rose-400"
+                />
+              </div>
             </div>
-            <div className="min-w-0 text-end">
-              <span className="text-[10px] text-white/45 block">{tr("Cycle Net", "صافي الدورة")}</span>
-              <p
-                className={cn(
-                  "text-[11px] sm:text-xs font-mono font-bold ltr-nums break-words mt-0.5",
-                  mtdNet >= 0 ? "text-white" : "text-rose-400",
-                  privacyMode && "privacy-blur",
-                )}
-              >
-                {mtdNet >= 0 ? "+" : "-"}
-                {formatCurrency(mtdNet, "EGP")}
-              </p>
+            <div className="flex items-center justify-between sm:block sm:text-end min-w-0">
+              <span className="text-[11px] text-white/45 block">{tr("Cycle Net", "صافي الدورة")}</span>
+              <div className="sm:mt-1">
+                <MoneyValue
+                  amount={mtdNet}
+                  currency="EGP"
+                  showPlus
+                  size="xs"
+                  privacyMode={privacyMode}
+                  className={cn("font-bold", mtdNet >= 0 ? "text-white" : "text-rose-400")}
+                />
+              </div>
             </div>
           </div>
         </div>
 
         {/* ─── Card 2: Safe-to-Spend ─── */}
-        <div className="lg:col-span-6 rounded-2xl bg-gradient-to-br from-[#131A26]/95 to-[#0E131E]/95 border border-white/[0.08] p-4 sm:p-5 shadow-xl relative overflow-hidden flex flex-col justify-between gap-3">
+        <div className="lg:col-span-6 glass-card p-5 sm:p-6 relative overflow-hidden flex flex-col justify-between gap-4">
           {/* Header */}
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center flex-shrink-0">
-                <Sparkles size={16} />
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-blue-500/12 text-blue-400 border border-blue-500/20 flex items-center justify-center flex-shrink-0">
+                <Sparkles size={15} />
               </div>
-              <span className="text-[11px] font-semibold text-white/80 tracking-wider uppercase">
+              <span className="text-xs font-semibold text-white/65">
                 {tr("Safe-to-Spend", "الصرف اليومي الآمن")}
               </span>
             </div>
-            <div className="flex items-center gap-2">
-              <div
+            <div className="flex items-center gap-2.5">
+              <span
                 className={cn(
-                  "flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap",
-                  safeStatusConfig.badgeClass,
+                  "inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap",
+                  hasNoBaseYet
+                    ? "text-blue-300"
+                    : status === "safe"
+                      ? "text-emerald-400"
+                      : status === "caution"
+                        ? "text-amber-400"
+                        : "text-rose-400",
                 )}
               >
                 {safeStatusConfig.icon}
                 {safeStatusConfig.label}
-              </div>
+              </span>
               <button
                 type="button"
                 onClick={() => {
                   setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
                   setIsEditingTarget(!isEditingTarget);
                 }}
-                className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-white/40 hover:text-white transition-colors"
+                className="min-h-[34px] min-w-[34px] rounded-lg bg-white/[0.045] hover:bg-white/[0.09] border border-white/[0.07] text-white/50 hover:text-white flex items-center justify-center transition-colors"
                 title={tr("Set spending target", "تحديد سقف الصرف الشهري")}
               >
-                <Edit3 size={12} />
+                <Edit3 size={13} />
               </button>
             </div>
           </div>
@@ -499,9 +522,9 @@ export function DashboardBentoView({ onNavigate }: Props) {
           {isEditingTarget && (
             <form
               onSubmit={handleSaveBudget}
-              className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] flex items-center gap-2 animate-fade-in"
+              className="p-2.5 rounded-xl bg-[#0C1018] border border-white/[0.08] flex items-center gap-2 animate-fade-in"
             >
-              <span className="text-[10px] text-white/50 font-medium whitespace-nowrap">
+              <span className="text-xs text-white/55 font-medium whitespace-nowrap">
                 {tr("Target (EGP):", "السقف (ج.م):")}
               </span>
               <input
@@ -512,17 +535,17 @@ export function DashboardBentoView({ onNavigate }: Props) {
                 onChange={(e) => setTempBudget(e.target.value)}
                 placeholder={tr("0 = auto", "0 = تلقائي")}
                 dir="ltr"
-                className="flex-1 bg-black/30 border border-white/10 rounded-lg px-2 py-1 text-xs text-white placeholder-white/25 focus:outline-none focus:ring-1 focus:ring-blue-500 min-w-0"
+                className="flex-1 bg-[#10151F] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-white/25 focus:outline-none focus:ring-1 focus:ring-blue-500 min-w-0"
                 autoFocus
               />
-              <button type="submit" className="px-2.5 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-[10px] font-medium flex items-center gap-1">
-                <Check size={11} /> {t("common.save")}
+              <button type="submit" className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-semibold flex items-center gap-1 whitespace-nowrap">
+                <Check size={12} /> {t("common.save")}
               </button>
             </form>
           )}
 
           {/* Ring + Daily Allowance */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 sm:gap-5">
             <ProgressRing
               percent={spendPercent}
               size={84}
@@ -530,24 +553,23 @@ export function DashboardBentoView({ onNavigate }: Props) {
               color={safeStatusConfig.ringColor}
             >
               <div className="text-center">
-                <span className="text-[10px] text-white/40 block">{tr("spent", "مُنفَق")}</span>
+                <span className="text-[10px] text-white/45 block">{tr("spent", "مُنفَق")}</span>
                 <span className="text-sm font-bold font-mono text-white ltr-nums">{spendPercent}%</span>
               </div>
             </ProgressRing>
-            <div className="flex-1 min-w-0">
-              <span className="text-[10px] text-white/40 uppercase tracking-wider block">
+            <div className="flex-1 min-w-0 space-y-1">
+              <span className="text-xs text-white/45 block">
                 {tr("Daily Allowance", "المتاح يومياً")}
               </span>
-              <div className="flex items-baseline flex-wrap gap-1.5 mt-0.5">
-                <span
-                  className={cn(
-                    "text-xl sm:text-3xl font-black font-mono tracking-tight tabular-nums text-white ltr-nums break-words",
-                    privacyMode && "privacy-blur",
-                  )}
-                >
-                  {formatCurrency(dailyAllowance, "EGP")}
-                </span>
-                <span className="text-[10px] font-medium text-white/35">
+              <div className="flex items-baseline flex-wrap gap-1.5">
+                <MoneyValue
+                  amount={dailyAllowance}
+                  currency="EGP"
+                  size="xl"
+                  privacyMode={privacyMode}
+                  className="font-extrabold text-white"
+                />
+                <span className="text-xs font-medium text-white/40">
                   {tr("/ day", "/ يوم")}
                 </span>
               </div>
@@ -558,7 +580,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
                     setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
                     setIsEditingTarget(true);
                   }}
-                  className="text-[11px] text-blue-300/80 hover:text-blue-300 mt-0.5 text-start transition-colors"
+                  className="text-xs text-blue-400 hover:text-blue-300 text-start transition-colors"
                 >
                   {tr(
                     "Log monthly income or set a monthly ceiling →",
@@ -566,12 +588,19 @@ export function DashboardBentoView({ onNavigate }: Props) {
                   )}
                 </button>
               ) : stats.projectedSpend > 0 ? (
-                <p className={cn("text-[11px] text-white/45 mt-0.5", privacyMode && "privacy-blur")}>
-                  {tr("Projected cycle spend:", "الصرف المتوقع للدورة:")}{" "}
-                  <span className="font-mono ltr-nums">{formatCurrency(Math.round(stats.projectedSpend), "EGP")}</span>
+                <p className="text-xs text-white/45 flex items-center flex-wrap gap-1">
+                  <span>{tr("Projected cycle:", "المتوقع للدورة:")}</span>
+                  <MoneyValue
+                    amount={Math.round(stats.projectedSpend)}
+                    currency="EGP"
+                    decimals={0}
+                    size="xs"
+                    privacyMode={privacyMode}
+                    className="text-white/70 font-semibold"
+                  />
                 </p>
               ) : (
-                <p className="text-[11px] text-white/40 mt-0.5">
+                <p className="text-xs text-white/45">
                   {tr(
                     "Log income or set a monthly ceiling to calculate daily pace.",
                     "سجّل دخلك أو حدّد سقف الصرف لحساب المعدل اليومي.",
@@ -582,26 +611,32 @@ export function DashboardBentoView({ onNavigate }: Props) {
           </div>
 
           {/* Cycle Progress */}
-          <div className="pt-3 border-t border-white/[0.06] space-y-1.5">
-            <div className="flex items-center justify-between gap-2 text-[11px] flex-wrap">
+          <div className="pt-3.5 border-t border-white/[0.06] space-y-2">
+            <div className="flex items-center justify-between gap-2 text-xs flex-wrap">
               <span className="text-white/45">
                 {safeData.fixedUpcomingBills > 0 ? (
-                  <>
-                    <span className="font-mono ltr-nums">{formatCurrency(safeData.fixedUpcomingBills, "EGP")}</span>{" "}
-                    {tr("reserved for upcoming bills", "محجوز للفواتير القادمة")}
-                  </>
+                  <span className="inline-flex items-center gap-1.5 flex-wrap">
+                    <MoneyValue
+                      amount={safeData.fixedUpcomingBills}
+                      currency="EGP"
+                      size="xs"
+                      privacyMode={privacyMode}
+                      className="text-white/75 font-semibold"
+                    />
+                    <span>{tr("reserved for upcoming bills", "محجوز للفواتير القادمة")}</span>
+                  </span>
                 ) : (
                   safeData.cycleLabel || tr("Cycle", "الدورة")
                 )}
               </span>
-              <span className="text-white/70 font-mono">
-                <strong className="text-white">{remainingDays}{isRtl ? " يوم" : "d"}</strong>{" "}
+              <span className="text-white/60 text-xs">
+                <strong className="text-white font-mono ltr-nums">{remainingDays}{isRtl ? " يوم" : "d"}</strong>{" "}
                 {tr(`left of ${daysInMonth}`, `متبقٍ من ${daysInMonth}`)}
               </span>
             </div>
             <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
+                className="h-full bg-blue-500 rounded-full transition-all duration-500"
                 style={{ width: `${monthDayPercent}%` }}
               />
             </div>
@@ -613,25 +648,25 @@ export function DashboardBentoView({ onNavigate }: Props) {
           OPTIONAL TOTAL COMBINED WEALTH (Accounts + Investments & Gold)
           ═══════════════════════════════════════════════════════════ */}
       {showInvestmentsCard && (
-        <div className="rounded-2xl bg-[#111827]/90 border border-white/[0.08] p-4 sm:p-5 flex flex-col gap-3.5 transition-colors hover:border-blue-500/25">
+        <div className="glass-card p-5 sm:p-6 flex flex-col gap-4 transition-colors hover:border-white/[0.12]">
           <div className="flex items-start sm:items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/25 flex items-center justify-center flex-shrink-0">
-                <Briefcase size={15} />
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/12 text-amber-400 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
+                <Briefcase size={16} />
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-white/55">
+                <p className="text-xs font-medium text-white/55">
                   {tr("Total Combined Wealth", "صافي الثروة الكلية")}
                 </p>
-                <p
-                  className={cn(
-                    "text-xl sm:text-2xl font-black font-mono tabular-nums text-white mt-0.5 ltr-nums break-words",
-                    privacyMode && "privacy-blur",
-                  )}
-                >
-                  {combinedTotalWealth < 0 ? "-" : ""}
-                  {formatCurrency(Math.abs(combinedTotalWealth), "EGP")}
-                </p>
+                <div className="mt-1">
+                  <MoneyValue
+                    amount={combinedTotalWealth}
+                    currency="EGP"
+                    size="xl"
+                    privacyMode={privacyMode}
+                    className="font-extrabold text-white"
+                  />
+                </div>
               </div>
             </div>
 
@@ -639,7 +674,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
               <button
                 type="button"
                 onClick={() => onNavigate("investments")}
-                className="min-h-[36px] px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.11] text-white/85 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                className="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.075] text-white/85 text-xs font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap"
               >
                 <span>{t("nav.investments")}</span>
                 <ChevronRight size={14} className={cn(isRtl && "rotate-180")} />
@@ -649,51 +684,72 @@ export function DashboardBentoView({ onNavigate }: Props) {
                 onClick={() => updateSettings({ showInvestmentsOnDashboard: false })}
                 title={tr("Hide from Dashboard (re-enable anytime in Settings)", "إخفاء من الرئيسية (يمكن إعادته من الإعدادات)")}
                 aria-label={tr("Hide combined wealth card", "إخفاء بطاقة الثروة الكلية")}
-                className="min-h-[36px] min-w-[36px] rounded-xl bg-white/[0.04] hover:bg-white/[0.09] text-white/40 hover:text-white/80 flex items-center justify-center transition-colors"
+                className="min-h-[36px] min-w-[36px] rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-white/45 hover:text-white/85 flex items-center justify-center transition-colors"
               >
                 <EyeOff size={14} />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-white/[0.06] text-xs">
-            <div className="min-w-0">
-              <span className="text-[10px] text-white/45 block">{tr("Accounts & Cash", "الحسابات والكاش")}</span>
-              <p className={cn("font-mono font-bold text-white tabular-nums ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
-                {breakdown.totalNetWorth < 0 ? "-" : ""}
-                {formatCurrency(Math.abs(breakdown.totalNetWorth), "EGP")}
-              </p>
+          <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-4 border-t border-white/[0.06]">
+            <div className="min-w-0 space-y-1">
+              <span className="text-[11px] text-white/45 block">{tr("Accounts & Cash", "الحسابات والكاش")}</span>
+              <MoneyValue
+                amount={breakdown.totalNetWorth}
+                currency="EGP"
+                size="sm"
+                privacyMode={privacyMode}
+                className="font-bold text-white"
+              />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] text-blue-300/80 block">{tr("Stocks", "الأسهم")}</span>
-              <p className={cn("font-mono font-bold text-blue-300 tabular-nums ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
-                {formatCurrency(portfolioSummary.stocksEgp, "EGP")}
-              </p>
+            <div className="min-w-0 space-y-1">
+              <span className="text-[11px] text-blue-300/80 block">{tr("Stocks", "الأسهم")}</span>
+              <MoneyValue
+                amount={portfolioSummary.stocksEgp}
+                currency="EGP"
+                size="sm"
+                privacyMode={privacyMode}
+                className="font-bold text-blue-300"
+              />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] text-amber-300/80 block">{tr("Gold", "الذهب")}</span>
-              <p className={cn("font-mono font-bold text-amber-300 tabular-nums ltr-nums break-words mt-0.5", privacyMode && "privacy-blur")}>
-                {formatCurrency(portfolioSummary.goldEgp, "EGP")}
-              </p>
+            <div className="min-w-0 space-y-1">
+              <span className="text-[11px] text-amber-300/80 block">{tr("Gold", "الذهب")}</span>
+              <MoneyValue
+                amount={portfolioSummary.goldEgp}
+                currency="EGP"
+                size="sm"
+                privacyMode={privacyMode}
+                className="font-bold text-amber-300"
+              />
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] text-white/45 block">
+            <div className="min-w-0 space-y-1">
+              <span className="text-[11px] text-white/45 block">
                 {portfolioSummary.otherEgp > 0
                   ? tr("Portfolio P/L (+CDs)", "ربح المحفظة (+الشهادات)")
                   : tr("Investments P/L", "ربح الاستثمارات")}
               </span>
-              <p
-                className={cn(
-                  "font-mono font-bold tabular-nums ltr-nums break-words mt-0.5",
-                  portfolioSummary.unrealizedEgp >= 0 ? "text-emerald-400" : "text-rose-400",
-                  privacyMode && "privacy-blur",
-                )}
-              >
-                {portfolioSummary.unrealizedEgp >= 0 ? "+" : "-"}
-                {formatCurrency(Math.abs(portfolioSummary.unrealizedEgp), "EGP")} (
-                {portfolioPnlPct >= 0 ? "+" : ""}
-                {portfolioPnlPct.toFixed(1)}%)
-              </p>
+              <div className="flex items-baseline flex-wrap gap-1.5">
+                <MoneyValue
+                  amount={portfolioSummary.unrealizedEgp}
+                  currency="EGP"
+                  showPlus
+                  size="sm"
+                  privacyMode={privacyMode}
+                  className={cn(
+                    "font-bold",
+                    portfolioSummary.unrealizedEgp >= 0 ? "text-emerald-400" : "text-rose-400",
+                  )}
+                />
+                <span
+                  className={cn(
+                    "text-[11px] font-mono font-semibold ltr-nums",
+                    portfolioSummary.unrealizedEgp >= 0 ? "text-emerald-400/80" : "text-rose-400/80",
+                    privacyMode && "privacy-blur",
+                  )}
+                >
+                  ({portfolioPnlPct >= 0 ? "+" : ""}{portfolioPnlPct.toFixed(1)}%)
+                </span>
+              </div>
             </div>
           </div>
         </div>

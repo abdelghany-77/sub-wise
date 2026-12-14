@@ -2,8 +2,8 @@ import { useMemo, useState } from "react";
 import { ArrowRight, ReceiptText, Repeat } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
+import { MoneyValue } from "../ui/MoneyValue";
 import {
-  formatCurrency,
   formatDayLabel,
   getAccountBalanceCurrency,
   cn,
@@ -134,16 +134,16 @@ export function RecentTransactions({
                       </p>
                     </div>
 
-                    <p
-                      className={cn(
-                        "text-xs sm:text-[13px] font-bold font-mono tabular-nums whitespace-nowrap ltr-nums flex-shrink-0",
-                        meta.text,
-                        privacyMode && "privacy-blur",
-                      )}
-                    >
-                      {meta.sign}
-                      {formatCurrency(tx.amount, fromCur)}
-                    </p>
+                    <div className="flex-shrink-0 text-end">
+                      <MoneyValue
+                        amount={tx.amount}
+                        currency={fromCur}
+                        sign={meta.sign === "+" ? "+" : meta.sign === "-" ? "-" : "none"}
+                        size="xs"
+                        privacyMode={privacyMode}
+                        className={cn("font-bold", meta.text)}
+                      />
+                    </div>
                   </button>
                 </li>
               );

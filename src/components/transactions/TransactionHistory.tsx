@@ -30,6 +30,7 @@ import { translateCategory, useT } from "../../lib/i18n";
 import type { Transaction } from "../../types";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types";
 import { TransactionDetailModal } from "./TransactionDetailModal";
+import { MoneyValue } from "../ui/MoneyValue";
 import {
   TX_TYPE_META,
   getCategoryColor,
@@ -321,68 +322,60 @@ export function TransactionHistory() {
   return (
     <div className="space-y-3.5">
       {/* Summary strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
           {
             key: "income",
             label: tr("Income", "الدخل"),
             value: summary.income,
-            sign: "+",
-            icon: <ArrowDownLeft size={14} />,
-            tone: "text-emerald-400 bg-emerald-500/15",
+            sign: "+" as const,
+            icon: <ArrowDownLeft size={15} />,
+            tone: "text-emerald-400 bg-emerald-500/12 border-emerald-500/20",
             valueTone: "text-emerald-400",
-            span: "",
           },
           {
             key: "expense",
             label: tr("Expenses", "المصاريف"),
             value: summary.expense,
-            sign: "-",
-            icon: <ArrowUpRight size={14} />,
-            tone: "text-rose-400 bg-rose-500/15",
+            sign: "-" as const,
+            icon: <ArrowUpRight size={15} />,
+            tone: "text-rose-400 bg-rose-500/12 border-rose-500/20",
             valueTone: "text-rose-400",
-            span: "",
           },
           {
             key: "net",
             label: tr("Net", "الصافي"),
             value: Math.abs(summary.net),
-            sign: summary.net >= 0 ? "+" : "-",
-            icon: <Scale size={14} />,
-            tone: "text-blue-400 bg-blue-500/15",
+            sign: (summary.net >= 0 ? "+" : "-") as "+" | "-",
+            icon: <Scale size={15} />,
+            tone: "text-blue-400 bg-blue-500/12 border-blue-500/20",
             valueTone: summary.net >= 0 ? "text-white" : "text-rose-300",
-            span: "col-span-2 sm:col-span-1",
           },
         ].map((s) => (
           <div
             key={s.key}
-            className={cn(
-              "glass-card px-3 py-2.5 sm:px-4 sm:py-3 flex items-center gap-2.5 min-w-0",
-              s.span,
-            )}
+            className="glass-card px-4 py-3.5 flex items-center gap-3 min-w-0"
           >
             <div
               className={cn(
-                "w-8 h-8 rounded-xl hidden xs:flex items-center justify-center flex-shrink-0",
+                "w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0",
                 s.tone,
               )}
             >
               {s.icon}
             </div>
-            <div className="min-w-0">
-              <p className="text-[10px] uppercase tracking-wider text-white/40 font-medium">
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-xs text-white/50 font-medium">
                 {s.label}
               </p>
-              <p
-                className={cn(
-                  "text-sm sm:text-base font-bold font-mono tabular-nums ltr-nums break-words leading-snug",
-                  s.valueTone,
-                  privacyMode && "privacy-blur",
-                )}
-              >
-                {s.sign}
-                {formatCurrency(s.value, "EGP").replace("EGP ", "")}
-              </p>
+              <MoneyValue
+                amount={s.value}
+                currency="EGP"
+                sign={s.sign}
+                size="md"
+                privacyMode={privacyMode}
+                className={cn("font-extrabold", s.valueTone)}
+              />
             </div>
           </div>
         ))}

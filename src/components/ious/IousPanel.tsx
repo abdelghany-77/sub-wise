@@ -701,14 +701,15 @@ export function IousPanel() {
                   `أُنشئ في ${formatDate(iou.createdAt)}`,
                 )}
                 className={cn(
-                  "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border-s-[3px] transition-all duration-200 animate-fade-in",
-                  "hover:bg-white/[0.07] focus-within:bg-white/[0.07]",
+                  "glass-card p-3.5 sm:p-4 flex flex-col gap-3 transition-colors duration-150 animate-fade-in",
+                  "hover:border-white/[0.14]",
                   isSettled
-                    ? "opacity-75 hover:opacity-100 border-s-emerald-500/70 bg-emerald-500/[0.02]"
-                    : isLent
-                      ? "border-s-amber-400"
-                      : "border-s-rose-500/80",
-                  due?.tone === "overdue" && "ring-1 ring-rose-500/30",
+                    ? "opacity-70 hover:opacity-100 border-emerald-500/20"
+                    : due?.tone === "overdue"
+                      ? "border-rose-500/30"
+                      : isLent
+                        ? "border-white/[0.08]"
+                        : "border-rose-500/20",
                 )}
               >
                 <div className="flex items-start gap-2.5">

@@ -25,6 +25,7 @@ import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { Modal } from "../ui/Modal";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
+import { MoneyValue } from "../ui/MoneyValue";
 import { Input, Select } from "../ui/FormFields";
 import { tryAccountBalanceInBase, formatCurrency, cn } from "../../lib/utils";
 import { fetchLiveGoldAndFx } from "../../lib/marketClient";
@@ -297,38 +298,32 @@ function formatRatesTimestamp(iso: string | null, lang: "en" | "ar"): string {
 
 function SummaryTile({
   label,
-  value,
+  amount,
   tone,
   icon,
   privacyMode,
 }: {
   label: string;
-  value: string;
+  amount: number;
   tone: string;
   icon: React.ReactNode;
   privacyMode: boolean;
 }) {
   return (
-    <div className="glass-card px-3.5 py-3 min-w-0 flex items-center justify-between gap-2.5">
-      <div className="min-w-0">
-        <span
-          className={cn(
-            "text-[10px] font-semibold uppercase tracking-wider block leading-snug",
-            tone,
-          )}
-        >
+    <div className="glass-card px-4 py-3.5 min-w-0 flex items-center justify-between gap-3">
+      <div className="min-w-0 space-y-1">
+        <span className={cn("text-xs font-medium block leading-snug", tone)}>
           {label}
         </span>
-        <span
-          className={cn(
-            "text-sm sm:text-base font-bold font-mono text-white tabular-nums ltr-nums break-words leading-snug block mt-0.5",
-            privacyMode && "privacy-blur",
-          )}
-        >
-          {value}
-        </span>
+        <MoneyValue
+          amount={amount}
+          currency="EGP"
+          size="md"
+          privacyMode={privacyMode}
+          className="font-extrabold text-white"
+        />
       </div>
-      <div className="w-8 h-8 rounded-xl bg-white/[0.05] border border-white/[0.07] flex items-center justify-center flex-shrink-0 text-white/60">
+      <div className="w-9 h-9 rounded-xl bg-white/[0.045] border border-white/[0.07] flex items-center justify-center flex-shrink-0 text-white/60">
         {icon}
       </div>
     </div>
@@ -531,26 +526,26 @@ export function AccountsPanel() {
   return (
     <div className="space-y-3 sm:space-y-4">
       {/* Compact Accounts Summary Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <SummaryTile
           label={tr("Total Account Balance", "إجمالي رصيد الحسابات")}
-          value={`${totalAssets < 0 ? "-" : ""}${formatCurrency(totalAssets, "EGP")}`}
-          tone="text-white/65"
-          icon={<Wallet size={15} className="text-blue-400" />}
+          amount={totalAssets}
+          tone="text-white/55"
+          icon={<Wallet size={16} className="text-blue-400" />}
           privacyMode={privacyMode}
         />
         <SummaryTile
           label={tr("Liquid Cash & Cards", "النقد والبطاقات الجارية")}
-          value={`${breakdown.liquidCash < 0 ? "-" : ""}${formatCurrency(breakdown.liquidCash, "EGP")}`}
-          tone="text-blue-300"
-          icon={<CreditCard size={15} className="text-sky-400" />}
+          amount={breakdown.liquidCash}
+          tone="text-blue-300/85"
+          icon={<CreditCard size={16} className="text-sky-400" />}
           privacyMode={privacyMode}
         />
         <SummaryTile
           label={tr("Savings & Investments", "الادخار والاستثمار")}
-          value={`${breakdown.hardAssets < 0 ? "-" : ""}${formatCurrency(breakdown.hardAssets, "EGP")}`}
-          tone="text-emerald-300"
-          icon={<PiggyBank size={15} className="text-emerald-400" />}
+          amount={breakdown.hardAssets}
+          tone="text-emerald-300/85"
+          icon={<PiggyBank size={16} className="text-emerald-400" />}
           privacyMode={privacyMode}
         />
       </div>
@@ -772,26 +767,24 @@ export function AccountsPanel() {
                   </span>
                 </div>
 
-                <div className="relative z-10 pt-2.5 border-t border-white/15 flex flex-wrap items-end justify-between gap-x-3 gap-y-1.5">
+                <div className="relative z-10 pt-3 border-t border-white/15 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
                   <div className="min-w-0">
-                    <span
-                      className={cn(
-                        "text-lg sm:text-xl font-black font-mono tracking-tight tabular-nums ltr-nums break-words leading-snug text-white drop-shadow block",
-                        privacyMode && "privacy-blur",
-                      )}
-                    >
-                      {account.balance < 0 ? "-" : ""}
-                      {formatCurrency(account.balance, displayCurrency)}
-                    </span>
+                    <MoneyValue
+                      amount={account.balance}
+                      currency={displayCurrency}
+                      size="lg"
+                      privacyMode={privacyMode}
+                      className="font-extrabold text-white drop-shadow"
+                    />
                     {account.unitBalance !== undefined &&
                       account.assetType !== "standard" && (
                         <span
                           className={cn(
-                            "text-[10px] text-amber-200 font-mono ltr-nums block",
+                            "text-[11px] text-amber-200/90 font-mono ltr-nums block mt-0.5",
                             privacyMode && "privacy-blur",
                           )}
                         >
-                          {tr("Vault:", "الخزينة:")} {account.unitBalance}{" "}
+                          {tr("Vault:", "الخزينة:")} {account.unitBalance.toLocaleString()}{" "}
                           {account.assetType?.includes("gold")
                             ? tr("g", "جم")
                             : account.currency}

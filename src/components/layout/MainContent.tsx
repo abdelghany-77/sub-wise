@@ -66,9 +66,9 @@ export function MainContent({
   }, []);
 
   return (
-    <main className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-[radial-gradient(ellipse_at_top_right,rgba(59,130,246,0.06),transparent_55%)]">
+    <main className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-[#090C12] bg-[radial-gradient(ellipse_80%_45%_at_50%_-10%,rgba(59,130,246,0.06),transparent_65%)]">
       {/* Top Bar — compact on mobile to stay well within 15% sticky cap */}
-      <header className="sticky top-0 z-20 bg-[#080C14]/85 backdrop-blur-xl border-b border-white/[0.06] px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.25rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-2">
+      <header className="sticky top-0 z-20 bg-[#090C12]/88 backdrop-blur-xl border-b border-white/[0.06] px-4 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.25rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           {/* Mobile Logo */}
           <div className="md:hidden flex items-center flex-shrink-0">
@@ -76,30 +76,30 @@ export function MainContent({
               src="./logo.png"
               alt="Walleteer"
               referrerPolicy="no-referrer"
-              className="w-8 h-8 rounded-xl object-cover shadow-md shadow-emerald-500/15 ring-1 ring-white/15"
+              className="w-7 h-7 rounded-lg object-cover ring-1 ring-white/15"
             />
           </div>
           <div className="min-w-0">
-            <h1 className="text-sm sm:text-lg font-bold text-white truncate tracking-tight">
+            <h1 className="text-[15px] sm:text-lg font-bold text-white truncate tracking-tight">
               {t(PAGE_TITLE_KEYS[page] || "nav.dashboard")}
             </h1>
           </div>
         </div>
 
         {/* Right Toolbar */}
-        <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           {/* Global Search / Command Bar Trigger */}
           <button
             type="button"
             onClick={() => setIsCommandOpen(true)}
-            className="min-h-[40px] min-w-[40px] sm:min-w-0 flex items-center justify-center gap-2 px-2 sm:px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-white/60 hover:text-white transition-all text-xs"
+            className="min-h-[38px] min-w-[38px] sm:min-w-0 flex items-center justify-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.075] text-white/60 hover:text-white transition-colors text-xs whitespace-nowrap"
             aria-label="Open search"
           >
-            <Search size={15} className="text-white/50" />
+            <Search size={14} className="text-white/50 flex-shrink-0" />
             <span className="hidden md:inline text-white/50">
               {t("nav.search")}
             </span>
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono bg-white/10 px-1.5 py-0.5 rounded text-white/60">
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono bg-white/[0.07] px-1.5 py-0.5 rounded text-white/55" dir="ltr">
               <Command size={10} />K
             </kbd>
           </button>
@@ -108,7 +108,7 @@ export function MainContent({
           <button
             type="button"
             onClick={onOpenQuickAdd}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-md shadow-blue-600/30 transition-all border border-blue-400/30 active:scale-95 whitespace-nowrap"
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors active:scale-[0.98] whitespace-nowrap"
           >
             <Plus size={14} strokeWidth={2.5} />
             <span>{t("nav.addTransaction")}</span>
@@ -121,9 +121,9 @@ export function MainContent({
               onClick={onLockApp}
               aria-label={t("nav.lockApp")}
               title={t("nav.lockApp")}
-              className="min-h-[40px] min-w-[40px] rounded-xl text-amber-400/80 hover:text-amber-300 hover:bg-amber-500/15 transition-all flex items-center justify-center"
+              className="min-h-[38px] min-w-[38px] rounded-xl text-amber-400/80 hover:text-amber-300 hover:bg-amber-500/12 transition-colors flex items-center justify-center"
             >
-              <Lock size={16} />
+              <Lock size={15} />
             </button>
           )}
 
@@ -135,9 +135,9 @@ export function MainContent({
             }
             aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
             title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-            className="min-h-[40px] px-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-white/75 hover:text-white transition-all inline-flex items-center gap-1.5 text-xs font-semibold"
+            className="min-h-[38px] px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.075] text-white/75 hover:text-white transition-colors inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap"
           >
-            <Languages size={14} className="text-blue-400" />
+            <Languages size={14} className="text-blue-400 flex-shrink-0" />
             <span>{lang === "ar" ? "EN" : "عربي"}</span>
           </button>
 
@@ -150,19 +150,19 @@ export function MainContent({
             }
             aria-pressed={privacyMode ? "true" : "false"}
             title={privacyMode ? t("nav.showAmounts") : t("nav.hideAmounts")}
-            className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center transition-all duration-200 ${
+            className={`min-h-[38px] min-w-[38px] rounded-xl flex items-center justify-center transition-colors duration-150 ${
               privacyMode
-                ? "bg-blue-500/20 text-blue-400 ring-1 ring-blue-500/30"
-                : "text-white/50 hover:text-white hover:bg-white/10"
+                ? "bg-blue-500/18 text-blue-400 border border-blue-500/30"
+                : "text-white/50 hover:text-white hover:bg-white/[0.06] border border-transparent"
             }`}
           >
-            {privacyMode ? <EyeOff size={17} /> : <Eye size={17} />}
+            {privacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>
       </header>
 
       {/* Main Page Content */}
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-4 pb-28 md:pb-8 animate-fade-in">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 pb-28 md:pb-10 animate-fade-in">
         {page === "dashboard" && (
           <DashboardBentoView onNavigate={onChangePage} />
         )}

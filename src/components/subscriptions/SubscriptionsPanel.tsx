@@ -506,9 +506,9 @@ export function SubscriptionsPanel() {
             </span>
             <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
           </div>
-          <p className="text-sm sm:text-lg font-bold font-mono tabular-nums text-white mt-1 break-words leading-snug">
-            <span className="ltr-nums">{stats.dueSoonCount}</span>
-            <span className="text-xs text-white/40 font-normal">
+          <p className="text-sm sm:text-lg font-bold text-white mt-1 break-words leading-snug">
+            <span className="font-mono tabular-nums ltr-nums">{stats.dueSoonCount}</span>
+            <span className="text-xs text-white/45 font-normal">
               {" "}
               {tr(`bill${stats.dueSoonCount === 1 ? "" : "s"}`, "فاتورة")}
             </span>
@@ -680,16 +680,16 @@ export function SubscriptionsPanel() {
               <div
                 key={bill.id}
                 className={cn(
-                  "glass-card rounded-2xl p-3 flex flex-col gap-2.5 border border-s-[3px] transition-colors duration-200 animate-fade-in",
+                  "glass-card p-3.5 sm:p-4 flex flex-col gap-3 transition-colors duration-150 animate-fade-in",
                   isPaused
-                    ? "border-white/[0.05] border-s-white/15 opacity-70"
+                    ? "border-white/[0.05] opacity-65"
                     : due.isPaidThisCycle
-                      ? "border-emerald-500/25 border-s-emerald-500 bg-emerald-500/[0.03]"
+                      ? "border-emerald-500/25"
                       : due.isOverdue
-                        ? "border-rose-500/30 border-s-rose-500 bg-rose-500/[0.04]"
+                        ? "border-rose-500/30"
                         : due.urgent
-                          ? "border-amber-500/30 border-s-amber-500"
-                          : "border-white/[0.08] border-s-amber-400/50 hover:border-white/20",
+                          ? "border-amber-500/25"
+                          : "hover:border-white/[0.14]",
                 )}
               >
                 <div className="flex items-start gap-3">
@@ -759,12 +759,12 @@ export function SubscriptionsPanel() {
                     {bill.frequency === "yearly" && (
                       <p
                         className={cn(
-                          "text-[10px] text-white/40 font-mono",
+                          "text-[10px] text-white/40",
                           blur,
                         )}
                       >
                         ≈{" "}
-                        <span className="ltr-nums">
+                        <span className="font-mono tabular-nums ltr-nums">
                           {formatCurrency(bill.amount / 12, currency)}
                         </span>{" "}
                         {tr("/ mo", "/ شهر")}
@@ -783,7 +783,7 @@ export function SubscriptionsPanel() {
                     >
                       {due.label}
                     </span>
-                    <span className="text-[11px] text-white/45 font-mono whitespace-nowrap">
+                    <span className="text-[11px] text-white/45 whitespace-nowrap">
                       {due.isPaidThisCycle
                         ? `${tr("Next", "القادم")} ${formatDueDate(bill.nextDueDate, lang)}`
                         : formatDueDate(bill.nextDueDate, lang)}
