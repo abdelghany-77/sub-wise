@@ -54,6 +54,13 @@ const PRIMARY_NAV: NavItem[] = [
     icon: <LayoutDashboard size={18} />,
   },
   {
+    page: "accounts",
+    activeMatch: ["accounts"],
+    labelKey: "nav.accounts",
+    group: "Overview",
+    icon: <CreditCard size={18} />,
+  },
+  {
     page: "investments",
     activeMatch: ["investments"],
     labelKey: "nav.investments",
@@ -75,13 +82,6 @@ const PRIMARY_NAV: NavItem[] = [
     icon: <PieChart size={18} />,
   },
   {
-    page: "accounts",
-    activeMatch: ["accounts"],
-    labelKey: "nav.accounts",
-    group: "Manage",
-    icon: <CreditCard size={18} />,
-  },
-  {
     page: "commitments",
     activeMatch: ["commitments", "subscriptions", "ious"],
     labelKey: "nav.commitments",
@@ -99,7 +99,7 @@ const PRIMARY_NAV: NavItem[] = [
 
 // Mobile "More" sheet holds the remaining pages not on the 5-item bottom bar
 const MORE_NAV = PRIMARY_NAV.filter((n) =>
-  ["accounts", "commitments", "settings"].includes(n.page),
+  ["budgets", "commitments", "settings"].includes(n.page),
 );
 
 export function Sidebar({ current, onChange }: Props) {
@@ -352,7 +352,7 @@ export function Sidebar({ current, onChange }: Props) {
         </div>
       )}
 
-      {/* Mobile Bottom Navigation Bar: Home, Portfolio, Activity, Plan, More */}
+      {/* Mobile Bottom Navigation Bar: Home, Portfolio, Activity, Accounts, More */}
       <nav
         className="md:hidden fixed bottom-0 inset-x-0 z-[60] bg-card border-t border-border pb-[max(0.35rem,env(safe-area-inset-bottom))] pt-1"
         aria-label="Main navigation"
@@ -372,10 +372,10 @@ export function Sidebar({ current, onChange }: Props) {
             ["transactions", "reports"],
           )}
           {mobileTab(
-            "budgets",
-            tr("Plan", "الخطط"),
-            <PieChart size={19} />,
-            ["budgets", "goals"],
+            "accounts",
+            tr("Accounts", "الحسابات"),
+            <CreditCard size={19} />,
+            ["accounts"],
           )}
 
           {/* More Tab */}

@@ -15,7 +15,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["logo.png", "icon-192x192.png", "icon-512x512.png"],
+      includeAssets: ["logo.svg", "logo.png", "icon-192x192.png", "icon-512x512.png"],
       manifest: {
         name: "Walleteer — Wealth & Expense Tracker",
         short_name: "Walleteer",
