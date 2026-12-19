@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
+import { persist } from "zustand/middleware";
 import type {
   Account,
   Transaction,
@@ -31,7 +31,7 @@ import {
 } from "../lib/utils";
 import { DEMO_ACCOUNTS, DEMO_TRANSACTIONS } from "../data/demo";
 import { useToastStore } from "./useToastStore";
-import { safeStorage } from "../lib/safeStorage";
+import { createSplitPersistStorage } from "../lib/storage/splitStorage";
 import { NotificationService } from "../lib/NotificationService";
 
 // Migrate localStorage key from old "subwise-wealth-data" to "walleteer-wealth-data"
@@ -1813,7 +1813,7 @@ export const useStore = create<WealthState>()(
     {
       name: "walleteer-wealth-data",
       version: 4,
-      storage: createJSONStorage(() => safeStorage),
+      storage: createSplitPersistStorage(),
       migrate: migrateWealthState,
     },
   ),
@@ -1821,6 +1821,11 @@ export const useStore = create<WealthState>()(
 
 // Initialize date format preference on load and sync with store changes
 setDateFormatPreference(useStore.getState().settings?.dateFormat || "MMM D, YYYY");
+useStore.persist.onFinishHydration((state) => {
+  if (state?.settings?.dateFormat) {
+    setDateFormatPreference(state.settings.dateFormat);
+  }
+});
 useStore.subscribe((state, prevState) => {
   if (state.settings?.dateFormat !== prevState.settings?.dateFormat) {
     setDateFormatPreference(state.settings.dateFormat);

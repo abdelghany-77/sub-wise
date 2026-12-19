@@ -50,6 +50,22 @@ function AppContent() {
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [isLocked, setIsLocked] = useState<boolean>(() => Boolean(pinHash));
 
+  // Lock app on initial async hydration if a persisted PIN exists
+  useEffect(() => {
+    const checkHydratedPin = (state: ReturnType<typeof useStore.getState>) => {
+      if (state?.settings?.pinHash) {
+        setIsLocked(true);
+      }
+    };
+    if (useStore.persist.hasHydrated()) {
+      checkHydratedPin(useStore.getState());
+    }
+    const unsub = useStore.persist.onFinishHydration(checkHydratedPin);
+    return () => {
+      unsub();
+    };
+  }, []);
+
   // If user clears PIN while unlocked, ensure lock screen stays dismissed
   useEffect(() => {
     if (!pinHash) setIsLocked(false);

@@ -1,6 +1,6 @@
 import { create } from "zustand";
-import { persist, createJSONStorage } from "zustand/middleware";
-import { safeStorage } from "../lib/safeStorage";
+import { persist } from "zustand/middleware";
+import { createSplitPersistStorage } from "../lib/storage/splitStorage";
 import { generateId, todayISO } from "../lib/utils";
 import {
   isValidGoldFxSnapshot,
@@ -809,7 +809,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
     {
       name: "walleteer-investments-portfolio",
       version: 3,
-      storage: createJSONStorage(() => safeStorage),
+      storage: createSplitPersistStorage(),
       partialize: (state) => ({
         profile: state.profile,
         holdings: state.holdings,
