@@ -1,6 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { visualizer } from "rollup-plugin-visualizer";
 
 // Use relative base so assets load seamlessly in Capacitor (https://localhost/) and web subpaths
 const base = "./";
@@ -53,14 +54,22 @@ export default defineConfig({
         enabled: false,
       },
     }),
+    ...(process.env.ANALYZE === "true"
+      ? [
+          visualizer({
+            filename: "dist/stats.html",
+            gzipSize: true,
+            brotliSize: false,
+          }),
+        ]
+      : []),
   ],
   build: {
+    manifest: true,
     rollupOptions: {
       output: {
         manualChunks: {
           "react-vendor": ["react", "react-dom", "zustand"],
-          "charts-vendor": ["recharts"],
-          "icons-vendor": ["lucide-react"],
         },
       },
     },

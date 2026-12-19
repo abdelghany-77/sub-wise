@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "lint": "tsc -b --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "analyze": "cross-env ANALYZE=true vite build",
+    "size": "node scripts/check-bundle-size.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",
@@ -38,8 +40,10 @@
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^5.1.1",
     "autoprefixer": "^10.4.19",
+    "cross-env": "^10.1.0",
     "express": "^5.3.0",
     "postcss": "^8.4.38",
+    "rollup-plugin-visualizer": "^7.3.0",
     "tailwindcss": "^3.4.4",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
