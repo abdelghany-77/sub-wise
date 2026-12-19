@@ -9,6 +9,7 @@ import {
   Sparkles,
   AlertTriangle,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
@@ -77,7 +78,17 @@ export function AddTransactionModal({
     privacyMode,
     addTransaction,
     updateTransaction,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      accounts: s.accounts,
+      transactions: s.transactions,
+      customCategories: s.customCategories,
+      exchangeRates: s.exchangeRates,
+      privacyMode: s.privacyMode,
+      addTransaction: s.addTransaction,
+      updateTransaction: s.updateTransaction,
+    })),
+  );
   const { t, tr, lang } = useT();
   const [isOpen, setIsOpen] = useState(autoOpen);
   const [toAmountEdited, setToAmountEdited] = useState(false);

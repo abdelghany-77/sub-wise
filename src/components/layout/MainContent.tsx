@@ -9,6 +9,7 @@ import {
 import { BrandLogo } from "../ui/BrandLogo";
 import { PageSkeleton } from "../ui/Skeleton";
 import type { Page } from "./Sidebar";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useT } from "../../lib/i18n";
 
@@ -82,7 +83,14 @@ export function MainContent({
   onLockApp,
 }: Props) {
   const { privacyMode, togglePrivacyMode, settings, updateSettings } =
-    useStore();
+    useStore(
+      useShallow((s) => ({
+        privacyMode: s.privacyMode,
+        togglePrivacyMode: s.togglePrivacyMode,
+        settings: s.settings,
+        updateSettings: s.updateSettings,
+      })),
+    );
   const { t, lang } = useT();
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 

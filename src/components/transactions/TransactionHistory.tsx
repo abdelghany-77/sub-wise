@@ -15,6 +15,7 @@ import {
   Scale,
   X,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
 import {
@@ -53,8 +54,18 @@ export function TransactionHistory() {
     getAccountById,
     recordBackup,
     privacyMode,
-  } = useStore();
-  const { addToast } = useToastStore();
+  } = useStore(
+    useShallow((s) => ({
+      transactions: s.transactions,
+      accounts: s.accounts,
+      customCategories: s.customCategories,
+      exchangeRates: s.exchangeRates,
+      getAccountById: s.getAccountById,
+      recordBackup: s.recordBackup,
+      privacyMode: s.privacyMode,
+    })),
+  );
+  const addToast = useToastStore((s) => s.addToast);
   const { tr, lang, isRtl } = useT();
 
   const typeTabs: { id: TypeFilter; label: string }[] = [

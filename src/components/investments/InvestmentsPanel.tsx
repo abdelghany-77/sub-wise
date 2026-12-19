@@ -33,6 +33,7 @@ import { AddInvestmentModal } from "./AddInvestmentModal";
 import { AssetDecisionModal } from "./AssetDecisionModal";
 import { Sparkline } from "./Sparkline";
 import { PortfolioEquityChart } from "./PortfolioEquityChart";
+import { useShallow } from "zustand/react/shallow";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
@@ -108,7 +109,25 @@ export function InvestmentsPanel() {
     getLiveAssetPriceAndCandles,
     convertToDisplayCurrency,
     resetPortfolio,
-  } = useInvestmentsStore();
+  } = useInvestmentsStore(
+    useShallow((s) => ({
+      profile: s.profile,
+      holdings: s.holdings,
+      watchlist: s.watchlist,
+      quotes: s.quotes,
+      goldFx: s.goldFx,
+      egx30Candles: s.egx30Candles,
+      isRefreshing: s.isRefreshing,
+      lastRefreshAt: s.lastRefreshAt,
+      updateProfile: s.updateProfile,
+      applyRiskProfilePreset: s.applyRiskProfilePreset,
+      refreshAllMarketData: s.refreshAllMarketData,
+      fetchEgx30Benchmark: s.fetchEgx30Benchmark,
+      getLiveAssetPriceAndCandles: s.getLiveAssetPriceAndCandles,
+      convertToDisplayCurrency: s.convertToDisplayCurrency,
+      resetPortfolio: s.resetPortfolio,
+    })),
+  );
   const privacyMode = useStore((s) => s.privacyMode);
   const addToast = useToastStore((s) => s.addToast);
   const { tr, isRtl } = useT();

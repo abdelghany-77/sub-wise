@@ -4,6 +4,7 @@ import {
   Layers,
   Sparkles,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { SectionTitle } from "../ui/SectionTitle";
@@ -39,7 +40,16 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
     markBillAsPaid,
     payInstallment,
     privacyMode,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      recurring: s.recurring,
+      installments: s.installments,
+      accounts: s.accounts,
+      markBillAsPaid: s.markBillAsPaid,
+      payInstallment: s.payInstallment,
+      privacyMode: s.privacyMode,
+    })),
+  );
   const { tr, lang, isRtl } = useT();
 
   const today = new Date();

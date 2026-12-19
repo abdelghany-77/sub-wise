@@ -9,6 +9,7 @@ import {
   Calendar,
   Tag,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Skeleton } from "../ui/Skeleton";
@@ -61,7 +62,17 @@ export function ReportsPanel() {
     settings,
     privacyMode,
     getAccountById,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      transactions: s.transactions,
+      accounts: s.accounts,
+      customCategories: s.customCategories,
+      exchangeRates: s.exchangeRates,
+      settings: s.settings,
+      privacyMode: s.privacyMode,
+      getAccountById: s.getAccountById,
+    })),
+  );
   const { tr, lang, isRtl } = useT();
 
   const paydayStart = settings.monthStartsOnDay ?? 1;

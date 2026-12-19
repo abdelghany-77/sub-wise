@@ -16,6 +16,7 @@ import {
   FilterX,
   StopCircle,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Modal } from "../ui/Modal";
@@ -178,7 +179,22 @@ export function SubscriptionsPanel() {
     markBillAsPaid,
     stopRecurringTransaction,
     privacyMode,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      recurring: s.recurring,
+      transactions: s.transactions,
+      accounts: s.accounts,
+      customCategories: s.customCategories,
+      exchangeRates: s.exchangeRates,
+      addRecurringBill: s.addRecurringBill,
+      updateRecurring: s.updateRecurring,
+      toggleRecurringStatus: s.toggleRecurringStatus,
+      deleteRecurringBill: s.deleteRecurringBill,
+      markBillAsPaid: s.markBillAsPaid,
+      stopRecurringTransaction: s.stopRecurringTransaction,
+      privacyMode: s.privacyMode,
+    })),
+  );
   const { t, tr, lang } = useT();
 
   const [showModal, setShowModal] = useState(false);

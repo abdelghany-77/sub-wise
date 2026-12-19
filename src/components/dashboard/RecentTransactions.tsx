@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, ReceiptText, Repeat } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { ListRow } from "../ui/ListRow";
@@ -31,7 +32,14 @@ export function RecentTransactions({
   className,
 }: RecentTransactionsProps) {
   const { transactions, getAccountById, privacyMode, customCategories } =
-    useStore();
+    useStore(
+      useShallow((s) => ({
+        transactions: s.transactions,
+        getAccountById: s.getAccountById,
+        privacyMode: s.privacyMode,
+        customCategories: s.customCategories,
+      })),
+    );
   const { tr, lang, isRtl } = useT();
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
 

@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { NotificationService } from "../../lib/NotificationService";
 import { enrollBiometric, isBiometricAvailable } from "../../lib/biometricAuth";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useToastStore } from "../../store/useToastStore";
@@ -231,7 +232,31 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     lastBackupDate,
     isBackupNeeded,
     recordBackup,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      privacyMode: s.privacyMode,
+      togglePrivacyMode: s.togglePrivacyMode,
+      settings: s.settings,
+      updateSettings: s.updateSettings,
+      monthlyBudgetTarget: s.monthlyBudgetTarget,
+      accounts: s.accounts,
+      transactions: s.transactions,
+      budgets: s.budgets,
+      savingsGoals: s.savingsGoals,
+      recurring: s.recurring,
+      ious: s.ious,
+      installments: s.installments,
+      customCategories: s.customCategories,
+      addCustomCategory: s.addCustomCategory,
+      deleteCustomCategory: s.deleteCustomCategory,
+      exchangeRates: s.exchangeRates,
+      importData: s.importData,
+      clearAll: s.clearAll,
+      lastBackupDate: s.lastBackupDate,
+      isBackupNeeded: s.isBackupNeeded,
+      recordBackup: s.recordBackup,
+    })),
+  );
   const exportInvestmentsSnapshot = useInvestmentsStore((s) => s.exportSnapshot);
   const importInvestmentsSnapshot = useInvestmentsStore((s) => s.importSnapshot);
   const addToast = useToastStore((s) => s.addToast);

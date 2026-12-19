@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { SectionTitle } from "../ui/SectionTitle";
@@ -70,7 +71,16 @@ export function SpendingDonut() {
     customCategories,
     privacyMode,
     settings,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      transactions: s.transactions,
+      accounts: s.accounts,
+      exchangeRates: s.exchangeRates,
+      customCategories: s.customCategories,
+      privacyMode: s.privacyMode,
+      settings: s.settings,
+    })),
+  );
   const { tr, lang } = useT();
 
   const cycle = useMemo(

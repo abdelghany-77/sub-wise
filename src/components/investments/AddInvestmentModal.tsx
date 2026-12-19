@@ -19,6 +19,7 @@ import {
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/FormFields";
+import { useShallow } from "zustand/react/shallow";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useToastStore } from "../../store/useToastStore";
 import {
@@ -63,7 +64,16 @@ export function AddInvestmentModal({
     profile,
     setGoldFxSnapshot,
     setQuoteCache,
-  } = useInvestmentsStore();
+  } = useInvestmentsStore(
+    useShallow((s) => ({
+      addHolding: s.addHolding,
+      addToWatchlist: s.addToWatchlist,
+      goldFx: s.goldFx,
+      profile: s.profile,
+      setGoldFxSnapshot: s.setGoldFxSnapshot,
+      setQuoteCache: s.setQuoteCache,
+    })),
+  );
   const addToast = useToastStore((s) => s.addToast);
   const { t, tr } = useT();
 

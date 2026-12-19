@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../store/useStore";
 import {
   getFinancialCycle,
@@ -88,7 +89,21 @@ export function useDashboardInsights() {
     isBackupNeeded,
     monthlyBudgetTarget,
     exchangeRates,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      transactions: s.transactions,
+      accounts: s.accounts,
+      budgets: s.budgets,
+      recurring: s.recurring,
+      installments: s.installments,
+      savingsGoals: s.savingsGoals,
+      ious: s.ious,
+      settings: s.settings,
+      isBackupNeeded: s.isBackupNeeded,
+      monthlyBudgetTarget: s.monthlyBudgetTarget,
+      exchangeRates: s.exchangeRates,
+    })),
+  );
 
   return useMemo(() => {
     const today = new Date();

@@ -10,6 +10,7 @@ import {
   PiggyBank,
   Landmark,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Modal } from "../ui/Modal";
@@ -137,7 +138,18 @@ export function SavingsGoalsPanel() {
     contributeSavingsGoal,
     exchangeRates,
     privacyMode,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      savingsGoals: s.savingsGoals,
+      accounts: s.accounts,
+      addSavingsGoal: s.addSavingsGoal,
+      updateSavingsGoal: s.updateSavingsGoal,
+      deleteSavingsGoal: s.deleteSavingsGoal,
+      contributeSavingsGoal: s.contributeSavingsGoal,
+      exchangeRates: s.exchangeRates,
+      privacyMode: s.privacyMode,
+    })),
+  );
   const { t, tr } = useT();
 
   const [isOpen, setIsOpen] = useState(false);

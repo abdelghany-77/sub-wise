@@ -9,6 +9,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { formatCurrency, tryAmountInBase, cn } from "../../lib/utils";
@@ -43,7 +44,14 @@ function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
 }
 
 export function IncomeExpenseChart() {
-  const { transactions, accounts, exchangeRates, privacyMode } = useStore();
+  const { transactions, accounts, exchangeRates, privacyMode } = useStore(
+    useShallow((s) => ({
+      transactions: s.transactions,
+      accounts: s.accounts,
+      exchangeRates: s.exchangeRates,
+      privacyMode: s.privacyMode,
+    })),
+  );
   const { tr, lang } = useT();
 
   const chartData = useMemo(() => {

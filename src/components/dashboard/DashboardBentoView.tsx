@@ -8,6 +8,7 @@ import {
   ChevronRight,
   EyeOff,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useDashboardInsights } from "../../hooks/useDashboardInsights";
@@ -56,7 +57,23 @@ export function DashboardBentoView({ onNavigate }: Props) {
     exchangeRates,
     monthlyBudgetTarget,
     setMonthlyBudgetTarget,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      accounts: s.accounts,
+      transactions: s.transactions,
+      getNetWorthBreakdown: s.getNetWorthBreakdown,
+      getSafeToSpend: s.getSafeToSpend,
+      privacyMode: s.privacyMode,
+      isDemoData: s.isDemoData,
+      dismissDemoMode: s.dismissDemoMode,
+      startFresh: s.startFresh,
+      settings: s.settings,
+      updateSettings: s.updateSettings,
+      exchangeRates: s.exchangeRates,
+      monthlyBudgetTarget: s.monthlyBudgetTarget,
+      setMonthlyBudgetTarget: s.setMonthlyBudgetTarget,
+    })),
+  );
   const invHoldings = useInvestmentsStore((s) => s.holdings);
   const invQuotes = useInvestmentsStore((s) => s.quotes);
   const invGoldFx = useInvestmentsStore((s) => s.goldFx);

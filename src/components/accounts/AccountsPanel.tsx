@@ -19,6 +19,7 @@ import {
   Clock,
   type LucideIcon,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
 import { Card } from "../ui/Card";
@@ -343,7 +344,21 @@ export function AccountsPanel() {
     ratesUpdatedAt,
     updateExchangeRates,
     privacyMode,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      accounts: s.accounts,
+      addAccount: s.addAccount,
+      updateAccount: s.updateAccount,
+      deleteAccount: s.deleteAccount,
+      reconcileAccountBalance: s.reconcileAccountBalance,
+      getNetWorthBreakdown: s.getNetWorthBreakdown,
+      getAccount30DayNetFlow: s.getAccount30DayNetFlow,
+      exchangeRates: s.exchangeRates,
+      ratesUpdatedAt: s.ratesUpdatedAt,
+      updateExchangeRates: s.updateExchangeRates,
+      privacyMode: s.privacyMode,
+    })),
+  );
   const addToast = useToastStore((s) => s.addToast);
   const { t, tr, lang } = useT();
 

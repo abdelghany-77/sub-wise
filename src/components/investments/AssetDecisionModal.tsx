@@ -27,6 +27,7 @@ import { Modal } from "../ui/Modal";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/FormFields";
+import { useShallow } from "zustand/react/shallow";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
@@ -73,7 +74,22 @@ export function AssetDecisionModal({
     removeFromWatchlist,
     convertWatchlistToHolding,
     symbolErrors,
-  } = useInvestmentsStore();
+  } = useInvestmentsStore(
+    useShallow((s) => ({
+      profile: s.profile,
+      goldFx: s.goldFx,
+      getLiveAssetPriceAndCandles: s.getLiveAssetPriceAndCandles,
+      convertToDisplayCurrency: s.convertToDisplayCurrency,
+      refreshSingleSymbol: s.refreshSingleSymbol,
+      refreshAllMarketData: s.refreshAllMarketData,
+      recordTrade: s.recordTrade,
+      updateHolding: s.updateHolding,
+      deleteHolding: s.deleteHolding,
+      removeFromWatchlist: s.removeFromWatchlist,
+      convertWatchlistToHolding: s.convertWatchlistToHolding,
+      symbolErrors: s.symbolErrors,
+    })),
+  );
   const privacyMode = useStore((s) => s.privacyMode);
   const addToast = useToastStore((s) => s.addToast);
   const { tr, lang } = useT();

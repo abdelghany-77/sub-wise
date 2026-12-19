@@ -10,6 +10,7 @@ import {
   Target,
   Check,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Modal } from "../ui/Modal";
@@ -126,7 +127,22 @@ export function BudgetsPanel() {
     settings,
     monthlyBudgetTarget,
     setMonthlyBudgetTarget,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      budgets: s.budgets,
+      transactions: s.transactions,
+      accounts: s.accounts,
+      customCategories: s.customCategories,
+      exchangeRates: s.exchangeRates,
+      addBudget: s.addBudget,
+      updateBudget: s.updateBudget,
+      deleteBudget: s.deleteBudget,
+      privacyMode: s.privacyMode,
+      settings: s.settings,
+      monthlyBudgetTarget: s.monthlyBudgetTarget,
+      setMonthlyBudgetTarget: s.setMonthlyBudgetTarget,
+    })),
+  );
   const { t, tr, lang } = useT();
   const sortOptions: { key: SortKey; label: string }[] = [
     { key: "risk", label: tr("Most used", "الأكثر استهلاكاً") },

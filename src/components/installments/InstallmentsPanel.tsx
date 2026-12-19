@@ -11,6 +11,7 @@ import {
   Sparkles,
   AlertCircle,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Modal } from "../ui/Modal";
@@ -132,7 +133,19 @@ export function InstallmentsPanel() {
     updateInstallment,
     deleteInstallment,
     payInstallment,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      installments: s.installments,
+      accounts: s.accounts,
+      customCategories: s.customCategories,
+      exchangeRates: s.exchangeRates,
+      privacyMode: s.privacyMode,
+      addInstallment: s.addInstallment,
+      updateInstallment: s.updateInstallment,
+      deleteInstallment: s.deleteInstallment,
+      payInstallment: s.payInstallment,
+    })),
+  );
   const { t, tr, lang } = useT();
 
   const [statusFilter, setStatusFilter] = useState<"active" | "completed" | "all">("active");

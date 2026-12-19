@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { cn, addDaysISO } from "../../lib/utils";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { registerBackHandler } from "../../lib/backButtonManager";
 import { useT } from "../../lib/i18n";
@@ -103,7 +104,14 @@ const MORE_NAV = PRIMARY_NAV.filter((n) =>
 );
 
 export function Sidebar({ current, onChange }: Props) {
-  const { isBackupNeeded, recurring, ious, installments } = useStore();
+  const { isBackupNeeded, recurring, ious, installments } = useStore(
+    useShallow((s) => ({
+      isBackupNeeded: s.isBackupNeeded,
+      recurring: s.recurring,
+      ious: s.ious,
+      installments: s.installments,
+    })),
+  );
   const { t, tr } = useT();
   const [moreOpen, setMoreOpen] = useState(false);
 

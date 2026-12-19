@@ -22,6 +22,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
+import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import {
   formatCurrency,
@@ -72,7 +73,20 @@ export function CommandPalette({
     togglePrivacyMode,
     settings,
     getAccountById,
-  } = useStore();
+  } = useStore(
+    useShallow((s) => ({
+      transactions: s.transactions,
+      accounts: s.accounts,
+      recurring: s.recurring,
+      ious: s.ious,
+      installments: s.installments,
+      savingsGoals: s.savingsGoals,
+      privacyMode: s.privacyMode,
+      togglePrivacyMode: s.togglePrivacyMode,
+      settings: s.settings,
+      getAccountById: s.getAccountById,
+    })),
+  );
   const { tr } = useT();
 
   // Focus input when opened
