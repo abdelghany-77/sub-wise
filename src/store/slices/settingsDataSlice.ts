@@ -4,7 +4,8 @@ import { DEFAULT_EXCHANGE_RATES } from "../../types";
 import { getAccountBalanceCurrency, setDateFormatPreference } from "../../lib/utils";
 import { useToastStore } from "../useToastStore";
 import { NotificationService } from "../../lib/NotificationService";
-import { DEFAULT_SETTINGS } from "../defaults";
+import { DEFAULT_SETTINGS, INITIAL_IOUS, INITIAL_RECURRING } from "../defaults";
+import { DEMO_ACCOUNTS, DEMO_TRANSACTIONS } from "../../data/demo";
 import type { SettingsDataSlice, WealthState } from "../types";
 
 function buildCurrencyByAccount(accounts: Account[]): Record<string, string> {
@@ -26,12 +27,26 @@ export const createSettingsDataSlice: StateCreator<
   lastBackupDate: null,
   transactionsSinceLastBackup: 0,
   privacyMode: false,
-  isDemoData: true,
+  isDemoData: false,
   settings: DEFAULT_SETTINGS,
 
   togglePrivacyMode: () => set((s) => ({ privacyMode: !s.privacyMode })),
 
   dismissDemoMode: () => set({ isDemoData: false }),
+
+  loadDemoData: () => {
+    set((s) => ({
+      accounts: DEMO_ACCOUNTS,
+      transactions: DEMO_TRANSACTIONS,
+      recurring: INITIAL_RECURRING,
+      ious: INITIAL_IOUS,
+      isDemoData: true,
+      settings: {
+        ...s.settings,
+        onboardingCompleted: true,
+      },
+    }));
+  },
 
   startFresh: () => {
     set({

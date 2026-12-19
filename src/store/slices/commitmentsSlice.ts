@@ -9,7 +9,6 @@ import {
   getAccountBalanceCurrency,
 } from "../../lib/utils";
 import { useToastStore } from "../useToastStore";
-import { INITIAL_IOUS } from "../defaults";
 import type { CommitmentsSlice, WealthState } from "../types";
 
 export const createCommitmentsSlice: StateCreator<
@@ -18,7 +17,7 @@ export const createCommitmentsSlice: StateCreator<
   [],
   CommitmentsSlice
 > = (set, get) => ({
-  ious: INITIAL_IOUS,
+  ious: [],
   installments: [],
 
   // Installments / BNPL Tracker

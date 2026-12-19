@@ -10,7 +10,6 @@ import {
   resolveExchangeRate,
   convertTransferAmount,
 } from "../../lib/utils";
-import { DEMO_TRANSACTIONS } from "../../data/demo";
 import { useToastStore } from "../useToastStore";
 import type { TransactionsSlice, WealthState } from "../types";
 
@@ -101,7 +100,7 @@ export const createTransactionsSlice: StateCreator<
   [],
   TransactionsSlice
 > = (set, get) => ({
-  transactions: DEMO_TRANSACTIONS,
+  transactions: [],
 
   addTransaction: (tx) => {
     if (!Number.isFinite(tx.amount) || tx.amount < 0) return;

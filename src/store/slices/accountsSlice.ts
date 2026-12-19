@@ -1,7 +1,6 @@
 import type { StateCreator } from "zustand";
 import type { Account, Transaction } from "../../types";
 import { generateId, todayISO, getAccountBalanceCurrency } from "../../lib/utils";
-import { DEMO_ACCOUNTS } from "../../data/demo";
 import { useToastStore } from "../useToastStore";
 import type { AccountsSlice, WealthState } from "../types";
 
@@ -40,7 +39,7 @@ export const createAccountsSlice: StateCreator<
   [],
   AccountsSlice
 > = (set, get) => ({
-  accounts: DEMO_ACCOUNTS,
+  accounts: [],
 
   addAccount: (account) => {
     const newAccount: Account = {

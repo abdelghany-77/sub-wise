@@ -125,6 +125,7 @@ export interface SettingsDataSlice {
   togglePrivacyMode: () => void;
   updateSettings: (updates: Partial<AppSettings>) => void;
   dismissDemoMode: () => void;
+  loadDemoData: () => void;
   startFresh: () => void;
   updateExchangeRates: (rates: Partial<ExchangeRates>) => void;
   recordBackup: () => void;

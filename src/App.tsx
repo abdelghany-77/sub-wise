@@ -5,6 +5,7 @@ import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { ToastContainer } from "./components/ui/Toast";
 import { OfflineBanner } from "./components/ui/OfflineBanner";
 import { AppLockScreen } from "./components/ui/AppLockScreen";
+import { PageSkeleton } from "./components/ui/Skeleton";
 import { useStore } from "./store/useStore";
 import { initCapacitorApp } from "./lib/capacitorInit";
 import { applyTheme, subscribeSystemTheme } from "./lib/theme";
@@ -17,6 +18,11 @@ import "./index.css";
 const AddTransactionModal = lazy(() =>
   import("./components/transactions/AddTransactionModal").then((m) => ({
     default: m.AddTransactionModal,
+  })),
+);
+const OnboardingFlow = lazy(() =>
+  import("./components/onboarding/OnboardingFlow").then((m) => ({
+    default: m.OnboardingFlow,
   })),
 );
 
@@ -46,9 +52,24 @@ function AppContent() {
   const language = useStore((s) => (s.settings.language === "ar" ? "ar" : "en"));
   const dateFormat = useStore((s) => s.settings.dateFormat);
   const theme = useStore((s) => s.settings.theme ?? "dark");
+  const onboardingCompleted = useStore((s) => s.settings.onboardingCompleted === true);
 
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [isLocked, setIsLocked] = useState<boolean>(() => Boolean(pinHash));
+  const [hydrated, setHydrated] = useState<boolean>(() => useStore.persist.hasHydrated());
+
+  useEffect(() => {
+    if (useStore.persist.hasHydrated()) {
+      setHydrated(true);
+      return;
+    }
+    const unsub = useStore.persist.onFinishHydration(() => setHydrated(true));
+    const timer = setTimeout(() => setHydrated(true), 150);
+    return () => {
+      unsub();
+      clearTimeout(timer);
+    };
+  }, []);
 
   // Lock app on initial async hydration if a persisted PIN exists
   useEffect(() => {
@@ -229,6 +250,32 @@ function AppContent() {
       document.removeEventListener("gesturestart", handleGestureStart);
     };
   }, []);
+
+  if (!hydrated) {
+    return (
+      <div className="min-h-[100dvh] bg-bg">
+        <PageSkeleton />
+      </div>
+    );
+  }
+
+  if (!onboardingCompleted) {
+    return (
+      <div className="min-h-[100dvh] bg-bg text-ink font-sans antialiased">
+        <Suspense fallback={<PageSkeleton />}>
+          <OnboardingFlow />
+        </Suspense>
+        {isLocked && pinHash && (
+          <AppLockScreen
+            expectedHash={pinHash}
+            biometricCredentialId={biometricCredentialId}
+            onUnlock={() => setIsLocked(false)}
+          />
+        )}
+        <ToastContainer />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-[100dvh] bg-bg overflow-hidden text-ink font-sans antialiased selection:bg-accent/25 selection:text-ink">

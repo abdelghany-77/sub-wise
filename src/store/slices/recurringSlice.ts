@@ -9,7 +9,6 @@ import {
 } from "../../lib/utils";
 import { useToastStore } from "../useToastStore";
 import { NotificationService } from "../../lib/NotificationService";
-import { INITIAL_RECURRING } from "../defaults";
 import type { RecurringSlice, WealthState } from "../types";
 
 export const createRecurringSlice: StateCreator<
@@ -18,7 +17,7 @@ export const createRecurringSlice: StateCreator<
   [],
   RecurringSlice
 > = (set, get) => ({
-  recurring: INITIAL_RECURRING,
+  recurring: [],
 
   addRecurringBill: (bill) => {
     const newBill: RecurringBill = {
