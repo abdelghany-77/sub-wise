@@ -214,8 +214,8 @@ export function IousPanel() {
       "px-2.5 sm:px-3 min-h-[32px] rounded-full text-xs font-semibold border whitespace-nowrap transition-all flex-shrink-0",
       FOCUS_RING,
       !active &&
-        "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white hover:bg-white/[0.07]",
-      active && tp === "all" && "bg-white/15 border-white/25 text-white",
+        "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
+      active && tp === "all" && "bg-ink/[0.08] border-border text-ink",
       active && tp === "lent" && "bg-emerald-500/20 border-emerald-500/40 text-emerald-200",
       active && tp === "borrowed" && "bg-rose-500/20 border-rose-500/40 text-rose-200",
     );
@@ -270,7 +270,7 @@ export function IousPanel() {
           <div
             role="group"
             aria-label={tr("Filter by status", "تصفية حسب الحالة")}
-            className="flex items-center gap-1 bg-white/[0.04] p-0.5 rounded-xl border border-white/[0.06] flex-shrink-0"
+            className="flex items-center gap-1 bg-ink/[0.04] p-0.5 rounded-xl border border-border flex-shrink-0"
           >
             {(["all", "pending", "settled"] as const).map((s) => (
               <button
@@ -283,7 +283,7 @@ export function IousPanel() {
                   FOCUS_RING,
                   statusFilter === s
                     ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-white/50 hover:text-white",
+                    : "text-muted hover:text-ink",
                 )}
               >
                 {s === "pending"
@@ -297,7 +297,7 @@ export function IousPanel() {
 
           {people.length > 0 && (
             <>
-              <span className="h-5 w-px bg-white/10 flex-shrink-0" aria-hidden="true" />
+              <span className="h-5 w-px bg-ink/[0.08] flex-shrink-0" aria-hidden="true" />
               <div
                 role="group"
                 aria-label={tr("Filter by person (net position)", "تصفية حسب الشخص (صافي الرصيد)")}
@@ -319,8 +319,8 @@ export function IousPanel() {
                         "flex items-center gap-1.5 px-2.5 min-h-[28px] rounded-full border text-xs transition-all flex-shrink-0",
                         FOCUS_RING,
                         selected
-                          ? "bg-indigo-500/20 border-indigo-400/40 text-white"
-                          : "bg-white/[0.03] border-white/[0.08] text-white/60 hover:text-white hover:bg-white/[0.07]",
+                          ? "bg-indigo-500/20 border-indigo-400/40 text-ink"
+                          : "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
                       )}
                     >
                       <span className="max-w-[7rem] truncate font-medium">{p.name}</span>
@@ -329,7 +329,7 @@ export function IousPanel() {
                           "font-mono text-[10px] tabular-nums ltr-nums",
                           personNet > 0 && "text-emerald-400",
                           personNet < 0 && "text-rose-400",
-                          personNet === 0 && "text-white/40",
+                          personNet === 0 && "text-muted",
                           blur,
                         )}
                       >
@@ -348,13 +348,13 @@ export function IousPanel() {
 
       {filteredIous.length === 0 ? (
         <Card padding="sm" className="text-center py-8 sm:py-10">
-          <Users2 size={30} className="mx-auto text-white/20 mb-2" aria-hidden="true" />
+          <Users2 size={30} className="mx-auto text-muted/60 mb-2" aria-hidden="true" />
           {ious.length === 0 ? (
             <>
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-ink">
                 {tr("No IOUs yet", "لا توجد ديون أو سلف بعد")}
               </h3>
-              <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-3">
+              <p className="text-xs text-muted max-w-sm mx-auto mt-1 mb-3">
                 {tr(
                   "Record money you lent or borrowed and settle it in one tap when it is paid back.",
                   "سجّل المبالغ التي أقرضتها أو اقترضتها وسوّها بضغطة واحدة عند السداد.",
@@ -371,12 +371,12 @@ export function IousPanel() {
             </>
           ) : (
             <>
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-ink">
                 {pendingCount === 0 && !isFiltered
                   ? tr("All settled up", "كل الديون مسدّدة")
                   : tr("No IOUs match these filters", "لا توجد ديون مطابقة للفلاتر")}
               </h3>
-              <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-3">
+              <p className="text-xs text-muted max-w-sm mx-auto mt-1 mb-3">
                 {pendingCount === 0 && !isFiltered
                   ? tr("Nothing is pending right now.", "لا توجد مبالغ معلّقة حالياً.")
                   : tr("Try a different type, status or person.", "جرّب نوعاً أو حالة أو شخصاً آخر.")}
@@ -486,7 +486,7 @@ export function IousPanel() {
         }
       >
         {deletingIou && (
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-muted">
             {deletingIou.status === "pending"
               ? tr(
                   `Remove the ${deletingIou.type === "lent" ? "lent" : "borrowed"} record for ${deletingIou.personName}. You can also reverse the transaction that was logged when it was created, restoring your account balance.`,

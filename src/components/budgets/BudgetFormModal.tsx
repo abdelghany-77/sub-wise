@@ -85,22 +85,22 @@ export function BudgetFormModal({
           options={CURRENCIES.map((c) => ({ value: c, label: c }))}
         />
 
-        <div className="pt-2 border-t border-white/[0.08]">
-          <label className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] cursor-pointer transition-colors">
+        <div className="pt-2 border-t border-border">
+          <label className="flex items-start gap-3 p-3 rounded-xl bg-ink/[0.04] hover:bg-ink/[0.06] border border-border cursor-pointer transition-colors">
             <input
               type="checkbox"
               checked={form.deductFromNetWorth}
               onChange={(e) => setForm({ ...form, deductFromNetWorth: e.target.checked })}
-              className="mt-1 w-4 h-4 rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500/50"
+              className="mt-1 w-4 h-4 rounded border-border bg-ink/[0.08] text-blue-500 focus:ring-blue-500/50"
             />
             <div className="flex-1 text-xs">
-              <span className="font-semibold text-white block">
+              <span className="font-semibold text-ink block">
                 {tr(
                   "Committed Monthly Spend (Auto-deduct from Net Worth)",
                   "إنفاق شهري ملتزم (خصم تلقائي من صافي الثروة)",
                 )}
               </span>
-              <span className="text-white/50 block mt-0.5 leading-relaxed">
+              <span className="text-muted block mt-0.5 leading-relaxed">
                 {tr(
                   "Will this budget be spent each month? Check to automatically subtract this allocation from your Net Worth calculation.",
                   "هل سيتم إنفاق هذه الميزانية شهرياً؟ فعّل الخيار لخصمها تلقائياً من حساب صافي الثروة.",

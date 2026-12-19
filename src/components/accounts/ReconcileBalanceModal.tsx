@@ -44,18 +44,18 @@ export function ReconcileBalanceModal({
       )}
     >
       <form onSubmit={onSubmit} className="space-y-3">
-        <p className="text-xs text-white/60">
+        <p className="text-xs text-muted">
           {tr(
             "Enter the exact balance shown in your real bank app or wallet. Walleteer will log a reconciliation transaction for the difference.",
             "أدخل الرصيد الدقيق الظاهر في تطبيق البنك أو المحفظة، وسيتم تسجيل معاملة تسوية تلقائياً بالفرق.",
           )}
         </p>
 
-        <div className="bg-white/[0.03] px-3 py-2 rounded-xl border border-white/[0.06] flex items-center justify-between gap-2 text-xs font-mono">
-          <span className="text-white/60 font-sans">{tr("Recorded Balance", "الرصيد المسجل")}</span>
+        <div className="bg-ink/[0.04] px-3 py-2 rounded-xl border border-border flex items-center justify-between gap-2 text-xs font-mono">
+          <span className="text-muted font-sans">{tr("Recorded Balance", "الرصيد المسجل")}</span>
           <span
             className={cn(
-              "font-bold text-white ltr-nums break-words",
+              "font-bold text-ink ltr-nums break-words",
               privacyMode && "privacy-blur",
             )}
           >
@@ -99,7 +99,7 @@ export function ReconcileBalanceModal({
           onChange={(e) => setReconcileNote(e.target.value)}
         />
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>

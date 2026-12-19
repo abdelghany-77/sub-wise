@@ -61,12 +61,12 @@ export function SecuritySettingsSection({
           "إخفاء الأرصدة وحماية التطبيق برمز PIN وبصمة الجهاز",
         )}
       />
-      <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+      <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-ink/[0.04] border border-border">
         <div className="min-w-0">
-          <p id={privacyLabelId} className="text-sm font-medium text-white">
+          <p id={privacyLabelId} className="text-sm font-medium text-ink">
             {tr("Blur sensitive amounts", "إخفاء الأرقام المالية")}
           </p>
-          <p className="text-xs text-white/40 leading-snug">
+          <p className="text-xs text-muted leading-snug">
             {privacyMode
               ? tr("Amounts are hidden.", "الأرقام مخفية حالياً.")
               : tr("Amounts are visible.", "الأرقام ظاهرة حالياً.")}{" "}
@@ -80,11 +80,11 @@ export function SecuritySettingsSection({
       </div>
 
       {/* 4-Digit PIN Setup */}
-      <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.06] space-y-2.5">
+      <div className="p-3 rounded-xl bg-ink/[0.04] border border-border space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <Lock size={14} className="text-violet-400 flex-shrink-0" />
-            <span className="text-xs font-semibold text-white">
+            <span className="text-xs font-semibold text-ink">
               {tr("4-Digit App PIN", "رمز قفل من 4 أرقام")}
             </span>
           </div>
@@ -146,9 +146,9 @@ export function SecuritySettingsSection({
         </form>
 
         {settings.pinHash && (
-          <div className="space-y-2.5 pt-2 border-t border-white/[0.06]">
+          <div className="space-y-2.5 pt-2 border-t border-border">
             <div className="flex items-center justify-between gap-3">
-              <span id={autoLockLabelId} className="text-xs text-white/60">
+              <span id={autoLockLabelId} className="text-xs text-muted">
                 {tr("Auto-lock when leaving app", "قفل تلقائي عند مغادرة التطبيق")}
               </span>
               <Switch
@@ -162,11 +162,11 @@ export function SecuritySettingsSection({
               />
             </div>
 
-            <div className="flex items-center justify-between gap-3 pt-2 border-t border-white/[0.06]">
+            <div className="flex items-center justify-between gap-3 pt-2 border-t border-border">
               <div className="min-w-0">
                 <span
                   id={biometricLabelId}
-                  className="text-xs font-medium text-white/80 flex items-center gap-1.5"
+                  className="text-xs font-medium text-ink/85 flex items-center gap-1.5"
                 >
                   <Fingerprint size={13} className="text-blue-400" />
                   {tr(
@@ -174,7 +174,7 @@ export function SecuritySettingsSection({
                     "الفتح بالبصمة (Fingerprint / FaceID)",
                   )}
                 </span>
-                <p className="text-[11px] text-white/40 mt-0.5">
+                <p className="text-[11px] text-muted mt-0.5">
                   {biometricSupported
                     ? settings.biometricCredentialId
                       ? tr(
@@ -210,7 +210,7 @@ export function SecuritySettingsSection({
                       : tr("Enable", "تفعيل")}
                 </Button>
               ) : (
-                <span className="text-[10px] font-medium text-white/35 flex-shrink-0">
+                <span className="text-[10px] font-medium text-muted/60 flex-shrink-0">
                   {tr("PIN only", "PIN فقط")}
                 </span>
               )}

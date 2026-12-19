@@ -18,6 +18,7 @@ import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
   CATEGORY_COLORS,
+  DEFAULT_ACCOUNT_COLOR,
 } from "../../types";
 import {
   todayISO,
@@ -244,7 +245,7 @@ export function AddTransactionModal({
 
   const getCategorySwatch = (cat: string) => {
     const custom = customCategories.find((c) => c.name === cat);
-    return custom?.color ?? CATEGORY_COLORS[cat] ?? "#3b82f6";
+    return custom?.color ?? CATEGORY_COLORS[cat] ?? DEFAULT_ACCOUNT_COLOR;
   };
 
   return (
@@ -268,7 +269,7 @@ export function AddTransactionModal({
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* 1. Transaction Type Switcher */}
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 bg-white/[0.04] p-1 rounded-2xl border border-white/[0.08]">
+          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 bg-ink/[0.04] p-1 rounded-2xl border border-border">
             <button
               type="button"
               onClick={() => setForm({ ...form, type: "expense", category: EXPENSE_CATEGORIES[0] })}
@@ -276,7 +277,7 @@ export function AddTransactionModal({
                 "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
                 form.type === "expense"
                   ? "bg-rose-600 text-white shadow-lg shadow-rose-900/40"
-                  : "text-white/50 hover:text-white",
+                  : "text-muted hover:text-ink",
               )}
             >
               <ArrowUpRight size={15} />
@@ -290,7 +291,7 @@ export function AddTransactionModal({
                 "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
                 form.type === "income"
                   ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/40"
-                  : "text-white/50 hover:text-white",
+                  : "text-muted hover:text-ink",
               )}
             >
               <ArrowDownLeft size={15} />
@@ -307,7 +308,7 @@ export function AddTransactionModal({
                 "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
                 form.type === "transfer"
                   ? "bg-sky-600 text-white shadow-lg shadow-sky-900/40"
-                  : "text-white/50 hover:text-white",
+                  : "text-muted hover:text-ink",
               )}
             >
               <ArrowLeftRight size={15} />
@@ -316,13 +317,13 @@ export function AddTransactionModal({
           </div>
 
           {/* 2. Massive Centered Amount Input */}
-          <div className="bg-gradient-to-b from-white/[0.03] to-white/[0.01] rounded-3xl p-4 sm:p-5 border border-white/[0.08] text-center relative overflow-hidden">
-            <div className="text-[10px] uppercase font-bold tracking-widest text-white/40 mb-1">
+          <div className="bg-gradient-to-b from-ink/[0.04] to-ink/[0.01] rounded-3xl p-4 sm:p-5 border border-border text-center relative overflow-hidden">
+            <div className="text-[10px] uppercase font-bold tracking-widest text-muted mb-1">
               {tr(`Amount (${displayCurrency})`, `المبلغ (${displayCurrency})`)}
             </div>
 
             <div dir="ltr" className="flex items-center justify-center gap-1.5">
-              <span className="text-xl sm:text-3xl font-extrabold text-white/40">
+              <span className="text-xl sm:text-3xl font-extrabold text-muted">
                 {getCurrencySymbol(displayCurrency)}
               </span>
               <input
@@ -337,7 +338,7 @@ export function AddTransactionModal({
                   if (errors.amount) setErrors({ ...errors, amount: undefined });
                 }}
                 className={cn(
-                  "text-3xl sm:text-5xl font-black font-mono tracking-tight tabular-nums bg-transparent text-white text-center focus:outline-none w-full max-w-[240px] placeholder-white/20",
+                  "text-3xl sm:text-5xl font-black font-mono tracking-tight tabular-nums bg-transparent text-ink text-center focus:outline-none w-full max-w-[240px] placeholder-muted",
                   form.type === "income"
                     ? "text-emerald-400"
                     : form.type === "expense"
@@ -364,13 +365,13 @@ export function AddTransactionModal({
           {/* 3. Quick Account Switcher Horizontal Pills */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider">
+              <span className="text-[11px] font-semibold text-muted uppercase tracking-wider">
                 {form.type === "transfer" ? tr("From Account", "من حساب") : tr("Account", "الحساب")}
               </span>
               {selectedAccount && (
                 <span
                   className={cn(
-                    "text-[11px] text-white/40 font-mono tabular-nums ltr-nums",
+                    "text-[11px] text-muted font-mono tabular-nums ltr-nums",
                     privacyMode && "privacy-blur",
                   )}
                 >
@@ -397,7 +398,7 @@ export function AddTransactionModal({
                       "px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0 border",
                       isSelected
                         ? "bg-blue-600 text-white border-blue-400 shadow-md shadow-blue-900/40"
-                        : "bg-white/[0.04] text-white/60 hover:text-white border-white/[0.08]",
+                        : "bg-ink/[0.04] text-muted hover:text-ink border-border",
                     )}
                   >
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: acc.color }} />
@@ -438,7 +439,7 @@ export function AddTransactionModal({
           {form.type !== "transfer" && (
             <div>
               <div className="flex items-center justify-between mb-1.5 gap-2">
-                <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider flex items-center gap-1">
+                <span className="text-[11px] font-semibold text-muted uppercase tracking-wider flex items-center gap-1">
                   <Sparkles size={11} className="text-blue-400" />
                   <span>{tr("Top Categories", "أكثر الفئات استخداماً")}</span>
                 </span>
@@ -448,11 +449,11 @@ export function AddTransactionModal({
                   className="bg-transparent text-[11px] text-blue-400 font-semibold focus:outline-none cursor-pointer max-w-[160px] truncate"
                   aria-label={tr("All categories", "كل الفئات")}
                 >
-                  <option value="" disabled className="bg-[#111827]">
+                  <option value="" disabled className="bg-card text-ink">
                     {tr("More Categories...", "فئات أخرى...")}
                   </option>
                   {allCategories.map((c) => (
-                    <option key={c} value={c} className="bg-[#111827] text-white">
+                    <option key={c} value={c} className="bg-card text-ink">
                       {translateCategory(c, lang)}
                     </option>
                   ))}
@@ -471,8 +472,8 @@ export function AddTransactionModal({
                       className={cn(
                         "px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold transition-all border inline-flex items-center gap-1.5",
                         isSelected
-                          ? "bg-white/[0.14] text-white shadow-sm ring-1 ring-white/25 font-bold"
-                          : "bg-white/[0.04] text-white/65 hover:text-white border-white/[0.08]",
+                          ? "bg-ink/[0.08] text-ink shadow-sm ring-1 ring-ink/25 font-bold"
+                          : "bg-ink/[0.04] text-muted hover:text-ink border-border",
                       )}
                       style={{ borderColor: isSelected ? catColor : undefined }}
                     >
@@ -492,19 +493,19 @@ export function AddTransactionModal({
           {/* 5. Date & Quick Note in compact row */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
             <div>
-              <label className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-1">
+              <label className="text-[11px] font-semibold text-muted uppercase tracking-wider block mb-1">
                 {tr("Date", "التاريخ")}
               </label>
               <input
                 type="date"
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="w-full min-h-[40px] bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full min-h-[40px] bg-ink/[0.04] border border-border rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-1">
+              <label className="text-[11px] font-semibold text-muted uppercase tracking-wider block mb-1">
                 {tr("Note (Optional)", "ملاحظة (اختياري)")}
               </label>
               <input
@@ -515,7 +516,7 @@ export function AddTransactionModal({
                 )}
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
-                className="w-full min-h-[40px] bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full min-h-[40px] bg-ink/[0.04] border border-border rounded-xl px-3 py-2 text-xs text-ink placeholder-muted focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
           </div>
@@ -531,7 +532,7 @@ export function AddTransactionModal({
           />
 
           {/* Submit Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
             <Button
               type="button"
               variant="ghost"

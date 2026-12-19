@@ -38,7 +38,7 @@ export function DecisionVerdictSection({
   return (
     <>
       {/* 1. DECISION VERDICT CARD */}
-      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.09] space-y-3">
+      <div className="p-4 rounded-2xl bg-ink/[0.04] border border-border space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span
@@ -49,18 +49,18 @@ export function DecisionVerdictSection({
             >
               {analysis.verdictLabel}
             </span>
-            <span className="text-xs text-white/55 font-mono tabular-nums ltr-nums">
+            <span className="text-xs text-muted font-mono tabular-nums ltr-nums">
               {tr("Score", "التقييم")} {analysis.score >= 0 ? "+" : ""}
               {analysis.score}/100 · {tr("Confidence", "الثقة")} {analysis.confidence}%
             </span>
           </div>
-          <div className="text-xs text-white/55">
+          <div className="text-xs text-muted">
             {tr("Trend:", "الاتجاه:")}{" "}
-            <span className="text-white font-medium">
+            <span className="text-ink font-medium">
               {getTrendLabel(analysis.metrics.trendDirection, tr)}
             </span>{" "}
             · {tr("Volatility:", "التقلب:")}{" "}
-            <span className="text-white font-medium">
+            <span className="text-ink font-medium">
               {getVolatilityLabel(analysis.metrics.volatilityTier, tr)}
             </span>{" "}
             · {tr("Profile:", "النمط:")}{" "}
@@ -68,9 +68,9 @@ export function DecisionVerdictSection({
           </div>
         </div>
 
-        <p className="text-sm font-medium text-white">{analysis.actionSummary}</p>
-        <p className="text-xs text-white/65 leading-relaxed">
-          <strong className="text-white/85">{tr("Action Plan:", "خطة التنفيذ:")}</strong>{" "}
+        <p className="text-sm font-medium text-ink">{analysis.actionSummary}</p>
+        <p className="text-xs text-muted leading-relaxed">
+          <strong className="text-ink/85">{tr("Action Plan:", "خطة التنفيذ:")}</strong>{" "}
           {analysis.suggestedPlan}
         </p>
 
@@ -100,8 +100,8 @@ export function DecisionVerdictSection({
               {formatCurrency(analysis.stopLoss, cur)}
             </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] min-w-0">
-            <span className="text-[10px] text-white/50 block">
+          <div className="p-2.5 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+            <span className="text-[10px] text-muted block">
               {tr("Risk / Reward (to T1)", "العائد للمخاطرة (حتى T1)")}
             </span>
             <span
@@ -115,7 +115,7 @@ export function DecisionVerdictSection({
               )}
             >
               1 : {analysis.riskRewardRatio.toFixed(2)}{" "}
-              <span className="text-[10px] font-sans font-normal text-white/50">
+              <span className="text-[10px] font-sans font-normal text-muted">
                 {analysis.riskRewardRatio >= 2
                   ? tr("(Favorable)", "(ممتاز)")
                   : analysis.riskRewardRatio >= 1.2
@@ -130,36 +130,36 @@ export function DecisionVerdictSection({
       {/* 2. OWNED POSITION SUMMARY (if owned) */}
       {holding && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
-            <p className="text-[11px] text-white/45">{tr("Owned Quantity", "الكمية المملوكة")}</p>
+          <div className="p-3 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+            <p className="text-[11px] text-muted">{tr("Owned Quantity", "الكمية المملوكة")}</p>
             <p
               className={cn(
-                "text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words",
+                "text-sm font-bold font-mono text-ink mt-0.5 tabular-nums ltr-nums break-words",
                 blur,
               )}
             >
               {holding.quantity.toLocaleString()}
             </p>
-            <p className="text-[10px] text-white/40 font-mono ltr-nums">
+            <p className="text-[10px] text-muted font-mono ltr-nums">
               {tr("Weight", "الوزن")} {portfolioWeightPct.toFixed(1)}% ({tr("cap", "الحد")}{" "}
               {maxSingleAssetPct}%)
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
-            <p className="text-[11px] text-white/45">
+          <div className="p-3 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+            <p className="text-[11px] text-muted">
               {egxNet?.feesApplied
                 ? tr("Avg Cost / Break-Even", "متوسط التكلفة / التعادل")
                 : tr("Weighted Avg Cost", "متوسط سعر الشراء")}
             </p>
             <p
               className={cn(
-                "text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words",
+                "text-sm font-bold font-mono text-ink mt-0.5 tabular-nums ltr-nums break-words",
                 blur,
               )}
             >
               {formatCurrency(holding.avgCost, cur)}
             </p>
-            <p className={cn("text-[10px] text-white/40 font-mono ltr-nums break-words", blur)}>
+            <p className={cn("text-[10px] text-muted font-mono ltr-nums break-words", blur)}>
               {egxNet?.feesApplied
                 ? tr(
                     `Break-even ${formatCurrency(egxNet.effectiveBreakEvenPerShare, cur)} (incl. fees)`,
@@ -168,23 +168,23 @@ export function DecisionVerdictSection({
                 : `${tr("Cost", "التكلفة")} ${formatCurrency(costBasisNative, cur)}`}
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
-            <p className="text-[11px] text-white/45">{tr("Market Value", "القيمة السوقية")}</p>
+          <div className="p-3 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+            <p className="text-[11px] text-muted">{tr("Market Value", "القيمة السوقية")}</p>
             <p
               className={cn(
-                "text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words",
+                "text-sm font-bold font-mono text-ink mt-0.5 tabular-nums ltr-nums break-words",
                 blur,
               )}
             >
               {formatCurrency(currentValNative, cur)}
             </p>
-            <p className={cn("text-[10px] text-white/40 font-mono ltr-nums break-words", blur)}>
+            <p className={cn("text-[10px] text-muted font-mono ltr-nums break-words", blur)}>
               {tr("Realized", "محقق")} {holding.realizedPnl >= 0 ? "+" : ""}
               {formatCurrency(holding.realizedPnl, cur)}
             </p>
           </div>
-          <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
-            <p className="text-[11px] text-white/45">
+          <div className="p-3 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+            <p className="text-[11px] text-muted">
               {egxNet?.feesApplied
                 ? tr("Net P/L (After EGX Fees)", "صافي الربح (بعد العمولات)")
                 : tr("Unrealized P/L", "الربح / الخسارة غير المحققة")}

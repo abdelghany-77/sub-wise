@@ -14,6 +14,7 @@ import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { formatCurrency, tryAmountInBase, cn } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
+import { useThemeColors } from "../../hooks/useThemeColors";
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -24,8 +25,8 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#111827] border border-white/10 rounded-xl p-3 shadow-xl">
-      <p className="text-white/50 text-xs mb-2">{label}</p>
+    <div className="bg-card border border-border rounded-xl p-3 shadow-xl">
+      <p className="text-muted text-xs mb-2">{label}</p>
       {payload.map((p) => (
         <p
           key={p.name}
@@ -53,6 +54,7 @@ export function IncomeExpenseChart() {
     })),
   );
   const { tr, lang } = useT();
+  const themeColors = useThemeColors();
 
   const chartData = useMemo(() => {
     const accMap = new Map(accounts.map((a) => [a.id, a]));
@@ -100,14 +102,14 @@ export function IncomeExpenseChart() {
     return (
       <Card padding="sm" className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
         <div>
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-ink">
             {tr("Income vs Expenses", "الدخل مقابل المصاريف")}
           </h3>
-          <p className="text-[11px] text-white/40">
+          <p className="text-[11px] text-muted">
             {tr("Monthly cashflow comparison", "مقارنة التدفق النقدي الشهري")}
           </p>
         </div>
-        <div className="flex-1 flex items-center justify-center text-white/30 text-xs">
+        <div className="flex-1 flex items-center justify-center text-muted/60 text-xs">
           {tr("No data for the last 6 months", "لا توجد بيانات لآخر 6 أشهر")}
         </div>
       </Card>
@@ -120,10 +122,10 @@ export function IncomeExpenseChart() {
     <Card padding="sm" className="flex flex-col justify-between p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
         <div>
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-ink">
             {tr("Income vs Expenses", "الدخل مقابل المصاريف")}
           </h3>
-          <p className="text-[11px] text-white/40">
+          <p className="text-[11px] text-muted">
             {tr(
               `${chartData.length}-month cashflow comparison`,
               `مقارنة التدفق النقدي لآخر ${chartData.length} أشهر`,
@@ -155,15 +157,20 @@ export function IncomeExpenseChart() {
       >
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={chartData} margin={{ top: 8, right: 6, bottom: 0, left: -10 }} barGap={6}>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke={themeColors.border}
+              strokeOpacity={0.6}
+              vertical={false}
+            />
             <XAxis
               dataKey="label"
-              tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
+              tick={{ fill: themeColors.muted, fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
+              tick={{ fill: themeColors.muted, fontSize: 10 }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v: number) =>
@@ -171,12 +178,15 @@ export function IncomeExpenseChart() {
               }
               width={40}
             />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
-            <Legend wrapperStyle={{ fontSize: 11, color: "rgba(255,255,255,0.55)" }} />
+            <Tooltip
+              content={<CustomTooltip />}
+              cursor={{ fill: themeColors.border, opacity: 0.25 }}
+            />
+            <Legend wrapperStyle={{ fontSize: 11, color: themeColors.muted }} />
             <Bar
               dataKey="income"
               name={tr("Income", "الدخل")}
-              fill="#34d399"
+              fill={themeColors.up}
               radius={[5, 5, 0, 0]}
               maxBarSize={34}
               isAnimationActive={false}
@@ -184,7 +194,7 @@ export function IncomeExpenseChart() {
             <Bar
               dataKey="expense"
               name={tr("Expenses", "المصاريف")}
-              fill="#fb7185"
+              fill={themeColors.down}
               radius={[5, 5, 0, 0]}
               maxBarSize={34}
               isAnimationActive={false}

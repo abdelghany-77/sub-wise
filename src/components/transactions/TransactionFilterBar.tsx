@@ -77,7 +77,7 @@ export function TransactionFilterBar({
         <div className="relative flex-1">
           <Search
             size={15}
-            className="absolute start-3.5 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none"
+            className="absolute start-3.5 top-1/2 -translate-y-1/2 text-muted/60 pointer-events-none"
           />
           <input
             className="input-base ps-10 pe-9 text-sm py-2"
@@ -93,7 +93,7 @@ export function TransactionFilterBar({
             <button
               onClick={() => onSearchChange("")}
               aria-label={tr("Clear search", "مسح البحث")}
-              className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-white/40 hover:text-white hover:bg-white/10"
+              className="absolute end-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted hover:text-ink hover:bg-ink/[0.06]"
             >
               <X size={13} />
             </button>
@@ -153,13 +153,13 @@ export function TransactionFilterBar({
       </div>
 
       {showFilters && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2.5 border-t border-white/[0.06] animate-fade-in">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2.5 border-t border-border animate-fade-in">
           <label className="space-y-1">
-            <span className="text-[10px] uppercase tracking-wider text-white/40">
+            <span className="text-[10px] uppercase tracking-wider text-muted">
               {tr("Account", "الحساب")}
             </span>
             <select
-              className="input-base text-xs py-2 [&>option]:bg-[#111827]"
+              className="input-base text-xs py-2 [&>option]:bg-card [&>option]:text-ink"
               value={filterAccount}
               onChange={(e) => onFilterAccountChange(e.target.value)}
             >
@@ -173,11 +173,11 @@ export function TransactionFilterBar({
           </label>
 
           <label className="space-y-1">
-            <span className="text-[10px] uppercase tracking-wider text-white/40">
+            <span className="text-[10px] uppercase tracking-wider text-muted">
               {tr("Category", "الفئة")}
             </span>
             <select
-              className="input-base text-xs py-2 [&>option]:bg-[#111827]"
+              className="input-base text-xs py-2 [&>option]:bg-card [&>option]:text-ink"
               value={filterCategory}
               onChange={(e) => onFilterCategoryChange(e.target.value)}
             >
@@ -190,7 +190,7 @@ export function TransactionFilterBar({
           </label>
 
           <div className="space-y-1">
-            <span className="text-[10px] uppercase tracking-wider text-white/40">
+            <span className="text-[10px] uppercase tracking-wider text-muted">
               {tr("Date range", "الفترة الزمنية")}
             </span>
             <div className="flex items-center gap-1.5">
@@ -201,7 +201,7 @@ export function TransactionFilterBar({
                 onChange={(e) => onDateFromChange(e.target.value)}
                 aria-label={tr("From date", "من تاريخ")}
               />
-              <span className="text-white/30 text-xs">–</span>
+              <span className="text-muted/60 text-xs">–</span>
               <input
                 type="date"
                 className="input-base text-xs py-2 px-2"
@@ -213,12 +213,12 @@ export function TransactionFilterBar({
           </div>
 
           <div className="space-y-1">
-            <span className="text-[10px] uppercase tracking-wider text-white/40">
+            <span className="text-[10px] uppercase tracking-wider text-muted">
               {tr("Sort by", "ترتيب حسب")}
             </span>
             <div className="flex items-center gap-1.5">
               <select
-                className="input-base text-xs py-2 [&>option]:bg-[#111827]"
+                className="input-base text-xs py-2 [&>option]:bg-card [&>option]:text-ink"
                 value={sortField}
                 onChange={(e) => onSortFieldChange(e.target.value as SortField)}
                 aria-label={tr("Sort transactions by", "ترتيب المعاملات حسب")}
@@ -229,7 +229,7 @@ export function TransactionFilterBar({
               </select>
               <button
                 onClick={onToggleSortDir}
-                className="px-3 py-2 rounded-xl text-white/70 hover:text-white bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium whitespace-nowrap"
+                className="px-3 py-2 rounded-xl text-muted hover:text-ink bg-ink/[0.04] hover:bg-ink/[0.06] border border-border text-xs font-medium whitespace-nowrap"
                 aria-label={
                   sortDir === "asc"
                     ? tr("Sort ascending", "ترتيب تصاعدي")
@@ -242,7 +242,7 @@ export function TransactionFilterBar({
           </div>
 
           <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-2">
-            <span className="text-[10px] uppercase tracking-wider text-white/40 me-1">
+            <span className="text-[10px] uppercase tracking-wider text-muted me-1">
               {tr("Quick range", "نطاق سريع")}
             </span>
             {(
@@ -255,7 +255,7 @@ export function TransactionFilterBar({
               <button
                 key={id}
                 onClick={() => onApplyPreset(id)}
-                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-white/70 hover:text-white transition-colors"
+                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-ink/[0.04] hover:bg-ink/[0.06] border border-border text-muted hover:text-ink transition-colors"
               >
                 {label}
               </button>

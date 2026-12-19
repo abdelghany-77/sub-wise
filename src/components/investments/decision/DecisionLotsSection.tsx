@@ -49,9 +49,9 @@ export function DecisionLotsSection({
   onSubmitTrade,
 }: DecisionLotsSectionProps) {
   return (
-    <div className="space-y-2.5 pt-2 border-t border-white/[0.08]">
+    <div className="space-y-2.5 pt-2 border-t border-border">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h4 className="text-xs font-semibold text-white">
+        <h4 className="text-xs font-semibold text-ink">
           {tr("Position Activity & Lots", "سجل عمليات الأصل")} ({holding.lots.length})
         </h4>
         <Button
@@ -69,7 +69,7 @@ export function DecisionLotsSection({
       {showTradeForm && (
         <form
           onSubmit={onSubmitTrade}
-          className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.09] space-y-2.5"
+          className="p-3 rounded-xl bg-ink/[0.04] border border-border space-y-2.5"
         >
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             <Select
@@ -133,7 +133,7 @@ export function DecisionLotsSection({
         </form>
       )}
 
-      <div className="divide-y divide-white/[0.05] max-h-44 overflow-y-auto">
+      <div className="divide-y divide-border max-h-44 overflow-y-auto">
         {(Array.isArray(holding.lots) ? holding.lots : []).map((lot) => (
           <div key={lot.id} className="py-2 flex items-center justify-between gap-2 text-xs">
             <div className="min-w-0">
@@ -149,7 +149,7 @@ export function DecisionLotsSection({
               >
                 {getLotTypeLabel(lot.type, tr)}
               </span>
-              <span className="text-white/45">
+              <span className="text-muted">
                 {" "}
                 · <span className="ltr-nums">{formatDate(lot.date)}</span>
                 {lot.note ? ` · ${lot.note}` : ""}
@@ -157,7 +157,7 @@ export function DecisionLotsSection({
             </div>
             <div
               className={cn(
-                "font-mono text-end tabular-nums ltr-nums text-white/80 whitespace-nowrap",
+                "font-mono text-end tabular-nums ltr-nums text-ink/85 whitespace-nowrap",
                 blur,
               )}
             >

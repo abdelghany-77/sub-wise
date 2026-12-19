@@ -2,6 +2,7 @@ import { Plus, Pencil, Trash2, CalendarClock, Check, Landmark } from "lucide-rea
 import { formatCurrency, formatDate, cn } from "../../lib/utils";
 import type { Account, SavingsGoal } from "../../types";
 import { useT } from "../../lib/i18n";
+import { useThemeColors } from "../../hooks/useThemeColors";
 import {
   DAYS_PER_MONTH,
   RING_CIRCUMFERENCE,
@@ -14,11 +15,13 @@ function GoalRing({
   pct,
   color,
   complete,
+  completeColor,
   label,
 }: {
   pct: number;
   color: string;
   complete: boolean;
+  completeColor: string;
   label: string;
 }) {
   const clamped = Math.min(Math.max(pct, 0), 100);
@@ -31,7 +34,7 @@ function GoalRing({
           r={RING_RADIUS}
           fill="none"
           strokeWidth="4"
-          className="stroke-white/[0.08]"
+          className="stroke-border"
         />
         <circle
           cx="20"
@@ -42,11 +45,11 @@ function GoalRing({
           strokeLinecap="round"
           strokeDasharray={RING_CIRCUMFERENCE}
           strokeDashoffset={RING_CIRCUMFERENCE * (1 - clamped / 100)}
-          stroke={complete ? "#34d399" : color}
+          stroke={complete ? completeColor : color}
           className="transition-all duration-500"
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold font-mono text-white/90 ltr-nums">
+      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold font-mono text-ink/85 ltr-nums">
         {complete ? <Check size={16} className="text-emerald-400" /> : `${Math.floor(clamped)}%`}
       </span>
     </div>
@@ -71,6 +74,7 @@ export function GoalCard({
   onContribute,
 }: GoalCardProps) {
   const { tr } = useT();
+  const themeColors = useThemeColors();
   const blur = privacyMode && "privacy-blur";
 
   const pct = g.targetAmount > 0 ? (g.currentAmount / g.targetAmount) * 100 : 0;
@@ -95,6 +99,7 @@ export function GoalCard({
           pct={pct}
           color={g.color}
           complete={isComplete}
+          completeColor={themeColors.up}
           label={tr(
             `${g.name} savings progress, ${Math.floor(Math.min(pct, 100))}%`,
             `تقدم هدف ${g.name}، ${Math.floor(Math.min(pct, 100))}%`,
@@ -106,18 +111,18 @@ export function GoalCard({
               className="w-2 h-2 rounded-full flex-shrink-0"
               style={{ backgroundColor: g.color }}
             />
-            <p className="text-sm font-semibold text-white truncate">{g.name}</p>
+            <p className="text-sm font-semibold text-ink truncate">{g.name}</p>
           </div>
           <p
             className={cn(
               "text-sm font-bold font-mono tabular-nums ltr-nums mt-0.5 break-words leading-snug",
               blur,
             )}
-            style={{ color: isComplete ? "#34d399" : g.color }}
+            style={{ color: isComplete ? themeColors.up : g.color }}
           >
             {formatCurrency(g.currentAmount, g.currency)}
           </p>
-          <p className={cn("text-[11px] text-white/40 font-mono break-words leading-snug", blur)}>
+          <p className={cn("text-[11px] text-muted font-mono break-words leading-snug", blur)}>
             {tr("of", "من")}{" "}
             <span className="ltr-nums">{formatCurrency(g.targetAmount, g.currency)}</span>
             {!isComplete && (
@@ -135,7 +140,7 @@ export function GoalCard({
             type="button"
             aria-label={tr(`Edit ${g.name}`, `تعديل ${g.name}`)}
             onClick={() => onEdit(g)}
-            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-white/50 transition-all"
+            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted sm:text-muted/60 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-muted transition-all"
           >
             <Pencil size={14} />
           </button>
@@ -143,7 +148,7 @@ export function GoalCard({
             type="button"
             aria-label={tr(`Delete ${g.name}`, `حذف ${g.name}`)}
             onClick={() => onDelete(g.id)}
-            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-white/50 transition-all"
+            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted sm:text-muted/60 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-muted transition-all"
           >
             <Trash2 size={14} />
           </button>
@@ -170,20 +175,20 @@ export function GoalCard({
             )
           )}
           {monthlyNeed !== null && (
-            <span className={cn("text-white/50 font-mono whitespace-nowrap", blur)}>
+            <span className={cn("text-muted font-mono whitespace-nowrap", blur)}>
               {tr("Needs", "يحتاج")}{" "}
               <span className="ltr-nums">{formatCurrency(monthlyNeed, g.currency)}</span>
               {tr("/mo", "/شهر")}
             </span>
           )}
           {!isComplete && days !== null && days < 0 && (
-            <span className={cn("text-white/40", blur)}>
+            <span className={cn("text-muted", blur)}>
               <span className="ltr-nums">{formatCurrency(remaining, g.currency)}</span>{" "}
               {tr("still needed", "متبقي")}
             </span>
           )}
           {linkedAcc && (
-            <span className="inline-flex items-center gap-1 text-white/30 truncate">
+            <span className="inline-flex items-center gap-1 text-muted/60 truncate">
               <Landmark size={11} /> {linkedAcc.name}
             </span>
           )}
@@ -193,7 +198,7 @@ export function GoalCard({
             type="button"
             onClick={() => onContribute(g)}
             aria-label={tr(`Contribute to ${g.name}`, `إضافة مبلغ إلى ${g.name}`)}
-            className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.1] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 transition-all"
+            className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-border bg-ink/[0.04] hover:bg-ink/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 transition-all"
             style={{ color: g.color }}
           >
             <Plus size={13} /> {tr("Add funds", "إضافة مبلغ")}

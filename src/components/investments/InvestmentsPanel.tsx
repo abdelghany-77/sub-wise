@@ -330,8 +330,8 @@ export function InvestmentsPanel() {
           />
 
           {/* Main Sub-Tab Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.07] pb-2">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07] overflow-x-auto max-w-full">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border pb-2">
+            <div className="flex items-center gap-1 p-1 rounded-xl bg-ink/[0.04] border border-border overflow-x-auto max-w-full">
               {(
                 [
                   {
@@ -356,7 +356,7 @@ export function InvestmentsPanel() {
                     "px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold whitespace-nowrap transition-colors",
                     tab === tabItem.id
                       ? "bg-blue-600 text-white shadow-sm"
-                      : "text-white/55 hover:text-white",
+                      : "text-muted hover:text-ink",
                   )}
                 >
                   {tabItem.label}
@@ -368,7 +368,7 @@ export function InvestmentsPanel() {
               <div className="relative w-full sm:w-56">
                 <Search
                   size={14}
-                  className="absolute start-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
+                  className="absolute start-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
                 />
                 <input
                   type="text"
@@ -426,7 +426,7 @@ export function InvestmentsPanel() {
           )}
 
           {/* Subtle Informational Disclaimer */}
-          <p className="text-[11px] text-white/35 text-center pt-1">
+          <p className="text-[11px] text-muted/60 text-center pt-1">
             {tr(
               "Technical buy/sell zones and signals are calculated locally from historical price indicators (RSI, MACD, SMA, Bollinger, ATR, Volume) calibrated to your risk profile — for personal decision support only, not financial advice.",
               "تُحسب مناطق الشراء والبيع والإشارات الفنية محلياً من المؤشرات التاريخية (RSI, MACD, SMA, Bollinger, ATR) للمساعدة الشخصية فقط ولا تُعد توصية استثمارية.",

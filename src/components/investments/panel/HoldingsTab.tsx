@@ -62,7 +62,7 @@ export function HoldingsTab({
         Number(groupTotals.gold.count > 0) +
         Number(groupTotals.other.count > 0) >
         1 && (
-        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-ink/[0.04] border border-border">
           {[
             {
               id: "all" as const,
@@ -100,8 +100,8 @@ export function HoldingsTab({
                 className={cn(
                   "px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-medium whitespace-nowrap transition-colors",
                   groupFilter === item.id
-                    ? "bg-white/[0.12] text-white font-semibold"
-                    : "text-white/55 hover:text-white",
+                    ? "bg-ink/[0.08] text-ink font-semibold"
+                    : "text-muted hover:text-ink",
                 )}
               >
                 {item.label}
@@ -112,7 +112,7 @@ export function HoldingsTab({
 
       {filteredHoldings.length === 0 ? (
         <Card className="p-8 text-center space-y-3">
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-muted">
             {holdingsCount === 0
               ? tr("You haven't added any owned holdings yet.", "لم تُضف أي أصول استثمارية بعد.")
               : tr("No holdings match your current filter.", "لا توجد أصول تطابق البحث الحالي.")}
@@ -185,10 +185,10 @@ export function HoldingsTab({
                     {sec.icon}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-sm font-bold text-white">{sec.title}</h3>
-                        <span className="text-xs text-white/50">{sec.subtitle}</span>
+                        <h3 className="text-sm font-bold text-ink">{sec.title}</h3>
+                        <span className="text-xs text-muted">{sec.subtitle}</span>
                         {sec.extraMeta && (
-                          <span className="text-[11px] font-mono text-white/45">
+                          <span className="text-[11px] font-mono text-muted">
                             · {sec.extraMeta}
                           </span>
                         )}
@@ -196,7 +196,7 @@ export function HoldingsTab({
                     </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-mono tabular-nums ms-auto">
-                    <span className={cn("font-bold text-white ltr-nums", blur)}>
+                    <span className={cn("font-bold text-ink ltr-nums", blur)}>
                       {formatCurrency(sec.subtotal.value, dispCur)}
                     </span>
                     <span
@@ -215,7 +215,7 @@ export function HoldingsTab({
                 </div>
 
                 {/* Desktop Table Column Labels */}
-                <div className="hidden lg:grid lg:grid-cols-12 gap-3 px-4 py-2 text-[11px] font-medium text-white/40 bg-white/[0.015] border-b border-white/[0.05]">
+                <div className="hidden lg:grid lg:grid-cols-12 gap-3 px-4 py-2 text-[11px] font-medium text-muted bg-ink/[0.04] border-b border-border">
                   <div className="col-span-3">{tr("Asset", "الأصل")}</div>
                   <div className="col-span-2 text-center">{tr("30D Trend", "حركة 30 يوم")}</div>
                   <div className="col-span-2 text-end">{tr("Live Price", "السعر المباشر")}</div>
@@ -225,7 +225,7 @@ export function HoldingsTab({
                   </div>
                 </div>
 
-                <div className="divide-y divide-white/[0.055]">
+                <div className="divide-y divide-border">
                   {sec.items.map((eh) => {
                     const { holding } = eh;
                     const isFixed = holding.assetClass === "fixed_income";
@@ -235,16 +235,16 @@ export function HoldingsTab({
                         key={holding.id}
                         type="button"
                         onClick={() => onSelectHolding(holding.id)}
-                        className="w-full text-start px-4 py-3.5 hover:bg-white/[0.03] transition-colors grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3 items-center min-h-[68px]"
+                        className="w-full text-start px-4 py-3.5 hover:bg-ink/[0.06] transition-colors grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3 items-center min-h-[68px]"
                       >
                         {/* Asset Identity */}
                         <div className="lg:col-span-3 flex items-center justify-between lg:justify-start gap-2.5 min-w-0">
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-white leading-snug line-clamp-2">
+                            <p className="text-sm font-bold text-ink leading-snug line-clamp-2">
                               {holding.name}
                             </p>
-                            <p className="text-[11px] text-white/45 mt-0.5 flex items-center gap-1 flex-wrap">
-                              <span className="font-mono text-white/65 ltr-nums">
+                            <p className="text-[11px] text-muted mt-0.5 flex items-center gap-1 flex-wrap">
+                              <span className="font-mono text-muted ltr-nums">
                                 {holding.symbol}
                               </span>
                               <span>·</span>
@@ -285,7 +285,7 @@ export function HoldingsTab({
 
                         {/* Live Price & Avg Cost */}
                         <div className="lg:col-span-2 flex items-center justify-between lg:block lg:text-end text-xs gap-2">
-                          <span className="lg:hidden text-white/45">
+                          <span className="lg:hidden text-muted">
                             {isFixed
                               ? tr("Yield / Maturity", "العائد / الاستحقاق")
                               : tr("Live Price", "السعر المباشر")}
@@ -295,7 +295,7 @@ export function HoldingsTab({
                               <p className="font-mono font-bold text-emerald-400 tabular-nums ltr-nums">
                                 {holding.fixedIncome?.annualYieldPct}% / {tr("yr", "سنة")}
                               </p>
-                              <p className="text-[11px] text-white/45 font-mono">
+                              <p className="text-[11px] text-muted font-mono">
                                 {tr(
                                   `${eh.cdAnalysis.daysRemaining}d left`,
                                   `متبقي ${eh.cdAnalysis.daysRemaining} يوم`,
@@ -306,7 +306,7 @@ export function HoldingsTab({
                             <div className="text-end min-w-0">
                               <p
                                 className={cn(
-                                  "text-[15px] font-bold text-[#F5F7FA] tabular-nums ltr-nums break-words",
+                                  "text-[15px] font-bold text-ink tabular-nums ltr-nums break-words",
                                   blur,
                                 )}
                               >
@@ -322,7 +322,7 @@ export function HoldingsTab({
                                   {eh.changePercent >= 0 ? "+" : ""}
                                   {eh.changePercent.toFixed(2)}%
                                 </span>
-                                <span className={cn("text-white/45 ltr-nums", blur)}>
+                                <span className={cn("text-muted ltr-nums", blur)}>
                                   · {tr("Avg", "متوسط")}{" "}
                                   {formatCurrency(holding.avgCost, holding.currency)}
                                 </span>
@@ -333,13 +333,13 @@ export function HoldingsTab({
 
                         {/* Current Value & Net P/L */}
                         <div className="lg:col-span-2 flex items-center justify-between lg:block lg:text-end text-xs gap-2">
-                          <span className="lg:hidden text-white/45">
+                          <span className="lg:hidden text-muted">
                             {tr("Value & P/L", "القيمة والربح")}
                           </span>
                           <div className="text-end min-w-0">
                             <p
                               className={cn(
-                                "text-[15px] font-bold text-[#F5F7FA] tabular-nums ltr-nums break-words",
+                                "text-[15px] font-bold text-ink tabular-nums ltr-nums break-words",
                                 blur,
                               )}
                             >
@@ -388,7 +388,7 @@ export function HoldingsTab({
                               >
                                 {eh.marketAnalysis.verdictLabel}
                               </span>
-                              <p className="text-[11px] text-white/45 font-mono tabular-nums mt-0.5 ltr-nums">
+                              <p className="text-[11px] text-muted font-mono tabular-nums mt-0.5 ltr-nums">
                                 {tr("Buy", "شراء")} {eh.marketAnalysis.buyZone[0]}–
                                 {eh.marketAnalysis.buyZone[1]}
                               </p>
@@ -398,7 +398,7 @@ export function HoldingsTab({
                               <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/25">
                                 {eh.cdAnalysis.verdictLabel}
                               </span>
-                              <p className="text-[11px] text-white/45 mt-0.5 ltr-nums">
+                              <p className="text-[11px] text-muted mt-0.5 ltr-nums">
                                 {tr("Real yield", "عائد حقيقي")}{" "}
                                 {eh.cdAnalysis.realYieldPct >= 0 ? "+" : ""}
                                 {eh.cdAnalysis.realYieldPct}%
@@ -407,7 +407,7 @@ export function HoldingsTab({
                           ) : null}
                           <ChevronRight
                             size={16}
-                            className={cn("text-white/30 flex-shrink-0", isRtl && "rotate-180")}
+                            className={cn("text-muted/60 flex-shrink-0", isRtl && "rotate-180")}
                           />
                         </div>
                       </button>
@@ -424,12 +424,12 @@ export function HoldingsTab({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Layers size={16} className="text-blue-300 flex-shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-[#F1F3F6]">
+                    <p className="text-[13px] font-semibold text-ink">
                       {tr("Combined Investments Total", "الإجمالي المجمّع للاستثمارات")}
                     </p>
                     <p
                       className={cn(
-                        "text-xs text-white/55 tabular-nums mt-1 flex flex-wrap items-center gap-2",
+                        "text-xs text-muted tabular-nums mt-1 flex flex-wrap items-center gap-2",
                         blur,
                       )}
                     >
@@ -462,7 +462,7 @@ export function HoldingsTab({
                     currency={dispCur}
                     size="lg"
                     privacyMode={privacyMode}
-                    className="font-bold text-[#F5F7FA]"
+                    className="font-bold text-ink"
                   />
                   <p
                     className={cn(

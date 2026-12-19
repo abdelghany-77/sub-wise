@@ -114,7 +114,7 @@ export function AppLockScreen({
   return (
     <div
       dir="ltr"
-      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#080B11] px-6 py-8 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] select-none"
+      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-bg px-6 py-8 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] select-none"
     >
       <div className="w-full max-w-xs flex flex-col items-center">
         <div className="relative mb-5">
@@ -128,10 +128,10 @@ export function AppLockScreen({
           </span>
         </div>
 
-        <h1 className="text-xl font-bold text-white tracking-tight text-center">
+        <h1 className="text-xl font-bold text-ink tracking-tight text-center">
           {t("pin.title")}
         </h1>
-        <p className="text-xs text-white/45 mt-1 text-center">
+        <p className="text-xs text-muted mt-1 text-center">
           {bioReady ? t("pin.bioSubtitle") : t("pin.subtitle")}
         </p>
 
@@ -152,7 +152,7 @@ export function AppLockScreen({
                     ? "bg-rose-500 scale-110 ring-4 ring-rose-500/20"
                     : filled
                       ? "bg-blue-400 scale-110 ring-4 ring-blue-500/20"
-                      : "bg-white/15 border border-white/20"
+                      : "bg-ink/[0.08] border border-border"
                 }`}
               />
             );
@@ -188,7 +188,7 @@ export function AppLockScreen({
                   type="button"
                   onClick={handleBackspace}
                   aria-label="Delete digit"
-                  className="h-14 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] active:scale-95 border border-white/[0.06] flex items-center justify-center text-white/60 hover:text-white transition-all"
+                  className="h-14 rounded-2xl bg-ink/[0.04] hover:bg-ink/[0.06] active:scale-95 border border-border flex items-center justify-center text-muted hover:text-ink transition-all"
                 >
                   <Delete size={20} />
                 </button>
@@ -199,7 +199,7 @@ export function AppLockScreen({
                 key={k}
                 type="button"
                 onClick={() => handleDigit(k)}
-                className="h-14 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 active:bg-blue-600/30 border border-white/[0.08] text-xl font-semibold text-white tabular-nums transition-all"
+                className="h-14 rounded-2xl bg-ink/[0.04] hover:bg-ink/[0.06] active:scale-95 active:bg-blue-600/30 border border-border text-xl font-semibold text-ink tabular-nums transition-all"
               >
                 {k}
               </button>

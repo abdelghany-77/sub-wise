@@ -41,11 +41,11 @@ export function VirtualTransactionRow({
       <div data-index={index} ref={measureElement} style={style}>
         <div
           className={cn(
-            "flex items-center justify-between px-4 py-1.5 bg-white/[0.025] border-y border-white/[0.04]",
+            "flex items-center justify-between px-4 py-1.5 bg-ink/[0.04] border-y border-border",
             index === 0 && "border-t-0",
           )}
         >
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-muted">
             {row.label === "Today"
               ? tr("Today", "اليوم")
               : row.label === "Yesterday"
@@ -59,7 +59,7 @@ export function VirtualTransactionRow({
                 ? "text-emerald-400/80"
                 : row.net < 0
                   ? "text-rose-400/80"
-                  : "text-white/30",
+                  : "text-muted/60",
               privacyMode && "privacy-blur",
             )}
           >
@@ -91,11 +91,11 @@ export function VirtualTransactionRow({
       ref={measureElement}
       style={style}
       data-testid="tx-row"
-      className={cn(!row.isLastInGroup && "border-b border-white/[0.04]")}
+      className={cn(!row.isLastInGroup && "border-b border-border")}
     >
       <button
         onClick={() => onSelectTx(tx)}
-        className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-start hover:bg-white/[0.035] focus-visible:bg-white/[0.05] focus:outline-none transition-colors group"
+        className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-start hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06] focus:outline-none transition-colors group"
         aria-label={tr(
           `View details for ${tx.note || tx.category}`,
           `عرض تفاصيل ${tx.note || displayCat}`,
@@ -113,14 +113,14 @@ export function VirtualTransactionRow({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <p className="text-[13px] font-semibold text-white truncate">{tx.note || displayCat}</p>
+            <p className="text-[13px] font-semibold text-ink truncate">{tx.note || displayCat}</p>
             {tx.isRecurring && <Repeat size={11} className="text-blue-400 flex-shrink-0" />}
           </div>
-          <p className="text-[11px] text-white/40 truncate">
+          <p className="text-[11px] text-muted truncate">
             <span style={{ color: catColor }} className="opacity-90">
               {displayCat}
             </span>
-            <span className="mx-1 text-white/20">•</span>
+            <span className="mx-1 text-muted/60">•</span>
             {fromAcc?.name ?? tr("Account", "حساب")}
             {toAcc && (
               <span className="text-sky-400">
@@ -130,7 +130,7 @@ export function VirtualTransactionRow({
             )}
             {sortField !== "date" && (
               <>
-                <span className="mx-1 text-white/20">•</span>
+                <span className="mx-1 text-muted/60">•</span>
                 {formatDayLabel(tx.date)}
               </>
             )}
@@ -160,7 +160,7 @@ export function VirtualTransactionRow({
         <ChevronRight
           size={14}
           className={cn(
-            "text-white/15 group-hover:text-white/50 transition-all flex-shrink-0 hidden sm:block",
+            "text-muted/60 group-hover:text-muted transition-all flex-shrink-0 hidden sm:block",
             isRtl ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5",
           )}
         />

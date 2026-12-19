@@ -194,7 +194,7 @@ export function BudgetsPanel() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-white/50 min-w-0 truncate">
+        <p className="text-xs text-muted min-w-0 truncate">
           <span className="text-blue-300 font-medium font-mono ltr-nums">{cycle.cycleLabel}</span> ·{" "}
           {tr(
             `${cycle.remainingDays} ${cycle.remainingDays === 1 ? "day" : "days"} left`,
@@ -217,10 +217,10 @@ export function BudgetsPanel() {
             <Target size={15} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-white">
+            <p className="text-xs font-semibold text-ink">
               {tr("Monthly Spending Ceiling (EGP)", "سقف الإنفاق الشهري (ج.م)")}
             </p>
-            <p className="text-[11px] text-white/45">
+            <p className="text-[11px] text-muted">
               {tr(
                 "Used by Safe-to-Spend daily allowance (0 = auto from income)",
                 "يُستخدم لحساب الحد اليومي الآمن للإنفاق (0 = تلقائي من الدخل)",
@@ -266,10 +266,10 @@ export function BudgetsPanel() {
         <Card padding="sm" className="space-y-2.5 !p-3 sm:!p-3.5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2.5">
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40">{tr("Total Budget", "إجمالي الميزانية")}</p>
+              <p className="text-[11px] text-muted">{tr("Total Budget", "إجمالي الميزانية")}</p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold text-white font-mono tabular-nums ltr-nums break-words leading-snug",
+                  "text-sm sm:text-base font-bold text-ink font-mono tabular-nums ltr-nums break-words leading-snug",
                   blur,
                 )}
               >
@@ -277,10 +277,10 @@ export function BudgetsPanel() {
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40">{tr("Spent", "المصروف")}</p>
+              <p className="text-[11px] text-muted">{tr("Spent", "المصروف")}</p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold text-white font-mono tabular-nums ltr-nums break-words leading-snug",
+                  "text-sm sm:text-base font-bold text-ink font-mono tabular-nums ltr-nums break-words leading-snug",
                   blur,
                 )}
               >
@@ -288,7 +288,7 @@ export function BudgetsPanel() {
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40">
+              <p className="text-[11px] text-muted">
                 {totalLeft < 0 ? tr("Over by", "تجاوز بمقدار") : tr("Remaining", "المتبقي")}
               </p>
               <p
@@ -302,16 +302,16 @@ export function BudgetsPanel() {
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40">{tr("Over Budget", "تجاوزت الحد")}</p>
+              <p className="text-[11px] text-muted">{tr("Over Budget", "تجاوزت الحد")}</p>
               <p
                 className={cn(
                   "text-sm sm:text-base font-bold font-mono flex items-center gap-1.5",
-                  overBudgetCount > 0 ? "text-rose-400" : "text-white",
+                  overBudgetCount > 0 ? "text-rose-400" : "text-ink",
                 )}
               >
                 {overBudgetCount > 0 && <AlertTriangle size={14} />}
                 <span className="ltr-nums">{overBudgetCount}</span>
-                <span className="text-[11px] font-normal text-white/30">
+                <span className="text-[11px] font-normal text-muted/60">
                   {tr(`of ${rows.length}`, `من ${rows.length}`)}
                 </span>
               </p>
@@ -319,7 +319,7 @@ export function BudgetsPanel() {
           </div>
 
           <div
-            className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden"
+            className="h-1.5 rounded-full bg-ink/[0.04] overflow-hidden"
             role="progressbar"
             aria-valuenow={Math.round(Math.min(totalPct, 100))}
             aria-valuemin={0}
@@ -336,7 +336,7 @@ export function BudgetsPanel() {
           </div>
 
           {(totalDeductedFromNetWorth > 0 || hasMixedCurrencies) && (
-            <div className="flex flex-col gap-1 text-[11px] text-white/40">
+            <div className="flex flex-col gap-1 text-[11px] text-muted">
               {totalDeductedFromNetWorth > 0 && (
                 <p className="flex items-center gap-1.5 text-blue-300">
                   <Coins size={12} className="text-blue-400 flex-shrink-0" />
@@ -369,10 +369,10 @@ export function BudgetsPanel() {
           <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-500/10 flex items-center justify-center mb-3">
             <Wallet size={22} className="text-blue-400" />
           </div>
-          <p className="text-sm font-medium text-white/80">
+          <p className="text-sm font-medium text-ink/85">
             {tr("No budgets yet", "لا توجد ميزانيات بعد")}
           </p>
-          <p className="text-xs text-white/40 mt-1 mb-4 max-w-xs mx-auto">
+          <p className="text-xs text-muted mt-1 mb-4 max-w-xs mx-auto">
             {tr(
               "Set a limit for a spending category to track how much you have left this cycle.",
               "حدد سقفاً لكل فئة إنفاق لمتابعة المتبقي لك خلال الدورة الحالية.",
@@ -389,7 +389,7 @@ export function BudgetsPanel() {
             role="group"
             aria-label={tr("Sort budgets", "ترتيب الميزانيات")}
           >
-            <span className="text-white/30 me-1">{tr("Sort", "ترتيب")}</span>
+            <span className="text-muted/60 me-1">{tr("Sort", "ترتيب")}</span>
             {sortOptions.map((o) => (
               <button
                 key={o.key}
@@ -400,7 +400,7 @@ export function BudgetsPanel() {
                   "px-2.5 py-1 rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40",
                   sortBy === o.key
                     ? "bg-blue-500/20 border-blue-500/30 text-blue-300"
-                    : "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white/80 hover:bg-white/[0.06]",
+                    : "bg-ink/[0.04] border-border text-muted hover:text-ink/85 hover:bg-ink/[0.06]",
                 )}
               >
                 {o.label}

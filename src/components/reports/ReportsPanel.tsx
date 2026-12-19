@@ -240,7 +240,7 @@ export function ReportsPanel() {
               "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all",
               periodMode === "30d"
                 ? "bg-blue-600 text-white shadow-sm"
-                : "text-white/55 hover:text-white hover:bg-white/[0.06]",
+                : "text-muted hover:text-ink hover:bg-ink/[0.06]",
             )}
           >
             {tr("Last 30 Days", "آخر 30 يوماً")}
@@ -255,7 +255,7 @@ export function ReportsPanel() {
               "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all",
               periodMode === "calendar"
                 ? "bg-blue-600 text-white shadow-sm"
-                : "text-white/55 hover:text-white hover:bg-white/[0.06]",
+                : "text-muted hover:text-ink hover:bg-ink/[0.06]",
             )}
           >
             {tr("Monthly", "شهري")}
@@ -271,7 +271,7 @@ export function ReportsPanel() {
                 "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all",
                 periodMode === "cycle"
                   ? "bg-blue-600 text-white shadow-sm"
-                  : "text-white/55 hover:text-white hover:bg-white/[0.06]",
+                  : "text-muted hover:text-ink hover:bg-ink/[0.06]",
               )}
             >
               {tr("Payday Cycle", "دورة الراتب")}
@@ -285,26 +285,26 @@ export function ReportsPanel() {
               <button
                 type="button"
                 onClick={() => setMonthOffset((o) => o + 1)}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/10 transition-all"
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-ink/[0.08] transition-all"
                 aria-label={tr("Previous period", "الفترة السابقة")}
               >
                 {isRtl ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
               </button>
-              <span className="text-xs sm:text-sm font-semibold text-white min-w-[126px] text-center font-mono">
+              <span className="text-xs sm:text-sm font-semibold text-ink min-w-[126px] text-center font-mono">
                 {periodLabel}
               </span>
               <button
                 type="button"
                 onClick={() => setMonthOffset((o) => Math.max(0, o - 1))}
                 disabled={monthOffset === 0}
-                className="w-8 h-8 flex items-center justify-center rounded-lg text-white/55 hover:text-white hover:bg-white/10 transition-all disabled:opacity-25"
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-ink/[0.08] transition-all disabled:opacity-25"
                 aria-label={tr("Next period", "الفترة التالية")}
               >
                 {isRtl ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
               </button>
             </>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.07] text-xs font-mono text-white/70">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-ink/[0.04] border border-border text-xs font-mono text-muted">
               <Calendar size={12} className="text-blue-400" />
               {tr(`Rolling 30d (${stats.txCount} records)`, `آخر 30 يوم (${stats.txCount} حركة)`)}
             </span>
@@ -357,14 +357,14 @@ export function ReportsPanel() {
           {/* Fixed vs Discretionary Split */}
           <div>
             <div className="flex items-center justify-between gap-2 mb-2">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-ink">
                 {tr("Fixed vs Variable Spend", "المصاريف الثابتة مقابل المتغيرة")}
               </h3>
-              <span className="text-[11px] font-mono text-white/45 ltr-nums">
+              <span className="text-[11px] font-mono text-muted ltr-nums">
                 {tr(`${fixedShare}% fixed`, `${fixedShare}% ثابت`)}
               </span>
             </div>
-            <div className="h-2.5 w-full rounded-full bg-white/[0.06] overflow-hidden flex">
+            <div className="h-2.5 w-full rounded-full bg-ink/[0.04] overflow-hidden flex">
               <div
                 className="h-full bg-blue-500 transition-all duration-500"
                 style={{ width: `${fixedShare}%` }}
@@ -378,41 +378,41 @@ export function ReportsPanel() {
                 title={tr("Discretionary & Variable Spend", "المصاريف المتغيرة")}
               />
             </div>
-            <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] mt-2 text-white/55">
+            <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] mt-2 text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-blue-500" />
                 {tr("Fixed:", "ثابت:")}{" "}
-                <strong className={cn("font-mono text-white/85 ltr-nums", blur)}>
+                <strong className={cn("font-mono text-ink/85 ltr-nums", blur)}>
                   {formatCurrency(stats.fixedExpenses, defCur)}
                 </strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-amber-400" />
                 {tr("Variable:", "متغير:")}{" "}
-                <strong className={cn("font-mono text-white/85 ltr-nums", blur)}>
+                <strong className={cn("font-mono text-ink/85 ltr-nums", blur)}>
                   {formatCurrency(stats.variableExpenses, defCur)}
                 </strong>
               </span>
             </div>
           </div>
 
-          <div className="border-t border-white/[0.06] pt-3.5 flex-1 flex flex-col">
+          <div className="border-t border-border pt-3.5 flex-1 flex flex-col">
             <div className="flex items-center justify-between mb-2.5">
-              <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
+              <h3 className="text-sm font-semibold text-ink flex items-center gap-1.5">
                 <Flame size={14} className="text-rose-400" />
                 {tr("Largest Expenses", "أكبر المصاريف")}
               </h3>
-              <span className="text-[11px] text-white/40">
+              <span className="text-[11px] text-muted">
                 {tr("Tap for details", "اضغط للتفاصيل")}
               </span>
             </div>
 
             {stats.biggestExpenses.length === 0 ? (
-              <p className="text-xs text-white/35 py-6 text-center my-auto">
+              <p className="text-xs text-muted/60 py-6 text-center my-auto">
                 {tr("No expenses in this period.", "لا توجد مصاريف في هذه الفترة.")}
               </p>
             ) : (
-              <ul className="divide-y divide-white/[0.05]">
+              <ul className="divide-y divide-border">
                 {stats.biggestExpenses.map(({ tx }) => {
                   const acc = getAccountById(tx.accountId);
                   const cur = getAccountBalanceCurrency(acc);
@@ -423,7 +423,7 @@ export function ReportsPanel() {
                       <button
                         type="button"
                         onClick={() => setSelectedTx(tx)}
-                        className="w-full py-2 px-1.5 rounded-lg hover:bg-white/[0.04] transition-colors flex items-center justify-between gap-2.5 text-start"
+                        className="w-full py-2 px-1.5 rounded-lg hover:bg-ink/[0.06] transition-colors flex items-center justify-between gap-2.5 text-start"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
@@ -436,10 +436,10 @@ export function ReportsPanel() {
                             <Icon size={13} />
                           </span>
                           <div className="min-w-0">
-                            <p className="text-xs font-semibold text-white truncate">
+                            <p className="text-xs font-semibold text-ink truncate">
                               {tx.note || translateCategory(tx.category, lang)}
                             </p>
-                            <p className="text-[10px] text-white/40 truncate">
+                            <p className="text-[10px] text-muted truncate">
                               {formatDayLabel(tx.date)} · {acc?.name ?? tr("Account", "حساب")}
                             </p>
                           </div>

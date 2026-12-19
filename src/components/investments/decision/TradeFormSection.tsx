@@ -33,12 +33,10 @@ export function WatchlistConvertBanner({
   return (
     <div className="p-3.5 rounded-xl bg-blue-500/[0.07] border border-blue-500/25 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs text-white/80">
-          <strong className="text-white">
-            {tr("Watching this asset", "أصل في قائمة المتابعة")}
-          </strong>
+        <div className="text-xs text-ink/85">
+          <strong className="text-ink">{tr("Watching this asset", "أصل في قائمة المتابعة")}</strong>
           {watchlistItem.targetBuyPrice ? (
-            <span className="text-white/60">
+            <span className="text-muted">
               {" "}
               · {tr("Your target entry:", "سعر الشراء المستهدف:")}{" "}
               <span className="font-mono text-blue-300 font-semibold ltr-nums">
@@ -55,7 +53,7 @@ export function WatchlistConvertBanner({
       {showBuyWatchlist && (
         <form
           onSubmit={onSubmit}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end pt-2 border-t border-white/[0.08]"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end pt-2 border-t border-border"
         >
           <Input
             label={tr("Quantity Bought", "الكمية المشتراة")}
@@ -111,22 +109,22 @@ export function TradeFormSection({
   onCommitSimulation,
 }: TradeFormSectionProps) {
   return (
-    <div className="p-3.5 rounded-2xl bg-white/[0.025] border border-white/[0.08] space-y-3">
+    <div className="p-3.5 rounded-2xl bg-ink/[0.04] border border-border space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
+        <h4 className="text-xs font-semibold text-ink flex items-center gap-1.5">
           <Calculator size={14} className="text-blue-400" />
           {tr(
             "What-If Decision Simulator (DCA / Partial Trim)",
             "محاكي القرار (شراء تعزيزي / بيع جزئي)",
           )}
         </h4>
-        <div className="flex bg-white/[0.04] rounded-lg p-0.5 border border-white/[0.08]">
+        <div className="flex bg-ink/[0.04] rounded-lg p-0.5 border border-border">
           <button
             type="button"
             onClick={() => onChangeSimAction("buy")}
             className={cn(
               "px-2.5 py-1 text-[11px] font-semibold rounded-md",
-              simAction === "buy" ? "bg-emerald-600 text-white" : "text-white/55 hover:text-white",
+              simAction === "buy" ? "bg-emerald-600 text-white" : "text-muted hover:text-ink",
             )}
           >
             {tr("Simulate Buy", "محاكاة شراء")}
@@ -136,7 +134,7 @@ export function TradeFormSection({
             onClick={() => onChangeSimAction("sell")}
             className={cn(
               "px-2.5 py-1 text-[11px] font-semibold rounded-md",
-              simAction === "sell" ? "bg-rose-600 text-white" : "text-white/55 hover:text-white",
+              simAction === "sell" ? "bg-rose-600 text-white" : "text-muted hover:text-ink",
             )}
           >
             {tr("Simulate Sell", "محاكاة بيع")}
@@ -171,31 +169,31 @@ export function TradeFormSection({
       </div>
 
       {simulation && (
-        <div className="p-3 rounded-xl bg-[#0A0F1A] border border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+        <div className="p-3 rounded-xl bg-bg border border-border flex flex-wrap items-center justify-between gap-3">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-1.5 text-xs">
             <div>
-              <span className="text-white/45 block text-[10px]">
+              <span className="text-muted block text-[10px]">
                 {simAction === "buy"
                   ? tr("New Avg Cost", "متوسط التكلفة الجديد")
                   : tr("Realized P/L", "الربح / الخسارة المحققة")}
               </span>
-              <span className="font-mono font-bold text-white tabular-nums ltr-nums">
+              <span className="font-mono font-bold text-ink tabular-nums ltr-nums">
                 {simAction === "buy"
                   ? formatCurrency(simulation.newAvg, cur)
                   : `${simulation.realizedPreview >= 0 ? "+" : "-"}${formatCurrency(Math.abs(simulation.realizedPreview), cur)}`}
               </span>
             </div>
             <div>
-              <span className="text-white/45 block text-[10px]">
+              <span className="text-muted block text-[10px]">
                 {tr("New Quantity", "الكمية الجديدة")}
               </span>
-              <span className="font-mono font-bold text-white tabular-nums ltr-nums">
+              <span className="font-mono font-bold text-ink tabular-nums ltr-nums">
                 {simulation.newQty.toFixed(2)} ({simAction === "buy" ? "+" : "-"}
                 {simulation.qtyDelta.toFixed(2)})
               </span>
             </div>
             <div>
-              <span className="text-white/45 block text-[10px]">
+              <span className="text-muted block text-[10px]">
                 {tr("New Portfolio Weight", "الوزن الجديد بالمحفظة")}
               </span>
               <span

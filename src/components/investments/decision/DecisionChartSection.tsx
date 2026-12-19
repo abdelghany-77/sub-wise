@@ -11,6 +11,7 @@ import {
 import { cn, formatCurrency } from "../../../lib/utils";
 import type { InvestmentHolding, WatchlistItem } from "../../../types/investments";
 import type { ChartDatum, ChartRange, TranslateFn } from "./helpers";
+import { useThemeColors } from "../../../hooks/useThemeColors";
 
 interface DecisionChartSectionProps {
   chartData: ChartDatum[];
@@ -33,14 +34,15 @@ export function DecisionChartSection({
   cur,
   tr,
 }: DecisionChartSectionProps) {
+  const themeColors = useThemeColors();
   return (
-    <div className="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07]">
+    <div className="p-3.5 rounded-2xl bg-ink/[0.04] border border-border">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h4 className="text-xs font-semibold text-white">
+          <h4 className="text-xs font-semibold text-ink">
             {tr("Price History & Key Levels", "حركة السعر والمستويات الرئيسية")}
           </h4>
-          <p className="text-[11px] text-white/45">
+          <p className="text-[11px] text-muted">
             {tr("Overlays:", "الخطوط:")}{" "}
             {holding ? tr("Avg Cost", "متوسط التكلفة") : tr("Target Entry", "سعر الشراء المستهدف")}{" "}
             · SMA-50 · {tr("Target 1", "الهدف الأول")}
@@ -48,7 +50,7 @@ export function DecisionChartSection({
         </div>
         <div
           dir="ltr"
-          className="flex items-center gap-1 p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.07]"
+          className="flex items-center gap-1 p-0.5 rounded-lg bg-ink/[0.04] border border-border"
         >
           {(["1M", "3M", "6M", "1Y"] as ChartRange[]).map((r) => (
             <button
@@ -57,7 +59,7 @@ export function DecisionChartSection({
               onClick={() => onChangeChartRange(r)}
               className={cn(
                 "px-2.5 py-1 rounded-md text-[11px] font-semibold font-mono transition-colors",
-                chartRange === r ? "bg-blue-600 text-white" : "text-white/50 hover:text-white",
+                chartRange === r ? "bg-blue-600 text-white" : "text-muted hover:text-ink",
               )}
             >
               {r}
@@ -72,47 +74,49 @@ export function DecisionChartSection({
             <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
               <defs>
                 <linearGradient id="invPriceGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                  <stop offset="5%" stopColor={themeColors.accent} stopOpacity={0.3} />
+                  <stop offset="95%" stopColor={themeColors.accent} stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid
                 strokeDasharray="3 3"
-                stroke="rgba(255,255,255,0.05)"
+                stroke={themeColors.border}
+                strokeOpacity={0.6}
                 vertical={false}
               />
               <XAxis
                 dataKey="date"
-                tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }}
+                tick={{ fill: themeColors.muted, fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 minTickGap={24}
               />
               <YAxis
                 domain={["auto", "auto"]}
-                tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }}
+                tick={{ fill: themeColors.muted, fontSize: 10 }}
                 axisLine={false}
                 tickLine={false}
                 width={52}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#0B101B",
-                  border: "1px solid rgba(255,255,255,0.12)",
+                  backgroundColor: themeColors.card,
+                  border: `1px solid ${themeColors.border}`,
                   borderRadius: "10px",
                   fontSize: "12px",
+                  color: themeColors.text,
                 }}
                 formatter={(val: number) => [formatCurrency(val, cur), "Close"]}
               />
               {holding && holding.avgCost > 0 && (
                 <ReferenceLine
                   y={holding.avgCost}
-                  stroke="#38bdf8"
+                  stroke={themeColors.sky}
                   strokeDasharray="4 4"
                   label={{
                     value: `Avg ${holding.avgCost}`,
                     position: "insideTopLeft",
-                    fill: "#38bdf8",
+                    fill: themeColors.sky,
                     fontSize: 10,
                   }}
                 />
@@ -120,21 +124,21 @@ export function DecisionChartSection({
               {!holding && watchlistItem?.targetBuyPrice && (
                 <ReferenceLine
                   y={watchlistItem.targetBuyPrice}
-                  stroke="#10b981"
+                  stroke={themeColors.up}
                   strokeDasharray="4 4"
                   label={{
                     value: `Target ${watchlistItem.targetBuyPrice}`,
                     position: "insideTopLeft",
-                    fill: "#10b981",
+                    fill: themeColors.up,
                     fontSize: 10,
                   }}
                 />
               )}
-              {sma50 && <ReferenceLine y={sma50} stroke="#f59e0b" strokeDasharray="2 3" />}
+              {sma50 && <ReferenceLine y={sma50} stroke={themeColors.amber} strokeDasharray="2 3" />}
               <Area
                 type="monotone"
                 dataKey="close"
-                stroke="#3b82f6"
+                stroke={themeColors.accent}
                 strokeWidth={2}
                 fill="url(#invPriceGrad)"
                 isAnimationActive={false}
@@ -144,7 +148,7 @@ export function DecisionChartSection({
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="h-36 flex items-center justify-center text-xs text-white/40 text-center px-4">
+        <div className="h-36 flex items-center justify-center text-xs text-muted text-center px-4">
           {tr(
             "Click Refresh above to load live historical candles for this symbol.",
             "اضغط على تحديث بالأعلى لتحميل البيانات التاريخية المباشرة لهذا السهم.",

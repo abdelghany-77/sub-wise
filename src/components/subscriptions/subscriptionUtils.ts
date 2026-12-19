@@ -51,7 +51,7 @@ export function getDueInfo(
   if (status === "paused") {
     return {
       label: tr("Paused", "متوقف"),
-      badgeClass: "bg-white/[0.06] text-white/50 border-white/10",
+      badgeClass: "bg-ink/[0.04] text-muted border-border",
       days,
       urgent: false,
       isOverdue: false,
@@ -117,7 +117,7 @@ export function getDueInfo(
   }
   return {
     label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} يوم`),
-    badgeClass: "bg-white/[0.06] text-white/65 border-white/15",
+    badgeClass: "bg-ink/[0.04] text-muted border-border",
     days,
     urgent: false,
     isOverdue: false,

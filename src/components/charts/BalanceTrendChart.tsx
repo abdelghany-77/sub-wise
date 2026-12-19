@@ -19,6 +19,7 @@ import {
   cn,
 } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
+import { useThemeColors } from "../../hooks/useThemeColors";
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -29,9 +30,9 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#111827] border border-white/10 rounded-xl p-2.5 shadow-xl">
-      <p className="text-white/50 text-[11px] mb-0.5 ltr-nums">{label}</p>
-      <p className="text-white font-bold font-mono text-xs tabular-nums ltr-nums">
+    <div className="bg-card border border-border rounded-xl p-2.5 shadow-xl">
+      <p className="text-muted text-[11px] mb-0.5 ltr-nums">{label}</p>
+      <p className="text-ink font-bold font-mono text-xs tabular-nums ltr-nums">
         {payload[0].value < 0 ? "-" : ""}
         {formatCurrency(payload[0].value)}
       </p>
@@ -49,6 +50,7 @@ export function BalanceTrendChart() {
     })),
   );
   const { tr } = useT();
+  const themeColors = useThemeColors();
 
   const chartData = useMemo(() => {
     if (transactions.length === 0) return [];
@@ -117,12 +119,12 @@ export function BalanceTrendChart() {
     return (
       <Card className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
         <div>
-          <h3 className="text-sm font-semibold text-white">{tr("Balance Trend", "تطور الرصيد")}</h3>
-          <p className="text-[11px] text-white/40">
+          <h3 className="text-sm font-semibold text-ink">{tr("Balance Trend", "تطور الرصيد")}</h3>
+          <p className="text-[11px] text-muted">
             {tr("Total portfolio progression (EGP)", "تطور إجمالي الأرصدة (ج.م)")}
           </p>
         </div>
-        <div className="flex-1 flex items-center justify-center text-white/30 text-xs text-center">
+        <div className="flex-1 flex items-center justify-center text-muted/60 text-xs text-center">
           {tr(
             "Need at least 2 transaction days to display trend",
             "يلزم وجود يومين من المعاملات على الأقل لعرض الاتجاه",
@@ -140,10 +142,10 @@ export function BalanceTrendChart() {
     <Card className="flex flex-col justify-between p-4 sm:p-5">
       <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
         <div>
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-ink">
             {tr("Portfolio Balance Trend", "تطور رصيد المحفظة")}
           </h3>
-          <p className="text-[11px] text-white/40">
+          <p className="text-[11px] text-muted">
             {tr("Total balance across accounts (EGP)", "إجمالي الرصيد عبر الحسابات (ج.م)")}
           </p>
         </div>
@@ -172,20 +174,25 @@ export function BalanceTrendChart() {
           <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -10 }}>
             <defs>
               <linearGradient id="balanceGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.35} />
-                <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
+                <stop offset="5%" stopColor={themeColors.accent} stopOpacity={0.35} />
+                <stop offset="95%" stopColor={themeColors.accent} stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke={themeColors.border}
+              strokeOpacity={0.6}
+              vertical={false}
+            />
             <XAxis
               dataKey="date"
-              tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
+              tick={{ fill: themeColors.muted, fontSize: 10 }}
               axisLine={false}
               tickLine={false}
               interval="preserveStartEnd"
             />
             <YAxis
-              tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
+              tick={{ fill: themeColors.muted, fontSize: 10 }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v: number) =>
@@ -197,15 +204,15 @@ export function BalanceTrendChart() {
             <Area
               type="monotone"
               dataKey="balance"
-              stroke="#3B82F6"
+              stroke={themeColors.accent}
               strokeWidth={2}
               fill="url(#balanceGradient)"
               isAnimationActive={false}
               dot={false}
               activeDot={{
                 r: 4,
-                fill: "#3B82F6",
-                stroke: "#fff",
+                fill: themeColors.accent,
+                stroke: themeColors.card,
                 strokeWidth: 2,
               }}
             />

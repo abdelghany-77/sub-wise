@@ -1,6 +1,6 @@
 import { Pencil, Trash2, Coins } from "lucide-react";
 import { formatCurrency, cn } from "../../lib/utils";
-import { CATEGORY_COLORS, type Budget, type CustomCategory } from "../../types";
+import { CATEGORY_COLORS, DEFAULT_MUTED_COLOR, type Budget, type CustomCategory } from "../../types";
 import { useT, translateCategory } from "../../lib/i18n";
 import { RING_CIRCUMFERENCE, RING_RADIUS, TONES, getTone, type Tone } from "./budgetUtils";
 
@@ -16,7 +16,7 @@ function BudgetRing({ pct, tone, label: ariaLabel }: { pct: number; tone: Tone; 
           r={RING_RADIUS}
           fill="none"
           strokeWidth="4"
-          className="stroke-white/[0.08]"
+          className="stroke-border"
         />
         <circle
           cx="20"
@@ -73,7 +73,7 @@ export function BudgetCard({
   const tone = getTone(pct);
   const isOver = !missingRate && spent > b.limit;
   const customColor = customCategories.find((c) => c.name === b.category)?.color;
-  const catColor = customColor ?? CATEGORY_COLORS[b.category] ?? "#94a3b8";
+  const catColor = customColor ?? CATEGORY_COLORS[b.category] ?? DEFAULT_MUTED_COLOR;
   const perDay =
     !missingRate && !isOver && remaining > 0 ? remaining / Math.max(1, remainingDays) : 0;
   const displayCat = translateCategory(b.category, lang);
@@ -100,7 +100,7 @@ export function BudgetCard({
             className="w-2 h-2 rounded-full flex-shrink-0"
             style={{ backgroundColor: catColor }}
           />
-          <p className="text-sm font-semibold text-white truncate">{displayCat}</p>
+          <p className="text-sm font-semibold text-ink truncate">{displayCat}</p>
           {b.deductFromNetWorth && (
             <span
               title={tr("Auto-deducts from Net Worth", "يُخصم تلقائياً من صافي الثروة")}
@@ -116,7 +116,7 @@ export function BudgetCard({
         <p
           className={cn(
             "text-sm font-bold font-mono mt-0.5 break-words leading-snug",
-            missingRate ? "text-amber-300" : isOver ? "text-rose-400" : "text-white/90",
+            missingRate ? "text-amber-300" : isOver ? "text-rose-400" : "text-ink/85",
             blur,
           )}
         >
@@ -134,7 +134,7 @@ export function BudgetCard({
             </>
           )}
         </p>
-        <p className={cn("text-[11px] text-white/40 font-mono break-words leading-snug", blur)}>
+        <p className={cn("text-[11px] text-muted font-mono break-words leading-snug", blur)}>
           {missingRate ? (
             <>
               {tr("Limit", "الحد")}{" "}
@@ -163,7 +163,7 @@ export function BudgetCard({
           type="button"
           aria-label={tr(`Edit ${displayCat} budget`, `تعديل ميزانية ${displayCat}`)}
           onClick={() => onEdit(b)}
-          className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-white/50 transition-all"
+          className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted sm:text-muted/60 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-muted transition-all"
         >
           <Pencil size={14} />
         </button>
@@ -171,7 +171,7 @@ export function BudgetCard({
           type="button"
           aria-label={tr(`Delete ${displayCat} budget`, `حذف ميزانية ${displayCat}`)}
           onClick={() => onDelete(b.id)}
-          className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-white/50 transition-all"
+          className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted sm:text-muted/60 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-muted transition-all"
         >
           <Trash2 size={14} />
         </button>

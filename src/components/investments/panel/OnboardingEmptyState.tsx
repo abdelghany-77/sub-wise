@@ -31,10 +31,10 @@ export function OnboardingEmptyState({
           <p className="text-xs font-medium text-blue-400">
             {tr("Standalone Personal Investment Profile", "ملف استثمار شخصي مستقل")}
           </p>
-          <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          <h2 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
             {tr("Track only the stocks & assets you choose", "تابع الأسهم والذهب التي تختارها فقط")}
           </h2>
-          <p className="text-sm text-white/60 leading-relaxed">
+          <p className="text-sm text-muted leading-relaxed">
             {tr(
               "Completely isolated from your daily expenses and budgets. Add your Egyptian stocks (EGX), global stocks, Gold, bank certificates, or crypto to unlock live quotes, 5-factor technical signals, Buy/Sell zones, and What-If DCA planning.",
               "منفصل تماماً عن مصروفاتك اليومية وميزانياتك. أضف أسهم البورصة المصرية أو العالمية أو الذهب أو الشهادات البنكية لمتابعة الأسعار المباشرة وإشارات الشراء والبيع.",
@@ -44,7 +44,7 @@ export function OnboardingEmptyState({
 
         {/* Step 1: Investor Risk Profile Selection */}
         <div className="space-y-2.5">
-          <p className="text-xs font-semibold text-white/75">
+          <p className="text-xs font-semibold text-muted">
             {tr(
               "1. Choose your investor risk profile (calibrates Buy/Sell zones & stop-losses)",
               "1. اختر مستوى المخاطرة (يضبط مناطق الشراء والبيع ووقف الخسارة)",
@@ -62,17 +62,17 @@ export function OnboardingEmptyState({
                   className={cn(
                     "p-3.5 rounded-xl border text-start transition-all min-h-[82px]",
                     active
-                      ? "bg-blue-500/15 border-blue-500/45 text-white"
-                      : "bg-white/[0.025] border-white/[0.08] text-white/70 hover:bg-white/[0.05]",
+                      ? "bg-blue-500/15 border-blue-500/45 text-ink"
+                      : "bg-ink/[0.04] border-border text-muted hover:bg-ink/[0.06]",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-white">{getRiskLabel(rk, tr)}</span>
+                    <span className="text-sm font-bold text-ink">{getRiskLabel(rk, tr)}</span>
                     <span className="text-[11px] font-mono text-blue-300 ltr-nums">
                       {tr(`Cap ${preset.maxSingleAssetPct}%`, `حد ${preset.maxSingleAssetPct}%`)}
                     </span>
                   </div>
-                  <p className="text-[11px] text-white/50 mt-1 leading-snug">
+                  <p className="text-[11px] text-muted mt-1 leading-snug">
                     {rk === "conservative"
                       ? tr(preset.subtitle, "تركيز أعلى على الذهب والشهادات ومخاطرة أقل")
                       : rk === "aggressive"
@@ -86,13 +86,10 @@ export function OnboardingEmptyState({
         </div>
 
         {/* Step 2: Display Currency */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-white/[0.07]">
-          <div className="flex items-center gap-2 text-xs text-white/60">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border">
+          <div className="flex items-center gap-2 text-xs text-muted">
             <span>{tr("Portfolio display currency:", "عملة عرض المحفظة:")}</span>
-            <div
-              className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
-              dir="ltr"
-            >
+            <div className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border" dir="ltr">
               {(["EGP", "USD"] as const).map((c) => (
                 <button
                   key={c}
@@ -102,7 +99,7 @@ export function OnboardingEmptyState({
                     "px-3 py-1 rounded-md text-xs font-mono font-semibold transition-colors",
                     profile.displayCurrency === c
                       ? "bg-blue-600 text-white"
-                      : "text-white/55 hover:text-white",
+                      : "text-muted hover:text-ink",
                   )}
                 >
                   {c}

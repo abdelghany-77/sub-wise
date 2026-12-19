@@ -70,16 +70,16 @@ export function DisplayLanguageCard({
 
       {/* Language Switcher */}
       <div className="space-y-1.5">
-        <label className="block text-xs font-medium text-white/60">
+        <label className="block text-xs font-medium text-muted">
           {tr("App Language", "لغة التطبيق")}
         </label>
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
           <button
             type="button"
             onClick={() => updateSettings({ language: "en" })}
             className={cn(
               "py-2 rounded-lg text-xs font-semibold transition-all",
-              lang === "en" ? "bg-blue-600 text-white shadow-sm" : "text-white/55 hover:text-white",
+              lang === "en" ? "bg-blue-600 text-white shadow-sm" : "text-muted hover:text-ink",
             )}
           >
             English (LTR)
@@ -89,7 +89,7 @@ export function DisplayLanguageCard({
             onClick={() => updateSettings({ language: "ar" })}
             className={cn(
               "py-2 rounded-lg text-xs font-semibold transition-all",
-              lang === "ar" ? "bg-blue-600 text-white shadow-sm" : "text-white/55 hover:text-white",
+              lang === "ar" ? "bg-blue-600 text-white shadow-sm" : "text-muted hover:text-ink",
             )}
           >
             العربية (RTL)
@@ -108,21 +108,21 @@ export function DisplayLanguageCard({
         }
         options={DATE_FORMATS}
       />
-      <div className="pt-1 flex items-center justify-between text-xs text-white/45 border-t border-white/[0.06]">
+      <div className="pt-1 flex items-center justify-between text-xs text-muted border-t border-border">
         <span>{tr("Base reporting currency", "العملة الأساسية للتقارير")}</span>
         <span className="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300 font-mono font-bold border border-blue-500/25">
           EGP
         </span>
       </div>
-      <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-white/[0.06]">
+      <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-border">
         <div className="min-w-0">
-          <p id={dashboardWealthLabelId} className="text-xs font-medium text-white">
+          <p id={dashboardWealthLabelId} className="text-xs font-medium text-ink">
             {tr(
               "Show Investments in Dashboard Total Wealth",
               "عرض الاستثمارات ضمن صافي الثروة بالرئيسية",
             )}
           </p>
-          <p className="text-[11px] text-white/40 leading-snug">
+          <p className="text-[11px] text-muted leading-snug">
             {tr(
               "Display a combined Cash + Stocks & Gold summary card on Home",
               "إظهار كارت مجمّع للكاش + الأسهم والذهب في الصفحة الرئيسية",
@@ -202,7 +202,7 @@ export function FinancialCycleCard({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
         <div className="sm:col-span-1 p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
-          <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold text-white/40">
+          <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold text-muted">
             <Sparkles size={12} className="text-blue-400" aria-hidden="true" />
             {tr("Active cycle", "الدورة الحالية")}
           </span>
@@ -210,11 +210,11 @@ export function FinancialCycleCard({
             {currentCycle.cycleLabel}
           </span>
         </div>
-        <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.08]">
-          <span className="block text-[10px] uppercase tracking-wider font-semibold text-white/40">
+        <div className="p-3 rounded-xl bg-ink/[0.04] border border-border">
+          <span className="block text-[10px] uppercase tracking-wider font-semibold text-muted">
             {tr("Cycle progress", "تقدّم الدورة")}
           </span>
-          <span className="block mt-1 font-mono font-bold text-white text-sm">
+          <span className="block mt-1 font-mono font-bold text-ink text-sm">
             {tr(
               `Day ${currentCycle.currentDayInCycle} of ${currentCycle.totalDays}`,
               `اليوم ${currentCycle.currentDayInCycle} من ${currentCycle.totalDays}`,
@@ -222,7 +222,7 @@ export function FinancialCycleCard({
           </span>
         </div>
         <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-          <span className="block text-[10px] uppercase tracking-wider font-semibold text-white/40">
+          <span className="block text-[10px] uppercase tracking-wider font-semibold text-muted">
             {tr("Next payday", "الدورة القادمة")}
           </span>
           <span className="block mt-1 font-mono font-bold text-emerald-400 text-sm">
@@ -297,12 +297,12 @@ export function NotificationsCard({
         </span>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.06]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-ink/[0.04] border border-border">
         <div className="min-w-0">
-          <p id="notif-toggle-label" className="text-sm font-semibold text-white">
+          <p id="notif-toggle-label" className="text-sm font-semibold text-ink">
             {tr("1-Day-Prior Bill Due Alerts", "تنبيه الفواتير قبل الموعد بيوم")}
           </p>
-          <p className="text-xs text-white/45 leading-snug mt-0.5">
+          <p className="text-xs text-muted leading-snug mt-0.5">
             {tr(
               "Reminds you at 10:00 AM one day before active bills are due.",
               "يُذكّرك الساعة 10 صباحاً قبل موعد استحقاق الفاتورة بيوم.",

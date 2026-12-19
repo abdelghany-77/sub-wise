@@ -119,11 +119,11 @@ export function AccountFormModal({
                 aria-pressed={form.brandTheme === theme.id}
                 onClick={() => setForm({ ...form, brandTheme: theme.id })}
                 className={cn(
-                  "px-2.5 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between gap-1 transition-all bg-gradient-to-r focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
+                  "px-2.5 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between gap-1 transition-all bg-gradient-to-r focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/60",
                   theme.gradient,
                   form.brandTheme === theme.id
-                    ? "ring-2 ring-white border-white"
-                    : "border-white/10 opacity-70 hover:opacity-100",
+                    ? "ring-2 ring-ink border-ink"
+                    : "border-border opacity-70 hover:opacity-100",
                 )}
               >
                 <span className="truncate text-white drop-shadow">{theme.name}</span>
@@ -144,7 +144,7 @@ export function AccountFormModal({
           className="font-mono"
         />
 
-        <div className="flex gap-3 pt-3 border-t border-white/[0.08]">
+        <div className="flex gap-3 pt-3 border-t border-border">
           <Button type="button" variant="ghost" onClick={onClose} className="flex-1">
             {t("common.cancel")}
           </Button>

@@ -55,9 +55,9 @@ export function DecisionHeaderSection({
   return (
     <>
       {/* Top Metadata & Price Strip */}
-      <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-white/[0.08]">
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-border">
         <div>
-          <div className="flex items-center gap-2 text-xs text-white/50 flex-wrap">
+          <div className="flex items-center gap-2 text-xs text-muted flex-wrap">
             <span>{assetClassLabel}</span>
             <span>·</span>
             <span className="ltr-nums">{cur}</span>
@@ -79,7 +79,7 @@ export function DecisionHeaderSection({
           <div className="flex items-baseline gap-2.5 mt-1 flex-wrap">
             <span
               className={cn(
-                "text-2xl sm:text-3xl font-extrabold font-mono text-white tabular-nums ltr-nums break-words",
+                "text-2xl sm:text-3xl font-extrabold font-mono text-ink tabular-nums ltr-nums break-words",
                 blur,
               )}
             >
@@ -155,7 +155,7 @@ export function DecisionHeaderSection({
       {showManualEdit && holding && (
         <form
           onSubmit={onSaveManualOverrides}
-          className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.1] grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end"
+          className="p-3.5 rounded-xl bg-ink/[0.04] border border-border grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end"
         >
           <Input
             label={tr(`Manual Price Override (${cur})`, `تعديل السعر يدوياً (${cur})`)}

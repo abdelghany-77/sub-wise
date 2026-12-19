@@ -60,27 +60,27 @@ export function PortfolioSummaryCards({
               className={
                 egxMarketStatus.isOpen
                   ? "text-emerald-400 flex-shrink-0"
-                  : "text-white/40 flex-shrink-0"
+                  : "text-muted flex-shrink-0"
               }
             />
             <span
               className={cn(
                 "font-semibold whitespace-nowrap",
-                egxMarketStatus.isOpen ? "text-emerald-400" : "text-white/75",
+                egxMarketStatus.isOpen ? "text-emerald-400" : "text-muted",
               )}
             >
               {isRtl ? egxMarketStatus.labelAr : egxMarketStatus.label}
             </span>
-            <span className="text-white/25" aria-hidden="true">
+            <span className="text-muted/60" aria-hidden="true">
               ·
             </span>
-            <span className="text-[11px] text-white/45">
+            <span className="text-[11px] text-muted">
               {isRtl ? egxMarketStatus.detailAr : egxMarketStatus.detail}
             </span>
           </div>
 
           {goldFx && Number.isFinite(goldFx.usdEgp) && Number.isFinite(goldFx.gold21kEgp) && (
-            <span className="hidden xl:inline text-[11px] font-mono text-white/45 tabular-nums ltr-nums">
+            <span className="hidden xl:inline text-[11px] font-mono text-muted tabular-nums ltr-nums">
               · 21K {Math.round(goldFx.gold21kEgp).toLocaleString()} EGP · USD{" "}
               {goldFx.usdEgp.toFixed(2)}
             </span>
@@ -90,7 +90,7 @@ export function PortfolioSummaryCards({
         <div className="flex items-center gap-2 flex-wrap ms-auto">
           {/* Compact Risk Switcher */}
           <div
-            className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
+            className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border"
             role="group"
             aria-label={tr("Risk profile", "مستوى المخاطرة")}
           >
@@ -103,7 +103,7 @@ export function PortfolioSummaryCards({
                   "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap",
                   profile.riskProfile === rk
                     ? "bg-blue-600 text-white"
-                    : "text-white/50 hover:text-white",
+                    : "text-muted hover:text-ink",
                 )}
               >
                 {getRiskLabel(rk, tr)}
@@ -112,10 +112,7 @@ export function PortfolioSummaryCards({
           </div>
 
           {/* Currency Switch */}
-          <div
-            className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
-            dir="ltr"
-          >
+          <div className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border" dir="ltr">
             {(["EGP", "USD"] as const).map((c) => (
               <button
                 key={c}
@@ -123,7 +120,7 @@ export function PortfolioSummaryCards({
                 onClick={() => onChangeCurrency(c)}
                 className={cn(
                   "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-mono font-semibold transition-colors",
-                  dispCur === c ? "bg-white/[0.14] text-white" : "text-white/50 hover:text-white",
+                  dispCur === c ? "bg-ink/[0.08] text-ink" : "text-muted hover:text-ink",
                 )}
               >
                 {c}
@@ -159,7 +156,7 @@ export function PortfolioSummaryCards({
       {/* Combined Executive KPI Strip (Stocks + Gold + Other unified at top) */}
       <div className="grid grid-cols-1 xs:grid-cols-2 xl:grid-cols-4 gap-3">
         <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-white/50">
+          <p className="text-xs font-medium text-muted">
             {tr("Combined Portfolio", "إجمالي المحفظة")}
           </p>
           <div className="min-w-0">
@@ -168,10 +165,10 @@ export function PortfolioSummaryCards({
               currency={dispCur}
               size="xl"
               privacyMode={privacyMode}
-              className="font-extrabold text-white"
+              className="font-extrabold text-ink"
             />
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-white/45 flex-wrap">
+          <div className="flex items-center gap-1.5 text-[11px] text-muted flex-wrap">
             <span>{tr(`${holdingsCount} assets`, `${holdingsCount} أصل`)}</span>
             <span aria-hidden="true">·</span>
             <span>{tr(`${watchlistCount} watched`, `${watchlistCount} للمراقبة`)}</span>
@@ -179,7 +176,7 @@ export function PortfolioSummaryCards({
           {/* Clean proportional Stocks vs Gold split bar */}
           {totals.totalValue > 0 && (
             <div className="pt-1 space-y-1.5">
-              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden flex">
+              <div className="h-1.5 rounded-full bg-ink/[0.04] overflow-hidden flex">
                 {groupTotals.stocks.pctOfTotal > 0 && (
                   <div
                     className="h-full bg-blue-500"
@@ -202,7 +199,7 @@ export function PortfolioSummaryCards({
                   />
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-white/45">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted">
                 {groupTotals.stocks.count > 0 && (
                   <span className="text-blue-300/85">
                     {tr("Stocks", "أسهم")}{" "}
@@ -233,7 +230,7 @@ export function PortfolioSummaryCards({
         </Card>
 
         <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-white/50">
+          <p className="text-xs font-medium text-muted">
             {totals.anyEgxFeesApplied
               ? tr("Net Unrealized P/L", "صافي الربح/الخسارة")
               : tr("Unrealized P/L", "الربح/الخسارة")}
@@ -251,7 +248,7 @@ export function PortfolioSummaryCards({
               )}
             />
           </div>
-          <p className="text-[11px] text-white/45 flex items-center gap-1.5 flex-wrap">
+          <p className="text-[11px] text-muted flex items-center gap-1.5 flex-wrap">
             <span
               className={cn(
                 "font-mono font-semibold ltr-nums",
@@ -262,13 +259,13 @@ export function PortfolioSummaryCards({
               {totals.totalUnrealizedPct.toFixed(2)}%
             </span>
             {totals.anyEgxFeesApplied && (
-              <span className="text-white/45">· {tr("incl. EGX fees", "بعد عمولة البورصة")}</span>
+              <span className="text-muted">· {tr("incl. EGX fees", "بعد عمولة البورصة")}</span>
             )}
           </p>
         </Card>
 
         <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-white/50">{tr("Today's Move", "تغيّر اليوم")}</p>
+          <p className="text-xs font-medium text-muted">{tr("Today's Move", "تغيّر اليوم")}</p>
           <div className="min-w-0">
             <MoneyValue
               amount={totals.totalTodayChange}
@@ -282,7 +279,7 @@ export function PortfolioSummaryCards({
               )}
             />
           </div>
-          <p className="text-[11px] text-white/45">
+          <p className="text-[11px] text-muted">
             {lastRefreshAt
               ? tr(
                   `Updated ${new Date(lastRefreshAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
@@ -293,7 +290,7 @@ export function PortfolioSummaryCards({
         </Card>
 
         <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-white/50">
+          <p className="text-xs font-medium text-muted">
             {groupTotals.gold.count > 0 && totals.monthlyPassiveDisplay <= 0
               ? tr("Gold Holdings", "محفظة الذهب")
               : tr("Est. Monthly Yield", "العائد الشهري المتوقع")}
@@ -309,7 +306,7 @@ export function PortfolioSummaryCards({
                   className="font-extrabold text-amber-300"
                 />
               </div>
-              <p className={cn("text-[11px] text-white/45", blur)}>
+              <p className={cn("text-[11px] text-muted", blur)}>
                 {groupTotals.gold.totalGrams > 0
                   ? tr(
                       `${groupTotals.gold.totalGrams.toLocaleString()}g total`,
@@ -332,7 +329,7 @@ export function PortfolioSummaryCards({
                   className="font-extrabold text-sky-300"
                 />
               </div>
-              <p className={cn("text-[11px] text-white/45", blur)}>
+              <p className={cn("text-[11px] text-muted", blur)}>
                 {totals.totalDividends > 0
                   ? tr(
                       `Dividends: ${formatCurrency(totals.totalDividends, dispCur)}`,

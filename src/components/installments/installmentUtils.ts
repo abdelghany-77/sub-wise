@@ -81,7 +81,7 @@ export function getDueBadge(
   }
   return {
     label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} يوم`),
-    tone: "bg-white/[0.06] text-white/65 border-white/15",
+    tone: "bg-ink/[0.04] text-muted border-border",
     isOverdue: false,
     urgent: false,
     isPaidThisCycle: false,

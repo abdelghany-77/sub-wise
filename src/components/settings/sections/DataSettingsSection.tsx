@@ -50,7 +50,7 @@ export function DataSettingsSection({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-ink">
                 {tr("Backup health", "حالة النسخ الاحتياطي")}
               </h3>
               <span
@@ -66,10 +66,10 @@ export function DataSettingsSection({
                   : tr("Up to date", "محدّث")}
               </span>
             </div>
-            <p className="text-xs text-white/40">
+            <p className="text-xs text-muted">
               {tr("Last backup:", "آخر نسخة:")}{" "}
               <span
-                className="font-mono text-white/70"
+                className="font-mono text-muted"
                 title={lastBackupDate ? new Date(lastBackupDate).toLocaleString() : undefined}
               >
                 {describeBackupAge(lastBackupDate)}
@@ -81,8 +81,8 @@ export function DataSettingsSection({
         <dl className="flex items-center gap-4 text-xs sm:flex-shrink-0">
           {dataStats.map((s) => (
             <div key={s.label} className="text-start sm:text-end">
-              <dd className="font-mono font-bold text-white text-sm leading-none">{s.value}</dd>
-              <dt className="text-[10px] text-white/40 mt-1">{s.label}</dt>
+              <dd className="font-mono font-bold text-ink text-sm leading-none">{s.value}</dd>
+              <dt className="text-[10px] text-muted mt-1">{s.label}</dt>
             </div>
           ))}
         </dl>

@@ -15,10 +15,10 @@ export function RadarAlertsStrip({ alerts, isRtl, tr, onSelectAlert }: RadarAler
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between flex-wrap gap-1">
-        <h3 className="text-xs font-semibold text-white/70">
+        <h3 className="text-xs font-semibold text-muted">
           {tr("Active Decision Signals on Your Assets", "إشارات فنية نشطة على أصولك")}
         </h3>
-        <span className="text-[11px] text-white/40">
+        <span className="text-[11px] text-muted">
           {tr("Tap any card for full technical breakdown", "اضغط على أي بطاقة للتحليل التفصيلي")}
         </span>
       </div>
@@ -32,7 +32,7 @@ export function RadarAlertsStrip({ alerts, isRtl, tr, onSelectAlert }: RadarAler
           >
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold text-white font-mono ltr-nums">
+                <span className="text-xs font-bold text-ink font-mono ltr-nums">
                   {alert.symbol}
                 </span>
                 <span
@@ -44,11 +44,11 @@ export function RadarAlertsStrip({ alerts, isRtl, tr, onSelectAlert }: RadarAler
                   {alert.badge}
                 </span>
               </div>
-              <p className="text-[11px] text-white/60 line-clamp-2 leading-snug">{alert.reason}</p>
+              <p className="text-[11px] text-muted line-clamp-2 leading-snug">{alert.reason}</p>
             </div>
             <ChevronRight
               size={15}
-              className={cn("text-white/30 flex-shrink-0 mt-1", isRtl && "rotate-180")}
+              className={cn("text-muted/60 flex-shrink-0 mt-1", isRtl && "rotate-180")}
             />
           </button>
         ))}

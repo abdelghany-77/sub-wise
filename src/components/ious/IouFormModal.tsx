@@ -80,7 +80,7 @@ export function IouFormModal({
         <div
           role="group"
           aria-label={tr("IOU type", "نوع الدين")}
-          className="grid grid-cols-2 gap-2 bg-white/[0.05] p-1 rounded-xl"
+          className="grid grid-cols-2 gap-2 bg-ink/[0.04] p-1 rounded-xl"
         >
           <button
             type="button"
@@ -91,7 +91,7 @@ export function IouFormModal({
               FOCUS_RING,
               type === "lent"
                 ? "bg-emerald-600 text-white shadow-md"
-                : "text-white/50 hover:text-white",
+                : "text-muted hover:text-ink",
             )}
           >
             {tr("I Lent Money", "أقرضت مالاً")}
@@ -105,7 +105,7 @@ export function IouFormModal({
               FOCUS_RING,
               type === "borrowed"
                 ? "bg-rose-600 text-white shadow-md"
-                : "text-white/50 hover:text-white",
+                : "text-muted hover:text-ink",
             )}
           >
             {tr("I Borrowed Money", "اقترضت مالاً")}
@@ -179,7 +179,7 @@ export function IouFormModal({
               required
             >
               {accounts.map((acc) => (
-                <option key={acc.id} value={acc.id} className="bg-[#111827]">
+                <option key={acc.id} value={acc.id} className="bg-card text-ink">
                   {acc.name} ({getAccountBalanceCurrency(acc)})
                 </option>
               ))}
@@ -207,9 +207,9 @@ export function IouFormModal({
               type="checkbox"
               checked={deductFromAccount}
               onChange={(e) => setDeductFromAccount(e.target.checked)}
-              className="mt-0.5 rounded border-white/20 bg-white/10 text-indigo-600 focus:ring-indigo-500"
+              className="mt-0.5 rounded border-border bg-ink/[0.08] text-indigo-600 focus:ring-indigo-500"
             />
-            <span className="text-xs text-white/70">
+            <span className="text-xs text-muted">
               {type === "lent"
                 ? tr(
                     "Deduct money from account now (keeps account balance accurate)",

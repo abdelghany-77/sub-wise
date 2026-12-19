@@ -523,7 +523,7 @@ export function AddInvestmentModal({
           />
         )}
 
-        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-white/[0.08]">
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-border">
           <Button type="button" variant="ghost" onClick={onClose} className="min-h-[44px]">
             {t("common.cancel")}
           </Button>

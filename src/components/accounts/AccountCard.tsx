@@ -12,26 +12,23 @@ import {
   getDisplayCurrency,
 } from "./accountUtils";
 
-function ContactlessChip({ chipColor = "#F59E0B" }: { chipColor?: string }) {
+function ContactlessChip({ chipColor = CARD_THEMES.cib.chipColor }: { chipColor?: string }) {
   return (
     <div className="flex items-center gap-1.5" aria-hidden="true">
-      <svg width="30" height="21" viewBox="0 0 34 24" fill="none" className="drop-shadow">
+      <svg
+        width="30"
+        height="21"
+        viewBox="0 0 34 24"
+        fill="none"
+        className="drop-shadow text-black/30"
+      >
         <rect width="34" height="24" rx="4" fill={chipColor} fillOpacity="0.9" />
-        <rect
-          x="1"
-          y="1"
-          width="32"
-          height="22"
-          rx="3"
-          stroke="#000"
-          strokeOpacity="0.25"
-          strokeWidth="0.8"
-        />
-        <path d="M0 8H13V16H0" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
-        <path d="M21 8H34V16H21" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
-        <path d="M13 12H21" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
-        <path d="M13 0V24" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
-        <path d="M21 0V24" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
+        <rect x="1" y="1" width="32" height="22" rx="3" stroke="currentColor" strokeWidth="0.8" />
+        <path d="M0 8H13V16H0" stroke="currentColor" strokeWidth="0.8" />
+        <path d="M21 8H34V16H21" stroke="currentColor" strokeWidth="0.8" />
+        <path d="M13 12H21" stroke="currentColor" strokeWidth="0.8" />
+        <path d="M13 0V24" stroke="currentColor" strokeWidth="0.8" />
+        <path d="M21 0V24" stroke="currentColor" strokeWidth="0.8" />
       </svg>
       <svg
         width="14"
@@ -85,10 +82,10 @@ export function SummaryTile({
           currency="EGP"
           size="lg"
           privacyMode={privacyMode}
-          className="font-bold text-[#F5F7FA]"
+          className="font-bold text-ink"
         />
       </div>
-      <div className="w-9 h-9 rounded-xl bg-white/[0.045] border border-white/[0.07] flex items-center justify-center flex-shrink-0 text-white/60">
+      <div className="w-9 h-9 rounded-xl bg-ink/[0.04] border border-border flex items-center justify-center flex-shrink-0 text-muted">
         {icon}
       </div>
     </div>

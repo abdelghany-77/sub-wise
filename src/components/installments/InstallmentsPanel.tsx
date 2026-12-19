@@ -182,7 +182,7 @@ export function InstallmentsPanel() {
       <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
         <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-xs text-white/55 font-medium truncate">
+            <span className="text-xs text-muted font-medium truncate">
               {tr("Monthly / mo", "القسط الشهري")}
             </span>
             <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
@@ -199,7 +199,7 @@ export function InstallmentsPanel() {
 
         <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-xs text-white/55 font-medium truncate">
+            <span className="text-xs text-muted font-medium truncate">
               {tr("Remaining", "المتبقي")}
             </span>
             <Wallet size={14} className="text-rose-400 flex-shrink-0" />
@@ -216,15 +216,15 @@ export function InstallmentsPanel() {
 
         <Card padding="sm" className="!p-3.5 min-w-0 xs:col-span-2 sm:col-span-1 space-y-1">
           <div className="flex items-center justify-between gap-1">
-            <span className="text-xs text-white/55 font-medium truncate">
+            <span className="text-xs text-muted font-medium truncate">
               {tr("Active Plans", "خطط نشطة")}
             </span>
             <Layers size={14} className="text-violet-400 flex-shrink-0" />
           </div>
-          <p className="text-lg sm:text-xl font-bold text-[#F5F7FA] leading-snug">
+          <p className="text-lg sm:text-xl font-bold text-ink leading-snug">
             <span className="tabular-nums ltr-nums">{stats.activeCount}</span>
             {stats.completedCount > 0 && (
-              <span className="text-xs font-normal text-white/45 ms-1.5">
+              <span className="text-xs font-normal text-muted ms-1.5">
                 · {tr(`${stats.completedCount} done`, `${stats.completedCount} مكتملة`)}
               </span>
             )}
@@ -237,7 +237,7 @@ export function InstallmentsPanel() {
         <div
           role="group"
           aria-label={tr("Filter installments by status", "تصفية الأقساط حسب الحالة")}
-          className="inline-flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-xl border border-white/[0.06]"
+          className="inline-flex items-center gap-0.5 bg-ink/[0.04] p-0.5 rounded-xl border border-border"
         >
           {(
             [
@@ -255,7 +255,7 @@ export function InstallmentsPanel() {
                 "px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-semibold transition-all",
                 statusFilter === key
                   ? "bg-violet-600 text-white shadow-sm"
-                  : "text-white/50 hover:text-white hover:bg-white/[0.06]",
+                  : "text-muted hover:text-ink hover:bg-ink/[0.06]",
               )}
             >
               {label}
@@ -277,12 +277,12 @@ export function InstallmentsPanel() {
       {filtered.length === 0 ? (
         <Card className="text-center !py-10">
           <Sparkles size={30} className="mx-auto text-violet-400/40 mb-2" />
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-ink">
             {installments.length === 0
               ? tr("No installment plans yet", "لا توجد خطط تقسيط بعد")
               : tr("No plans match this filter", "لا توجد خطط مطابقة لهذا الفلتر")}
           </h3>
-          <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-4">
+          <p className="text-xs text-muted max-w-sm mx-auto mt-1 mb-4">
             {tr(
               "Track ValU, Sympl, credit card, or device installments in one place. Each payment logs automatically and updates your remaining months.",
               "تابع أقساط فاليو وسيمبل وبطاقات الائتمان والأجهزة في مكان واحد. كل دفعة تُسجَّل تلقائياً وتحدّث الشهور المتبقية.",

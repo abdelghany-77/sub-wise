@@ -110,9 +110,9 @@ export function GoalFormModal({
                 onClick={() => setForm({ ...form, color: c })}
                 aria-pressed={form.color === c}
                 className={cn(
-                  "w-8 h-8 rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
+                  "w-8 h-8 rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/60",
                   form.color === c
-                    ? "ring-2 ring-white ring-offset-2 ring-offset-[#111827] scale-110"
+                    ? "ring-2 ring-ink ring-offset-2 ring-offset-card scale-110"
                     : "opacity-60 hover:opacity-100",
                 )}
                 style={{ backgroundColor: c }}

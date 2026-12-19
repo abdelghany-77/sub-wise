@@ -57,7 +57,7 @@ export function CategoriesSettingsSection({
         <select
           value={newCatType}
           onChange={(e) => setNewCatType(e.target.value as "expense" | "income")}
-          className="input-base text-xs py-2 sm:w-32 [&>option]:bg-[#111827]"
+          className="input-base text-xs py-2 sm:w-32 [&>option]:bg-card [&>option]:text-ink"
           aria-label="Category type"
         >
           <option value="expense">{tr("Expense", "مصروف")}</option>
@@ -74,7 +74,7 @@ export function CategoriesSettingsSection({
                 className={cn(
                   "w-6 h-6 rounded-full transition-transform",
                   newCatColor === c
-                    ? "ring-2 ring-white scale-110"
+                    ? "ring-2 ring-ink scale-110"
                     : "opacity-60 hover:opacity-100",
                 )}
                 style={{ backgroundColor: c }}
@@ -92,19 +92,19 @@ export function CategoriesSettingsSection({
           {customCategories.map((c) => (
             <span
               key={c.id}
-              className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs bg-white/[0.04] border border-white/[0.08] text-white/85"
+              className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs bg-ink/[0.04] border border-border text-ink/85"
             >
               <span
                 className="w-2 h-2 rounded-full flex-shrink-0"
                 style={{ backgroundColor: c.color }}
               />
               <span>{c.name}</span>
-              <span className="text-[10px] text-white/35 capitalize">({c.type})</span>
+              <span className="text-[10px] text-muted/60 capitalize">({c.type})</span>
               <button
                 type="button"
                 onClick={() => onDeleteCategory(c.id)}
                 aria-label={`Delete category ${c.name}`}
-                className="p-0.5 rounded-full text-white/40 hover:text-rose-400 hover:bg-rose-500/15 transition-colors"
+                className="p-0.5 rounded-full text-muted hover:text-rose-400 hover:bg-rose-500/15 transition-colors"
               >
                 <X size={12} />
               </button>

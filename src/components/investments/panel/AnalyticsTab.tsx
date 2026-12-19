@@ -19,6 +19,7 @@ import type {
   InvestmentAssetClass,
   InvestorProfile,
 } from "../../../types/investments";
+import { useThemeColors } from "../../../hooks/useThemeColors";
 import {
   getAssetClassLabel,
   getRiskLabel,
@@ -52,17 +53,18 @@ export function AnalyticsTab({
   updateProfile,
   onRequestReset,
 }: AnalyticsTabProps) {
+  const themeColors = useThemeColors();
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
       {/* Allocation & Rebalancing Card */}
       <Card className="lg:col-span-7 p-4 sm:p-5 space-y-4">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
+            <h3 className="text-sm font-semibold text-ink flex items-center gap-1.5">
               <Scale size={15} className="text-blue-400" />
               {tr("Allocation & Rebalancing Guide", "توزيع الأصول وإعادة التوازن")}
             </h3>
-            <p className="text-[11px] text-white/45">
+            <p className="text-[11px] text-muted">
               {tr(
                 `Actual exposure vs your ${profile.riskProfile} target mix (${dispCur})`,
                 `التوزيع الفعلي مقارنة بالتوزيع المستهدف لمستوى (${getRiskLabel(profile.riskProfile, tr)})`,
@@ -93,10 +95,11 @@ export function AnalyticsTab({
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#0B101B",
-                      border: "1px solid rgba(255,255,255,0.12)",
+                      backgroundColor: themeColors.card,
+                      border: `1px solid ${themeColors.border}`,
                       borderRadius: "10px",
                       fontSize: "12px",
+                      color: themeColors.text,
                     }}
                     formatter={(val: number, _name, item) => [
                       formatCurrency(val, dispCur),
@@ -118,17 +121,17 @@ export function AnalyticsTab({
                 return (
                   <div key={row.assetClass} className="space-y-1">
                     <div className="flex items-center justify-between text-xs gap-2">
-                      <span className="text-white/85 font-medium truncate">
+                      <span className="text-ink/85 font-medium truncate">
                         {getAssetClassLabel(row.assetClass, tr)}
                       </span>
                       <span className="font-mono text-[11px] tabular-nums whitespace-nowrap ltr-nums">
-                        <strong className="text-white">{row.actualPct.toFixed(1)}%</strong>{" "}
-                        <span className="text-white/40">
+                        <strong className="text-ink">{row.actualPct.toFixed(1)}%</strong>{" "}
+                        <span className="text-muted">
                           / {tr("target", "المستهدف")} {row.targetPct}%
                         </span>
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-white/[0.06] overflow-hidden relative">
+                    <div className="h-2 rounded-full bg-ink/[0.04] overflow-hidden relative">
                       <div
                         className="h-full rounded-full"
                         style={{
@@ -162,7 +165,7 @@ export function AnalyticsTab({
             </div>
           </div>
         ) : (
-          <p className="text-xs text-white/45 py-8 text-center">
+          <p className="text-xs text-muted py-8 text-center">
             {tr(
               "Add at least one owned holding to see your allocation and rebalancing guide.",
               "أضف أصلاً واحداً على الأقل لعرض دليل توزيع المحفظة وإعادة التوازن.",
@@ -172,8 +175,8 @@ export function AnalyticsTab({
 
         {/* Concentration Risk Audit */}
         {evaluatedHoldings.length > 0 && (
-          <div className="pt-3 border-t border-white/[0.07] space-y-2">
-            <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
+          <div className="pt-3 border-t border-border space-y-2">
+            <h4 className="text-xs font-semibold text-ink flex items-center gap-1.5">
               <Shield size={14} className="text-emerald-400" />
               {tr(
                 `Single-Asset Concentration Check (Max ${profile.maxSingleAssetPct}%)`,
@@ -215,11 +218,11 @@ export function AnalyticsTab({
       {/* Investor Profile & Calibration Settings */}
       <Card className="lg:col-span-5 p-4 sm:p-5 space-y-4">
         <div>
-          <h3 className="text-sm font-semibold text-white flex items-center gap-1.5">
+          <h3 className="text-sm font-semibold text-ink flex items-center gap-1.5">
             <Sliders size={15} className="text-blue-400" />
             {tr("Investor Profile & Calibration", "ملف المستثمر ومعايرة الحسابات")}
           </h3>
-          <p className="text-[11px] text-white/45">
+          <p className="text-[11px] text-muted">
             {tr(
               "Adjust how Buy/Sell signals, Gold spread, and CD real yield are calculated",
               "ضبط حسابات الإشارات الفنية وعمولة البورصة والتنبيهات الذكية",
@@ -277,13 +280,13 @@ export function AnalyticsTab({
         </div>
 
         {/* EGX Brokerage & Clearing Fee Calibration (Thndr / MCDR / FRA) */}
-        <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.07] space-y-2.5">
+        <div className="p-3 rounded-xl bg-ink/[0.04] border border-border space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <p className="text-xs font-semibold text-white">
+              <p className="text-xs font-semibold text-ink">
                 {tr("EGX Trading Fees (Thndr / MCDR)", "عمولات التداول بالبورصة المصرية")}
               </p>
-              <p className="text-[11px] text-white/45">
+              <p className="text-[11px] text-muted">
                 {tr(
                   "Auto-factor buy & sell fees into EGX net P/L and break-even",
                   "احتساب عمولة الشراء والبيع تلقائياً في صافي الربح ونقطة التعادل",
@@ -301,7 +304,7 @@ export function AnalyticsTab({
               }
               className={cn(
                 "relative w-11 h-6 rounded-full transition-colors flex-shrink-0",
-                profile.includeEgxFees !== false ? "bg-blue-600" : "bg-white/15",
+                profile.includeEgxFees !== false ? "bg-blue-600" : "bg-ink/[0.08]",
               )}
             >
               <span
@@ -334,15 +337,15 @@ export function AnalyticsTab({
         </div>
 
         {/* Smart Gold 21K & Watchlist Local Alerts */}
-        <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.07] space-y-2.5">
+        <div className="p-3 rounded-xl bg-ink/[0.04] border border-border space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Bell size={13} className="text-amber-400 flex-shrink-0" />
               <div>
-                <p className="text-xs font-semibold text-white">
+                <p className="text-xs font-semibold text-ink">
                   {tr("Smart Price & CD Alerts", "تنبيهات الأسعار والشهادات الذكية")}
                 </p>
-                <p className="text-[11px] text-white/45">
+                <p className="text-[11px] text-muted">
                   {tr(
                     "Notify on watchlist target hits, CD maturity, & Gold 21K thresholds",
                     "إشعار عند وصول سهم لسعر الشراء المستهدف أو استحقاق شهادة أو حد عيار 21",
@@ -361,7 +364,7 @@ export function AnalyticsTab({
               }
               className={cn(
                 "relative w-11 h-6 rounded-full transition-colors flex-shrink-0",
-                profile.alertsEnabled !== false ? "bg-blue-600" : "bg-white/15",
+                profile.alertsEnabled !== false ? "bg-blue-600" : "bg-ink/[0.08]",
               )}
             >
               <span
@@ -408,12 +411,12 @@ export function AnalyticsTab({
 
         {/* Live Market Benchmark Summary (only shown if fetched) */}
         {goldFx && (
-          <div className="p-3 rounded-xl bg-white/[0.025] border border-white/[0.07] space-y-1.5 text-xs">
-            <p className="font-semibold text-white/80 flex items-center gap-1.5">
+          <div className="p-3 rounded-xl bg-ink/[0.04] border border-border space-y-1.5 text-xs">
+            <p className="font-semibold text-ink/85 flex items-center gap-1.5">
               <Coins size={13} className="text-amber-400" />
               {tr("Live Gold & FX Reference", "مرجع أسعار الذهب والدولار المباشر")}
             </p>
-            <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-white/60 tabular-nums ltr-nums">
+            <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-muted tabular-nums ltr-nums">
               <span>USD/EGP: {goldFx.usdEgp.toFixed(2)}</span>
               <span>Gold Oz: ${goldFx.goldOunceUsd.toFixed(0)}</span>
               <span>
@@ -434,8 +437,8 @@ export function AnalyticsTab({
           </div>
         )}
 
-        <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between gap-2">
-          <span className="text-[11px] text-white/40 flex items-center gap-1">
+        <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
+          <span className="text-[11px] text-muted flex items-center gap-1">
             <Landmark size={12} />{" "}
             {tr("Isolated from daily expenses", "منفصل عن المصروفات اليومية")}
           </span>

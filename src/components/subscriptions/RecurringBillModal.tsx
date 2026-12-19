@@ -69,7 +69,7 @@ export function RecurringBillModal({
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 bg-white/[0.05] p-1 rounded-xl">
+        <div className="grid grid-cols-2 gap-2 bg-ink/[0.04] p-1 rounded-xl">
           <button
             type="button"
             aria-pressed={type === "expense"}
@@ -78,7 +78,7 @@ export function RecurringBillModal({
               "py-2 rounded-lg text-xs font-semibold transition-all",
               type === "expense"
                 ? "bg-rose-500 text-white shadow-md"
-                : "text-white/50 hover:text-white",
+                : "text-muted hover:text-ink",
             )}
           >
             {tr("Expense / Outflow", "مصروف / فاتورة")}
@@ -91,7 +91,7 @@ export function RecurringBillModal({
               "py-2 rounded-lg text-xs font-semibold transition-all",
               type === "income"
                 ? "bg-emerald-500 text-white shadow-md"
-                : "text-white/50 hover:text-white",
+                : "text-muted hover:text-ink",
             )}
           >
             {tr("Income / Salary", "دخل / راتب")}
@@ -190,7 +190,7 @@ export function RecurringBillModal({
           </p>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.08]">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>

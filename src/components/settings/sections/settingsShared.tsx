@@ -89,8 +89,8 @@ export function SectionHeader({
         <Icon size={17} aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <h3 className={cn("text-sm font-semibold text-white", titleClassName)}>{title}</h3>
-        <p className="text-xs text-white/40 leading-snug">{description}</p>
+        <h3 className={cn("text-sm font-semibold text-ink", titleClassName)}>{title}</h3>
+        <p className="text-xs text-muted leading-snug">{description}</p>
       </div>
     </div>
   );
@@ -114,8 +114,8 @@ export function Switch({
       onClick={onChange}
       className={cn(
         "relative w-11 h-6 rounded-full flex-shrink-0 transition-colors duration-200",
-        "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111827]",
-        checked ? "bg-blue-600" : "bg-white/15 hover:bg-white/20",
+        "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+        checked ? "bg-blue-600" : "bg-ink/[0.08] hover:bg-ink/[0.06]",
       )}
     >
       <span
@@ -145,7 +145,7 @@ export function ActionTile({
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-center gap-3 p-3.5 rounded-xl text-left bg-white/[0.04] border border-white/[0.08] hover:bg-white/[0.08] hover:border-white/[0.16] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+      className="group flex items-center gap-3 p-3.5 rounded-xl text-left bg-ink/[0.04] border border-border hover:bg-ink/[0.06] hover:border-border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
     >
       <div
         className={cn(
@@ -156,8 +156,8 @@ export function ActionTile({
         <Icon size={18} aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-white">{title}</p>
-        <p className="text-xs text-white/40 leading-snug">{description}</p>
+        <p className="text-sm font-semibold text-ink">{title}</p>
+        <p className="text-xs text-muted leading-snug">{description}</p>
       </div>
     </button>
   );

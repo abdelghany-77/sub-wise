@@ -59,14 +59,14 @@ export function RecurringBillCard({
       className={cn(
         "glass-card p-3.5 sm:p-4 flex flex-col gap-3 transition-colors duration-150 animate-fade-in",
         isPaused
-          ? "border-white/[0.05] opacity-65"
+          ? "border-border opacity-65"
           : due.isPaidThisCycle
             ? "border-emerald-500/25"
             : due.isOverdue
               ? "border-rose-500/30"
               : due.urgent
                 ? "border-amber-500/25"
-                : "hover:border-white/[0.14]",
+                : "hover:border-ink/20",
       )}
     >
       <div className="flex items-start gap-3">
@@ -74,7 +74,7 @@ export function RecurringBillCard({
           className={cn(
             "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border",
             isPaused
-              ? "bg-white/[0.05] text-white/40 border-white/10"
+              ? "bg-ink/[0.04] text-muted border-border"
               : isIncome
                 ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
                 : due.isOverdue
@@ -92,17 +92,17 @@ export function RecurringBillCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-semibold text-white truncate" title={bill.name}>
+          <h4 className="text-sm font-semibold text-ink truncate" title={bill.name}>
             {bill.name}
           </h4>
-          <p className="text-[11px] text-white/45 truncate flex items-center gap-1">
+          <p className="text-[11px] text-muted truncate flex items-center gap-1">
             <span className="truncate">{translateCategory(bill.category, lang)}</span>
             <span aria-hidden>·</span>
             <span className="flex-shrink-0">
               {bill.frequency === "monthly" ? tr("Monthly", "شهري") : tr("Yearly", "سنوي")}
             </span>
             <span aria-hidden>·</span>
-            <CreditCard size={10} className="text-white/35 flex-shrink-0" aria-hidden />
+            <CreditCard size={10} className="text-muted/60 flex-shrink-0" aria-hidden />
             <span className="truncate">{account?.name || tr("No account", "بدون حساب")}</span>
           </p>
         </div>
@@ -111,7 +111,7 @@ export function RecurringBillCard({
           <p
             className={cn(
               "text-base sm:text-lg font-bold tabular-nums ltr-nums leading-tight",
-              isPaused ? "text-white/40" : isIncome ? "text-emerald-300" : "text-[#F5F7FA]",
+              isPaused ? "text-muted" : isIncome ? "text-emerald-300" : "text-ink",
               blur,
             )}
           >
@@ -119,7 +119,7 @@ export function RecurringBillCard({
             {formatCurrency(bill.amount, currency)}
           </p>
           {bill.frequency === "yearly" && (
-            <p className={cn("text-[10px] text-white/40", blur)}>
+            <p className={cn("text-[10px] text-muted", blur)}>
               ≈{" "}
               <span className="font-mono tabular-nums ltr-nums">
                 {formatCurrency(bill.amount / 12, currency)}
@@ -130,7 +130,7 @@ export function RecurringBillCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-white/[0.06] flex-wrap sm:flex-nowrap">
+      <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border flex-wrap sm:flex-nowrap">
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
           <span
             className={cn(
@@ -140,7 +140,7 @@ export function RecurringBillCard({
           >
             {due.label}
           </span>
-          <span className="text-[11px] text-white/45 whitespace-nowrap">
+          <span className="text-[11px] text-muted whitespace-nowrap">
             {due.isPaidThisCycle
               ? `${tr("Next", "القادم")} ${formatDueDate(bill.nextDueDate, lang)}`
               : formatDueDate(bill.nextDueDate, lang)}
@@ -168,9 +168,9 @@ export function RecurringBillCard({
             className={cn(
               "inline-flex h-9 sm:h-8 items-center justify-center rounded-lg border px-2.5 gap-1.5 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
               isPaused
-                ? "opacity-40 cursor-not-allowed bg-white/[0.03] text-white/40 border-white/5"
+                ? "opacity-40 cursor-not-allowed bg-ink/[0.04] text-muted border-border"
                 : due.isPaidThisCycle
-                  ? "bg-white/[0.05] hover:bg-white/[0.1] text-white/65 hover:text-white border-white/15"
+                  ? "bg-ink/[0.04] hover:bg-ink/[0.06] text-muted hover:text-ink border-border"
                   : "bg-blue-600/20 hover:bg-blue-600/35 text-blue-300 border-blue-500/35",
             )}
           >
@@ -191,7 +191,7 @@ export function RecurringBillCard({
             title={t("common.edit")}
             className={cn(
               ICON_BTN,
-              "bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white border-white/10",
+              "bg-ink/[0.04] hover:bg-ink/[0.06] text-muted hover:text-ink border-border",
             )}
           >
             <Pencil size={14} />
@@ -210,7 +210,7 @@ export function RecurringBillCard({
               ICON_BTN,
               isPaused
                 ? "bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30"
-                : "bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white border-white/10",
+                : "bg-ink/[0.04] hover:bg-ink/[0.06] text-muted hover:text-ink border-border",
             )}
           >
             {isPaused ? <Play size={14} /> : <Pause size={14} />}
@@ -223,7 +223,7 @@ export function RecurringBillCard({
             title={t("common.delete")}
             className={cn(
               ICON_BTN,
-              "bg-white/[0.05] hover:bg-rose-500/20 text-white/40 hover:text-rose-400 border-white/10",
+              "bg-ink/[0.04] hover:bg-rose-500/20 text-muted hover:text-rose-400 border-border",
             )}
           >
             <Trash2 size={14} />

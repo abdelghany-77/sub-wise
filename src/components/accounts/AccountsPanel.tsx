@@ -218,7 +218,7 @@ export function AccountsPanel() {
         <SummaryTile
           label={tr("Total Account Balance", "إجمالي رصيد الحسابات")}
           amount={totalAssets}
-          tone="text-white/55"
+          tone="text-muted"
           icon={<Wallet size={16} className="text-blue-400" />}
           privacyMode={privacyMode}
         />
@@ -266,7 +266,7 @@ export function AccountsPanel() {
           <h2 className="section-title text-base sm:text-lg leading-tight">
             {tr("Cards, Wallets & Bank Accounts", "البطاقات والمحافظ والحسابات البنكية")}
           </h2>
-          <p className="text-xs text-white/50">
+          <p className="text-xs text-muted">
             <span className="ltr-nums">{accounts.length}</span>{" "}
             {accounts.length === 1 ? tr("account", "حساب") : tr("accounts", "حسابات")} ·{" "}
             {tr("FX updated:", "تحديث الصرف:")}{" "}
@@ -281,7 +281,7 @@ export function AccountsPanel() {
             icon={<SlidersHorizontal size={14} />}
             onClick={openRatesModal}
             size="sm"
-            className="border border-white/10"
+            className="border border-border"
           >
             {tr("Exchange Rates", "أسعار الصرف")}
           </Button>
@@ -311,14 +311,14 @@ export function AccountsPanel() {
                   "flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
                   isActive
                     ? "bg-blue-500/20 border-blue-500/40 text-blue-200"
-                    : "bg-white/[0.04] border-white/[0.08] text-white/70 hover:text-white hover:bg-white/[0.08]",
+                    : "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
                 )}
               >
                 {key === "all" ? tr("All", "الكل") : translateAccountType(key, lang)}
                 <span
                   className={cn(
                     "text-[10px] tabular-nums ltr-nums",
-                    isActive ? "text-blue-200/80" : "text-white/50",
+                    isActive ? "text-blue-200/80" : "text-muted",
                   )}
                 >
                   {count}
@@ -332,11 +332,11 @@ export function AccountsPanel() {
       {/* Skeuomorphic Bank & Wallet Cards Grid */}
       {accounts.length === 0 ? (
         <Card className="text-center py-10 sm:py-12">
-          <Wallet size={36} className="mx-auto text-white/25 mb-3" />
-          <p className="text-white/80 text-sm font-medium">
+          <Wallet size={36} className="mx-auto text-muted/60 mb-3" />
+          <p className="text-ink/85 text-sm font-medium">
             {tr("No accounts yet", "لا توجد حسابات بعد")}
           </p>
-          <p className="text-white/50 text-xs mt-1 mb-4">
+          <p className="text-muted text-xs mt-1 mb-4">
             {tr(
               "Add your first bank account, wallet or gold vault to start tracking.",
               "أضف أول حساب بنكي أو محفظة إلكترونية أو كاش لبدء المتابعة.",

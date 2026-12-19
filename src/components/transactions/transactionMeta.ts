@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import {
   CATEGORY_COLORS,
+  DEFAULT_MUTED_COLOR,
   type CustomCategory,
   type Transaction,
   type TransactionType,
@@ -95,7 +96,7 @@ export function getCategoryColor(
   const custom = customCategories?.find((c) => c.name === tx.category);
   if (custom) return custom.color;
   const normalized = normalizeCategoryKey(tx.category);
-  return CATEGORY_COLORS[normalized] ?? "#94a3b8";
+  return CATEGORY_COLORS[normalized] ?? DEFAULT_MUTED_COLOR;
 }
 
 export interface TxTypeMeta {

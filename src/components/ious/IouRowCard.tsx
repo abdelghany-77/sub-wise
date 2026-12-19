@@ -15,7 +15,7 @@ export function MoneyValue({
 }) {
   return (
     <span className={cn("ltr-nums inline-flex items-baseline gap-1", className)}>
-      <span className="text-[9px] sm:text-[10px] font-medium text-white/40">{currency}</span>
+      <span className="text-[9px] sm:text-[10px] font-medium text-muted">{currency}</span>
       <span>{formatCurrency(value, "").trim()}</span>
     </span>
   );
@@ -50,13 +50,13 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
       title={tr(`Created ${formatDate(iou.createdAt)}`, `أُنشئ في ${formatDate(iou.createdAt)}`)}
       className={cn(
         "glass-card p-3.5 sm:p-4 flex flex-col gap-3 transition-colors duration-150 animate-fade-in",
-        "hover:border-white/[0.14]",
+        "hover:border-ink/20",
         isSettled
           ? "opacity-70 hover:opacity-100 border-emerald-500/20"
           : due?.tone === "overdue"
             ? "border-rose-500/30"
             : isLent
-              ? "border-white/[0.08]"
+              ? "border-border"
               : "border-rose-500/20",
       )}
     >
@@ -75,7 +75,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center flex-wrap gap-1.5 min-w-0">
-            <h4 className="text-sm font-semibold text-white truncate max-w-full">
+            <h4 className="text-sm font-semibold text-ink truncate max-w-full">
               {iou.personName}
             </h4>
             <span
@@ -102,7 +102,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
           <p
             className={cn(
               "text-xs truncate mt-0.5",
-              iou.note ? "text-white/50" : "text-white/25 italic",
+              iou.note ? "text-muted" : "text-muted/60 italic",
             )}
             title={iou.note}
           >
@@ -122,7 +122,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
             <MoneyValue value={iou.amount} currency={cur} />
           </p>
           {hasPartial && iou.originalAmount && (
-            <p className={cn("text-[10px] font-mono text-white/40", blur)}>
+            <p className={cn("text-[10px] font-mono text-muted", blur)}>
               {tr("of", "من")}{" "}
               <span className="ltr-nums">{formatCurrency(iou.originalAmount, cur)}</span>
             </p>
@@ -132,7 +132,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
 
       {hasPartial && (
         <div className="space-y-1">
-          <div className="h-1 rounded-full bg-white/[0.08] overflow-hidden">
+          <div className="h-1 rounded-full bg-ink/[0.04] overflow-hidden">
             <div
               className="h-full rounded-full bg-emerald-400 transition-all"
               style={{ width: `${settledPct}%` }}
@@ -144,8 +144,8 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] flex-wrap">
-        <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-white/40">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-border flex-wrap">
+        <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-muted">
           {due && (
             <span
               className={cn(
@@ -198,7 +198,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
                 )}
                 title={tr("Edit IOU", "تعديل الدين")}
                 className={cn(
-                  "w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:bg-white/10 hover:text-white transition-colors",
+                  "w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:bg-ink/[0.06] hover:text-ink transition-colors",
                   FOCUS_RING,
                 )}
               >
@@ -212,7 +212,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
             aria-label={tr(`Delete IOU with ${iou.personName}`, `حذف الدين مع ${iou.personName}`)}
             title={tr("Delete record", "حذف السجل")}
             className={cn(
-              "w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:bg-rose-500/15 hover:text-rose-400 active:bg-rose-500/25 transition-colors",
+              "w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:bg-rose-500/15 hover:text-rose-400 active:bg-rose-500/25 transition-colors",
               "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60",
             )}
           >

@@ -49,8 +49,8 @@ export function SymbolSearchStep({
   onChangeCurrency,
 }: SymbolSearchStepProps) {
   return (
-    <div className="space-y-2.5 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08]">
-      <label className="block text-xs font-medium text-white/70">
+    <div className="space-y-2.5 p-3.5 rounded-xl bg-ink/[0.04] border border-border">
+      <label className="block text-xs font-medium text-muted">
         {assetClass === "egx_stock"
           ? tr(
               "Search Egyptian Stock (Arabic, English, or EGX / Thndr code)",
@@ -70,7 +70,7 @@ export function SymbolSearchStep({
         <div className="relative flex-1">
           <Search
             size={15}
-            className="absolute start-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
+            className="absolute start-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
           />
           <input
             type="text"
@@ -106,7 +106,7 @@ export function SymbolSearchStep({
           variant="ghost"
           onClick={onVerifyDirectTicker}
           disabled={probingPrice || !(symbol || searchQuery).trim()}
-          className="min-h-[44px] whitespace-nowrap border border-white/[0.1]"
+          className="min-h-[44px] whitespace-nowrap border border-border"
         >
           {probingPrice ? <Loader2 size={14} className="animate-spin" /> : tr("Verify", "تحقق")}
         </Button>
@@ -114,30 +114,30 @@ export function SymbolSearchStep({
 
       {/* Live Search Dropdown Results */}
       {searchResults.length > 0 && (
-        <div className="max-h-56 overflow-y-auto divide-y divide-white/[0.06] rounded-xl bg-[#0B101B] border border-white/[0.1]">
+        <div className="max-h-56 overflow-y-auto divide-y divide-border rounded-xl bg-card border border-border">
           {searchResults.map((hit) => (
             <button
               key={hit.symbol}
               type="button"
               onClick={() => onSelectSearchHit(hit)}
-              className="w-full min-h-[52px] px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-white/[0.06] transition-colors"
+              className="w-full min-h-[52px] px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-ink/[0.06] transition-colors"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-xs font-bold text-white font-mono">
+                  <span className="text-xs font-bold text-ink font-mono">
                     {hit.egxCode || hit.symbol}
                   </span>
                   {hit.egxCode && hit.egxCode !== hit.symbol && (
-                    <span className="text-[10px] text-white/35 font-mono truncate">
+                    <span className="text-[10px] text-muted/60 font-mono truncate">
                       {hit.symbol}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-white/75 truncate">
+                <p className="text-[11px] text-muted truncate">
                   {hit.nameAr ? `${hit.nameAr} · ${hit.name}` : hit.name}
                 </p>
               </div>
-              <span className="text-[11px] text-white/45 whitespace-nowrap">
+              <span className="text-[11px] text-muted whitespace-nowrap">
                 {hit.exchange} · {hit.currency}
               </span>
             </button>
@@ -200,7 +200,7 @@ export function SymbolSearchStep({
           <span className="font-mono font-bold tabular-nums">
             {formatCurrency(liveHintPrice, currency)}
             {stockLiveTotal !== null && (
-              <span className="text-white/75 font-normal">
+              <span className="text-muted font-normal">
                 {" "}
                 · Total {formatCurrency(stockLiveTotal, currency)}
               </span>

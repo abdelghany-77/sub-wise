@@ -12,21 +12,21 @@ export function DecisionFactorsSection({ analysis, tr }: DecisionFactorsSectionP
     <>
       {/* 4. WHY THIS DECISION? (Bullish vs Bearish Checklist) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.07]">
+        <div className="p-3.5 rounded-xl bg-ink/[0.04] border border-border">
           <h4 className="text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
             <CheckCircle2 size={14} /> {tr("Positive / Bullish Signals", "إشارات إيجابية / صعودية")}
           </h4>
-          <ul className="space-y-1.5 text-xs text-white/75 leading-relaxed">
+          <ul className="space-y-1.5 text-xs text-muted leading-relaxed">
             {analysis.bullishFactors.map((f, i) => (
               <li key={i}>• {f}</li>
             ))}
           </ul>
         </div>
-        <div className="p-3.5 rounded-xl bg-white/[0.025] border border-white/[0.07]">
+        <div className="p-3.5 rounded-xl bg-ink/[0.04] border border-border">
           <h4 className="text-xs font-semibold text-rose-300 mb-2 flex items-center gap-1.5">
             <ShieldAlert size={14} /> {tr("Cautions & Risk Signals", "تنبيهات وإشارات المخاطرة")}
           </h4>
-          <ul className="space-y-1.5 text-xs text-white/75 leading-relaxed">
+          <ul className="space-y-1.5 text-xs text-muted leading-relaxed">
             {analysis.bearishFactors.map((f, i) => (
               <li key={i}>• {f}</li>
             ))}
@@ -109,12 +109,12 @@ export function DecisionFactorsSection({ analysis, tr }: DecisionFactorsSectionP
 
 function MetricBox({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
-    <div className="p-2.5 rounded-xl bg-white/[0.025] border border-white/[0.07] min-w-0">
-      <p className="text-[10px] text-white/45 leading-snug">{label}</p>
-      <p className="text-xs sm:text-sm font-bold font-mono text-white tabular-nums ltr-nums break-words mt-0.5">
+    <div className="p-2.5 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+      <p className="text-[10px] text-muted leading-snug">{label}</p>
+      <p className="text-xs sm:text-sm font-bold font-mono text-ink tabular-nums ltr-nums break-words mt-0.5">
         {value}
       </p>
-      <p className="text-[10px] text-white/40 ltr-nums break-words leading-snug">{sub}</p>
+      <p className="text-[10px] text-muted ltr-nums break-words leading-snug">{sub}</p>
     </div>
   );
 }

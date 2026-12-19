@@ -26,7 +26,7 @@ import {
 } from "../../lib/utils";
 import { registerBackHandler } from "../../lib/backButtonManager";
 import { translateCategory, useT } from "../../lib/i18n";
-import type { Account, Transaction } from "../../types";
+import { DEFAULT_SLATE_COLOR, type Account, type Transaction } from "../../types";
 import { AddTransactionModal } from "./AddTransactionModal";
 import { TX_TYPE_META, getCategoryColor, getCategoryIcon } from "./transactionMeta";
 
@@ -50,11 +50,11 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-4 py-2.5">
-      <div className="flex items-center gap-2 text-xs text-white/45 flex-shrink-0">
-        <span className="text-white/30">{icon}</span>
+      <div className="flex items-center gap-2 text-xs text-muted flex-shrink-0">
+        <span className="text-muted/60">{icon}</span>
         {label}
       </div>
-      <div className="text-xs font-medium text-white text-end min-w-0">{children}</div>
+      <div className="text-xs font-medium text-ink text-end min-w-0">{children}</div>
     </div>
   );
 }
@@ -73,21 +73,21 @@ function AccountChip({
   return (
     <div
       className={cn(
-        "flex-1 min-w-0 rounded-xl bg-white/[0.04] border border-white/[0.08] px-3 py-2",
+        "flex-1 min-w-0 rounded-xl bg-ink/[0.04] border border-border px-3 py-2",
         align === "end" && "text-end",
       )}
     >
       <div className={cn("flex items-center gap-1.5", align === "end" && "justify-end")}>
         <span
           className="w-2 h-2 rounded-full flex-shrink-0"
-          style={{ backgroundColor: account?.color ?? "#64748b" }}
+          style={{ backgroundColor: account?.color ?? DEFAULT_SLATE_COLOR }}
         />
-        <p className="text-xs font-semibold text-white truncate">{account?.name ?? deletedLabel}</p>
+        <p className="text-xs font-semibold text-ink truncate">{account?.name ?? deletedLabel}</p>
       </div>
       {account && (
         <p
           className={cn(
-            "text-[10px] font-mono text-white/40 mt-0.5 ltr-nums break-words",
+            "text-[10px] font-mono text-muted mt-0.5 ltr-nums break-words",
             privacyMode && "privacy-blur",
           )}
         >
@@ -247,7 +247,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-label={tr(`Transaction details: ${title}`, `تفاصيل المعاملة: ${title}`)}
-        className="relative z-10 w-full sm:max-w-md max-h-[92dvh] flex flex-col overflow-hidden bg-[#0F1521] border border-white/[0.1] shadow-2xl shadow-black/60 rounded-t-3xl sm:rounded-3xl animate-slide-up"
+        className="relative z-10 w-full sm:max-w-md max-h-[92dvh] flex flex-col overflow-hidden bg-card border border-border shadow-2xl shadow-black/60 rounded-t-3xl sm:rounded-3xl animate-slide-up"
       >
         {/* Hero */}
         <div className="relative px-5 pt-5 pb-5 flex-shrink-0 overflow-hidden">
@@ -278,7 +278,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
               ref={closeButtonRef}
               onClick={onClose}
               aria-label={t("common.close")}
-              className="w-10 h-10 flex items-center justify-center rounded-xl text-white/50 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-xl text-muted hover:text-ink bg-ink/[0.04] hover:bg-ink/[0.06] transition-colors"
             >
               <X size={18} />
             </button>
@@ -286,7 +286,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
 
           <div className="relative flex flex-col items-center text-center mt-1">
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center ring-1 ring-white/10 shadow-lg"
+              className="w-14 h-14 rounded-2xl flex items-center justify-center ring-1 ring-border shadow-lg"
               style={{ backgroundColor: `${catColor}26`, color: catColor }}
             >
               <CategoryIcon size={26} />
@@ -311,10 +311,10 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
                 → {tr("Received", "تم استلام")} {formatCurrency(tx.toAmount, destCurrency)}
               </p>
             )}
-            <h3 className="mt-1.5 text-sm font-semibold text-white max-w-full truncate px-2">
+            <h3 className="mt-1.5 text-sm font-semibold text-ink max-w-full truncate px-2">
               {title}
             </h3>
-            <p className="text-[11px] text-white/45 mt-0.5">{formatFullDate(tx.date)}</p>
+            <p className="text-[11px] text-muted mt-0.5">{formatFullDate(tx.date)}</p>
           </div>
         </div>
 
@@ -342,7 +342,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             ) : null}
           </div>
 
-          <div className="rounded-2xl bg-white/[0.03] border border-white/[0.06] px-4 divide-y divide-white/[0.05]">
+          <div className="rounded-2xl bg-ink/[0.04] border border-border px-4 divide-y divide-border">
             <DetailRow icon={<Tag size={13} />} label={tr("Category", "الفئة")}>
               <span
                 className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] max-w-[200px]"
@@ -397,20 +397,20 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             <DetailRow icon={<Hash size={13} />} label={tr("Reference", "المرجع")}>
               <button
                 onClick={handleCopyRef}
-                className="inline-flex items-center gap-1.5 font-mono text-white/70 hover:text-white transition-colors ltr-nums"
+                className="inline-flex items-center gap-1.5 font-mono text-muted hover:text-ink transition-colors ltr-nums"
                 title={tr("Copy full transaction ID", "نسخ رقم المعاملة الكامل")}
               >
                 #{reference}
                 {copied ? (
                   <Check size={12} className="text-emerald-400" />
                 ) : (
-                  <Copy size={12} className="text-white/30" />
+                  <Copy size={12} className="text-muted/60" />
                 )}
               </button>
             </DetailRow>
           </div>
 
-          <p className="text-[10px] text-white/30 text-center">
+          <p className="text-[10px] text-muted/60 text-center">
             {tr("Added", "أضيفت")}{" "}
             <span className="ltr-nums">
               {addedAt.toLocaleString(lang === "ar" ? "ar-EG" : "en-US", {
@@ -424,7 +424,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
         </div>
 
         {/* Footer actions */}
-        <div className="px-5 py-4 border-t border-white/[0.07] flex-shrink-0 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4 bg-[#0C111B]">
+        <div className="px-5 py-4 border-t border-border flex-shrink-0 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4 bg-bg">
           {mode === "confirmDelete" ? (
             <div className="space-y-3 animate-fade-in">
               <p className="text-xs text-rose-300/90 text-center">
@@ -436,7 +436,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
               <div className="flex gap-2.5">
                 <button
                   onClick={() => setMode("view")}
-                  className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-sm font-semibold text-white/80 border border-white/[0.08] transition-colors"
+                  className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-ink/[0.04] hover:bg-ink/[0.06] text-sm font-semibold text-ink/85 border border-border transition-colors"
                 >
                   {tr("Keep", "إبقاء")}
                 </button>
@@ -460,7 +460,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
               </button>
               <button
                 onClick={handleDuplicate}
-                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-sm font-semibold text-white/85 border border-white/[0.08] transition-colors flex items-center justify-center gap-2"
+                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-ink/[0.04] hover:bg-ink/[0.06] text-sm font-semibold text-ink/85 border border-border transition-colors flex items-center justify-center gap-2"
               >
                 <Copy size={15} />
                 {tr("Duplicate", "تكرار")}

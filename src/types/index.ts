@@ -172,6 +172,11 @@ export const INCOME_CATEGORIES = [
   "Other",
 ] as const;
 
+export const DEFAULT_ACCOUNT_COLOR = "#3b82f6";
+export const DEFAULT_MUTED_COLOR = "#94a3b8";
+export const DEFAULT_UP_COLOR = "#34d399";
+export const DEFAULT_SLATE_COLOR = "#64748b";
+
 export const ACCOUNT_TYPE_COLORS: Record<AccountType, string> = {
   bank: "#7c3aed",
   wallet: "#0ea5e9",

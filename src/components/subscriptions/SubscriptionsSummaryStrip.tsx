@@ -27,7 +27,7 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
     <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
       <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-white/55 font-medium truncate">
+          <span className="text-xs text-muted font-medium truncate">
             {tr("Outflow / mo", "مصروف شهري")}
           </span>
           <TrendingDown size={14} className="text-rose-400 flex-shrink-0" />
@@ -40,7 +40,7 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
         >
           {formatCurrency(stats.outflow, "EGP")}
         </p>
-        <p className="text-xs text-white/45 break-words leading-snug">
+        <p className="text-xs text-muted break-words leading-snug">
           {tr(`${stats.expenseCount} active`, `${stats.expenseCount} نشط`)} ·{" "}
           <span className={cn("ltr-nums", blur || undefined)}>
             {formatCurrency(stats.outflow * 12, "EGP")}
@@ -51,7 +51,7 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
 
       <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-white/55 font-medium truncate">
+          <span className="text-xs text-muted font-medium truncate">
             {tr("Inflow / mo", "دخل شهري")}
           </span>
           <TrendingUp size={14} className="text-emerald-400 flex-shrink-0" />
@@ -64,7 +64,7 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
         >
           {formatCurrency(stats.inflow, "EGP")}
         </p>
-        <p className="text-xs text-white/45 truncate">
+        <p className="text-xs text-muted truncate">
           {tr(
             `${stats.incomeCount} active stream${stats.incomeCount === 1 ? "" : "s"}`,
             `${stats.incomeCount} مصدر دخل نشط`,
@@ -74,10 +74,10 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
 
       <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-white/55 font-medium truncate">
+          <span className="text-xs text-muted font-medium truncate">
             {tr("Net / mo", "الصافي الشهري")}
           </span>
-          <Scale size={14} className="text-white/45 flex-shrink-0" />
+          <Scale size={14} className="text-muted flex-shrink-0" />
         </div>
         <p
           className={cn(
@@ -89,7 +89,7 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
           {netPositive ? "+" : "-"}
           {formatCurrency(stats.net, "EGP")}
         </p>
-        <p className="text-xs text-white/45 truncate">
+        <p className="text-xs text-muted truncate">
           {tr("Recurring inflow − outflow", "الدخل المتكرر − المصاريف")}
         </p>
       </Card>
@@ -111,9 +111,9 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
           </span>
           <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
         </div>
-        <p className="text-lg sm:text-xl font-bold text-[#F5F7FA] break-words leading-snug">
+        <p className="text-lg sm:text-xl font-bold text-ink break-words leading-snug">
           <span className="tabular-nums ltr-nums">{stats.dueSoonCount}</span>
-          <span className="text-xs text-white/50 font-normal">
+          <span className="text-xs text-muted font-normal">
             {" "}
             {tr(`bill${stats.dueSoonCount === 1 ? "" : "s"}`, "فاتورة")}
           </span>

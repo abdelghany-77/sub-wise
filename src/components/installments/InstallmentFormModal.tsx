@@ -104,7 +104,7 @@ export function InstallmentFormModal({
                   "px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors",
                   provider === p
                     ? "bg-violet-500/25 border-violet-400/40 text-violet-200"
-                    : "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white",
+                    : "bg-ink/[0.04] border-border text-muted hover:text-ink",
                 )}
               >
                 {p}
@@ -206,7 +206,7 @@ export function InstallmentFormModal({
           />
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>

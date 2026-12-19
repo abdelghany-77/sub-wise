@@ -63,8 +63,8 @@ export function GoalContributeModal({
     >
       {contributeGoal && (
         <div className="space-y-4">
-          <p className="text-sm text-white/50">
-            <span className={cn("font-mono text-white/80 ltr-nums", blur)}>
+          <p className="text-sm text-muted">
+            <span className={cn("font-mono text-ink/85 ltr-nums", blur)}>
               {formatCurrency(contributeRemaining, contributeGoal.currency)}
             </span>{" "}
             {tr("left to reach your target.", "متبقي للوصول إلى هدفك.")}
@@ -92,7 +92,7 @@ export function GoalContributeModal({
             <label className="block space-y-1">
               <span className="label-base !mb-0">{tr("Move money from", "تحويل المبلغ من")}</span>
               <select
-                className="input-base text-sm [&>option]:bg-[#111827]"
+                className="input-base text-sm [&>option]:bg-card [&>option]:text-ink"
                 value={contributeFrom}
                 onChange={(e) => {
                   onFromAccountChange(e.target.value);
@@ -110,7 +110,7 @@ export function GoalContributeModal({
                     </option>
                   ))}
               </select>
-              <span className="text-[11px] text-white/40">
+              <span className="text-[11px] text-muted">
                 {tr(
                   `Creates a transfer into ${accounts.find((a) => a.id === contributeGoal.accountId)?.name ?? "the linked account"}.`,
                   `يُنشئ تحويلاً إلى ${accounts.find((a) => a.id === contributeGoal.accountId)?.name ?? "الحساب المرتبط"}.`,
@@ -134,7 +134,7 @@ export function GoalContributeModal({
                 key={a}
                 type="button"
                 onClick={() => onAmountChange(String(a))}
-                className="px-2.5 py-1 rounded-full text-xs border border-white/[0.1] bg-white/[0.04] text-white/70 hover:bg-white/[0.09] transition-colors ltr-nums"
+                className="px-2.5 py-1 rounded-full text-xs border border-border bg-ink/[0.04] text-muted hover:bg-ink/[0.06] transition-colors ltr-nums"
               >
                 {a.toLocaleString("en-US")}
               </button>
@@ -143,7 +143,7 @@ export function GoalContributeModal({
               <button
                 type="button"
                 onClick={() => onAmountChange(String(contributeRemaining))}
-                className="px-2.5 py-1 rounded-full text-xs border border-white/[0.1] bg-white/[0.04] text-white/70 hover:bg-white/[0.09] transition-colors"
+                className="px-2.5 py-1 rounded-full text-xs border border-border bg-ink/[0.04] text-muted hover:bg-ink/[0.06] transition-colors"
               >
                 {tr("Fill remaining", "إكمال المتبقي")}
               </button>

@@ -23,7 +23,7 @@ export function Select({ label, error, options, className, id: propId, ...props 
           id={inputId}
           className={cn(
             "input-base appearance-none pr-9 cursor-pointer truncate",
-            "[&>option]:bg-[#111827] [&>option]:text-white",
+            "[&>option]:bg-card [&>option]:text-ink",
             error && "border-rose-500/50",
             className,
           )}
@@ -38,7 +38,7 @@ export function Select({ label, error, options, className, id: propId, ...props 
         <ChevronDown
           size={15}
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-white/40"
+          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
         />
       </div>
       {error && <p className="mt-1 text-xs text-rose-400">{error}</p>}
@@ -64,7 +64,7 @@ export function Input({ label, error, icon, className, id: propId, ...props }: I
       )}
       <div className="relative">
         {icon && (
-          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30">{icon}</div>
+          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted/60">{icon}</div>
         )}
         <input
           id={inputId}

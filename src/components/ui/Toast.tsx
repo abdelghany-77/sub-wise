@@ -42,10 +42,10 @@ function ToastItem({ toast }: { toast: ToastType }) {
       className={`${style.bg} ${style.border} border rounded-xl p-3.5 pr-10 shadow-2xl backdrop-blur-md animate-slide-up relative flex items-start gap-3 max-w-sm w-full`}
     >
       <span className={`${style.color} flex-shrink-0 mt-0.5`}>{style.icon}</span>
-      <p className="text-sm text-white/90 leading-relaxed">{toast.message}</p>
+      <p className="text-sm text-ink/85 leading-relaxed">{toast.message}</p>
       <button
         onClick={() => removeToast(toast.id)}
-        className="absolute top-2.5 right-2.5 p-1 rounded-lg text-white/30 hover:text-white hover:bg-white/10 transition-all"
+        className="absolute top-2.5 right-2.5 p-1 rounded-lg text-muted/60 hover:text-ink hover:bg-ink/[0.06] transition-all"
         aria-label="Dismiss notification"
       >
         <X size={14} />

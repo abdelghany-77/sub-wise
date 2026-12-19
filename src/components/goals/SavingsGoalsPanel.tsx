@@ -216,7 +216,7 @@ export function SavingsGoalsPanel() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-white/50 min-w-0 truncate">
+        <p className="text-xs text-muted min-w-0 truncate">
           {savingsGoals.length > 0
             ? tr(
                 `${completedCount} of ${savingsGoals.length} goals completed`,
@@ -234,7 +234,7 @@ export function SavingsGoalsPanel() {
         <Card padding="sm" className="space-y-2.5 !p-3 sm:!p-3.5">
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2.5 sm:gap-x-4">
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40 flex items-center gap-1">
+              <p className="text-[11px] text-muted flex items-center gap-1">
                 <Banknote size={12} className="text-emerald-400" /> {tr("Saved", "المدّخر")}
               </p>
               <p
@@ -247,12 +247,12 @@ export function SavingsGoalsPanel() {
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40 flex items-center gap-1">
+              <p className="text-[11px] text-muted flex items-center gap-1">
                 <Target size={12} className="text-blue-400" /> {tr("Target", "المستهدف")}
               </p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold text-white font-mono tabular-nums ltr-nums break-words leading-snug",
+                  "text-sm sm:text-base font-bold text-ink font-mono tabular-nums ltr-nums break-words leading-snug",
                   blur,
                 )}
               >
@@ -260,17 +260,17 @@ export function SavingsGoalsPanel() {
               </p>
             </div>
             <div className="min-w-0 col-span-2 sm:col-span-1">
-              <p className="text-[11px] text-white/40 flex items-center gap-1">
+              <p className="text-[11px] text-muted flex items-center gap-1">
                 <Check size={12} className="text-violet-400" /> {tr("Completed", "المكتمل")}
               </p>
-              <p className="text-sm sm:text-base font-bold text-white font-mono ltr-nums">
+              <p className="text-sm sm:text-base font-bold text-ink font-mono ltr-nums">
                 {completedCount}
-                <span className="text-white/30 font-normal"> / {savingsGoals.length}</span>
+                <span className="text-muted/60 font-normal"> / {savingsGoals.length}</span>
               </p>
             </div>
           </div>
           <div
-            className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden"
+            className="h-1.5 rounded-full bg-ink/[0.04] overflow-hidden"
             role="progressbar"
             aria-valuenow={Math.round(Math.min(totalPct, 100))}
             aria-valuemin={0}
@@ -283,7 +283,7 @@ export function SavingsGoalsPanel() {
             />
           </div>
           {hasMixedCurrencies && (
-            <p className="text-[11px] text-white/40">
+            <p className="text-[11px] text-muted">
               {tr(
                 `Totals include ${primaryCurrency} goals only.`,
                 `الإجماليات تشمل أهداف ${primaryCurrency} فقط.`,
@@ -298,10 +298,10 @@ export function SavingsGoalsPanel() {
           <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-3">
             <PiggyBank size={22} className="text-emerald-400" />
           </div>
-          <p className="text-sm font-medium text-white/80">
+          <p className="text-sm font-medium text-ink/85">
             {tr("No savings goals yet", "لا توجد أهداف ادخار بعد")}
           </p>
-          <p className="text-xs text-white/40 mt-1 mb-4 max-w-xs mx-auto">
+          <p className="text-xs text-muted mt-1 mb-4 max-w-xs mx-auto">
             {tr(
               "Set a target and an optional deadline, and see how much to set aside each month.",
               "حدد هدفاً وموعداً اختيارياً لتعرف المبلغ الشهري المطلوب ادخاره.",

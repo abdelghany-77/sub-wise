@@ -68,9 +68,9 @@ export function GoldPresetFields({
   onChangeManualPrice,
 }: GoldPresetFieldsProps) {
   return (
-    <div className="space-y-3.5 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+    <div className="space-y-3.5 p-3.5 rounded-xl bg-ink/[0.04] border border-border">
       <div>
-        <p className="text-xs font-medium text-white/70 mb-2">
+        <p className="text-xs font-medium text-muted mb-2">
           Choose Gold Form — اختر نوع الذهب (جنيه، سبيكة، عيار، أو صندوق)
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
@@ -84,17 +84,14 @@ export function GoldPresetFields({
                 className={cn(
                   "p-2.5 rounded-xl border text-left transition-all min-h-[64px] flex flex-col justify-between",
                   active
-                    ? "bg-amber-500/15 border-amber-400/50 text-white shadow-sm"
-                    : "bg-white/[0.025] border-white/[0.08] text-white/70 hover:bg-white/[0.06] hover:text-white",
+                    ? "bg-amber-500/15 border-amber-400/50 text-ink shadow-sm"
+                    : "bg-ink/[0.04] border-border text-muted hover:bg-ink/[0.06] hover:text-ink",
                 )}
               >
                 <span className="text-xs font-bold leading-tight truncate">{preset.labelAr}</span>
-                <span className="text-[10px] text-white/50 truncate">{preset.labelEn}</span>
+                <span className="text-[10px] text-muted truncate">{preset.labelEn}</span>
                 <span
-                  className={cn(
-                    "text-[10px] font-mono mt-1",
-                    active ? "text-amber-300" : "text-white/40",
-                  )}
+                  className={cn("text-[10px] font-mono mt-1", active ? "text-amber-300" : "text-muted")}
                 >
                   {preset.shortSpec}
                 </span>
@@ -107,7 +104,7 @@ export function GoldPresetFields({
       {/* Standard Egyptian 24K Bullion Bar Weight Selector */}
       {goldPreset.isBullionBar && (
         <div>
-          <p className="text-xs font-medium text-white/70 mb-2">
+          <p className="text-xs font-medium text-muted mb-2">
             Bar Weight (24K Bullion) — وزن السبيكة
           </p>
           <div className="grid grid-cols-4 gap-1.5">
@@ -135,7 +132,7 @@ export function GoldPresetFields({
                     "min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-mono font-semibold transition-all",
                     active
                       ? "bg-amber-500/20 border-amber-400/55 text-amber-200"
-                      : "bg-white/[0.025] border-white/[0.08] text-white/65 hover:text-white hover:bg-white/[0.06]",
+                      : "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
                   )}
                 >
                   {w.label}
@@ -148,14 +145,14 @@ export function GoldPresetFields({
 
       {/* Piece Count Selector for Coins & Bullion Bars */}
       {isPieceBasedGold && mode === "holding" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-white/[0.025] border border-white/[0.07]">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-ink/[0.04] border border-border">
           <div>
-            <p className="text-xs font-semibold text-white">
+            <p className="text-xs font-semibold text-ink">
               {goldPreset.isBullionBar
                 ? `Number of ${barWeightGrams}g Bars — عدد السبائك`
                 : `Number of Coins — عدد الـ ${goldPreset.labelAr}`}
             </p>
-            <p className="text-[11px] text-white/45 font-mono mt-0.5">
+            <p className="text-[11px] text-muted font-mono mt-0.5">
               {currentPieceNum > 0
                 ? `${currentPieceNum} × ${goldMetrics.gramsPerUnit}g = ${goldMetrics.totalGrams}g (${goldSubtype === "gold_24k" ? "24K" : "21K"})`
                 : "Choose quantity"}
@@ -167,7 +164,7 @@ export function GoldPresetFields({
               onClick={() =>
                 onChangePieceCount(String(Math.max(1, (parseFloat(pieceCount) || 1) - 1)))
               }
-              className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-white/80 hover:bg-white/[0.1]"
+              className="w-10 h-10 rounded-lg bg-ink/[0.04] border border-border flex items-center justify-center text-ink/85 hover:bg-ink/[0.06]"
               aria-label="Decrease count"
             >
               <Minus size={15} />
@@ -184,7 +181,7 @@ export function GoldPresetFields({
             <button
               type="button"
               onClick={() => onChangePieceCount(String((parseFloat(pieceCount) || 0) + 1))}
-              className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-white/80 hover:bg-white/[0.1]"
+              className="w-10 h-10 rounded-lg bg-ink/[0.04] border border-border flex items-center justify-center text-ink/85 hover:bg-ink/[0.06]"
               aria-label="Increase count"
             >
               <Plus size={15} />
@@ -235,7 +232,7 @@ export function GoldPresetFields({
                 type="button"
                 onClick={onRefreshGold}
                 disabled={probingPrice}
-                className="text-[11px] text-amber-200/80 hover:text-amber-100 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.06]"
+                className="text-[11px] text-amber-200/80 hover:text-amber-100 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-ink/[0.04]"
               >
                 <RefreshCw size={11} className={cn(probingPrice && "animate-spin")} />
                 Refresh
@@ -245,20 +242,20 @@ export function GoldPresetFields({
             {liveHintPrice !== null ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1 text-xs">
                 <div>
-                  <p className="text-[10px] text-white/50">
+                  <p className="text-[10px] text-muted">
                     {goldSubtype === "gold_24k"
                       ? "24K / gram"
                       : goldSubtype === "gold_21k"
                         ? "21K / gram"
                         : "18K / gram"}
                   </p>
-                  <p className="font-mono font-bold text-white tabular-nums">
+                  <p className="font-mono font-bold text-ink tabular-nums">
                     {formatCurrency(liveHintPrice, "EGP")}
                   </p>
                 </div>
                 {isPieceBasedGold && goldMetrics.liveUnitPriceEgp !== null && (
                   <div>
-                    <p className="text-[10px] text-white/50">
+                    <p className="text-[10px] text-muted">
                       Per {goldPreset.isBullionBar ? `${barWeightGrams}g Bar` : goldPreset.labelEn}
                     </p>
                     <p className="font-mono font-bold text-amber-200 tabular-nums">
@@ -268,7 +265,7 @@ export function GoldPresetFields({
                 )}
                 {mode === "holding" && goldMetrics.liveTotalValueEgp !== null && (
                   <div>
-                    <p className="text-[10px] text-white/50">Total ({goldMetrics.totalGrams}g)</p>
+                    <p className="text-[10px] text-muted">Total ({goldMetrics.totalGrams}g)</p>
                     <p className="font-mono font-extrabold text-emerald-300 tabular-nums">
                       {formatCurrency(goldMetrics.liveTotalValueEgp, "EGP")}
                     </p>

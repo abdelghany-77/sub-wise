@@ -26,14 +26,14 @@ export class ErrorBoundary extends React.Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex items-center justify-center min-h-[100dvh] bg-[#0B0F17] p-6 overflow-x-hidden">
+        <div className="flex items-center justify-center min-h-[100dvh] bg-bg p-6 overflow-x-hidden">
           <div className="text-center w-full max-w-md min-w-0 space-y-6">
             <div className="w-16 h-16 rounded-2xl bg-rose-500/20 flex items-center justify-center mx-auto">
               <AlertTriangle size={32} className="text-rose-400" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-white mb-2">Something went wrong</h1>
-              <p className="text-sm text-white/50 leading-relaxed">
+              <h1 className="text-xl font-bold text-ink mb-2">Something went wrong</h1>
+              <p className="text-sm text-muted leading-relaxed">
                 An unexpected error occurred. Your data is safe in local storage.
               </p>
             </div>

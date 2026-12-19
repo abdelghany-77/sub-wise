@@ -359,8 +359,8 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                   "flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex-shrink-0 md:flex-shrink md:w-full transition-all",
                   "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
                   selected
-                    ? "bg-white/10 text-white border border-white/15 shadow-sm"
-                    : "text-white/50 border border-transparent hover:text-white/90 hover:bg-white/[0.05]",
+                    ? "bg-ink/[0.08] text-ink border border-border shadow-sm"
+                    : "text-muted border border-transparent hover:text-ink/85 hover:bg-ink/[0.06]",
                 )}
               >
                 <Icon size={15} aria-hidden="true" />

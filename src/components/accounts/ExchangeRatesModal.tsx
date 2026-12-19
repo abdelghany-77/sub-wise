@@ -42,12 +42,12 @@ export function ExchangeRatesModal({
       size="md"
     >
       <form onSubmit={onSubmit} className="space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs">
-          <div className="flex items-center gap-2 text-white/60 min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-ink/[0.04] border border-border text-xs">
+          <div className="flex items-center gap-2 text-muted min-w-0">
             <Clock size={13} className="text-blue-400 flex-shrink-0" />
             <span className="truncate">
               {tr("Last updated:", "آخر تحديث:")}{" "}
-              <strong className="text-white font-mono ltr-nums">
+              <strong className="text-ink font-mono ltr-nums">
                 {formatRatesTimestamp(ratesUpdatedAt, lang)}
               </strong>
             </span>
@@ -94,14 +94,14 @@ export function ExchangeRatesModal({
           ))}
         </div>
 
-        <p className="text-[11px] text-white/45">
+        <p className="text-[11px] text-muted">
           {tr(
             "Saving immediately updates EGP net worth, multi-currency budgets, cross-currency transfers, and any Gold / Foreign Currency vaults.",
             "الحفظ يحدّث فوراً صافي الثروة بالجنيه والميزانيات متعددة العملات والتحويلات وخزائن الذهب والعملات.",
           )}
         </p>
 
-        <div className="flex gap-3 pt-3 border-t border-white/[0.08]">
+        <div className="flex gap-3 pt-3 border-t border-border">
           <Button type="button" variant="ghost" onClick={onClose} className="flex-1">
             {t("common.cancel")}
           </Button>

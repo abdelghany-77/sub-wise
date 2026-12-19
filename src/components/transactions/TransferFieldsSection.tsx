@@ -35,7 +35,7 @@ export function TransferFieldsSection({
   return (
     <div className="space-y-3">
       <div>
-        <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-1.5">
+        <span className="text-[11px] font-semibold text-muted uppercase tracking-wider block mb-1.5">
           {tr("To Destination Account", "إلى حساب الوجهة")}
         </span>
         <div className="flex gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
@@ -52,7 +52,7 @@ export function TransferFieldsSection({
                     "px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0 border",
                     isSelected
                       ? "bg-sky-600 text-white border-sky-400 shadow-md shadow-sky-900/40"
-                      : "bg-white/[0.04] text-white/60 hover:text-white border-white/[0.08]",
+                      : "bg-ink/[0.04] text-muted hover:text-ink border-border",
                   )}
                 >
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: acc.color }} />
@@ -74,7 +74,7 @@ export function TransferFieldsSection({
             >
               {tr(`Destination Receives (${destCurrency})`, `المبلغ المستلم (${destCurrency})`)}
             </label>
-            <span className="text-[10px] text-white/45 ltr-nums">
+            <span className="text-[10px] text-muted ltr-nums">
               {displayCurrency} → {destCurrency}
             </span>
           </div>

@@ -284,7 +284,7 @@ export function SubscriptionsPanel() {
         <div
           role="group"
           aria-label={tr("Filter by type", "تصفية حسب النوع")}
-          className="inline-flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-xl border border-white/[0.06]"
+          className="inline-flex items-center gap-0.5 bg-ink/[0.04] p-0.5 rounded-xl border border-border"
         >
           {(
             [
@@ -302,14 +302,14 @@ export function SubscriptionsPanel() {
                 CHIP_BASE,
                 filterType === key
                   ? "bg-blue-600 text-white shadow-sm"
-                  : "text-white/50 hover:text-white hover:bg-white/[0.06]",
+                  : "text-muted hover:text-ink hover:bg-ink/[0.06]",
               )}
             >
               {label}
               <span
                 className={cn(
                   "font-mono text-[10px] ltr-nums",
-                  filterType === key ? "text-white/80" : "text-white/35",
+                  filterType === key ? "text-white/80" : "text-muted/60",
                 )}
               >
                 {typeCounts[key]}
@@ -321,7 +321,7 @@ export function SubscriptionsPanel() {
         <div
           role="group"
           aria-label={tr("Filter by status", "تصفية حسب الحالة")}
-          className="inline-flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-xl border border-white/[0.06]"
+          className="inline-flex items-center gap-0.5 bg-ink/[0.04] p-0.5 rounded-xl border border-border"
         >
           {(
             [
@@ -339,8 +339,8 @@ export function SubscriptionsPanel() {
               className={cn(
                 CHIP_BASE,
                 statusFilter === key
-                  ? "bg-white/[0.12] text-white"
-                  : "text-white/45 hover:text-white hover:bg-white/[0.06]",
+                  ? "bg-ink/[0.08] text-ink"
+                  : "text-muted hover:text-ink hover:bg-ink/[0.06]",
               )}
             >
               {label}
@@ -352,7 +352,7 @@ export function SubscriptionsPanel() {
           <button
             type="button"
             onClick={clearFilters}
-            className={cn(CHIP_BASE, "text-white/50 hover:text-white")}
+            className={cn(CHIP_BASE, "text-muted hover:text-ink")}
           >
             <FilterX size={13} />
             {tr("Clear", "مسح")}
@@ -372,13 +372,13 @@ export function SubscriptionsPanel() {
       {/* List */}
       {filteredBills.length === 0 ? (
         <Card className="text-center !py-10">
-          <CalendarClock size={32} className="mx-auto text-white/20 mb-2" />
-          <h3 className="text-sm font-semibold text-white">
+          <CalendarClock size={32} className="mx-auto text-muted/60 mb-2" />
+          <h3 className="text-sm font-semibold text-ink">
             {recurring.length === 0
               ? tr("No recurring bills yet", "لا توجد فواتير متكررة بعد")
               : tr("Nothing matches these filters", "لا توجد نتائج مطابقة للفلاتر")}
           </h3>
-          <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-4">
+          <p className="text-xs text-muted max-w-sm mx-auto mt-1 mb-4">
             {recurring.length === 0
               ? tr(
                   "Add subscriptions like internet, gym or Netflix, or a recurring salary, to see what's due and what it costs per month.",

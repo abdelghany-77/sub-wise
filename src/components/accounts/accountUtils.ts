@@ -7,7 +7,13 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import type { Account, AccountType, CardBrandTheme, ExchangeRates } from "../../types";
+import {
+  DEFAULT_ACCOUNT_COLOR,
+  type Account,
+  type AccountType,
+  type CardBrandTheme,
+  type ExchangeRates,
+} from "../../types";
 
 export interface AccountFormData {
   name: string;
@@ -24,7 +30,7 @@ export const DEFAULT_FORM: AccountFormData = {
   type: "bank",
   balance: "",
   currency: "EGP",
-  color: "#3b82f6",
+  color: DEFAULT_ACCOUNT_COLOR,
   brandTheme: "royal_blue",
   accountNumberMasked: "",
 };

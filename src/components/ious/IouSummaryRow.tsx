@@ -54,7 +54,7 @@ interface IouSummaryRowProps {
 
 export function IouSummaryRow({ totalLent, totalBorrowed, net, blur }: IouSummaryRowProps) {
   const { tr } = useT();
-  const netTone = net > 0 ? "text-emerald-400" : net < 0 ? "text-rose-400" : "text-white/70";
+  const netTone = net > 0 ? "text-emerald-400" : net < 0 ? "text-rose-400" : "text-muted";
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">

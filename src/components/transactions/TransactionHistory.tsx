@@ -346,7 +346,7 @@ export function TransactionHistory() {
             sign: (summary.net >= 0 ? "+" : "-") as "+" | "-",
             icon: <Scale size={15} />,
             tone: "text-blue-400 bg-blue-500/12 border-blue-500/20",
-            valueTone: summary.net >= 0 ? "text-white" : "text-rose-300",
+            valueTone: summary.net >= 0 ? "text-ink" : "text-rose-300",
           },
         ].map((s) => (
           <div key={s.key} className="glass-card px-4 py-4 flex items-center gap-3 min-w-0">
@@ -359,7 +359,7 @@ export function TransactionHistory() {
               {s.icon}
             </div>
             <div className="min-w-0 space-y-1">
-              <p className="text-xs text-white/55 font-medium">{s.label}</p>
+              <p className="text-xs text-muted font-medium">{s.label}</p>
               <MoneyValue
                 amount={s.value}
                 currency="EGP"
@@ -405,13 +405,13 @@ export function TransactionHistory() {
       {/* Ledger */}
       {filtered.length === 0 ? (
         <div className="glass-card text-center py-14 px-6">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-white/[0.05] flex items-center justify-center mb-3">
-            <ReceiptText size={22} className="text-white/30" />
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-ink/[0.04] flex items-center justify-center mb-3">
+            <ReceiptText size={22} className="text-muted/60" />
           </div>
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-ink">
             {tr("No transactions found", "لا توجد معاملات")}
           </h3>
-          <p className="text-white/40 text-xs mt-1 mb-4 max-w-sm mx-auto">
+          <p className="text-muted text-xs mt-1 mb-4 max-w-sm mx-auto">
             {transactions.length === 0
               ? tr("Add your first transaction with the + button.", "أضف أول معاملة باستخدام زر +.")
               : tr(
@@ -422,7 +422,7 @@ export function TransactionHistory() {
           {hasAnyFilter && (
             <button
               onClick={resetFilters}
-              className="px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-xs font-semibold text-white border border-white/10 transition-colors inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-ink/[0.08] hover:bg-ink/[0.06] text-xs font-semibold text-ink border border-border transition-colors inline-flex items-center gap-1.5"
             >
               <RotateCcw size={13} />
               {tr("Reset filters", "إعادة ضبط التصفية")}
@@ -475,7 +475,7 @@ export function TransactionHistory() {
 
       {/* Footer Count */}
       {filtered.length > 0 && (
-        <div className="flex items-center justify-between text-xs text-white/45 px-1">
+        <div className="flex items-center justify-between text-xs text-muted px-1">
           <p className="font-mono ltr-nums">
             {filtered.length === transactions.length
               ? tr(`Showing ${filtered.length} transactions`, `عرض ${filtered.length} معاملة`)

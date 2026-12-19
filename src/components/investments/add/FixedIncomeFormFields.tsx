@@ -44,7 +44,7 @@ export function FixedIncomeFormFields({
   const payoutOptions = getPayoutOptions(tr);
 
   return (
-    <div className="space-y-3 p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08]">
+    <div className="space-y-3 p-3.5 rounded-xl bg-ink/[0.04] border border-border">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Input
           label={tr("Certificate / Fund Name", "اسم الشهادة أو الصندوق")}

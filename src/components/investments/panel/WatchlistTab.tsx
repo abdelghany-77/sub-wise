@@ -24,7 +24,7 @@ export function WatchlistTab({
     <div className="space-y-3">
       {evaluatedWatchlist.length === 0 ? (
         <Card className="p-8 text-center space-y-3">
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-muted">
             {tr(
               "Your watchlist is empty. Add specific stocks or gold assets you're interested in to get live Buy Zone alerts before buying.",
               "قائمة المراقبة فارغة. أضف الأسهم أو الذهب التي تتابعها لتصلك تنبيهات عند الوصول لسعر الشراء المستهدف.",
@@ -47,11 +47,11 @@ export function WatchlistTab({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-white leading-snug line-clamp-2">
+                    <p className="text-sm font-bold text-ink leading-snug line-clamp-2">
                       {item.name}
                     </p>
-                    <p className="text-[11px] text-white/45 mt-0.5">
-                      <span className="font-mono text-white/65 ltr-nums">{item.symbol}</span> ·{" "}
+                    <p className="text-[11px] text-muted mt-0.5">
+                      <span className="font-mono text-muted ltr-nums">{item.symbol}</span> ·{" "}
                       {getAssetClassLabel(item.assetClass, tr)}
                     </p>
                   </div>
@@ -71,7 +71,7 @@ export function WatchlistTab({
 
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="text-lg font-extrabold font-mono text-white tabular-nums ltr-nums">
+                    <span className="text-lg font-extrabold font-mono text-ink tabular-nums ltr-nums">
                       {formatCurrency(ew.livePrice, item.currency)}
                     </span>
                     <span
@@ -89,9 +89,9 @@ export function WatchlistTab({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-white/[0.06]">
+                <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-border">
                   <div>
-                    <span className="text-white/45 block">
+                    <span className="text-muted block">
                       {tr("Suggested Buy Zone", "منطقة الشراء المقترحة")}
                     </span>
                     {analysis ? (
@@ -103,17 +103,17 @@ export function WatchlistTab({
                     )}
                   </div>
                   <div className="text-end">
-                    <span className="text-white/45 block">
+                    <span className="text-muted block">
                       {item.targetBuyPrice
                         ? tr("Your Target Entry", "سعر الشراء المستهدف")
                         : tr("Target 1 / Stop", "هدف 1 / وقف خسارة")}
                     </span>
                     {item.targetBuyPrice ? (
-                      <span className="font-mono font-semibold text-white/80 tabular-nums ltr-nums">
+                      <span className="font-mono font-semibold text-ink/85 tabular-nums ltr-nums">
                         {formatCurrency(item.targetBuyPrice, item.currency)}
                       </span>
                     ) : analysis ? (
-                      <span className="font-mono font-semibold text-white/80 tabular-nums ltr-nums">
+                      <span className="font-mono font-semibold text-ink/85 tabular-nums ltr-nums">
                         {`${analysis.target1} / ${analysis.stopLoss}`}
                       </span>
                     ) : (
@@ -123,7 +123,7 @@ export function WatchlistTab({
                 </div>
 
                 {analysis ? (
-                  <p className="text-[11px] text-white/55 line-clamp-2 leading-snug">
+                  <p className="text-[11px] text-muted line-clamp-2 leading-snug">
                     {analysis.actionSummary}
                   </p>
                 ) : (

@@ -76,10 +76,10 @@ export function IouSettleModal({
                 )}
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white truncate">
+                  <p className="text-sm font-semibold text-ink truncate">
                     {settlingIou.personName}
                   </p>
-                  <p className="text-xs text-white/50">
+                  <p className="text-xs text-muted">
                     {settlingIou.type === "lent"
                       ? tr("Pays you back", "يسدّد لك")
                       : tr("You pay back", "تسدّد له")}
@@ -157,12 +157,12 @@ export function IouSettleModal({
                   className="input-base"
                 >
                   {accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id} className="bg-[#111827]">
+                    <option key={acc.id} value={acc.id} className="bg-card text-ink">
                       {acc.name} ({getAccountBalanceCurrency(acc)})
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-white/40 mt-1.5">
+                <p className="text-[11px] text-muted mt-1.5">
                   {tr(
                     "A transaction is logged and the account balance updates automatically.",
                     "سيتم تسجيل معاملة وتحديث رصيد الحساب تلقائياً.",

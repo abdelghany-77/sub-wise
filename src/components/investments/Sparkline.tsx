@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { CandlePoint } from "../../types/investments";
+import { useThemeColors } from "../../hooks/useThemeColors";
 
 interface SparklineProps {
   candles: CandlePoint[];
@@ -21,6 +22,7 @@ export function Sparkline({
   className,
 }: SparklineProps) {
   const gradId = useId().replace(/:/g, "");
+  const themeColors = useThemeColors();
   const safe = Array.isArray(candles)
     ? candles
         .map((c) => c.close)
@@ -42,7 +44,7 @@ export function Sparkline({
           y1={height / 2}
           x2={width - 2}
           y2={height / 2}
-          stroke="rgba(255,255,255,0.16)"
+          stroke={themeColors.border}
           strokeWidth={1.25}
           strokeDasharray="2 2"
         />
@@ -53,7 +55,7 @@ export function Sparkline({
   const first = safe[0];
   const last = safe[safe.length - 1];
   const isUp = last >= first;
-  const strokeColor = isUp ? "#34d399" : "#fb7185";
+  const strokeColor = isUp ? themeColors.up : themeColors.down;
 
   let min = safe[0];
   let max = safe[0];

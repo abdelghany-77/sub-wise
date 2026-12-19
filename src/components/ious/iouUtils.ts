@@ -15,7 +15,7 @@ export const FOCUS_RING =
 export const DUE_TONE_CLASS: Record<DueTone, string> = {
   overdue: "bg-rose-500/15 text-rose-300 border-rose-500/30",
   soon: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  normal: "bg-white/[0.05] text-white/50 border-white/[0.08]",
+  normal: "bg-ink/[0.04] text-muted border-border",
   settled: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
 };
 

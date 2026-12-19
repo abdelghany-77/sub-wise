@@ -51,6 +51,6 @@ export function describeDays(
     tone:
       days <= 30
         ? "bg-amber-500/15 text-amber-400 border-amber-500/25"
-        : "bg-white/[0.05] text-white/50 border-white/[0.08]",
+        : "bg-ink/[0.04] text-muted border-border",
   };
 }

@@ -83,11 +83,11 @@ export function HoldingDetailsStep({
           />
         </div>
 
-        <div className="rounded-xl bg-white/[0.02] border border-white/[0.07] overflow-hidden">
+        <div className="rounded-xl bg-ink/[0.04] border border-border overflow-hidden">
           <button
             type="button"
             onClick={onToggleCustomPrice}
-            className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs text-white/65 hover:text-white transition-colors"
+            className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs text-muted hover:text-ink transition-colors"
           >
             <span>
               {avgCost
@@ -104,7 +104,7 @@ export function HoldingDetailsStep({
           </button>
 
           {showCustomPrice && (
-            <div className="px-3.5 pb-3.5 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-white/[0.06]">
+            <div className="px-3.5 pb-3.5 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-3 border-t border-border">
               <Input
                 label={
                   isPieceBasedGold

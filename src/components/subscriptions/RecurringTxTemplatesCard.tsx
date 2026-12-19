@@ -27,13 +27,13 @@ export function RecurringTxTemplatesCard({
             <Repeat size={14} />
           </div>
           <div className="min-w-0">
-            <h3 className="text-xs sm:text-sm font-semibold text-white truncate">
+            <h3 className="text-xs sm:text-sm font-semibold text-ink truncate">
               {tr(
                 `Auto-Recurring Transactions (${templates.length})`,
                 `المعاملات المتكررة تلقائياً (${templates.length})`,
               )}
             </h3>
-            <p className="text-[11px] text-white/45 truncate">
+            <p className="text-[11px] text-muted truncate">
               {tr(
                 "Transactions set to auto-log periodically",
                 "معاملات مضبوطة للتسجيل التلقائي دورياً",
@@ -43,7 +43,7 @@ export function RecurringTxTemplatesCard({
         </div>
       </div>
 
-      <div className="divide-y divide-white/[0.06]">
+      <div className="divide-y divide-border">
         {templates.map((tx) => {
           const acc = accounts.find((a) => a.id === tx.accountId);
           const cur = getAccountBalanceCurrency(acc);
@@ -61,10 +61,10 @@ export function RecurringTxTemplatesCard({
               className="py-2.5 first:pt-1 last:pb-0 flex items-center justify-between gap-2.5"
             >
               <div className="min-w-0 flex-1">
-                <p className="text-xs sm:text-sm font-semibold text-white truncate">
+                <p className="text-xs sm:text-sm font-semibold text-ink truncate">
                   {tx.note || translateCategory(tx.category, lang)}
                 </p>
-                <p className="text-[11px] text-white/45 truncate">
+                <p className="text-[11px] text-muted truncate">
                   <span>{freqLabel}</span>
                   {" · "}
                   {acc?.name ?? tr("Account", "حساب")}
@@ -75,7 +75,7 @@ export function RecurringTxTemplatesCard({
                 <span
                   className={cn(
                     "text-xs sm:text-sm font-bold font-mono tabular-nums ltr-nums",
-                    tx.type === "income" ? "text-emerald-400" : "text-white",
+                    tx.type === "income" ? "text-emerald-400" : "text-ink",
                     blur,
                   )}
                 >
