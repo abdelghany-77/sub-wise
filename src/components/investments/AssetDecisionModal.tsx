@@ -31,11 +31,11 @@ import { useShallow } from "zustand/react/shallow";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
+import { VERDICT_META } from "../../lib/taVerdictMeta";
 import {
-  analyzeFixedIncome,
-  analyzeMarketAsset,
-  VERDICT_META,
-} from "../../lib/technicalAnalysis";
+  useFixedIncomeAnalysis,
+  useMarketAnalysis,
+} from "../../lib/taWorkerClient";
 import { cn, formatCurrency, formatDate, todayISO } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import {
@@ -190,10 +190,10 @@ export function AssetDecisionModal({
       ? (currentValDisplay / totalPortfolioDisplayValue) * 100
       : 0;
 
-  // 5-Factor Technical Decision Analysis
-  const analysis = useMemo(() => {
+  // 5-Factor Technical Decision Analysis (offloaded to Web Worker)
+  const marketInput = useMemo(() => {
     if (!activeItem || !live || isFixed) return null;
-    return analyzeMarketAsset({
+    return {
       candles: live.candles,
       currentPrice: live.price,
       fiftyTwoWeekHigh: live.fiftyTwoWeekHigh,
@@ -205,7 +205,7 @@ export function AssetDecisionModal({
       maxSingleAssetPct: profile.maxSingleAssetPct,
       targetBuyPrice: watchlistItem?.targetBuyPrice,
       targetExitPrice: holding?.targetExitPrice,
-    });
+    };
   }, [
     activeItem,
     live,
@@ -218,12 +218,13 @@ export function AssetDecisionModal({
     portfolioWeightPct,
     watchlistItem?.targetBuyPrice,
   ]);
+  const { data: analysis } = useMarketAnalysis(marketInput);
 
-  // Fixed Income Analysis
-  const cdAnalysis = useMemo(() => {
-    if (!holding?.fixedIncome) return null;
-    return analyzeFixedIncome(holding.fixedIncome, profile.inflationRatePct);
-  }, [holding?.fixedIncome, profile.inflationRatePct]);
+  // Fixed Income Analysis (offloaded to Web Worker)
+  const { data: cdAnalysis } = useFixedIncomeAnalysis(
+    holding?.fixedIncome,
+    profile.inflationRatePct,
+  );
 
   // Chart data slice by range
   const chartData = useMemo(() => {

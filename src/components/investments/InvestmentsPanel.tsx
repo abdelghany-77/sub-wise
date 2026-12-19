@@ -37,11 +37,12 @@ import { useShallow } from "zustand/react/shallow";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
+import { Skeleton } from "../ui/Skeleton";
+import { VERDICT_META } from "../../lib/taVerdictMeta";
 import {
-  analyzeFixedIncome,
-  analyzeMarketAsset,
-  VERDICT_META,
-} from "../../lib/technicalAnalysis";
+  useBatchAnalysis,
+  type BatchAnalysisJob,
+} from "../../lib/taWorkerClient";
 import { getEgxMarketStatus } from "../../lib/marketHours";
 import { calculateEgxNetMetrics, DEFAULT_EGX_FEE_RATE_PCT } from "../../lib/egxFees";
 import { cn, formatCurrency } from "../../lib/utils";
@@ -88,7 +89,7 @@ interface EvaluatedWatchlist {
   changePercent: number;
   candles: CandlePoint[];
   isLive: boolean;
-  analysis: AssetDecisionAnalysis;
+  analysis: AssetDecisionAnalysis | null;
   hitTargetEntry: boolean;
 }
 
@@ -221,26 +222,26 @@ export function InvestmentsPanel() {
     }
   };
 
-  // Evaluate all user holdings (with optional EGX trading fees factored into net P/L)
-  const { evaluatedHoldings, totals, groupTotals } = useMemo(() => {
-    const includeEgxFees = profile.includeEgxFees !== false;
-    const egxFeeRate = profile.egxFeeRatePct ?? DEFAULT_EGX_FEE_RATE_PCT;
+  // Prepare raw holding & watchlist snapshots and dispatch batch TA to Web Worker
+  const { prelimHoldings, holdingTotalValue, prelimWatchlist, analysisJobs } =
+    useMemo(() => {
+      const includeEgxFees = profile.includeEgxFees !== false;
+      const egxFeeRate = profile.egxFeeRatePct ?? DEFAULT_EGX_FEE_RATE_PCT;
 
-    const prelim = holdings.map((h) => {
-      const live = getLiveAssetPriceAndCandles({
-        assetClass: h.assetClass,
-        symbol: h.symbol,
-        currency: h.currency,
-        goldSubtype: h.goldSubtype,
-        goldProductId: h.goldProductId,
-        manualPrice: h.manualPrice,
-        avgCost: h.avgCost,
-        fixedIncome: h.fixedIncome,
-      });
-      const isFixed = h.assetClass === "fixed_income";
-      const isEgx = h.assetClass === "egx_stock";
-      const egxNet =
-        isEgx
+      const prelim = holdings.map((h) => {
+        const live = getLiveAssetPriceAndCandles({
+          assetClass: h.assetClass,
+          symbol: h.symbol,
+          currency: h.currency,
+          goldSubtype: h.goldSubtype,
+          goldProductId: h.goldProductId,
+          manualPrice: h.manualPrice,
+          avgCost: h.avgCost,
+          fixedIncome: h.fixedIncome,
+        });
+        const isFixed = h.assetClass === "fixed_income";
+        const isEgx = h.assetClass === "egx_stock";
+        const egxNet = isEgx
           ? calculateEgxNetMetrics({
               quantity: h.quantity,
               avgCost: h.avgCost,
@@ -250,51 +251,136 @@ export function InvestmentsPanel() {
             })
           : null;
 
-      const valueNative = isFixed
-        ? h.fixedIncome?.principal ?? h.avgCost
-        : h.quantity * live.price;
-      const costNative = isFixed
-        ? h.fixedIncome?.principal ?? h.avgCost
-        : h.quantity * h.avgCost;
-      const pnlNative = egxNet?.feesApplied ? egxNet.netPnl : valueNative - costNative;
-      const pnlPct = egxNet?.feesApplied
-        ? egxNet.netPnlPct
-        : costNative > 0
-          ? (pnlNative / costNative) * 100
-          : 0;
-      const valueDisplay = convertToDisplayCurrency(valueNative, h.currency);
-      const costDisplay = convertToDisplayCurrency(costNative, h.currency);
-      const pnlDisplay = convertToDisplayCurrency(pnlNative, h.currency);
-      const prevValueNative =
-        !isFixed && live.changePercent !== 0
-          ? valueNative / (1 + live.changePercent / 100)
-          : valueNative;
-      const todayChangeDisplay = convertToDisplayCurrency(
-        valueNative - prevValueNative,
-        h.currency,
-      );
+        const valueNative = isFixed
+          ? (h.fixedIncome?.principal ?? h.avgCost)
+          : h.quantity * live.price;
+        const costNative = isFixed
+          ? (h.fixedIncome?.principal ?? h.avgCost)
+          : h.quantity * h.avgCost;
+        const pnlNative = egxNet?.feesApplied
+          ? egxNet.netPnl
+          : valueNative - costNative;
+        const pnlPct = egxNet?.feesApplied
+          ? egxNet.netPnlPct
+          : costNative > 0
+            ? (pnlNative / costNative) * 100
+            : 0;
+        const valueDisplay = convertToDisplayCurrency(valueNative, h.currency);
+        const costDisplay = convertToDisplayCurrency(costNative, h.currency);
+        const pnlDisplay = convertToDisplayCurrency(pnlNative, h.currency);
+        const prevValueNative =
+          !isFixed && live.changePercent !== 0
+            ? valueNative / (1 + live.changePercent / 100)
+            : valueNative;
+        const todayChangeDisplay = convertToDisplayCurrency(
+          valueNative - prevValueNative,
+          h.currency,
+        );
+
+        return {
+          holding: h,
+          live,
+          valueNative,
+          costNative,
+          pnlNative,
+          pnlPct,
+          feesApplied: Boolean(egxNet?.feesApplied),
+          breakEvenPrice: egxNet?.feesApplied
+            ? egxNet.effectiveBreakEvenPerShare
+            : undefined,
+          valueDisplay,
+          costDisplay,
+          pnlDisplay,
+          todayChangeDisplay,
+        };
+      });
+
+      const totalValue = prelim.reduce((s, x) => s + x.valueDisplay, 0);
+      const jobs: BatchAnalysisJob[] = [];
+
+      for (const p of prelim) {
+        const weightPct =
+          totalValue > 0 ? (p.valueDisplay / totalValue) * 100 : 0;
+        if (p.holding.assetClass === "fixed_income" && p.holding.fixedIncome) {
+          jobs.push({
+            key: `h:${p.holding.id}`,
+            kind: "fixed",
+            fixedIncome: p.holding.fixedIncome,
+            inflationRatePct: profile.inflationRatePct,
+          });
+        } else {
+          jobs.push({
+            key: `h:${p.holding.id}`,
+            kind: "market",
+            input: {
+              candles: p.live.candles,
+              currentPrice: p.live.price,
+              fiftyTwoWeekHigh: p.live.fiftyTwoWeekHigh,
+              fiftyTwoWeekLow: p.live.fiftyTwoWeekLow,
+              riskProfile: profile.riskProfile,
+              isOwned: true,
+              avgCost: p.holding.avgCost,
+              portfolioWeightPct: weightPct,
+              maxSingleAssetPct: profile.maxSingleAssetPct,
+              targetExitPrice: p.holding.targetExitPrice,
+            },
+          });
+        }
+      }
+
+      const prelimW = watchlist.map((item) => {
+        const live = getLiveAssetPriceAndCandles({
+          assetClass: item.assetClass,
+          symbol: item.symbol,
+          currency: item.currency,
+          goldSubtype: item.goldSubtype,
+          goldProductId: item.goldProductId,
+        });
+        jobs.push({
+          key: `w:${item.id}`,
+          kind: "market",
+          input: {
+            candles: live.candles,
+            currentPrice: live.price,
+            fiftyTwoWeekHigh: live.fiftyTwoWeekHigh,
+            fiftyTwoWeekLow: live.fiftyTwoWeekLow,
+            riskProfile: profile.riskProfile,
+            isOwned: false,
+            targetBuyPrice: item.targetBuyPrice,
+          },
+        });
+        return { item, live };
+      });
 
       return {
-        holding: h,
-        live,
-        valueNative,
-        costNative,
-        pnlNative,
-        pnlPct,
-        feesApplied: Boolean(egxNet?.feesApplied),
-        breakEvenPrice: egxNet?.feesApplied ? egxNet.effectiveBreakEvenPerShare : undefined,
-        valueDisplay,
-        costDisplay,
-        pnlDisplay,
-        todayChangeDisplay,
+        prelimHoldings: prelim,
+        holdingTotalValue: totalValue,
+        prelimWatchlist: prelimW,
+        analysisJobs: jobs,
       };
-    });
+    }, [
+      holdings,
+      watchlist,
+      quotes,
+      goldFx,
+      profile,
+      getLiveAssetPriceAndCandles,
+      convertToDisplayCurrency,
+    ]);
 
-    const totalValue = prelim.reduce((s, x) => s + x.valueDisplay, 0);
-    const totalCost = prelim.reduce((s, x) => s + x.costDisplay, 0);
-    const totalUnrealized = prelim.reduce((s, x) => s + x.pnlDisplay, 0);
-    const totalUnrealizedPct = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
-    const totalTodayChange = prelim.reduce((s, x) => s + x.todayChangeDisplay, 0);
+  const { data: analysisMap } = useBatchAnalysis(analysisJobs);
+
+  // Evaluate all user holdings (attaching async worker TA results)
+  const { evaluatedHoldings, totals, groupTotals } = useMemo(() => {
+    const totalValue = holdingTotalValue;
+    const totalCost = prelimHoldings.reduce((s, x) => s + x.costDisplay, 0);
+    const totalUnrealized = prelimHoldings.reduce((s, x) => s + x.pnlDisplay, 0);
+    const totalUnrealizedPct =
+      totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
+    const totalTodayChange = prelimHoldings.reduce(
+      (s, x) => s + x.todayChangeDisplay,
+      0,
+    );
     const totalRealized = holdings.reduce(
       (s, h) => s + convertToDisplayCurrency(h.realizedPnl, h.currency),
       0,
@@ -306,33 +392,28 @@ export function InvestmentsPanel() {
 
     let monthlyPassiveDisplay = 0;
 
-    const evaluated: EvaluatedHolding[] = prelim.map((p) => {
+    const evaluated: EvaluatedHolding[] = prelimHoldings.map((p) => {
       const weightPct = totalValue > 0 ? (p.valueDisplay / totalValue) * 100 : 0;
+      const computed = analysisMap[`h:${p.holding.id}`];
       let marketAnalysis: AssetDecisionAnalysis | null = null;
       let cdAnalysis: FixedIncomeAnalysis | null = null;
 
       if (p.holding.assetClass === "fixed_income" && p.holding.fixedIncome) {
-        cdAnalysis = analyzeFixedIncome(
-          p.holding.fixedIncome,
-          profile.inflationRatePct,
-        );
-        monthlyPassiveDisplay += convertToDisplayCurrency(
-          cdAnalysis.monthlyIncome,
-          p.holding.currency,
-        );
+        cdAnalysis =
+          computed && "monthlyIncome" in computed
+            ? (computed as FixedIncomeAnalysis)
+            : null;
+        if (cdAnalysis) {
+          monthlyPassiveDisplay += convertToDisplayCurrency(
+            cdAnalysis.monthlyIncome,
+            p.holding.currency,
+          );
+        }
       } else {
-        marketAnalysis = analyzeMarketAsset({
-          candles: p.live.candles,
-          currentPrice: p.live.price,
-          fiftyTwoWeekHigh: p.live.fiftyTwoWeekHigh,
-          fiftyTwoWeekLow: p.live.fiftyTwoWeekLow,
-          riskProfile: profile.riskProfile,
-          isOwned: true,
-          avgCost: p.holding.avgCost,
-          portfolioWeightPct: weightPct,
-          maxSingleAssetPct: profile.maxSingleAssetPct,
-          targetExitPrice: p.holding.targetExitPrice,
-        });
+        marketAnalysis =
+          computed && "verdict" in computed
+            ? (computed as AssetDecisionAnalysis)
+            : null;
       }
 
       return {
@@ -367,11 +448,15 @@ export function InvestmentsPanel() {
     };
 
     const stocksItems = evaluated.filter(
-      (e) => e.holding.assetClass === "egx_stock" || e.holding.assetClass === "global_stock",
+      (e) =>
+        e.holding.assetClass === "egx_stock" ||
+        e.holding.assetClass === "global_stock",
     );
     const goldItems = evaluated.filter((e) => e.holding.assetClass === "gold");
     const otherItems = evaluated.filter(
-      (e) => e.holding.assetClass === "fixed_income" || e.holding.assetClass === "crypto",
+      (e) =>
+        e.holding.assetClass === "fixed_income" ||
+        e.holding.assetClass === "crypto",
     );
     const totalGoldGrams = goldItems
       .filter((e) => e.holding.goldSubtype !== "gold_fund")
@@ -392,38 +477,29 @@ export function InvestmentsPanel() {
       },
       groupTotals: {
         stocks: summarize(stocksItems),
-        gold: { ...summarize(goldItems), totalGrams: Number(totalGoldGrams.toFixed(2)) },
+        gold: {
+          ...summarize(goldItems),
+          totalGrams: Number(totalGoldGrams.toFixed(2)),
+        },
         other: summarize(otherItems),
       },
     };
   }, [
+    prelimHoldings,
+    holdingTotalValue,
     holdings,
-    quotes,
-    goldFx,
-    profile,
-    getLiveAssetPriceAndCandles,
+    analysisMap,
     convertToDisplayCurrency,
   ]);
 
-  // Evaluate user's watchlist items
+  // Evaluate user's watchlist items (attaching async worker TA results)
   const evaluatedWatchlist: EvaluatedWatchlist[] = useMemo(() => {
-    return watchlist.map((item) => {
-      const live = getLiveAssetPriceAndCandles({
-        assetClass: item.assetClass,
-        symbol: item.symbol,
-        currency: item.currency,
-        goldSubtype: item.goldSubtype,
-        goldProductId: item.goldProductId,
-      });
-      const analysis = analyzeMarketAsset({
-        candles: live.candles,
-        currentPrice: live.price,
-        fiftyTwoWeekHigh: live.fiftyTwoWeekHigh,
-        fiftyTwoWeekLow: live.fiftyTwoWeekLow,
-        riskProfile: profile.riskProfile,
-        isOwned: false,
-        targetBuyPrice: item.targetBuyPrice,
-      });
+    return prelimWatchlist.map(({ item, live }) => {
+      const computed = analysisMap[`w:${item.id}`];
+      const analysis =
+        computed && "verdict" in computed
+          ? (computed as AssetDecisionAnalysis)
+          : null;
       const hitTargetEntry = Boolean(
         item.targetBuyPrice && live.price > 0 && live.price <= item.targetBuyPrice,
       );
@@ -437,7 +513,7 @@ export function InvestmentsPanel() {
         hitTargetEntry,
       };
     });
-  }, [watchlist, quotes, goldFx, profile.riskProfile, getLiveAssetPriceAndCandles]);
+  }, [prelimWatchlist, analysisMap]);
 
   // Actionable Radar — surfaces ONLY urgent triggers on the user's own added stocks/assets
   const radarAlerts = useMemo(() => {
@@ -495,8 +571,9 @@ export function InvestmentsPanel() {
     for (const ew of evaluatedWatchlist) {
       if (
         ew.hitTargetEntry ||
-        ew.analysis.verdict === "strong_buy" ||
-        ew.analysis.verdict === "accumulate"
+        (ew.analysis &&
+          (ew.analysis.verdict === "strong_buy" ||
+            ew.analysis.verdict === "accumulate"))
       ) {
         alerts.push({
           id: `w-${ew.item.id}`,
@@ -504,9 +581,15 @@ export function InvestmentsPanel() {
           targetId: ew.item.id,
           symbol: ew.item.symbol,
           name: ew.item.name,
-          badge: ew.hitTargetEntry ? "Target Entry Hit" : ew.analysis.verdictLabel,
-          badgeClass: VERDICT_META[ew.analysis.verdict].badgeClass,
-          reason: ew.analysis.actionSummary,
+          badge: ew.hitTargetEntry
+            ? "Target Entry Hit"
+            : (ew.analysis?.verdictLabel ?? "Analyzing"),
+          badgeClass: ew.analysis
+            ? VERDICT_META[ew.analysis.verdict].badgeClass
+            : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+          reason:
+            ew.analysis?.actionSummary ??
+            tr("Reached your target entry price.", "وصل إلى سعر الشراء المستهدف."),
         });
       }
     }
@@ -1574,14 +1657,18 @@ export function InvestmentsPanel() {
                               {assetClassLabel(item.assetClass)}
                             </p>
                           </div>
-                          <span
-                            className={cn(
-                              "px-2.5 py-0.5 rounded-md text-[11px] font-bold border whitespace-nowrap flex-shrink-0",
-                              VERDICT_META[analysis.verdict].badgeClass,
-                            )}
-                          >
-                            {analysis.verdictLabel}
-                          </span>
+                          {analysis ? (
+                            <span
+                              className={cn(
+                                "px-2.5 py-0.5 rounded-md text-[11px] font-bold border whitespace-nowrap flex-shrink-0",
+                                VERDICT_META[analysis.verdict].badgeClass,
+                              )}
+                            >
+                              {analysis.verdictLabel}
+                            </span>
+                          ) : (
+                            <Skeleton className="h-5 w-20 rounded-md flex-shrink-0" />
+                          )}
                         </div>
 
                         <div className="flex items-center justify-between gap-2">
@@ -1609,9 +1696,13 @@ export function InvestmentsPanel() {
                         <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-white/[0.06]">
                           <div>
                             <span className="text-white/45 block">{tr("Suggested Buy Zone", "منطقة الشراء المقترحة")}</span>
-                            <span className="font-mono font-semibold text-emerald-300 tabular-nums ltr-nums">
-                              {analysis.buyZone[0]} – {analysis.buyZone[1]}
-                            </span>
+                            {analysis ? (
+                              <span className="font-mono font-semibold text-emerald-300 tabular-nums ltr-nums">
+                                {analysis.buyZone[0]} – {analysis.buyZone[1]}
+                              </span>
+                            ) : (
+                              <Skeleton className="h-3.5 w-20 mt-0.5 rounded" />
+                            )}
                           </div>
                           <div className="text-end">
                             <span className="text-white/45 block">
@@ -1619,17 +1710,27 @@ export function InvestmentsPanel() {
                                 ? tr("Your Target Entry", "سعر الشراء المستهدف")
                                 : tr("Target 1 / Stop", "هدف 1 / وقف خسارة")}
                             </span>
-                            <span className="font-mono font-semibold text-white/80 tabular-nums ltr-nums">
-                              {item.targetBuyPrice
-                                ? formatCurrency(item.targetBuyPrice, item.currency)
-                                : `${analysis.target1} / ${analysis.stopLoss}`}
-                            </span>
+                            {item.targetBuyPrice ? (
+                              <span className="font-mono font-semibold text-white/80 tabular-nums ltr-nums">
+                                {formatCurrency(item.targetBuyPrice, item.currency)}
+                              </span>
+                            ) : analysis ? (
+                              <span className="font-mono font-semibold text-white/80 tabular-nums ltr-nums">
+                                {`${analysis.target1} / ${analysis.stopLoss}`}
+                              </span>
+                            ) : (
+                              <Skeleton className="h-3.5 w-20 mt-0.5 ms-auto rounded" />
+                            )}
                           </div>
                         </div>
 
-                        <p className="text-[11px] text-white/55 line-clamp-2 leading-snug">
-                          {analysis.actionSummary}
-                        </p>
+                        {analysis ? (
+                          <p className="text-[11px] text-white/55 line-clamp-2 leading-snug">
+                            {analysis.actionSummary}
+                          </p>
+                        ) : (
+                          <Skeleton className="h-3.5 w-3/4 rounded" />
+                        )}
                       </button>
                     );
                   })}
