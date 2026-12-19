@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, Suspense, lazy } from "react";
 import {
   Calendar,
   Edit3,
@@ -12,7 +12,6 @@ import { useStore } from "../../store/useStore";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useDashboardInsights } from "../../hooks/useDashboardInsights";
 import { InsightsStrip } from "./InsightsStrip";
-import { SpendingDonut } from "../charts/SpendingDonut";
 import { RecentTransactions } from "./RecentTransactions";
 import { UpcomingBillsWidget } from "./UpcomingBillsWidget";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
@@ -21,6 +20,13 @@ import { HeroStat, type HeroStatPoint } from "../ui/HeroStat";
 import { Progress } from "../ui/Progress";
 import { SectionTitle } from "../ui/SectionTitle";
 import { MoneyValue } from "../ui/MoneyValue";
+import { Skeleton } from "../ui/Skeleton";
+
+const SpendingDonut = lazy(() =>
+  import("../charts/SpendingDonut").then((m) => ({
+    default: m.SpendingDonut,
+  })),
+);
 import {
   getFinancialCycle,
   tryAccountBalanceInBase,
@@ -633,7 +639,9 @@ export function DashboardBentoView({ onNavigate }: Props) {
           <UpcomingBillsWidget onViewAll={() => onNavigate("commitments")} />
         </div>
         <div className="lg:col-span-5 min-w-0">
-          <SpendingDonut />
+          <Suspense fallback={<Skeleton className="h-[280px] rounded-card" />}>
+            <SpendingDonut />
+          </Suspense>
         </div>
       </div>
 

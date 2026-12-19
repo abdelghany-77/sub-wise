@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense, lazy } from "react";
 import {
   Eye,
   EyeOff,
@@ -6,18 +6,52 @@ import {
   Lock,
   Languages,
 } from "lucide-react";
-import { DashboardBentoView } from "../dashboard/DashboardBentoView";
-import { AccountsPanel } from "../accounts/AccountsPanel";
-import { TransactionsHubPanel } from "../transactions/TransactionsHubPanel";
-import { CommitmentsPanel } from "../commitments/CommitmentsPanel";
-import { PlanningPanel } from "../planning/PlanningPanel";
-import { InvestmentsPanel } from "../investments/InvestmentsPanel";
-import { SettingsPanel } from "../settings/SettingsPanel";
-import { CommandPalette } from "../ui/CommandPalette";
 import { BrandLogo } from "../ui/BrandLogo";
+import { PageSkeleton } from "../ui/Skeleton";
 import type { Page } from "./Sidebar";
 import { useStore } from "../../store/useStore";
 import { useT } from "../../lib/i18n";
+
+const DashboardBentoView = lazy(() =>
+  import("../dashboard/DashboardBentoView").then((m) => ({
+    default: m.DashboardBentoView,
+  })),
+);
+const AccountsPanel = lazy(() =>
+  import("../accounts/AccountsPanel").then((m) => ({
+    default: m.AccountsPanel,
+  })),
+);
+const TransactionsHubPanel = lazy(() =>
+  import("../transactions/TransactionsHubPanel").then((m) => ({
+    default: m.TransactionsHubPanel,
+  })),
+);
+const CommitmentsPanel = lazy(() =>
+  import("../commitments/CommitmentsPanel").then((m) => ({
+    default: m.CommitmentsPanel,
+  })),
+);
+const PlanningPanel = lazy(() =>
+  import("../planning/PlanningPanel").then((m) => ({
+    default: m.PlanningPanel,
+  })),
+);
+const InvestmentsPanel = lazy(() =>
+  import("../investments/InvestmentsPanel").then((m) => ({
+    default: m.InvestmentsPanel,
+  })),
+);
+const SettingsPanel = lazy(() =>
+  import("../settings/SettingsPanel").then((m) => ({
+    default: m.SettingsPanel,
+  })),
+);
+const CommandPalette = lazy(() =>
+  import("../ui/CommandPalette").then((m) => ({
+    default: m.CommandPalette,
+  })),
+);
 
 interface Props {
   page: Page;
@@ -136,32 +170,40 @@ export function MainContent({
 
       {/* Main Page Content */}
       <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 pb-28 md:pb-10">
-        {page === "dashboard" && (
-          <DashboardBentoView onNavigate={onChangePage} />
-        )}
-        {page === "accounts" && <AccountsPanel />}
-        {page === "transactions" && <TransactionsHubPanel initialTab="history" />}
-        {page === "reports" && <TransactionsHubPanel initialTab="reports" />}
-        {page === "commitments" && <CommitmentsPanel />}
-        {page === "subscriptions" && (
-          <CommitmentsPanel initialTab="subscriptions" />
-        )}
-        {page === "ious" && <CommitmentsPanel initialTab="ious" />}
-        {page === "budgets" && <PlanningPanel initialTab="budgets" />}
-        {page === "goals" && <PlanningPanel initialTab="goals" />}
-        {page === "investments" && <InvestmentsPanel />}
-        {page === "settings" && <SettingsPanel initialTab="general" />}
-        {page === "data" && <SettingsPanel initialTab="data" />}
+        <Suspense fallback={<PageSkeleton />}>
+          {page === "dashboard" && (
+            <DashboardBentoView onNavigate={onChangePage} />
+          )}
+          {page === "accounts" && <AccountsPanel />}
+          {page === "transactions" && (
+            <TransactionsHubPanel initialTab="history" />
+          )}
+          {page === "reports" && <TransactionsHubPanel initialTab="reports" />}
+          {page === "commitments" && <CommitmentsPanel />}
+          {page === "subscriptions" && (
+            <CommitmentsPanel initialTab="subscriptions" />
+          )}
+          {page === "ious" && <CommitmentsPanel initialTab="ious" />}
+          {page === "budgets" && <PlanningPanel initialTab="budgets" />}
+          {page === "goals" && <PlanningPanel initialTab="goals" />}
+          {page === "investments" && <InvestmentsPanel />}
+          {page === "settings" && <SettingsPanel initialTab="general" />}
+          {page === "data" && <SettingsPanel initialTab="data" />}
+        </Suspense>
       </div>
 
       {/* Command Palette */}
-      <CommandPalette
-        isOpen={isCommandOpen}
-        onClose={() => setIsCommandOpen(false)}
-        onNavigate={onChangePage}
-        onOpenAddModal={onOpenQuickAdd}
-        onLockApp={onLockApp}
-      />
+      {isCommandOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            isOpen={isCommandOpen}
+            onClose={() => setIsCommandOpen(false)}
+            onNavigate={onChangePage}
+            onOpenAddModal={onOpenQuickAdd}
+            onLockApp={onLockApp}
+          />
+        </Suspense>
+      )}
     </main>
   );
 }

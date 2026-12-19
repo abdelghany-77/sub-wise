@@ -3,15 +3,12 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { safeStorage } from "../lib/safeStorage";
 import { generateId, todayISO } from "../lib/utils";
 import {
-  fetchLiveGoldAndFx,
-  fetchSymbolChart,
   isValidGoldFxSnapshot,
   isValidMarketQuote,
 } from "../lib/marketClient";
 import { resolveEgyptGoldProductId } from "../lib/egyptGoldParser";
 import { isEgxSymbol } from "../lib/egxTradingView";
 import { DEFAULT_EGX_FEE_RATE_PCT } from "../lib/egxFees";
-import { analyzeFixedIncome } from "../lib/technicalAnalysis";
 import {
   NotificationService,
   type SmartInvestmentAlert,
@@ -405,6 +402,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         const sym = symbol.trim().toUpperCase();
         if (!sym) return false;
         try {
+          const { fetchSymbolChart } = await import("../lib/marketClient");
           const quote = await fetchSymbolChart(sym, "1y", force);
           if (!isValidMarketQuote(quote)) {
             throw new Error(`Invalid market response for ${sym}`);
@@ -433,6 +431,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
       fetchEgx30Benchmark: async () => {
         if (get().egx30Candles.length > 10) return;
         try {
+          const { fetchSymbolChart } = await import("../lib/marketClient");
           const quote = await fetchSymbolChart("EGX30.CA", "1y", false);
           if (isValidMarketQuote(quote) && quote.candles.length > 0) {
             set({ egx30Candles: quote.candles });
@@ -468,9 +467,19 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         }
 
         // 2. Owned Holding Target Exit Hits & Bank CDs Maturing within 7 Days
+        let analyzeFixedIncomeFn:
+          | typeof import("../lib/technicalAnalysis").analyzeFixedIncome
+          | null = null;
         for (const h of holdings) {
           if (h.assetClass === "fixed_income" && h.fixedIncome) {
-            const cd = analyzeFixedIncome(h.fixedIncome, profile.inflationRatePct);
+            if (!analyzeFixedIncomeFn) {
+              const ta = await import("../lib/technicalAnalysis");
+              analyzeFixedIncomeFn = ta.analyzeFixedIncome;
+            }
+            const cd = analyzeFixedIncomeFn(
+              h.fixedIncome,
+              profile.inflationRatePct,
+            );
             if (cd.isMatured || (cd.daysRemaining >= 0 && cd.daysRemaining <= 7)) {
               candidates.push({
                 id: `cd-mat-${h.id}-${cd.maturityDate}`,
@@ -575,6 +584,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         // Fetch Gold & FX if user has Gold or foreign-currency holdings/display
         if (needsGoldFx || get().profile.displayCurrency === "USD") {
           try {
+            const { fetchLiveGoldAndFx } = await import("../lib/marketClient");
             const snap = await fetchLiveGoldAndFx(force);
             if (isValidGoldFxSnapshot(snap)) {
               set({ goldFx: snap });

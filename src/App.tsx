@@ -1,19 +1,23 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense, lazy } from "react";
 import { Sidebar, type Page } from "./components/layout/Sidebar";
 import { MainContent } from "./components/layout/MainContent";
 import { ErrorBoundary } from "./components/ui/ErrorBoundary";
 import { ToastContainer } from "./components/ui/Toast";
 import { OfflineBanner } from "./components/ui/OfflineBanner";
 import { AppLockScreen } from "./components/ui/AppLockScreen";
-import { AddTransactionModal } from "./components/transactions/AddTransactionModal";
 import { useStore } from "./store/useStore";
-import { useInvestmentsStore } from "./store/useInvestmentsStore";
 import { initCapacitorApp } from "./lib/capacitorInit";
 import { NotificationService } from "./lib/NotificationService";
 import { getAccountBalanceCurrency, setDateFormatPreference } from "./lib/utils";
 import { App as CapApp } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import "./index.css";
+
+const AddTransactionModal = lazy(() =>
+  import("./components/transactions/AddTransactionModal").then((m) => ({
+    default: m.AddTransactionModal,
+  })),
+);
 
 const VALID_PAGES: Page[] = [
   "dashboard",
@@ -115,7 +119,11 @@ function AppContent() {
         state.settings.notificationsEnabled !== false,
         map,
       ).catch(() => {});
-      useInvestmentsStore.getState().evaluateSmartAlerts().catch(() => {});
+      import("./store/useInvestmentsStore")
+        .then(({ useInvestmentsStore }) =>
+          useInvestmentsStore.getState().evaluateSmartAlerts(),
+        )
+        .catch(() => {});
     };
 
     const handleVisibility = () => {
@@ -220,10 +228,12 @@ function AppContent() {
         onLockApp={pinHash ? () => setIsLocked(true) : undefined}
       />
       {showQuickAdd && (
-        <AddTransactionModal
-          autoOpen
-          onClose={() => setShowQuickAdd(false)}
-        />
+        <Suspense fallback={null}>
+          <AddTransactionModal
+            autoOpen
+            onClose={() => setShowQuickAdd(false)}
+          />
+        </Suspense>
       )}
       {isLocked && pinHash && (
         <AppLockScreen

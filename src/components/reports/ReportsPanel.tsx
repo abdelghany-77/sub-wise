@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, Suspense, lazy } from "react";
 import {
   TrendingUp,
   TrendingDown,
@@ -11,9 +11,19 @@ import {
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
-import { IncomeExpenseChart } from "../charts/IncomeExpenseChart";
-import { BalanceTrendChart } from "../charts/BalanceTrendChart";
+import { Skeleton } from "../ui/Skeleton";
 import { TransactionDetailModal } from "../transactions/TransactionDetailModal";
+
+const IncomeExpenseChart = lazy(() =>
+  import("../charts/IncomeExpenseChart").then((m) => ({
+    default: m.IncomeExpenseChart,
+  })),
+);
+const BalanceTrendChart = lazy(() =>
+  import("../charts/BalanceTrendChart").then((m) => ({
+    default: m.BalanceTrendChart,
+  })),
+);
 import {
   getCategoryColor,
   getCategoryIcon,
@@ -455,8 +465,12 @@ export function ReportsPanel() {
 
       {/* Dual Symmetric Charts Row (Explicit 240px heights to prevent layout loops) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
-        <IncomeExpenseChart />
-        <BalanceTrendChart />
+        <Suspense fallback={<Skeleton className="h-[300px] rounded-card" />}>
+          <IncomeExpenseChart />
+        </Suspense>
+        <Suspense fallback={<Skeleton className="h-[300px] rounded-card" />}>
+          <BalanceTrendChart />
+        </Suspense>
       </div>
 
       {/* Deep Breakdown + Fixed/Variable Mix & Top Drains */}
