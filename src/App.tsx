@@ -7,6 +7,7 @@ import { OfflineBanner } from "./components/ui/OfflineBanner";
 import { AppLockScreen } from "./components/ui/AppLockScreen";
 import { useStore } from "./store/useStore";
 import { initCapacitorApp } from "./lib/capacitorInit";
+import { applyTheme, subscribeSystemTheme } from "./lib/theme";
 import { NotificationService } from "./lib/NotificationService";
 import { getAccountBalanceCurrency, setDateFormatPreference } from "./lib/utils";
 import { App as CapApp } from "@capacitor/app";
@@ -44,6 +45,7 @@ function AppContent() {
   const autoLockOnResume = useStore((s) => s.settings.autoLockOnResume);
   const language = useStore((s) => (s.settings.language === "ar" ? "ar" : "en"));
   const dateFormat = useStore((s) => s.settings.dateFormat);
+  const theme = useStore((s) => s.settings.theme ?? "dark");
 
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [isLocked, setIsLocked] = useState<boolean>(() => Boolean(pinHash));
@@ -78,6 +80,12 @@ function AppContent() {
   useEffect(() => {
     if (dateFormat) setDateFormatPreference(dateFormat);
   }, [dateFormat]);
+
+  // Apply active theme and react to OS preference when set to "system"
+  useEffect(() => {
+    applyTheme(theme);
+    return subscribeSystemTheme(theme, () => applyTheme(theme));
+  }, [theme]);
 
   // Hash-based routing
   const [page, setPage] = useState<Page>(() => {

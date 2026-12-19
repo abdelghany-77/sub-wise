@@ -38,6 +38,36 @@ export function DisplayLanguageCard({
           "لغة التطبيق (عربي/إنجليزي)، تنسيق التاريخ، وخيارات الرئيسية",
         )}
       />
+      {/* Theme Switcher */}
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-muted">{tr("Theme", "المظهر")}</label>
+        <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+          {(
+            [
+              { id: "system", label: tr("System", "النظام") },
+              { id: "light", label: tr("Light", "فاتح") },
+              { id: "dark", label: tr("Dark", "داكن") },
+              { id: "amoled", label: tr("AMOLED", "أسود") },
+            ] as const
+          ).map((opt) => {
+            const active = (settings.theme ?? "dark") === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => updateSettings({ theme: opt.id })}
+                className={cn(
+                  "py-2 rounded-lg text-xs font-semibold transition-all",
+                  active ? "bg-accent text-on-accent shadow-sm" : "text-muted hover:text-ink",
+                )}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Language Switcher */}
       <div className="space-y-1.5">
         <label className="block text-xs font-medium text-white/60">

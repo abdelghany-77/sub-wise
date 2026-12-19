@@ -30,7 +30,7 @@ export const useStore = create<WealthState>()(
     }),
     {
       name: "walleteer-wealth-data",
-      version: 4,
+      version: 5,
       storage: createSplitPersistStorage(),
       migrate: migrateWealthState,
     },

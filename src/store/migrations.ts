@@ -1,5 +1,6 @@
 import { DEFAULT_EXCHANGE_RATES } from "../types";
-import { DEFAULT_SETTINGS } from "./defaults";
+import { DEFAULT_DASHBOARD_LAYOUT, DEFAULT_SETTINGS } from "./defaults";
+import type { DashboardWidgetPref, NumeralSystem, ThemeMode } from "./types";
 
 /** Pure migration function for persisted Walleteer wealth state (exported for unit tests). */
 export function migrateWealthState(persistedState: unknown, version: number): unknown {
@@ -31,10 +32,23 @@ export function migrateWealthState(persistedState: unknown, version: number): un
   // v2 → v3: migrate date format default + defaultCurrency
   if (version < 3) {
     migrated.settings = {
-      ...DEFAULT_SETTINGS,
-      ...existingSettings,
+      ...(migrated.settings as Record<string, unknown>),
       dateFormat: "MMM D, YYYY",
       defaultCurrency: "EGP",
+    };
+  }
+  // v4 → v5: add theme, haptics, numerals, dashboardLayout, and mark existing users onboarded
+  if (version < 5) {
+    const s = migrated.settings as Record<string, unknown>;
+    migrated.settings = {
+      ...s,
+      theme: (existingSettings.theme as ThemeMode | undefined) ?? "dark",
+      haptics: (existingSettings.haptics as boolean | undefined) ?? true,
+      numerals: (existingSettings.numerals as NumeralSystem | undefined) ?? "latin",
+      onboardingCompleted: (existingSettings.onboardingCompleted as boolean | undefined) ?? true,
+      dashboardLayout: Array.isArray(existingSettings.dashboardLayout)
+        ? (existingSettings.dashboardLayout as DashboardWidgetPref[])
+        : DEFAULT_DASHBOARD_LAYOUT,
     };
   }
   return migrated;

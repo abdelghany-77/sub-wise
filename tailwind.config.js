@@ -89,6 +89,8 @@ export default {
       },
       borderRadius: {
         card: "var(--radius)",
+        "card-sm": "var(--radius-sm)",
+        "card-lg": "var(--radius-lg)",
       },
       boxShadow: {
         glass: "none",

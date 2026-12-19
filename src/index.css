@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
+  :root,
+  [data-theme="dark"] {
     color-scheme: dark;
     /* Midnight Pro design tokens */
     --bg-rgb: 11 15 23;
@@ -26,6 +27,59 @@
     --up: #34d399;
     --down: #fb7185;
     --radius: 16px;
+    --radius-sm: 12px;
+    --radius-lg: 24px;
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-6: 1.5rem;
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg-rgb: 248 250 252;
+    --card-rgb: 255 255 255;
+    --border-rgb: 226 232 240;
+    --text-rgb: 15 23 42;
+    --muted-rgb: 100 116 139;
+    --accent-rgb: 37 99 235;
+    --on-accent-rgb: 255 255 255;
+    --up-rgb: 5 150 105;
+    --down-rgb: 225 29 72;
+
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --on-accent: #ffffff;
+    --up: #059669;
+    --down: #e11d48;
+  }
+
+  [data-theme="amoled"] {
+    color-scheme: dark;
+    --bg-rgb: 0 0 0;
+    --card-rgb: 10 10 12;
+    --border-rgb: 28 28 32;
+    --text-rgb: 241 245 249;
+    --muted-rgb: 148 163 184;
+    --accent-rgb: 96 165 250;
+    --on-accent-rgb: 0 0 0;
+    --up-rgb: 52 211 153;
+    --down-rgb: 251 113 133;
+
+    --bg: #000000;
+    --card: #0a0a0c;
+    --border: #1c1c20;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --on-accent: #000000;
+    --up: #34d399;
+    --down: #fb7185;
   }
 
   * {

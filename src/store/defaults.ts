@@ -1,6 +1,6 @@
 import type { RecurringBill, Iou } from "../types";
 import { addDaysISO } from "../lib/utils";
-import type { AppSettings } from "./types";
+import type { AppSettings, DashboardWidgetPref } from "./types";
 
 // Migrate localStorage key from old "subwise-wealth-data" to "walleteer-wealth-data"
 (function migrateStorageKey() {
@@ -17,6 +17,15 @@ import type { AppSettings } from "./types";
   }
 })();
 
+export const DEFAULT_DASHBOARD_LAYOUT: DashboardWidgetPref[] = [
+  { id: "overview", visible: true },
+  { id: "net_worth", visible: true },
+  { id: "recent_activity", visible: true },
+  { id: "combined_wealth", visible: true },
+  { id: "insights", visible: true },
+  { id: "commitments_donut", visible: true },
+];
+
 export const DEFAULT_SETTINGS: AppSettings = {
   defaultCurrency: "EGP",
   dateFormat: "MMM D, YYYY",
@@ -28,6 +37,11 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoLockOnResume: false,
   biometricCredentialId: null,
   showInvestmentsOnDashboard: true,
+  theme: "dark",
+  haptics: true,
+  onboardingCompleted: false,
+  numerals: "latin",
+  dashboardLayout: DEFAULT_DASHBOARD_LAYOUT,
 };
 
 export const INITIAL_RECURRING: RecurringBill[] = [

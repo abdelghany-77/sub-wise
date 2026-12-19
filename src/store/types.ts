@@ -13,6 +13,21 @@ import type {
   NetWorthBreakdown,
 } from "../types";
 
+export type ThemeMode = "system" | "light" | "dark" | "amoled";
+export type NumeralSystem = "latin" | "arabic";
+export type DashboardWidgetId =
+  | "overview"
+  | "net_worth"
+  | "combined_wealth"
+  | "recent_activity"
+  | "insights"
+  | "commitments_donut";
+
+export interface DashboardWidgetPref {
+  id: DashboardWidgetId;
+  visible: boolean;
+}
+
 export interface AppSettings {
   defaultCurrency: string;
   dateFormat: "MMM D, YYYY" | "MM/DD/YYYY" | "DD/MM/YYYY" | "YYYY-MM-DD";
@@ -24,6 +39,11 @@ export interface AppSettings {
   autoLockOnResume: boolean;
   biometricCredentialId: string | null;
   showInvestmentsOnDashboard: boolean;
+  theme: ThemeMode;
+  haptics: boolean;
+  onboardingCompleted: boolean;
+  numerals: NumeralSystem;
+  dashboardLayout: DashboardWidgetPref[];
 }
 
 export interface AccountsSlice {
