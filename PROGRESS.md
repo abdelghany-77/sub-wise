@@ -51,3 +51,12 @@
 - Added `lighthouserc.json` and `.github/workflows/ci.yml` (typecheck, test, build, size gate, Lighthouse CI).
 - Tests: **8 test files, 55 passed** (up from 6 files, 48 passed).
 - Note: 5,000-row scroll was verified via build + virtualization implementation (headless browser test comes in Phase 2 Playwright / Lighthouse CI).
+
+### Phase 2 — Code Organization & Quality
+- Split `useStore.ts` (1,833 → 53 lines) into `src/store/{types,defaults,migrations}.ts` + 8 slices under `src/store/slices/`, and split `useInvestmentsStore.ts` (900 → 301 lines) into `src/store/investments/{types,migrations,marketActions}.ts` (100% persist/API compatibility).
+- Split all 16 oversized components and modules (`InvestmentsPanel`, `AssetDecisionModal`, `AddInvestmentModal`, `IousPanel`, `SettingsPanel`, `AccountsPanel`, `SubscriptionsPanel`, `TransactionHistory`, `SavingsGoalsPanel`, `AddTransactionModal`, `InstallmentsPanel`, `BudgetsPanel`, `ReportsPanel`, `DashboardBentoView`, `technicalAnalysis.ts`, `marketClient.ts`).
+- Added `scripts/check-file-lines.mjs` (`npm run check:lines`, limit 650 lines). Largest non-allowlisted file is now **588 lines** (`CommandPalette.tsx`).
+- Configured real ESLint (`npm run lint`, 0 errors), Prettier (`npm run format` / `npm run format:check`), Husky + `lint-staged` pre-commit hook.
+- Added `vitest.config.ts` (excludes `e2e/**`) and 4 React Testing Library (`jsdom`) component tests (`Skeleton`, `TransactionHistory` 2,000-row virtualization, `AddTransactionModal` submit, `MainContent` lazy Suspense). Tests: **12 test files, 60 passed**.
+- Added Playwright config (`playwright.config.ts` — Desktop Chrome + Pixel 7) and `e2e/smoke.spec.ts` (`npm run e2e`).
+- Added optional env-driven release signing to `android/app/build.gradle`, extended `.github/workflows/ci.yml` (`lint`, `format:check`, `check:lines`, `e2e`), and added `.github/workflows/android-release.yml` (Java 17, APK artifact + GitHub Release on `v*` tags).
