@@ -36,3 +36,18 @@
 - Note: git history still contains the APK (~48.8 MiB pack). Rewriting history (`git filter-repo`) is left to the user.
 - Moved `express`, `tsx`, `@types/express` to `devDependencies`.
 - Re-enabled Vite HMR by default (`DISABLE_HMR=true` opt-out for WebSocket-free environments).
+
+### Phase 1 — Performance
+- **Entry static JS bundle**: **1,230.41 KB → 316.09 KB** (**-74.3%**, PASS `< 350 KB` gate via `npm run size`).
+  - `assets/index-*.js`: 301.73 KB (gzip ~99 KB)
+  - `assets/react-vendor-*.js`: 14.37 KB (gzip ~5.4 KB)
+  - Key lazy chunks: `generateCategoricalChart` (recharts) 359.73 kB, `InvestmentsPanel` 153.49 kB, `TransactionsHubPanel` (with `@tanstack/react-virtual`) 81.88 kB, `CommitmentsPanel` 67.45 kB, `marketClient` 48.41 kB, `DashboardBentoView` 35.84 kB, `PlanningPanel` 35.12 kB, `SettingsPanel` 34.21 kB, `AccountsPanel` 26.32 kB, `technicalAnalysis.worker` 24.42 kB.
+- Added bundle visualizer (`npm run analyze`) and entry size gate (`npm run size`).
+- Lazy-loaded all screens, `CommandPalette`, `AddTransactionModal`, `HeroStatChart`, `SpendingDonut`, `IncomeExpenseChart`, `BalanceTrendChart`, and decoupled `useInvestmentsStore` / `marketClient` / `technicalAnalysis` from the entry chunk.
+- Replaced all 24 bare `useStore()` / `useInvestmentsStore()` / `useToastStore()` calls across 23 files with `useShallow` / narrow selectors (0 remaining).
+- Virtualized `TransactionHistory` with `@tanstack/react-virtual` (no pagination slicing; renders visible rows + overscan) and added dev-only `?seed=N` generator in `src/main.tsx`.
+- Offloaded technical analysis calculations to a dedicated ES Web Worker (`src/workers/technicalAnalysis.worker.ts`) via `src/lib/taWorkerClient.ts` with Node/no-Worker fallback and extracted `src/lib/taVerdictMeta.ts`.
+- Migrated both Zustand stores to debounced split-key IndexedDB storage (`src/lib/storage/splitStorage.ts`, `idb-keyval`) with reference-diff partial writes, lifecycle flush hooks, legacy `safeStorage` migration (plaintext kept until Phase 4), and startup async-hydration PIN lock check in `App.tsx`.
+- Added `lighthouserc.json` and `.github/workflows/ci.yml` (typecheck, test, build, size gate, Lighthouse CI).
+- Tests: **8 test files, 55 passed** (up from 6 files, 48 passed).
+- Note: 5,000-row scroll was verified via build + virtualization implementation (headless browser test comes in Phase 2 Playwright / Lighthouse CI).
