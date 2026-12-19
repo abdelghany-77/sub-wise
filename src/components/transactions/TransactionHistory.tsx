@@ -1,11 +1,14 @@
-import { useState, useMemo, useEffect } from "react";
+import {
+  useState,
+  useMemo,
+  useRef,
+  useLayoutEffect,
+} from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
 import {
   Search,
   SlidersHorizontal,
-  ChevronLeft,
   ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   Download,
   RotateCcw,
   ReceiptText,
@@ -51,7 +54,6 @@ export function TransactionHistory() {
     accounts,
     customCategories,
     exchangeRates,
-    getAccountById,
     recordBackup,
     privacyMode,
   } = useStore(
@@ -60,10 +62,13 @@ export function TransactionHistory() {
       accounts: s.accounts,
       customCategories: s.customCategories,
       exchangeRates: s.exchangeRates,
-      getAccountById: s.getAccountById,
       recordBackup: s.recordBackup,
       privacyMode: s.privacyMode,
     })),
+  );
+  const accountMap = useMemo(
+    () => new Map(accounts.map((a) => [a.id, a])),
+    [accounts],
   );
   const addToast = useToastStore((s) => s.addToast);
   const { tr, lang, isRtl } = useT();
@@ -100,8 +105,10 @@ export function TransactionHistory() {
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [showFilters, setShowFilters] = useState(false);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const listRef = useRef<HTMLDivElement>(null);
+  const fallbackScrollRef = useRef<HTMLDivElement>(null);
+  const [scrollMargin, setScrollMargin] = useState(0);
+  const [useFallbackScroll, setUseFallbackScroll] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -122,7 +129,7 @@ export function TransactionHistory() {
       if (dateFrom && tx.date < dateFrom) return false;
       if (dateTo && tx.date > dateTo) return false;
       if (q) {
-        const acc = getAccountById(tx.accountId);
+        const acc = accountMap.get(tx.accountId);
         return (
           tx.note.toLowerCase().includes(q) ||
           tx.category.toLowerCase().includes(q) ||
@@ -155,7 +162,7 @@ export function TransactionHistory() {
     search,
     sortField,
     sortDir,
-    getAccountById,
+    accountMap,
   ]);
 
   // Summary of the filtered set in base EGP (excludes neutral transfers, IOUs, and reconciliations)
@@ -166,7 +173,7 @@ export function TransactionHistory() {
       if (tx.isIou || tx.isReconciliation) continue;
       const baseAmt = tryAmountInBase(
         tx.amount,
-        getAccountById(tx.accountId),
+        accountMap.get(tx.accountId),
         exchangeRates,
       );
       if (baseAmt === null) continue;
@@ -174,60 +181,102 @@ export function TransactionHistory() {
       else if (tx.type === "expense") expense += baseAmt;
     }
     return { income, expense, net: income - expense };
-  }, [filtered, getAccountById, exchangeRates]);
+  }, [filtered, accountMap, exchangeRates]);
 
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const safeCurrentPage = Math.min(currentPage, totalPages);
-  const paginated = useMemo(() => {
-    const start = (safeCurrentPage - 1) * pageSize;
-    return filtered.slice(start, start + pageSize);
-  }, [filtered, safeCurrentPage, pageSize]);
+  type VirtualRow =
+    | { kind: "header"; key: string; label: string; net: number }
+    | { kind: "tx"; key: string; tx: Transaction; isLastInGroup: boolean };
 
-  // Group the visible page by day when sorted by date
-  const groups = useMemo(() => {
+  // Flatten all filtered transactions (grouped by day when sorted by date) for virtualization
+  const virtualRows = useMemo<VirtualRow[]>(() => {
+    if (filtered.length === 0) return [];
+    const rows: VirtualRow[] = [];
     if (sortField !== "date") {
-      return [{ key: "all", label: "", items: paginated, net: 0 }];
+      for (let i = 0; i < filtered.length; i++) {
+        const tx = filtered[i];
+        rows.push({
+          kind: "tx",
+          key: `tx:${tx.id}`,
+          tx,
+          isLastInGroup: i === filtered.length - 1,
+        });
+      }
+      return rows;
     }
+
     const map = new Map<string, Transaction[]>();
-    for (const tx of paginated) {
-      const list = map.get(tx.date) ?? [];
-      list.push(tx);
-      map.set(tx.date, list);
+    for (const tx of filtered) {
+      const list = map.get(tx.date);
+      if (list) list.push(tx);
+      else map.set(tx.date, [tx]);
     }
-    return Array.from(map.entries()).map(([date, items]) => ({
-      key: date,
-      label: formatDayLabel(date),
-      items,
-      net: items.reduce((s, t) => {
-        if (t.isIou || t.isReconciliation) return s;
+    for (const [date, items] of map.entries()) {
+      let net = 0;
+      for (const t of items) {
+        if (t.isIou || t.isReconciliation) continue;
         const baseAmt = tryAmountInBase(
           t.amount,
-          getAccountById(t.accountId),
+          accountMap.get(t.accountId),
           exchangeRates,
         );
-        if (baseAmt === null) return s;
-        return t.type === "income"
-          ? s + baseAmt
-          : t.type === "expense"
-            ? s - baseAmt
-            : s;
-      }, 0),
-    }));
-  }, [paginated, sortField, getAccountById, exchangeRates]);
+        if (baseAmt === null) continue;
+        if (t.type === "income") net += baseAmt;
+        else if (t.type === "expense") net -= baseAmt;
+      }
+      rows.push({
+        kind: "header",
+        key: `hdr:${date}`,
+        label: formatDayLabel(date),
+        net,
+      });
+      for (let i = 0; i < items.length; i++) {
+        const tx = items[i];
+        rows.push({
+          kind: "tx",
+          key: `tx:${tx.id}`,
+          tx,
+          isLastInGroup: i === items.length - 1,
+        });
+      }
+    }
+    return rows;
+  }, [filtered, sortField, accountMap, exchangeRates]);
 
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [
-    filterType,
-    filterCategory,
-    filterAccount,
-    search,
-    dateFrom,
-    dateTo,
-    sortField,
-    sortDir,
-    pageSize,
-  ]);
+  useLayoutEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const main = el.closest("main");
+    if (!main) {
+      setUseFallbackScroll(true);
+      setScrollMargin(0);
+      return;
+    }
+    setUseFallbackScroll(false);
+    const measure = () => {
+      if (!listRef.current) return;
+      const top =
+        listRef.current.getBoundingClientRect().top -
+        main.getBoundingClientRect().top +
+        main.scrollTop;
+      setScrollMargin(Math.max(0, Math.round(top)));
+    };
+    measure();
+    if (typeof ResizeObserver !== "undefined" && el.parentElement) {
+      const ro = new ResizeObserver(measure);
+      ro.observe(el.parentElement);
+      return () => ro.disconnect();
+    }
+  }, [showFilters, filtered.length]);
+
+  const virtualizer = useVirtualizer({
+    count: virtualRows.length,
+    getScrollElement: () =>
+      listRef.current?.closest("main") ?? fallbackScrollRef.current,
+    estimateSize: (index) => (virtualRows[index]?.kind === "header" ? 36 : 64),
+    overscan: 8,
+    scrollMargin,
+    initialRect: { width: 800, height: 600 },
+  });
 
   const activeFilterCount =
     (filterCategory !== "All" ? 1 : 0) +
@@ -284,8 +333,8 @@ export function TransactionHistory() {
       "IsRecurring",
     ];
     const rows = filtered.map((tx) => {
-      const fromAcc = getAccountById(tx.accountId);
-      const toAcc = tx.toAccountId ? getAccountById(tx.toAccountId) : undefined;
+      const fromAcc = accountMap.get(tx.accountId);
+      const toAcc = tx.toAccountId ? accountMap.get(tx.toAccountId) : undefined;
       return [
         `"${tx.id}"`,
         `"${tx.date}"`,
@@ -322,13 +371,6 @@ export function TransactionHistory() {
             ),
     });
   };
-
-  const startResult =
-    filtered.length === 0 ? 0 : (safeCurrentPage - 1) * pageSize + 1;
-  const endResult = Math.min(safeCurrentPage * pageSize, filtered.length);
-
-  const pagerBtn =
-    "flex items-center justify-center w-9 h-9 sm:w-8 sm:h-8 rounded-lg bg-white/[0.04] border border-white/[0.08] text-white/60 hover:text-white hover:bg-white/[0.09] transition-all disabled:opacity-20 disabled:pointer-events-none";
 
   return (
     <div className="space-y-3.5">
@@ -634,214 +676,210 @@ export function TransactionHistory() {
           )}
         </div>
       ) : (
-        <div className="glass-card overflow-hidden">
-          {groups.map((group) => (
-            <section key={group.key}>
-              {group.label && (
-                <div className="flex items-center justify-between px-4 py-1.5 bg-white/[0.025] border-y border-white/[0.04] first:border-t-0">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
-                    {group.label === "Today"
-                      ? tr("Today", "اليوم")
-                      : group.label === "Yesterday"
-                        ? tr("Yesterday", "أمس")
-                        : group.label}
-                  </span>
-                  <span
-                    className={cn(
-                      "text-[11px] font-mono tabular-nums ltr-nums",
-                      group.net > 0
-                        ? "text-emerald-400/80"
-                        : group.net < 0
-                          ? "text-rose-400/80"
-                          : "text-white/30",
-                      privacyMode && "privacy-blur",
-                    )}
+        <div
+          ref={fallbackScrollRef}
+          className={cn(
+            "glass-card overflow-hidden",
+            useFallbackScroll && "max-h-[70vh] overflow-y-auto",
+          )}
+        >
+          <div
+            ref={listRef}
+            style={{
+              height: `${virtualizer.getTotalSize()}px`,
+              width: "100%",
+              position: "relative",
+            }}
+          >
+            {virtualizer.getVirtualItems().map((vItem) => {
+              const row = virtualRows[vItem.index];
+              if (!row) return null;
+              const style: React.CSSProperties = {
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                transform: `translateY(${vItem.start - virtualizer.options.scrollMargin}px)`,
+              };
+
+              if (row.kind === "header") {
+                return (
+                  <div
+                    key={row.key}
+                    data-index={vItem.index}
+                    ref={virtualizer.measureElement}
+                    style={style}
                   >
-                    {group.net > 0 ? "+" : group.net < 0 ? "-" : ""}
-                    {formatCurrency(group.net, "EGP").replace("EGP ", "")}
-                  </span>
-                </div>
-              )}
-
-              <ul className="divide-y divide-white/[0.04]">
-                {group.items.map((tx) => {
-                  const fromAcc = getAccountById(tx.accountId);
-                  const toAcc = tx.toAccountId
-                    ? getAccountById(tx.toAccountId)
-                    : undefined;
-                  const meta = TX_TYPE_META[tx.type];
-                  const catColor = getCategoryColor(tx, customCategories);
-                  const Icon = getCategoryIcon(tx.category, tx.type);
-                  const fromCur = getAccountBalanceCurrency(fromAcc);
-                  const toCur = getAccountBalanceCurrency(toAcc);
-                  const hasCrossCredit =
-                    tx.type === "transfer" &&
-                    tx.toAmount !== undefined &&
-                    (tx.toAmount !== tx.amount || fromCur !== toCur);
-                  const displayCat = translateCategory(tx.category, lang);
-
-                  return (
-                    <li key={tx.id}>
-                      <button
-                        onClick={() => setSelectedTx(tx)}
-                        className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-start hover:bg-white/[0.035] focus-visible:bg-white/[0.05] focus:outline-none transition-colors group"
-                        aria-label={tr(
-                          `View details for ${tx.note || tx.category}`,
-                          `عرض تفاصيل ${tx.note || displayCat}`,
+                    <div
+                      className={cn(
+                        "flex items-center justify-between px-4 py-1.5 bg-white/[0.025] border-y border-white/[0.04]",
+                        vItem.index === 0 && "border-t-0",
+                      )}
+                    >
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
+                        {row.label === "Today"
+                          ? tr("Today", "اليوم")
+                          : row.label === "Yesterday"
+                            ? tr("Yesterday", "أمس")
+                            : row.label}
+                      </span>
+                      <span
+                        className={cn(
+                          "text-[11px] font-mono tabular-nums ltr-nums",
+                          row.net > 0
+                            ? "text-emerald-400/80"
+                            : row.net < 0
+                              ? "text-rose-400/80"
+                              : "text-white/30",
+                          privacyMode && "privacy-blur",
                         )}
                       >
-                        <div
-                          className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center"
-                          style={{
-                            backgroundColor: `${catColor}1f`,
-                            color: catColor,
-                          }}
-                        >
-                          <Icon size={18} />
-                        </div>
+                        {row.net > 0 ? "+" : row.net < 0 ? "-" : ""}
+                        {formatCurrency(row.net, "EGP").replace("EGP ", "")}
+                      </span>
+                    </div>
+                  </div>
+                );
+              }
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1.5">
-                            <p className="text-[13px] font-semibold text-white truncate">
-                              {tx.note || displayCat}
-                            </p>
-                            {tx.isRecurring && (
-                              <Repeat
-                                size={11}
-                                className="text-blue-400 flex-shrink-0"
-                              />
-                            )}
-                          </div>
-                          <p className="text-[11px] text-white/40 truncate">
-                            <span
-                              style={{ color: catColor }}
-                              className="opacity-90"
-                            >
-                              {displayCat}
-                            </span>
-                            <span className="mx-1 text-white/20">•</span>
-                            {fromAcc?.name ?? tr("Account", "حساب")}
-                            {toAcc && (
-                              <span className="text-sky-400">
-                                {" "}
-                                {isRtl ? "←" : "→"} {toAcc.name}
-                              </span>
-                            )}
-                            {sortField !== "date" && (
-                              <>
-                                <span className="mx-1 text-white/20">•</span>
-                                {formatDayLabel(tx.date)}
-                              </>
-                            )}
-                          </p>
-                        </div>
+              const tx = row.tx;
+              const fromAcc = accountMap.get(tx.accountId);
+              const toAcc = tx.toAccountId
+                ? accountMap.get(tx.toAccountId)
+                : undefined;
+              const meta = TX_TYPE_META[tx.type];
+              const catColor = getCategoryColor(tx, customCategories);
+              const Icon = getCategoryIcon(tx.category, tx.type);
+              const fromCur = getAccountBalanceCurrency(fromAcc);
+              const toCur = getAccountBalanceCurrency(toAcc);
+              const hasCrossCredit =
+                tx.type === "transfer" &&
+                tx.toAmount !== undefined &&
+                (tx.toAmount !== tx.amount || fromCur !== toCur);
+              const displayCat = translateCategory(tx.category, lang);
 
-                        <div className="text-end flex-shrink-0">
-                          <MoneyValue
-                            amount={tx.amount}
-                            currency={fromCur}
-                            sign={meta.sign === "+" ? "+" : meta.sign === "-" ? "-" : "none"}
-                            size="sm"
-                            privacyMode={privacyMode}
-                            className={cn("font-bold", meta.text)}
+              return (
+                <div
+                  key={row.key}
+                  data-index={vItem.index}
+                  ref={virtualizer.measureElement}
+                  style={style}
+                  data-testid="tx-row"
+                  className={cn(
+                    !row.isLastInGroup && "border-b border-white/[0.04]",
+                  )}
+                >
+                  <button
+                    onClick={() => setSelectedTx(tx)}
+                    className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-start hover:bg-white/[0.035] focus-visible:bg-white/[0.05] focus:outline-none transition-colors group"
+                    aria-label={tr(
+                      `View details for ${tx.note || tx.category}`,
+                      `عرض تفاصيل ${tx.note || displayCat}`,
+                    )}
+                  >
+                    <div
+                      className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center"
+                      style={{
+                        backgroundColor: `${catColor}1f`,
+                        color: catColor,
+                      }}
+                    >
+                      <Icon size={18} />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <p className="text-[13px] font-semibold text-white truncate">
+                          {tx.note || displayCat}
+                        </p>
+                        {tx.isRecurring && (
+                          <Repeat
+                            size={11}
+                            className="text-blue-400 flex-shrink-0"
                           />
-                          {hasCrossCredit && tx.toAmount !== undefined && (
-                            <p
-                              className={cn(
-                                "text-[11px] text-sky-300/80 ltr-nums whitespace-nowrap mt-0.5",
-                                privacyMode && "privacy-blur",
-                              )}
-                            >
-                              → {formatCurrency(tx.toAmount, toCur)}
-                            </p>
-                          )}
-                        </div>
-                        <ChevronRight
-                          size={14}
+                        )}
+                      </div>
+                      <p className="text-[11px] text-white/40 truncate">
+                        <span
+                          style={{ color: catColor }}
+                          className="opacity-90"
+                        >
+                          {displayCat}
+                        </span>
+                        <span className="mx-1 text-white/20">•</span>
+                        {fromAcc?.name ?? tr("Account", "حساب")}
+                        {toAcc && (
+                          <span className="text-sky-400">
+                            {" "}
+                            {isRtl ? "←" : "→"} {toAcc.name}
+                          </span>
+                        )}
+                        {sortField !== "date" && (
+                          <>
+                            <span className="mx-1 text-white/20">•</span>
+                            {formatDayLabel(tx.date)}
+                          </>
+                        )}
+                      </p>
+                    </div>
+
+                    <div className="text-end flex-shrink-0">
+                      <MoneyValue
+                        amount={tx.amount}
+                        currency={fromCur}
+                        sign={
+                          meta.sign === "+"
+                            ? "+"
+                            : meta.sign === "-"
+                              ? "-"
+                              : "none"
+                        }
+                        size="sm"
+                        privacyMode={privacyMode}
+                        className={cn("font-bold", meta.text)}
+                      />
+                      {hasCrossCredit && tx.toAmount !== undefined && (
+                        <p
                           className={cn(
-                            "text-white/15 group-hover:text-white/50 transition-all flex-shrink-0 hidden sm:block",
-                            isRtl
-                              ? "rotate-180 group-hover:-translate-x-0.5"
-                              : "group-hover:translate-x-0.5",
+                            "text-[11px] text-sky-300/80 ltr-nums whitespace-nowrap mt-0.5",
+                            privacyMode && "privacy-blur",
                           )}
-                        />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
+                        >
+                          → {formatCurrency(tx.toAmount, toCur)}
+                        </p>
+                      )}
+                    </div>
+                    <ChevronRight
+                      size={14}
+                      className={cn(
+                        "text-white/15 group-hover:text-white/50 transition-all flex-shrink-0 hidden sm:block",
+                        isRtl
+                          ? "rotate-180 group-hover:-translate-x-0.5"
+                          : "group-hover:translate-x-0.5",
+                      )}
+                    />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      {/* Pagination */}
+      {/* Footer Count */}
       {filtered.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 text-xs text-white/45">
-            <p className="font-mono ltr-nums">
-              <span className="text-white font-medium">
-                {startResult}–{endResult}
-              </span>{" "}
-              {tr("of", "من")}{" "}
-              <span className="text-white font-medium">{filtered.length}</span>
-            </p>
-            <label className="flex items-center gap-1.5">
-              <span>{tr("Per page", "لكل صفحة")}</span>
-              <select
-                value={pageSize}
-                onChange={(e) => setPageSize(Number(e.target.value))}
-                className="bg-[#111827] border border-white/[0.08] rounded-lg px-2 py-1 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-blue-500/50"
-                aria-label={tr("Items per page", "عدد العناصر في الصفحة")}
-              >
-                <option value={10}>10</option>
-                <option value={20}>20</option>
-                <option value={40}>40</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setCurrentPage(1)}
-              disabled={safeCurrentPage === 1}
-              className={pagerBtn}
-              aria-label={tr("First page", "الصفحة الأولى")}
-            >
-              <ChevronsLeft size={15} className={cn(isRtl && "rotate-180")} />
-            </button>
-            <button
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              disabled={safeCurrentPage === 1}
-              className={pagerBtn}
-              aria-label={tr("Previous page", "الصفحة السابقة")}
-            >
-              <ChevronLeft size={15} className={cn(isRtl && "rotate-180")} />
-            </button>
-            <div className="px-3 h-8 flex items-center rounded-lg bg-white/[0.04] border border-white/[0.08] text-xs font-mono text-white/80 min-w-[72px] justify-center ltr-nums">
-              <span className="text-white font-semibold">
-                {safeCurrentPage}
-              </span>
-              <span className="text-white/30 mx-1">/</span>
-              <span>{totalPages}</span>
-            </div>
-            <button
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              disabled={safeCurrentPage === totalPages}
-              className={pagerBtn}
-              aria-label={tr("Next page", "الصفحة التالية")}
-            >
-              <ChevronRight size={15} className={cn(isRtl && "rotate-180")} />
-            </button>
-            <button
-              onClick={() => setCurrentPage(totalPages)}
-              disabled={safeCurrentPage === totalPages}
-              className={pagerBtn}
-              aria-label={tr("Last page", "الصفحة الأخيرة")}
-            >
-              <ChevronsRight size={15} className={cn(isRtl && "rotate-180")} />
-            </button>
-          </div>
+        <div className="flex items-center justify-between text-xs text-white/45 px-1">
+          <p className="font-mono ltr-nums">
+            {filtered.length === transactions.length
+              ? tr(
+                  `Showing ${filtered.length} transactions`,
+                  `عرض ${filtered.length} معاملة`,
+                )
+              : tr(
+                  `Showing ${filtered.length} of ${transactions.length} transactions`,
+                  `عرض ${filtered.length} من ${transactions.length} معاملة`,
+                )}
+          </p>
         </div>
       )}
 
