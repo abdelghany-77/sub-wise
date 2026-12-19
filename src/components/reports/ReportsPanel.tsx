@@ -1,19 +1,12 @@
 import { useState, useMemo, Suspense, lazy } from "react";
-import {
-  TrendingUp,
-  TrendingDown,
-  Activity,
-  Flame,
-  ChevronLeft,
-  ChevronRight,
-  Calendar,
-  Tag,
-} from "lucide-react";
+import { Flame, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Skeleton } from "../ui/Skeleton";
 import { TransactionDetailModal } from "../transactions/TransactionDetailModal";
+import { ReportStatsGrid } from "./ReportStatsGrid";
+import { CategoryBreakdownSection } from "./CategoryBreakdownSection";
 
 const IncomeExpenseChart = lazy(() =>
   import("../charts/IncomeExpenseChart").then((m) => ({
@@ -39,7 +32,7 @@ import {
   todayISO,
   cn,
 } from "../../lib/utils";
-import { CATEGORY_COLORS, type Transaction } from "../../types";
+import type { Transaction } from "../../types";
 import { useT, translateCategory } from "../../lib/i18n";
 
 type PeriodMode = "30d" | "calendar" | "cycle";
@@ -347,132 +340,20 @@ export function ReportsPanel() {
       </div>
 
       {/* Executive KPI Strip */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
-        <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0 border-blue-500/20">
-          <div className="flex items-center justify-between gap-1.5 flex-wrap">
-            <span className="text-[11px] font-medium text-white/50">
-              {tr("Net Cash Flow", "صافي التدفق النقدي")}
-            </span>
-            <span
-              className={cn(
-                "px-2 py-0.5 rounded-full text-[10px] font-bold font-mono border",
-                savingsRate >= 0
-                  ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
-                  : "bg-rose-500/15 text-rose-300 border-rose-500/25",
-              )}
-            >
-              {savingsRate >= 0
-                ? tr(`${savingsRate}% saved`, `توفير ${savingsRate}%`)
-                : tr("Deficit", "عجز")}
-            </span>
-          </div>
-          <p
-            className={cn(
-              "mt-1.5 text-sm sm:text-xl font-black font-mono tabular-nums ltr-nums break-words leading-snug",
-              net >= 0 ? "text-emerald-400" : "text-rose-400",
-              blur,
-            )}
-          >
-            {net >= 0 ? "+" : "-"}
-            {formatCurrency(net, defCur)}
-          </p>
-          <p className="text-[11px] text-white/35 mt-0.5 truncate">
-            {tr(
-              `${stats.txCount} income & expense entries`,
-              `${stats.txCount} عملية دخل ومصروف`,
-            )}
-          </p>
-        </Card>
-
-        <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-white/50">
-              {tr("Total Inflow", "إجمالي الدخل")}
-            </span>
-            <TrendingUp size={15} className="text-emerald-400 flex-shrink-0" />
-          </div>
-          <p
-            className={cn(
-              "mt-1.5 text-sm sm:text-xl font-black text-white font-mono tabular-nums ltr-nums break-words leading-snug",
-              blur,
-            )}
-          >
-            {formatCurrency(stats.income, defCur)}
-          </p>
-          <p
-            className={cn(
-              "text-[11px] mt-0.5 break-words leading-snug",
-              stats.incomeChange === 0
-                ? "text-white/35"
-                : stats.incomeChange > 0
-                  ? "text-emerald-400"
-                  : "text-rose-400",
-            )}
-          >
-            {stats.incomeChange !== 0 ? (
-              <>
-                <span className="ltr-nums">
-                  {stats.incomeChange > 0 ? "+" : ""}
-                  {stats.incomeChange.toFixed(0)}%
-                </span>{" "}
-                {tr("vs prior period", "مقارنة بالفترة السابقة")}
-              </>
-            ) : (
-              tr("No prior period baseline", "لا توجد فترة سابقة للمقارنة")
-            )}
-          </p>
-        </Card>
-
-        <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-white/50">
-              {tr("Total Outflow", "إجمالي المصاريف")}
-            </span>
-            <TrendingDown size={15} className="text-rose-400 flex-shrink-0" />
-          </div>
-          <p
-            className={cn(
-              "mt-1.5 text-sm sm:text-xl font-black text-white font-mono tabular-nums ltr-nums break-words leading-snug",
-              blur,
-            )}
-          >
-            {formatCurrency(stats.expenses, defCur)}
-          </p>
-          <p className={cn("text-[11px] text-white/40 mt-0.5 break-words leading-snug", blur)}>
-            {tr("Avg", "متوسط")}{" "}
-            <span className="ltr-nums">
-              {formatCurrency(Math.round(stats.dailyAvgExpense), defCur)}
-            </span>{" "}
-            {tr("/ day", "/ يوم")}
-          </p>
-        </Card>
-
-        <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-medium text-white/50">
-              {tr("Top Spend Area", "أعلى فئة إنفاق")}
-            </span>
-            <Tag size={14} className="text-amber-400 flex-shrink-0" />
-          </div>
-          <p className="mt-1.5 text-sm sm:text-base font-bold text-white truncate">
-            {stats.topCategoryName
-              ? translateCategory(stats.topCategoryName, lang)
-              : tr("None yet", "لا يوجد بعد")}
-          </p>
-          <p className={cn("text-[11px] text-amber-300/80 font-mono mt-0.5 break-words leading-snug", blur)}>
-            {stats.topCategoryName ? (
-              <>
-                <span className="ltr-nums">{stats.topCatShare}%</span> ·{" "}
-                <span className="ltr-nums">
-                  {formatCurrency(stats.topCategoryAmt, defCur)}
-                </span>
-              </>
-            ) : (
-              tr("No expenses in period", "لا توجد مصاريف في هذه الفترة")
-            )}
-          </p>
-        </Card>
-      </div>
+      <ReportStatsGrid
+        net={net}
+        savingsRate={savingsRate}
+        income={stats.income}
+        incomeChange={stats.incomeChange}
+        expenses={stats.expenses}
+        dailyAvgExpense={stats.dailyAvgExpense}
+        topCategoryName={stats.topCategoryName}
+        topCategoryAmt={stats.topCategoryAmt}
+        topCatShare={stats.topCatShare}
+        txCount={stats.txCount}
+        defCur={defCur}
+        privacyMode={privacyMode}
+      />
 
       {/* Dual Symmetric Charts Row (Explicit 240px heights to prevent layout loops) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
@@ -486,110 +367,18 @@ export function ReportsPanel() {
 
       {/* Deep Breakdown + Fixed/Variable Mix & Top Drains */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card padding="sm" className="lg:col-span-7 flex flex-col p-4 sm:p-5">
-          <div className="flex items-center justify-between gap-3 mb-3.5">
-            <div>
-              <h3 className="text-sm font-semibold text-white">
-                {tr("Category Breakdown", "توزيع الفئات")}
-              </h3>
-              <p className="text-[11px] text-white/40">{periodLabel}</p>
-            </div>
-            <div className="flex bg-white/[0.04] border border-white/[0.06] rounded-xl p-0.5 gap-0.5">
-              {(["spending", "income"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setBreakdownTab(tab)}
-                  className={cn(
-                    "px-3 py-1 rounded-lg text-xs font-semibold transition-all",
-                    breakdownTab === tab
-                      ? tab === "spending"
-                        ? "bg-rose-500/85 text-white shadow-sm"
-                        : "bg-emerald-500/85 text-white shadow-sm"
-                      : "text-white/50 hover:text-white",
-                  )}
-                >
-                  {tab === "spending"
-                    ? tr("Spending", "المصاريف")
-                    : tr("Income", "الدخل")}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {(() => {
-            const isSpending = breakdownTab === "spending";
-            const rows = isSpending ? stats.topCategories : stats.topIncome;
-            const total = isSpending ? stats.expenses : stats.income;
-            if (rows.length === 0) {
-              return (
-                <div className="flex-1 flex flex-col items-center justify-center py-10 text-center">
-                  <Activity size={24} className="text-white/20 mb-2" />
-                  <p className="text-white/40 text-xs">
-                    {isSpending
-                      ? tr("No expenses recorded in this period.", "لا توجد مصاريف مسجلة في هذه الفترة.")
-                      : tr("No income recorded in this period.", "لا يوجد دخل مسجل في هذه الفترة.")}
-                  </p>
-                </div>
-              );
-            }
-            return (
-              <div className="space-y-3">
-                {rows.map(([cat, amount]) => {
-                  const pct = total > 0 ? (amount / total) * 100 : 0;
-                  const customColor = customCategories.find(
-                    (c) => c.name === cat,
-                  )?.color;
-                  const color =
-                    customColor ??
-                    CATEGORY_COLORS[cat] ??
-                    (isSpending ? "#94a3b8" : "#34d399");
-                  const Icon = getCategoryIcon(
-                    cat,
-                    isSpending ? "expense" : "income",
-                  );
-                  return (
-                    <div key={cat} className="space-y-1.5">
-                      <div className="flex items-center justify-between text-xs gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span
-                            className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0"
-                            style={{
-                              backgroundColor: `${color}20`,
-                              color,
-                            }}
-                          >
-                            <Icon size={13} />
-                          </span>
-                          <span className="text-white/85 font-medium truncate">
-                            {translateCategory(cat, lang)}
-                          </span>
-                        </div>
-                        <span
-                          className={cn(
-                            "font-mono font-semibold text-white/80 whitespace-nowrap tabular-nums ltr-nums",
-                            blur,
-                          )}
-                        >
-                          {formatCurrency(amount, defCur)}{" "}
-                          <span className="text-white/40 font-normal">
-                            ({pct.toFixed(0)}%)
-                          </span>
-                        </span>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all duration-500"
-                          style={{ width: `${pct}%`, backgroundColor: color }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })()}
-        </Card>
+        <CategoryBreakdownSection
+          periodLabel={periodLabel}
+          breakdownTab={breakdownTab}
+          onTabChange={setBreakdownTab}
+          topCategories={stats.topCategories}
+          topIncome={stats.topIncome}
+          totalExpenses={stats.expenses}
+          totalIncome={stats.income}
+          customCategories={customCategories}
+          defCur={defCur}
+          privacyMode={privacyMode}
+        />
 
         <Card padding="sm" className="lg:col-span-5 flex flex-col gap-4 p-4 sm:p-5">
           {/* Fixed vs Discretionary Split */}

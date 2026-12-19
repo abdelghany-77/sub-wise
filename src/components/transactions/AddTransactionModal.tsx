@@ -4,7 +4,6 @@ import {
   ArrowUpRight,
   ArrowLeftRight,
   Plus,
-  Repeat,
   Check,
   Sparkles,
   AlertTriangle,
@@ -28,34 +27,14 @@ import {
   convertTransferAmount,
 } from "../../lib/utils";
 import { translateCategory, useT } from "../../lib/i18n";
-
-interface FormData {
-  type: TransactionType;
-  amount: string;
-  toAmount: string;
-  category: string;
-  note: string;
-  date: string;
-  accountId: string;
-  toAccountId: string;
-  isRecurring: boolean;
-  recurrenceFrequency: "daily" | "weekly" | "monthly" | "yearly";
-  recurrenceEndDate: string;
-}
-
-const DEFAULT_FORM: FormData = {
-  type: "expense",
-  amount: "",
-  toAmount: "",
-  category: "",
-  note: "",
-  date: todayISO(),
-  accountId: "",
-  toAccountId: "",
-  isRecurring: false,
-  recurrenceFrequency: "monthly",
-  recurrenceEndDate: "",
-};
+import {
+  type TxFormData,
+  DEFAULT_TX_FORM,
+  validateTxForm,
+  buildTxPayload,
+} from "./txFormHelpers";
+import { TransferFieldsSection } from "./TransferFieldsSection";
+import { RecurrenceFieldsSection } from "./RecurrenceFieldsSection";
 
 interface Props {
   initialType?: TransactionType;
@@ -92,8 +71,8 @@ export function AddTransactionModal({
   const { t, tr, lang } = useT();
   const [isOpen, setIsOpen] = useState(autoOpen);
   const [toAmountEdited, setToAmountEdited] = useState(false);
-  const [form, setForm] = useState<FormData>({
-    ...DEFAULT_FORM,
+  const [form, setForm] = useState<TxFormData>({
+    ...DEFAULT_TX_FORM,
     type: initialType,
     accountId: accounts[0]?.id ?? "",
   });
@@ -232,53 +211,9 @@ export function AddTransactionModal({
     availableBalance !== null &&
     Number(form.amount) > availableBalance;
 
-  const validate = () => {
-    const e: Partial<Record<string, string>> = {};
-    if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0)
-      e.amount = tr("Enter a valid amount", "أدخل مبلغاً صحيحاً");
-    if (!form.accountId) e.accountId = tr("Select an account", "اختر حساباً");
-    if (form.type !== "transfer" && !form.category)
-      e.category = tr("Select a category", "اختر فئة");
-    if (form.type === "transfer" && !form.toAccountId)
-      e.toAccountId = tr("Select destination account", "اختر الحساب المحوّل إليه");
-    if (form.type === "transfer" && form.accountId === form.toAccountId)
-      e.toAccountId = tr(
-        "Source and destination must differ",
-        "يجب أن يختلف حساب المصدر عن حساب الوجهة",
-      );
-    if (
-      isCrossCurrencyTransfer &&
-      (!form.toAmount || isNaN(Number(form.toAmount)) || Number(form.toAmount) <= 0)
-    ) {
-      e.toAmount = tr(
-        "Enter a valid destination amount",
-        "أدخل مبلغاً صحيحاً للحساب المستلم",
-      );
-    }
-
-    if (
-      (form.type === "expense" || form.type === "transfer") &&
-      selectedAccount &&
-      selectedAccount.type !== "card" &&
-      availableBalance !== null &&
-      form.amount &&
-      !isNaN(Number(form.amount)) &&
-      Number(form.amount) > 0 &&
-      Number(form.amount) > availableBalance
-    ) {
-      const formattedAvail = `${displayCurrency} ${availableBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-      e.amount = tr(
-        `Insufficient funds (${formattedAvail} available)`,
-        `الرصيد غير كافٍ (المتاح ${formattedAvail})`,
-      );
-    }
-
-    return e;
-  };
-
   const open = () => {
     setForm({
-      ...DEFAULT_FORM,
+      ...DEFAULT_TX_FORM,
       type: initialType,
       date: todayISO(),
       accountId: accounts[0]?.id ?? "",
@@ -296,30 +231,20 @@ export function AddTransactionModal({
 
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const validationErrors = validate();
+    const validationErrors = validateTxForm({
+      form,
+      isCrossCurrencyTransfer,
+      selectedAccount,
+      availableBalance,
+      displayCurrency,
+      tr,
+    });
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       return;
     }
 
-    const txData = {
-      type: form.type,
-      amount: Number(form.amount),
-      toAmount:
-        isCrossCurrencyTransfer && Number(form.toAmount) > 0
-          ? Number(form.toAmount)
-          : undefined,
-      category: form.type === "transfer" ? "Transfer" : form.category,
-      note: form.note,
-      date: form.date,
-      accountId: form.accountId,
-      toAccountId: form.type === "transfer" ? form.toAccountId : undefined,
-      isRecurring: form.isRecurring || undefined,
-      recurrenceFrequency: form.isRecurring ? form.recurrenceFrequency : undefined,
-      recurrenceEndDate:
-        form.isRecurring && form.recurrenceEndDate ? form.recurrenceEndDate : undefined,
-    };
-
+    const txData = buildTxPayload(form, isCrossCurrencyTransfer);
     if (isEditMode && editTransaction) {
       updateTransaction(editTransaction.id, txData);
     } else {
@@ -358,11 +283,7 @@ export function AddTransactionModal({
             <button
               type="button"
               onClick={() =>
-                setForm({
-                  ...form,
-                  type: "expense",
-                  category: EXPENSE_CATEGORIES[0],
-                })
+                setForm({ ...form, type: "expense", category: EXPENSE_CATEGORIES[0] })
               }
               className={cn(
                 "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
@@ -378,11 +299,7 @@ export function AddTransactionModal({
             <button
               type="button"
               onClick={() =>
-                setForm({
-                  ...form,
-                  type: "income",
-                  category: INCOME_CATEGORIES[0],
-                })
+                setForm({ ...form, type: "income", category: INCOME_CATEGORIES[0] })
               }
               className={cn(
                 "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
@@ -399,11 +316,7 @@ export function AddTransactionModal({
               type="button"
               onClick={() => {
                 setToAmountEdited(false);
-                setForm({
-                  ...form,
-                  type: "transfer",
-                  category: "Transfer",
-                });
+                setForm({ ...form, type: "transfer", category: "Transfer" });
               }}
               className={cn(
                 "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
@@ -523,88 +436,26 @@ export function AddTransactionModal({
 
           {/* Destination Account for Transfers */}
           {form.type === "transfer" && (
-            <div className="space-y-3">
-              <div>
-                <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider block mb-1.5">
-                  {tr("To Destination Account", "إلى حساب الوجهة")}
-                </span>
-                <div className="flex gap-2 overflow-x-auto pb-1.5 scrollbar-thin">
-                  {accounts
-                    .filter((a) => a.id !== form.accountId)
-                    .map((acc) => {
-                      const isSelected = form.toAccountId === acc.id;
-                      return (
-                        <button
-                          key={acc.id}
-                          type="button"
-                          onClick={() => {
-                            setToAmountEdited(false);
-                            setForm({ ...form, toAccountId: acc.id });
-                          }}
-                          className={cn(
-                            "px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0 border",
-                            isSelected
-                              ? "bg-sky-600 text-white border-sky-400 shadow-md shadow-sky-900/40"
-                              : "bg-white/[0.04] text-white/60 hover:text-white border-white/[0.08]",
-                          )}
-                        >
-                          <span
-                            className="w-2 h-2 rounded-full"
-                            style={{ backgroundColor: acc.color }}
-                          />
-                          <span>{acc.name}</span>
-                          {isSelected && <Check size={12} strokeWidth={3} />}
-                        </button>
-                      );
-                    })}
-                </div>
-                {errors.toAccountId && (
-                  <p className="text-xs text-rose-400 mt-1">{errors.toAccountId}</p>
-                )}
-              </div>
-
-              {isCrossCurrencyTransfer && (
-                <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/25 space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="transfer-dest-amount"
-                      className="text-[11px] font-semibold text-sky-300 uppercase tracking-wider"
-                    >
-                      {tr(
-                        `Destination Receives (${destCurrency})`,
-                        `المبلغ المستلم (${destCurrency})`,
-                      )}
-                    </label>
-                    <span className="text-[10px] text-white/45 ltr-nums">
-                      {displayCurrency} → {destCurrency}
-                    </span>
-                  </div>
-                  <div dir="ltr" className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-sky-300 font-mono">
-                      {getCurrencySymbol(destCurrency)}
-                    </span>
-                    <input
-                      id="transfer-dest-amount"
-                      type="number"
-                      step="any"
-                      inputMode="decimal"
-                      value={form.toAmount}
-                      onChange={(e) => {
-                        setToAmountEdited(true);
-                        setForm({ ...form, toAmount: e.target.value });
-                        if (errors.toAmount)
-                          setErrors({ ...errors, toAmount: undefined });
-                      }}
-                      placeholder="0.00"
-                      className="input-base py-1.5 font-mono font-bold text-sm"
-                    />
-                  </div>
-                  {errors.toAmount && (
-                    <p className="text-xs text-rose-400">{errors.toAmount}</p>
-                  )}
-                </div>
-              )}
-            </div>
+            <TransferFieldsSection
+              accounts={accounts}
+              sourceAccountId={form.accountId}
+              toAccountId={form.toAccountId}
+              onSelectDestination={(id) => {
+                setToAmountEdited(false);
+                setForm({ ...form, toAccountId: id });
+              }}
+              isCrossCurrencyTransfer={isCrossCurrencyTransfer}
+              displayCurrency={displayCurrency}
+              destCurrency={destCurrency}
+              toAmount={form.toAmount}
+              onToAmountChange={(val) => {
+                setToAmountEdited(true);
+                setForm({ ...form, toAmount: val });
+                if (errors.toAmount) setErrors({ ...errors, toAmount: undefined });
+              }}
+              toAccountError={errors.toAccountId}
+              toAmountError={errors.toAmount}
+            />
           )}
 
           {/* 4. Top Most-Used Category Pills */}
@@ -647,9 +498,7 @@ export function AddTransactionModal({
                           ? "bg-white/[0.14] text-white shadow-sm ring-1 ring-white/25 font-bold"
                           : "bg-white/[0.04] text-white/65 hover:text-white border-white/[0.08]",
                       )}
-                      style={{
-                        borderColor: isSelected ? catColor : undefined,
-                      }}
+                      style={{ borderColor: isSelected ? catColor : undefined }}
                     >
                       <span
                         className="w-2 h-2 rounded-full flex-shrink-0"
@@ -695,58 +544,20 @@ export function AddTransactionModal({
           </div>
 
           {/* 6. Recurring options accordion toggle */}
-          <div>
-            <button
-              type="button"
-              onClick={() => setForm({ ...form, isRecurring: !form.isRecurring })}
-              className={cn(
-                "flex items-center gap-2 text-xs font-medium px-3 py-2 min-h-[38px] rounded-xl transition-all border",
-                form.isRecurring
-                  ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
-                  : "bg-white/[0.03] text-white/45 hover:text-white/75 border-white/[0.06]",
-              )}
-            >
-              <Repeat size={13} />
-              <span>{tr("Make Recurring Commitment", "اجعلها معاملة متكررة")}</span>
-            </button>
-
-            {form.isRecurring && (
-              <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 mt-2 p-3 bg-white/[0.02] border border-white/[0.06] rounded-xl">
-                <div>
-                  <label className="label-base text-[10px]">
-                    {tr("Frequency", "التكرار")}
-                  </label>
-                  <select
-                    value={form.recurrenceFrequency}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        recurrenceFrequency: e.target.value as FormData["recurrenceFrequency"],
-                      })
-                    }
-                    className="input-base text-xs py-2"
-                  >
-                    <option value="daily" className="bg-[#111827]">{tr("Daily", "يومياً")}</option>
-                    <option value="weekly" className="bg-[#111827]">{tr("Weekly", "أسبوعياً")}</option>
-                    <option value="monthly" className="bg-[#111827]">{tr("Monthly", "شهرياً")}</option>
-                    <option value="yearly" className="bg-[#111827]">{tr("Yearly", "سنوياً")}</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="label-base text-[10px]">
-                    {tr("End Date", "تاريخ الانتهاء")}
-                  </label>
-                  <input
-                    type="date"
-                    value={form.recurrenceEndDate}
-                    onChange={(e) => setForm({ ...form, recurrenceEndDate: e.target.value })}
-                    className="input-base text-xs py-2"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
+          <RecurrenceFieldsSection
+            isRecurring={form.isRecurring}
+            frequency={form.recurrenceFrequency}
+            endDate={form.recurrenceEndDate}
+            onToggleRecurring={() =>
+              setForm({ ...form, isRecurring: !form.isRecurring })
+            }
+            onFrequencyChange={(freq) =>
+              setForm({ ...form, recurrenceFrequency: freq })
+            }
+            onEndDateChange={(date) =>
+              setForm({ ...form, recurrenceEndDate: date })
+            }
+          />
 
           {/* Submit Actions */}
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">

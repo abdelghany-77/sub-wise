@@ -12,7 +12,8 @@
     "lint": "tsc -b --noEmit",
     "test": "vitest run",
     "analyze": "cross-env ANALYZE=true vite build",
-    "size": "node scripts/check-bundle-size.mjs"
+    "size": "node scripts/check-bundle-size.mjs",
+    "check:lines": "node scripts/check-file-lines.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.4",

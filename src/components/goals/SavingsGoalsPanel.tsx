@@ -1,26 +1,12 @@
 import { useMemo, useState } from "react";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  Target,
-  Banknote,
-  CalendarClock,
-  Check,
-  PiggyBank,
-  Landmark,
-} from "lucide-react";
+import { Plus, Target, Banknote, Check, PiggyBank } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
-import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
-import { Input, Select } from "../ui/FormFields";
 import {
   formatCurrency,
-  formatDate,
-  parseLocalDate,
   convertTransferAmount,
   getAccountBalanceCurrency,
   cn,
@@ -28,105 +14,14 @@ import {
 import { PRESET_COLORS } from "../../types";
 import type { SavingsGoal } from "../../types";
 import { useT } from "../../lib/i18n";
-
-const CURRENCIES = ["EGP", "USD", "EUR", "GBP", "SAR", "AED"];
-const QUICK_AMOUNTS = [100, 500, 1000];
-const DAYS_PER_MONTH = 30.44;
-
-const RING_RADIUS = 16;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-function GoalRing({
-  pct,
-  color,
-  complete,
-  label,
-}: {
-  pct: number;
-  color: string;
-  complete: boolean;
-  label: string;
-}) {
-  const clamped = Math.min(Math.max(pct, 0), 100);
-  return (
-    <div
-      className="relative w-12 h-12 flex-shrink-0"
-      role="img"
-      aria-label={label}
-    >
-      <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
-        <circle
-          cx="20"
-          cy="20"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="4"
-          className="stroke-white/[0.08]"
-        />
-        <circle
-          cx="20"
-          cy="20"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeDasharray={RING_CIRCUMFERENCE}
-          strokeDashoffset={RING_CIRCUMFERENCE * (1 - clamped / 100)}
-          stroke={complete ? "#34d399" : color}
-          className="transition-all duration-500"
-        />
-      </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold font-mono text-white/90 ltr-nums">
-        {complete ? (
-          <Check size={16} className="text-emerald-400" />
-        ) : (
-          `${Math.floor(clamped)}%`
-        )}
-      </span>
-    </div>
-  );
-}
-
-const startOfToday = () => {
-  const d = new Date();
-  d.setHours(0, 0, 0, 0);
-  return d;
-};
-
-const daysUntil = (dateStr?: string) => {
-  if (!dateStr) return null;
-  return Math.round(
-    (parseLocalDate(dateStr).getTime() - startOfToday().getTime()) / 864e5,
-  );
-};
-
-function describeDays(
-  days: number,
-  tr: (en: string, ar: string) => string,
-): { text: string; tone: string } {
-  if (days < 0)
-    return {
-      text: tr(`Overdue ${Math.abs(days)}d`, `متأخر ${Math.abs(days)} يوم`),
-      tone: "bg-rose-500/15 text-rose-400 border-rose-500/25",
-    };
-  if (days === 0)
-    return {
-      text: tr("Due today", "مستحق اليوم"),
-      tone: "bg-amber-500/15 text-amber-400 border-amber-500/25",
-    };
-  const monthsLeft = Math.round(days / DAYS_PER_MONTH);
-  const text =
-    days > 90
-      ? tr(`${monthsLeft} mo left`, `متبقي ${monthsLeft} شهر`)
-      : tr(`${days}d left`, `متبقي ${days} يوم`);
-  return {
-    text,
-    tone:
-      days <= 30
-        ? "bg-amber-500/15 text-amber-400 border-amber-500/25"
-        : "bg-white/[0.05] text-white/50 border-white/[0.08]",
-  };
-}
+import {
+  DAYS_PER_MONTH,
+  daysUntil,
+  type GoalFormState,
+} from "./goalUtils";
+import { GoalCard } from "./GoalCard";
+import { GoalFormModal } from "./GoalFormModal";
+import { GoalContributeModal } from "./GoalContributeModal";
 
 export function SavingsGoalsPanel() {
   const {
@@ -150,7 +45,7 @@ export function SavingsGoalsPanel() {
       privacyMode: s.privacyMode,
     })),
   );
-  const { t, tr } = useT();
+  const { tr } = useT();
 
   const [isOpen, setIsOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<SavingsGoal | null>(null);
@@ -159,7 +54,7 @@ export function SavingsGoalsPanel() {
   const [contributeError, setContributeError] = useState("");
   const [contributeFrom, setContributeFrom] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<GoalFormState>({
     name: "",
     targetAmount: "",
     currency: "EGP",
@@ -448,407 +343,48 @@ export function SavingsGoalsPanel() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5">
-          {sortedGoals.map((g) => {
-            const pct =
-              g.targetAmount > 0 ? (g.currentAmount / g.targetAmount) * 100 : 0;
-            const isComplete = g.currentAmount >= g.targetAmount;
-            const days = daysUntil(g.deadline);
-            const remaining = Math.max(0, g.targetAmount - g.currentAmount);
-            const linkedAcc = g.accountId
-              ? accounts.find((a) => a.id === g.accountId)
-              : null;
-            const dayBadge =
-              !isComplete && days !== null ? describeDays(days, tr) : null;
-            const monthlyNeed =
-              !isComplete && days !== null && days > 0
-                ? remaining / Math.max(1, Math.ceil(days / DAYS_PER_MONTH))
-                : null;
-
-            return (
-              <div
-                key={g.id}
-                className={cn(
-                  "glass-card-hover group p-3 flex flex-col gap-2.5",
-                  isComplete && "!border-emerald-500/30",
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <GoalRing
-                    pct={pct}
-                    color={g.color}
-                    complete={isComplete}
-                    label={tr(
-                      `${g.name} savings progress, ${Math.floor(Math.min(pct, 100))}%`,
-                      `تقدم هدف ${g.name}، ${Math.floor(Math.min(pct, 100))}%`,
-                    )}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span
-                        className="w-2 h-2 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: g.color }}
-                      />
-                      <p className="text-sm font-semibold text-white truncate">
-                        {g.name}
-                      </p>
-                    </div>
-                    <p
-                      className={cn(
-                        "text-sm font-bold font-mono tabular-nums ltr-nums mt-0.5 break-words leading-snug",
-                        blur,
-                      )}
-                      style={{ color: isComplete ? "#34d399" : g.color }}
-                    >
-                      {formatCurrency(g.currentAmount, g.currency)}
-                    </p>
-                    <p
-                      className={cn(
-                        "text-[11px] text-white/40 font-mono break-words leading-snug",
-                        blur,
-                      )}
-                    >
-                      {tr("of", "من")}{" "}
-                      <span className="ltr-nums">
-                        {formatCurrency(g.targetAmount, g.currency)}
-                      </span>
-                      {!isComplete && (
-                        <>
-                          {" · "}
-                          <span className="ltr-nums">
-                            {formatCurrency(remaining, g.currency)}
-                          </span>{" "}
-                          {tr("to go", "متبقي")}
-                        </>
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row items-center flex-shrink-0 gap-0.5">
-                    <button
-                      type="button"
-                      aria-label={tr(`Edit ${g.name}`, `تعديل ${g.name}`)}
-                      onClick={() => openEdit(g)}
-                      className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-white/50 transition-all"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={tr(`Delete ${g.name}`, `حذف ${g.name}`)}
-                      onClick={() => setConfirmDelete(g.id)}
-                      className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-white/50 transition-all"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 min-w-0 text-[11px]">
-                    {isComplete ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-400 border-emerald-500/25 font-medium">
-                        <Check size={11} /> {tr("Goal reached", "اكتمل الهدف")}
-                      </span>
-                    ) : (
-                      dayBadge && (
-                        <span
-                          title={
-                            g.deadline ? formatDate(g.deadline) : undefined
-                          }
-                          className={cn(
-                            "inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-medium",
-                            dayBadge.tone,
-                          )}
-                        >
-                          <CalendarClock size={11} /> {dayBadge.text}
-                        </span>
-                      )
-                    )}
-                    {monthlyNeed !== null && (
-                      <span
-                        className={cn(
-                          "text-white/50 font-mono whitespace-nowrap",
-                          blur,
-                        )}
-                      >
-                        {tr("Needs", "يحتاج")}{" "}
-                        <span className="ltr-nums">
-                          {formatCurrency(monthlyNeed, g.currency)}
-                        </span>
-                        {tr("/mo", "/شهر")}
-                      </span>
-                    )}
-                    {!isComplete && days !== null && days < 0 && (
-                      <span className={cn("text-white/40", blur)}>
-                        <span className="ltr-nums">
-                          {formatCurrency(remaining, g.currency)}
-                        </span>{" "}
-                        {tr("still needed", "متبقي")}
-                      </span>
-                    )}
-                    {linkedAcc && (
-                      <span className="inline-flex items-center gap-1 text-white/30 truncate">
-                        <Landmark size={11} /> {linkedAcc.name}
-                      </span>
-                    )}
-                  </div>
-                  {!isComplete && (
-                    <button
-                      type="button"
-                      onClick={() => openContribute(g)}
-                      aria-label={tr(`Contribute to ${g.name}`, `إضافة مبلغ إلى ${g.name}`)}
-                      className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.1] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 transition-all"
-                      style={{ color: g.color }}
-                    >
-                      <Plus size={13} /> {tr("Add funds", "إضافة مبلغ")}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+          {sortedGoals.map((g) => (
+            <GoalCard
+              key={g.id}
+              goal={g}
+              linkedAccount={
+                g.accountId ? accounts.find((a) => a.id === g.accountId) : null
+              }
+              privacyMode={privacyMode}
+              onEdit={openEdit}
+              onDelete={setConfirmDelete}
+              onContribute={openContribute}
+            />
+          ))}
         </div>
       )}
 
-      <Modal
+      <GoalFormModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        title={
-          editingGoal
-            ? tr("Edit Savings Goal", "تعديل هدف الادخار")
-            : tr("New Savings Goal", "هدف ادخار جديد")
-        }
-        size="md"
-        footer={
-          <div className="flex gap-3">
-            <Button
-              variant="ghost"
-              onClick={() => setIsOpen(false)}
-              className="flex-1"
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button onClick={handleSubmit} className="flex-1">
-              {editingGoal
-                ? tr("Save Goal", "حفظ الهدف")
-                : tr("Create Goal", "إنشاء الهدف")}
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
-          <Input
-            label={tr("Goal Name", "اسم الهدف")}
-            placeholder={tr("e.g. Emergency Fund, Vacation", "مثال: صندوق طوارئ، سفر")}
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            error={errors.name}
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label={tr("Target Amount", "المبلغ المستهدف")}
-              type="number"
-              dir="ltr"
-              inputMode="decimal"
-              min="0"
-              step="any"
-              placeholder="0.00"
-              value={form.targetAmount}
-              onChange={(e) =>
-                setForm({ ...form, targetAmount: e.target.value })
-              }
-              error={errors.targetAmount}
-            />
-            <Select
-              label={tr("Currency", "العملة")}
-              value={form.currency}
-              onChange={(e) => setForm({ ...form, currency: e.target.value })}
-              options={CURRENCIES.map((c) => ({ value: c, label: c }))}
-            />
-            <Input
-              label={tr("Deadline (optional)", "الموعد النهائي (اختياري)")}
-              type="date"
-              dir="ltr"
-              value={form.deadline}
-              onChange={(e) => setForm({ ...form, deadline: e.target.value })}
-            />
-            <Select
-              label={tr("Linked Account (optional)", "الحساب المرتبط (اختياري)")}
-              value={form.accountId}
-              onChange={(e) => setForm({ ...form, accountId: e.target.value })}
-              options={[
-                { value: "", label: tr("— None —", "— بدون —") },
-                ...accounts.map((a) => ({
-                  value: a.id,
-                  label: `${a.name} (${a.currency})`,
-                })),
-              ]}
-            />
-          </div>
+        editingGoal={editingGoal}
+        form={form}
+        setForm={setForm}
+        errors={errors}
+        accounts={accounts}
+        onSubmit={handleSubmit}
+      />
 
-          <div>
-            <label className="label-base" id="goal-color-label">
-              {tr("Color", "اللون")}
-            </label>
-            <div
-              className="flex gap-2 flex-wrap"
-              role="group"
-              aria-labelledby="goal-color-label"
-            >
-              {PRESET_COLORS.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setForm({ ...form, color: c })}
-                  aria-pressed={form.color === c}
-                  className={cn(
-                    "w-8 h-8 rounded-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60",
-                    form.color === c
-                      ? "ring-2 ring-white ring-offset-2 ring-offset-[#111827] scale-110"
-                      : "opacity-60 hover:opacity-100",
-                  )}
-                  style={{ backgroundColor: c }}
-                  aria-label={tr(`Select color ${c}`, `اختيار اللون ${c}`)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </Modal>
-
-      <Modal
-        isOpen={!!contributeGoal}
+      <GoalContributeModal
+        goal={contributeGoal}
+        accounts={accounts}
+        amount={contributeAmount}
+        onAmountChange={setContributeAmount}
+        error={contributeError}
+        onClearError={() => setContributeError("")}
+        fromAccountId={contributeFrom}
+        onFromAccountChange={setContributeFrom}
+        remaining={contributeRemaining}
+        suggestion={contributeSuggestion}
+        privacyMode={privacyMode}
         onClose={closeContribute}
-        title={
-          contributeGoal
-            ? tr(`Add to ${contributeGoal.name}`, `إضافة إلى ${contributeGoal.name}`)
-            : tr("Add Funds", "إضافة مبلغ")
-        }
-        size="sm"
-        footer={
-          <div className="flex gap-3">
-            <Button
-              variant="ghost"
-              onClick={closeContribute}
-              className="flex-1"
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button
-              variant="income"
-              onClick={handleContribute}
-              className="flex-1"
-            >
-              {tr("Add Funds", "إضافة المبلغ")}
-            </Button>
-          </div>
-        }
-      >
-        {contributeGoal && (
-          <div className="space-y-4">
-            <p className="text-sm text-white/50">
-              <span className={cn("font-mono text-white/80 ltr-nums", blur)}>
-                {formatCurrency(contributeRemaining, contributeGoal.currency)}
-              </span>{" "}
-              {tr("left to reach your target.", "متبقي للوصول إلى هدفك.")}
-            </p>
-            <Input
-              label={tr(
-                `Amount (${contributeGoal.currency})`,
-                `المبلغ (${contributeGoal.currency})`,
-              )}
-              type="number"
-              dir="ltr"
-              inputMode="decimal"
-              min="0"
-              step="any"
-              placeholder="0.00"
-              value={contributeAmount}
-              onChange={(e) => {
-                setContributeAmount(e.target.value);
-                setContributeError("");
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") handleContribute();
-              }}
-              error={contributeError}
-              autoFocus
-            />
-            {contributeGoal.accountId && (
-              <label className="block space-y-1">
-                <span className="label-base !mb-0">
-                  {tr("Move money from", "تحويل المبلغ من")}
-                </span>
-                <select
-                  className="input-base text-sm [&>option]:bg-[#111827]"
-                  value={contributeFrom}
-                  onChange={(e) => {
-                    setContributeFrom(e.target.value);
-                    setContributeError("");
-                  }}
-                >
-                  <option value="">
-                    {tr(
-                      "Just track it (don't move money)",
-                      "متابعة فقط (بدون تحويل أموال)",
-                    )}
-                  </option>
-                  {accounts
-                    .filter((a) => a.id !== contributeGoal.accountId)
-                    .map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.name}
-                      </option>
-                    ))}
-                </select>
-                <span className="text-[11px] text-white/40">
-                  {tr(
-                    `Creates a transfer into ${accounts.find((a) => a.id === contributeGoal.accountId)?.name ?? "the linked account"}.`,
-                    `يُنشئ تحويلاً إلى ${accounts.find((a) => a.id === contributeGoal.accountId)?.name ?? "الحساب المرتبط"}.`,
-                  )}
-                </span>
-              </label>
-            )}
-            <div className="flex flex-wrap gap-2">
-              {contributeSuggestion > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setContributeAmount(String(contributeSuggestion))
-                  }
-                  className="px-2.5 py-1 rounded-full text-xs border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors"
-                >
-                  {tr("Monthly need", "الاحتياج الشهري")} ·{" "}
-                  <span className="ltr-nums">
-                    {contributeSuggestion.toLocaleString("en-US")}
-                  </span>
-                </button>
-              )}
-              {QUICK_AMOUNTS.map((a) => (
-                <button
-                  key={a}
-                  type="button"
-                  onClick={() => setContributeAmount(String(a))}
-                  className="px-2.5 py-1 rounded-full text-xs border border-white/[0.1] bg-white/[0.04] text-white/70 hover:bg-white/[0.09] transition-colors ltr-nums"
-                >
-                  {a.toLocaleString("en-US")}
-                </button>
-              ))}
-              {contributeRemaining > 0 && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setContributeAmount(String(contributeRemaining))
-                  }
-                  className="px-2.5 py-1 rounded-full text-xs border border-white/[0.1] bg-white/[0.04] text-white/70 hover:bg-white/[0.09] transition-colors"
-                >
-                  {tr("Fill remaining", "إكمال المتبقي")}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </Modal>
+        onSubmit={handleContribute}
+      />
 
       <ConfirmDialog
         isOpen={!!confirmDelete}

@@ -1,0 +1,113 @@
+import { todayISO } from "../../lib/utils";
+import type { Account, TransactionType } from "../../types";
+
+export interface TxFormData {
+  type: TransactionType;
+  amount: string;
+  toAmount: string;
+  category: string;
+  note: string;
+  date: string;
+  accountId: string;
+  toAccountId: string;
+  isRecurring: boolean;
+  recurrenceFrequency: "daily" | "weekly" | "monthly" | "yearly";
+  recurrenceEndDate: string;
+}
+
+export const DEFAULT_TX_FORM: TxFormData = {
+  type: "expense",
+  amount: "",
+  toAmount: "",
+  category: "",
+  note: "",
+  date: todayISO(),
+  accountId: "",
+  toAccountId: "",
+  isRecurring: false,
+  recurrenceFrequency: "monthly",
+  recurrenceEndDate: "",
+};
+
+interface ValidateTxParams {
+  form: TxFormData;
+  isCrossCurrencyTransfer: boolean;
+  selectedAccount: Account | undefined;
+  availableBalance: number | null;
+  displayCurrency: string;
+  tr: (en: string, ar: string) => string;
+}
+
+export function validateTxForm({
+  form,
+  isCrossCurrencyTransfer,
+  selectedAccount,
+  availableBalance,
+  displayCurrency,
+  tr,
+}: ValidateTxParams): Partial<Record<string, string>> {
+  const e: Partial<Record<string, string>> = {};
+  if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0)
+    e.amount = tr("Enter a valid amount", "أدخل مبلغاً صحيحاً");
+  if (!form.accountId) e.accountId = tr("Select an account", "اختر حساباً");
+  if (form.type !== "transfer" && !form.category)
+    e.category = tr("Select a category", "اختر فئة");
+  if (form.type === "transfer" && !form.toAccountId)
+    e.toAccountId = tr("Select destination account", "اختر الحساب المحوّل إليه");
+  if (form.type === "transfer" && form.accountId === form.toAccountId)
+    e.toAccountId = tr(
+      "Source and destination must differ",
+      "يجب أن يختلف حساب المصدر عن حساب الوجهة",
+    );
+  if (
+    isCrossCurrencyTransfer &&
+    (!form.toAmount || isNaN(Number(form.toAmount)) || Number(form.toAmount) <= 0)
+  ) {
+    e.toAmount = tr(
+      "Enter a valid destination amount",
+      "أدخل مبلغاً صحيحاً للحساب المستلم",
+    );
+  }
+
+  if (
+    (form.type === "expense" || form.type === "transfer") &&
+    selectedAccount &&
+    selectedAccount.type !== "card" &&
+    availableBalance !== null &&
+    form.amount &&
+    !isNaN(Number(form.amount)) &&
+    Number(form.amount) > 0 &&
+    Number(form.amount) > availableBalance
+  ) {
+    const formattedAvail = `${displayCurrency} ${availableBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    e.amount = tr(
+      `Insufficient funds (${formattedAvail} available)`,
+      `الرصيد غير كافٍ (المتاح ${formattedAvail})`,
+    );
+  }
+
+  return e;
+}
+
+export function buildTxPayload(
+  form: TxFormData,
+  isCrossCurrencyTransfer: boolean,
+) {
+  return {
+    type: form.type,
+    amount: Number(form.amount),
+    toAmount:
+      isCrossCurrencyTransfer && Number(form.toAmount) > 0
+        ? Number(form.toAmount)
+        : undefined,
+    category: form.type === "transfer" ? "Transfer" : form.category,
+    note: form.note,
+    date: form.date,
+    accountId: form.accountId,
+    toAccountId: form.type === "transfer" ? form.toAccountId : undefined,
+    isRecurring: form.isRecurring || undefined,
+    recurrenceFrequency: form.isRecurring ? form.recurrenceFrequency : undefined,
+    recurrenceEndDate:
+      form.isRecurring && form.recurrenceEndDate ? form.recurrenceEndDate : undefined,
+  };
+}

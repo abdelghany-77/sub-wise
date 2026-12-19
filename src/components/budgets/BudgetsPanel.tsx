@@ -1,21 +1,10 @@
 import { useState, useMemo } from "react";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  AlertTriangle,
-  Wallet,
-  Coins,
-  Target,
-  Check,
-} from "lucide-react";
+import { Plus, AlertTriangle, Wallet, Coins, Target, Check } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
-import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
-import { Input, Select } from "../ui/FormFields";
 import {
   tryAmountInBase,
   resolveExchangeRate,
@@ -23,95 +12,17 @@ import {
   getFinancialCycle,
   cn,
 } from "../../lib/utils";
-import { EXPENSE_CATEGORIES, CATEGORY_COLORS } from "../../types";
+import { EXPENSE_CATEGORIES } from "../../types";
 import type { Budget } from "../../types";
-import { useT, translateCategory } from "../../lib/i18n";
-
-const CURRENCIES = ["EGP", "USD", "EUR", "GBP", "SAR", "AED"];
-
-type SortKey = "risk" | "limit" | "name";
-
-type Tone = "ok" | "warn" | "over";
-
-const TONES: Record<
-  Tone,
-  { stroke: string; text: string; bar: string; badge: string }
-> = {
-  ok: {
-    stroke: "stroke-emerald-400",
-    text: "text-emerald-400",
-    bar: "bg-emerald-500",
-    badge: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
-  },
-  warn: {
-    stroke: "stroke-amber-400",
-    text: "text-amber-400",
-    bar: "bg-amber-500",
-    badge: "bg-amber-500/15 text-amber-400 border-amber-500/25",
-  },
-  over: {
-    stroke: "stroke-rose-400",
-    text: "text-rose-400",
-    bar: "bg-rose-500",
-    badge: "bg-rose-500/15 text-rose-400 border-rose-500/25",
-  },
-};
-
-const getTone = (pct: number): Tone =>
-  pct >= 100 ? "over" : pct >= 80 ? "warn" : "ok";
-
-const RING_RADIUS = 16;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-function BudgetRing({
-  pct,
-  tone,
-  label: ariaLabel,
-}: {
-  pct: number;
-  tone: Tone;
-  label: string;
-}) {
-  const clamped = Math.min(Math.max(pct, 0), 100);
-  const label = pct > 999 ? "999+" : `${Math.round(pct)}`;
-  return (
-    <div
-      className="relative w-11 h-11 flex-shrink-0"
-      role="img"
-      aria-label={ariaLabel}
-    >
-      <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
-        <circle
-          cx="20"
-          cy="20"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="4"
-          className="stroke-white/[0.08]"
-        />
-        <circle
-          cx="20"
-          cy="20"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeDasharray={RING_CIRCUMFERENCE}
-          strokeDashoffset={RING_CIRCUMFERENCE * (1 - clamped / 100)}
-          className={cn("transition-all duration-500", TONES[tone].stroke)}
-        />
-      </svg>
-      <span
-        className={cn(
-          "absolute inset-0 flex items-center justify-center text-[10px] font-bold font-mono ltr-nums",
-          TONES[tone].text,
-        )}
-      >
-        {label}%
-      </span>
-    </div>
-  );
-}
+import { useT } from "../../lib/i18n";
+import {
+  TONES,
+  getTone,
+  type BudgetFormState,
+  type SortKey,
+} from "./budgetUtils";
+import { BudgetCard } from "./BudgetCard";
+import { BudgetFormModal } from "./BudgetFormModal";
 
 export function BudgetsPanel() {
   const {
@@ -143,7 +54,7 @@ export function BudgetsPanel() {
       setMonthlyBudgetTarget: s.setMonthlyBudgetTarget,
     })),
   );
-  const { t, tr, lang } = useT();
+  const { tr } = useT();
   const sortOptions: { key: SortKey; label: string }[] = [
     { key: "risk", label: tr("Most used", "الأكثر استهلاكاً") },
     { key: "limit", label: tr("Largest", "الأكبر") },
@@ -157,7 +68,7 @@ export function BudgetsPanel() {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<SortKey>("risk");
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<BudgetFormState>({
     category: "",
     limit: "",
     currency: "EGP",
@@ -514,242 +425,35 @@ export function BudgetsPanel() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
-            {rows.map(({ budget: b, spent, pct, remaining, missingRate }) => {
-              const tone = getTone(pct);
-              const isOver = !missingRate && spent > b.limit;
-              const customColor = customCategories.find(
-                (c) => c.name === b.category,
-              )?.color;
-              const catColor =
-                customColor ?? CATEGORY_COLORS[b.category] ?? "#94a3b8";
-              const perDay =
-                !missingRate && !isOver && remaining > 0
-                  ? remaining / Math.max(1, cycle.remainingDays)
-                  : 0;
-              const displayCat = translateCategory(b.category, lang);
-
-              return (
-                <div
-                  key={b.id}
-                  className={cn(
-                    "glass-card-hover group p-3 rounded-xl flex items-center gap-3",
-                    isOver && "!border-rose-500/30",
-                  )}
-                >
-                  <BudgetRing
-                    pct={pct}
-                    tone={tone}
-                    label={tr(
-                      `${displayCat} budget, ${Math.round(pct)}% used`,
-                      `ميزانية ${displayCat}، مستخدم ${Math.round(pct)}%`,
-                    )}
-                  />
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span
-                        className="w-2 h-2 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: catColor }}
-                      />
-                      <p className="text-sm font-semibold text-white truncate">
-                        {displayCat}
-                      </p>
-                      {b.deductFromNetWorth && (
-                        <span
-                          title={tr(
-                            "Auto-deducts from Net Worth",
-                            "يُخصم تلقائياً من صافي الثروة",
-                          )}
-                          className="flex-shrink-0 text-blue-400"
-                        >
-                          <Coins
-                            size={12}
-                            aria-label={tr(
-                              "Auto-deducts from Net Worth",
-                              "يُخصم تلقائياً من صافي الثروة",
-                            )}
-                          />
-                        </span>
-                      )}
-                    </div>
-                    <p
-                      className={cn(
-                        "text-sm font-bold font-mono mt-0.5 break-words leading-snug",
-                        missingRate
-                          ? "text-amber-300"
-                          : isOver
-                            ? "text-rose-400"
-                            : "text-white/90",
-                        blur,
-                      )}
-                    >
-                      {missingRate ? (
-                        tr(`Missing ${b.currency} rate`, `سعر صرف ${b.currency} غير محدد`)
-                      ) : isOver ? (
-                        <>
-                          <span className="ltr-nums">
-                            {formatCurrency(-remaining, b.currency)}
-                          </span>{" "}
-                          {tr("over", "زيادة")}
-                        </>
-                      ) : (
-                        <>
-                          <span className="ltr-nums">
-                            {formatCurrency(remaining, b.currency)}
-                          </span>{" "}
-                          {tr("left", "متبقي")}
-                        </>
-                      )}
-                    </p>
-                    <p
-                      className={cn(
-                        "text-[11px] text-white/40 font-mono break-words leading-snug",
-                        blur,
-                      )}
-                    >
-                      {missingRate ? (
-                        <>
-                          {tr("Limit", "الحد")}{" "}
-                          <span className="ltr-nums">
-                            {formatCurrency(b.limit, b.currency)}
-                          </span>{" "}
-                          · {tr("Set rate in Accounts", "حدد السعر في الحسابات")}
-                        </>
-                      ) : (
-                        <>
-                          <span className="ltr-nums">
-                            {formatCurrency(spent, b.currency)} /{" "}
-                            {formatCurrency(b.limit, b.currency)}
-                          </span>
-                          {perDay > 0 && (
-                            <>
-                              {" · "}
-                              <span className="ltr-nums">
-                                {formatCurrency(perDay, b.currency)}
-                              </span>
-                              {tr("/day", "/يوم")}
-                            </>
-                          )}
-                        </>
-                      )}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row items-center flex-shrink-0 gap-0.5">
-                    <button
-                      type="button"
-                      aria-label={tr(`Edit ${displayCat} budget`, `تعديل ميزانية ${displayCat}`)}
-                      onClick={() => openEdit(b)}
-                      className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-white/50 transition-all"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={tr(`Delete ${displayCat} budget`, `حذف ميزانية ${displayCat}`)}
-                      onClick={() => setConfirmDelete(b.id)}
-                      className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-white/50 transition-all"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+            {rows.map(({ budget, spent, pct, remaining, missingRate }) => (
+              <BudgetCard
+                key={budget.id}
+                budget={budget}
+                spent={spent}
+                pct={pct}
+                remaining={remaining}
+                missingRate={missingRate}
+                remainingDays={cycle.remainingDays}
+                customCategories={customCategories}
+                privacyMode={privacyMode}
+                onEdit={openEdit}
+                onDelete={setConfirmDelete}
+              />
+            ))}
           </div>
         </>
       )}
 
-      <Modal
+      <BudgetFormModal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        title={
-          editingBudget
-            ? tr("Edit Budget", "تعديل الميزانية")
-            : tr("New Budget", "ميزانية جديدة")
-        }
-        size="sm"
-        footer={
-          <div className="flex gap-3">
-            <Button
-              variant="ghost"
-              onClick={() => setIsOpen(false)}
-              className="flex-1"
-            >
-              {t("common.cancel")}
-            </Button>
-            <Button onClick={handleSubmit} className="flex-1">
-              {editingBudget
-                ? tr("Save Budget", "حفظ الميزانية")
-                : tr("Add Budget", "إضافة الميزانية")}
-            </Button>
-          </div>
-        }
-      >
-        <div className="space-y-4">
-          <Select
-            label={tr("Category", "الفئة")}
-            value={form.category}
-            onChange={(e) => setForm({ ...form, category: e.target.value })}
-            options={[
-              { value: "", label: tr("— Select category —", "— اختر فئة —") },
-              ...expenseCategoryOptions.map((c) => ({
-                value: c,
-                label: translateCategory(c, lang),
-              })),
-            ]}
-            error={errors.category}
-          />
-          <Input
-            label={tr("Monthly Limit", "الحد الشهري")}
-            type="number"
-            dir="ltr"
-            inputMode="decimal"
-            min="0"
-            step="any"
-            placeholder="0.00"
-            value={form.limit}
-            onChange={(e) => setForm({ ...form, limit: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleSubmit();
-            }}
-            error={errors.limit}
-          />
-          <Select
-            label={tr("Currency", "العملة")}
-            value={form.currency}
-            onChange={(e) => setForm({ ...form, currency: e.target.value })}
-            options={CURRENCIES.map((c) => ({ value: c, label: c }))}
-          />
-
-          <div className="pt-2 border-t border-white/[0.08]">
-            <label className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] cursor-pointer transition-colors">
-              <input
-                type="checkbox"
-                checked={form.deductFromNetWorth}
-                onChange={(e) =>
-                  setForm({ ...form, deductFromNetWorth: e.target.checked })
-                }
-                className="mt-1 w-4 h-4 rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500/50"
-              />
-              <div className="flex-1 text-xs">
-                <span className="font-semibold text-white block">
-                  {tr(
-                    "Committed Monthly Spend (Auto-deduct from Net Worth)",
-                    "إنفاق شهري ملتزم (خصم تلقائي من صافي الثروة)",
-                  )}
-                </span>
-                <span className="text-white/50 block mt-0.5 leading-relaxed">
-                  {tr(
-                    "Will this budget be spent each month? Check to automatically subtract this allocation from your Net Worth calculation.",
-                    "هل سيتم إنفاق هذه الميزانية شهرياً؟ فعّل الخيار لخصمها تلقائياً من حساب صافي الثروة.",
-                  )}
-                </span>
-              </div>
-            </label>
-          </div>
-        </div>
-      </Modal>
+        editingBudget={editingBudget}
+        form={form}
+        setForm={setForm}
+        errors={errors}
+        expenseCategoryOptions={expenseCategoryOptions}
+        onSubmit={handleSubmit}
+      />
 
       <ConfirmDialog
         isOpen={!!confirmDelete}
