@@ -7,10 +7,7 @@ const base = "./";
 
 export default defineConfig({
   base,
-  server: {
-    hmr: false,
-    ws: false,
-  },
+  server: process.env.DISABLE_HMR === "true" ? { hmr: false, ws: false } : {},
   plugins: [
     react(),
     VitePWA({

@@ -84,6 +84,11 @@ Managing personal finances often involves compromising privacy or dealing with b
    npm run dev
    ```
 
+   > If running in a sandboxed environment where WebSockets are blocked, set `DISABLE_HMR=true` to disable Vite HMR and serve a WebSocket-free client shim:
+   > ```bash
+   > DISABLE_HMR=true npm run dev
+   > ```
+
 4. Open your browser at the local URL printed in the terminal (typically `http://localhost:5173`).
 
 ---

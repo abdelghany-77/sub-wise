@@ -1,5 +1,6 @@
 import express from "express";
 import type { Request, Response } from "express";
+import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -28,6 +29,7 @@ const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === "production";
+const DISABLE_HMR = process.env.DISABLE_HMR === "true";
 
 const YAHOO_HEADERS = {
   "User-Agent":
@@ -759,17 +761,24 @@ async function createServer() {
     }
   });
 
+  const httpServer = http.createServer(app);
+
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
-      server: { middlewareMode: true, hmr: false, ws: false },
+      server: {
+        middlewareMode: true,
+        hmr: DISABLE_HMR ? false : { server: httpServer },
+        ...(DISABLE_HMR ? { ws: false } : {}),
+      },
       appType: "spa",
     });
 
-    // Serve a WebSocket-free @vite/client shim so dev CSS/modules work without
-    // opening a failing HMR WebSocket ("WebSocket closed without opened.").
-    app.get("/@vite/client", (_req: Request, res: Response) => {
-      res.type("application/javascript").send(`
+    if (DISABLE_HMR) {
+      // Serve a WebSocket-free @vite/client shim so dev CSS/modules work without
+      // opening a failing HMR WebSocket ("WebSocket closed without opened.").
+      app.get("/@vite/client", (_req: Request, res: Response) => {
+        res.type("application/javascript").send(`
 const sheetsMap = new Map();
 export function updateStyle(id, content) {
   let style = sheetsMap.get(id);
@@ -812,7 +821,8 @@ export function injectQuery(url, queryToInject) {
 }
 export class ErrorOverlay {}
 `);
-    });
+      });
+    }
 
     app.use(vite.middlewares);
   } else {
@@ -823,7 +833,7 @@ export class ErrorOverlay {}
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Walleteer server listening on http://0.0.0.0:${PORT}`);
   });
 }
