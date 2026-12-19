@@ -5,6 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
+import { EmptyState } from "../ui/EmptyState";
 import {
   tryAmountInBase,
   resolveExchangeRate,
@@ -365,23 +366,20 @@ export function BudgetsPanel() {
       )}
 
       {budgets.length === 0 ? (
-        <Card className="text-center py-10 sm:py-12">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-500/10 flex items-center justify-center mb-3">
-            <Wallet size={22} className="text-blue-400" />
-          </div>
-          <p className="text-sm font-medium text-ink/85">
-            {tr("No budgets yet", "لا توجد ميزانيات بعد")}
-          </p>
-          <p className="text-xs text-muted mt-1 mb-4 max-w-xs mx-auto">
-            {tr(
-              "Set a limit for a spending category to track how much you have left this cycle.",
-              "حدد سقفاً لكل فئة إنفاق لمتابعة المتبقي لك خلال الدورة الحالية.",
-            )}
-          </p>
-          <Button icon={<Plus size={16} />} onClick={openAdd}>
-            {tr("Create your first budget", "أنشئ أول ميزانية")}
-          </Button>
-        </Card>
+        <EmptyState
+          className="py-10 sm:py-12"
+          icon={<Wallet size={22} className="text-accent" />}
+          title={tr("No budgets yet", "لا توجد ميزانيات بعد")}
+          description={tr(
+            "Set a limit for a spending category to track how much you have left this cycle.",
+            "حدد سقفاً لكل فئة إنفاق لمتابعة المتبقي لك خلال الدورة الحالية.",
+          )}
+          action={
+            <Button icon={<Plus size={16} />} onClick={openAdd}>
+              {tr("Create your first budget", "أنشئ أول ميزانية")}
+            </Button>
+          }
+        />
       ) : (
         <>
           <div

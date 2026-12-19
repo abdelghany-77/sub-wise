@@ -16,6 +16,7 @@ import { useT } from "../../lib/i18n";
 import type { Transaction } from "../../types";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types";
 import { TransactionDetailModal } from "./TransactionDetailModal";
+import { EmptyState } from "../ui/EmptyState";
 import { MoneyValue } from "../ui/MoneyValue";
 import {
   TransactionFilterBar,
@@ -404,31 +405,29 @@ export function TransactionHistory() {
 
       {/* Ledger */}
       {filtered.length === 0 ? (
-        <div className="glass-card text-center py-14 px-6">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-ink/[0.04] flex items-center justify-center mb-3">
-            <ReceiptText size={22} className="text-muted/60" />
-          </div>
-          <h3 className="text-sm font-semibold text-ink">
-            {tr("No transactions found", "لا توجد معاملات")}
-          </h3>
-          <p className="text-muted text-xs mt-1 mb-4 max-w-sm mx-auto">
-            {transactions.length === 0
+        <EmptyState
+          icon={<ReceiptText size={22} />}
+          title={tr("No transactions found", "لا توجد معاملات")}
+          description={
+            transactions.length === 0
               ? tr("Add your first transaction with the + button.", "أضف أول معاملة باستخدام زر +.")
               : tr(
                   "Nothing matches your current search and filters.",
                   "لا توجد معاملات تطابق البحث أو التصفية الحالية.",
-                )}
-          </p>
-          {hasAnyFilter && (
-            <button
-              onClick={resetFilters}
-              className="px-3.5 py-2 rounded-xl bg-ink/[0.08] hover:bg-ink/[0.06] text-xs font-semibold text-ink border border-border transition-colors inline-flex items-center gap-1.5"
-            >
-              <RotateCcw size={13} />
-              {tr("Reset filters", "إعادة ضبط التصفية")}
-            </button>
-          )}
-        </div>
+                )
+          }
+          action={
+            hasAnyFilter ? (
+              <button
+                onClick={resetFilters}
+                className="px-3.5 py-2 rounded-xl bg-ink/[0.08] hover:bg-ink/[0.06] text-xs font-semibold text-ink border border-border transition-colors inline-flex items-center gap-1.5"
+              >
+                <RotateCcw size={13} />
+                {tr("Reset filters", "إعادة ضبط التصفية")}
+              </button>
+            ) : undefined
+          }
+        />
       ) : (
         <div
           ref={fallbackScrollRef}

@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 import { ArrowRight, ReceiptText, Repeat } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
-import { Card } from "../ui/Card";
 import { ListRow } from "../ui/ListRow";
 import { SectionTitle } from "../ui/SectionTitle";
 import { MoneyValue } from "../ui/MoneyValue";
+import { EmptyState } from "../ui/EmptyState";
 import { formatDayLabel, getAccountBalanceCurrency, cn } from "../../lib/utils";
 import type { Transaction } from "../../types";
 import { TransactionDetailModal } from "../transactions/TransactionDetailModal";
@@ -60,12 +60,11 @@ export function RecentTransactions({ onViewAll, limit = 5, className }: RecentTr
       </SectionTitle>
 
       {recent.length === 0 ? (
-        <Card className="flex-1 flex flex-col items-center justify-center text-center py-8">
-          <ReceiptText size={26} className="text-muted mb-2" />
-          <p className="text-xs text-muted">
-            {tr("No transactions recorded yet.", "لا توجد معاملات مسجّلة بعد.")}
-          </p>
-        </Card>
+        <EmptyState
+          className="flex-1 py-8"
+          icon={<ReceiptText size={22} />}
+          title={tr("No transactions recorded yet.", "لا توجد معاملات مسجّلة بعد.")}
+        />
       ) : (
         <div className="space-y-2">
           {recent.map((tx) => {
