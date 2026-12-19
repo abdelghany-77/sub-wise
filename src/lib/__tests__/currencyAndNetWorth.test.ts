@@ -126,7 +126,9 @@ describe("Currency conversion & missing-rate safety", () => {
 
     expect(useInvestmentsStore.getState().convertToDisplayCurrency(10, "GBP")).toBe(640);
     expect(useInvestmentsStore.getState().convertToDisplayCurrency(100, "AED")).toBe(1360);
-    expect(Number.isNaN(useInvestmentsStore.getState().convertToDisplayCurrency(100, "JPY"))).toBe(true);
+    expect(Number.isNaN(useInvestmentsStore.getState().convertToDisplayCurrency(100, "JPY"))).toBe(
+      true,
+    );
 
     // Switch display currency to USD
     useInvestmentsStore.setState((s) => ({

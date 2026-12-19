@@ -4,17 +4,8 @@ import { Button } from "../../ui/Button";
 import { MoneyValue } from "../../ui/MoneyValue";
 import { cn, formatCurrency } from "../../../lib/utils";
 import type { EgxMarketStatus } from "../../../lib/marketHours";
-import type {
-  GoldFxSnapshot,
-  InvestorProfile,
-  RiskProfile,
-} from "../../../types/investments";
-import {
-  getRiskLabel,
-  type GroupTotals,
-  type PortfolioTotals,
-  type TranslateFn,
-} from "./types";
+import type { GoldFxSnapshot, InvestorProfile, RiskProfile } from "../../../types/investments";
+import { getRiskLabel, type GroupTotals, type PortfolioTotals, type TranslateFn } from "./types";
 
 interface PortfolioSummaryCardsProps {
   profile: InvestorProfile;
@@ -66,7 +57,11 @@ export function PortfolioSummaryCards({
           <div className="flex items-center gap-2 text-xs min-w-0 flex-wrap">
             <Clock
               size={13}
-              className={egxMarketStatus.isOpen ? "text-emerald-400 flex-shrink-0" : "text-white/40 flex-shrink-0"}
+              className={
+                egxMarketStatus.isOpen
+                  ? "text-emerald-400 flex-shrink-0"
+                  : "text-white/40 flex-shrink-0"
+              }
             />
             <span
               className={cn(
@@ -76,20 +71,20 @@ export function PortfolioSummaryCards({
             >
               {isRtl ? egxMarketStatus.labelAr : egxMarketStatus.label}
             </span>
-            <span className="text-white/25" aria-hidden="true">·</span>
+            <span className="text-white/25" aria-hidden="true">
+              ·
+            </span>
             <span className="text-[11px] text-white/45">
               {isRtl ? egxMarketStatus.detailAr : egxMarketStatus.detail}
             </span>
           </div>
 
-          {goldFx &&
-            Number.isFinite(goldFx.usdEgp) &&
-            Number.isFinite(goldFx.gold21kEgp) && (
-              <span className="hidden xl:inline text-[11px] font-mono text-white/45 tabular-nums ltr-nums">
-                · 21K {Math.round(goldFx.gold21kEgp).toLocaleString()} EGP · USD{" "}
-                {goldFx.usdEgp.toFixed(2)}
-              </span>
-            )}
+          {goldFx && Number.isFinite(goldFx.usdEgp) && Number.isFinite(goldFx.gold21kEgp) && (
+            <span className="hidden xl:inline text-[11px] font-mono text-white/45 tabular-nums ltr-nums">
+              · 21K {Math.round(goldFx.gold21kEgp).toLocaleString()} EGP · USD{" "}
+              {goldFx.usdEgp.toFixed(2)}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap ms-auto">
@@ -99,27 +94,28 @@ export function PortfolioSummaryCards({
             role="group"
             aria-label={tr("Risk profile", "مستوى المخاطرة")}
           >
-            {(["conservative", "balanced", "aggressive"] as RiskProfile[]).map(
-              (rk) => (
-                <button
-                  key={rk}
-                  type="button"
-                  onClick={() => onSelectRiskProfile(rk)}
-                  className={cn(
-                    "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap",
-                    profile.riskProfile === rk
-                      ? "bg-blue-600 text-white"
-                      : "text-white/50 hover:text-white",
-                  )}
-                >
-                  {getRiskLabel(rk, tr)}
-                </button>
-              ),
-            )}
+            {(["conservative", "balanced", "aggressive"] as RiskProfile[]).map((rk) => (
+              <button
+                key={rk}
+                type="button"
+                onClick={() => onSelectRiskProfile(rk)}
+                className={cn(
+                  "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap",
+                  profile.riskProfile === rk
+                    ? "bg-blue-600 text-white"
+                    : "text-white/50 hover:text-white",
+                )}
+              >
+                {getRiskLabel(rk, tr)}
+              </button>
+            ))}
           </div>
 
           {/* Currency Switch */}
-          <div className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]" dir="ltr">
+          <div
+            className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
+            dir="ltr"
+          >
             {(["EGP", "USD"] as const).map((c) => (
               <button
                 key={c}
@@ -127,9 +123,7 @@ export function PortfolioSummaryCards({
                 onClick={() => onChangeCurrency(c)}
                 className={cn(
                   "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-mono font-semibold transition-colors",
-                  dispCur === c
-                    ? "bg-white/[0.14] text-white"
-                    : "text-white/50 hover:text-white",
+                  dispCur === c ? "bg-white/[0.14] text-white" : "text-white/50 hover:text-white",
                 )}
               >
                 {c}
@@ -211,17 +205,26 @@ export function PortfolioSummaryCards({
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-white/45">
                 {groupTotals.stocks.count > 0 && (
                   <span className="text-blue-300/85">
-                    {tr("Stocks", "أسهم")} <span className="font-mono ltr-nums">{groupTotals.stocks.pctOfTotal.toFixed(0)}%</span>
+                    {tr("Stocks", "أسهم")}{" "}
+                    <span className="font-mono ltr-nums">
+                      {groupTotals.stocks.pctOfTotal.toFixed(0)}%
+                    </span>
                   </span>
                 )}
                 {groupTotals.gold.count > 0 && (
                   <span className="text-amber-300/85">
-                    {tr("Gold", "ذهب")} <span className="font-mono ltr-nums">{groupTotals.gold.pctOfTotal.toFixed(0)}%</span>
+                    {tr("Gold", "ذهب")}{" "}
+                    <span className="font-mono ltr-nums">
+                      {groupTotals.gold.pctOfTotal.toFixed(0)}%
+                    </span>
                   </span>
                 )}
                 {groupTotals.other.count > 0 && (
                   <span className="text-emerald-300/85">
-                    {tr("Other", "أخرى")} <span className="font-mono ltr-nums">{groupTotals.other.pctOfTotal.toFixed(0)}%</span>
+                    {tr("Other", "أخرى")}{" "}
+                    <span className="font-mono ltr-nums">
+                      {groupTotals.other.pctOfTotal.toFixed(0)}%
+                    </span>
                   </span>
                 )}
               </div>
@@ -252,26 +255,20 @@ export function PortfolioSummaryCards({
             <span
               className={cn(
                 "font-mono font-semibold ltr-nums",
-                totals.totalUnrealizedPct >= 0
-                  ? "text-emerald-400/90"
-                  : "text-rose-400/90",
+                totals.totalUnrealizedPct >= 0 ? "text-emerald-400/90" : "text-rose-400/90",
               )}
             >
               {totals.totalUnrealizedPct >= 0 ? "+" : ""}
               {totals.totalUnrealizedPct.toFixed(2)}%
             </span>
             {totals.anyEgxFeesApplied && (
-              <span className="text-white/45">
-                · {tr("incl. EGX fees", "بعد عمولة البورصة")}
-              </span>
+              <span className="text-white/45">· {tr("incl. EGX fees", "بعد عمولة البورصة")}</span>
             )}
           </p>
         </Card>
 
         <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-white/50">
-            {tr("Today's Move", "تغيّر اليوم")}
-          </p>
+          <p className="text-xs font-medium text-white/50">{tr("Today's Move", "تغيّر اليوم")}</p>
           <div className="min-w-0">
             <MoneyValue
               amount={totals.totalTodayChange}

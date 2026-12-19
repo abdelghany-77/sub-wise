@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { buildAccountPayload } from "../../components/accounts/AccountsPanel";
 import { validateBackupPayload } from "../../lib/importValidation";
-import {
-  getFinancialCycle,
-  nextRecurrenceDate,
-  parseLocalDate,
-} from "../../lib/utils";
+import { getFinancialCycle, nextRecurrenceDate, parseLocalDate } from "../../lib/utils";
 import { migrateWealthState, useStore } from "../useStore";
 import type { Account } from "../../types";
 

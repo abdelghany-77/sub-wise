@@ -107,9 +107,7 @@ export function FixedIncomeFormFields({
         <Select
           label={tr("Interest Payout Frequency", "دورية صرف العائد")}
           value={payoutFrequency}
-          onChange={(e) =>
-            onChangePayoutFrequency(e.target.value as PayoutFrequency)
-          }
+          onChange={(e) => onChangePayoutFrequency(e.target.value as PayoutFrequency)}
           options={payoutOptions}
         />
         <Input

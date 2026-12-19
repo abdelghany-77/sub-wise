@@ -18,10 +18,7 @@ const BalanceTrendChart = lazy(() =>
     default: m.BalanceTrendChart,
   })),
 );
-import {
-  getCategoryColor,
-  getCategoryIcon,
-} from "../transactions/transactionMeta";
+import { getCategoryColor, getCategoryIcon } from "../transactions/transactionMeta";
 import {
   addDaysISO,
   tryAmountInBase,
@@ -86,73 +83,61 @@ export function ReportsPanel() {
   });
 
   const [monthOffset, setMonthOffset] = useState(0);
-  const [breakdownTab, setBreakdownTab] = useState<"spending" | "income">(
-    "spending",
-  );
+  const [breakdownTab, setBreakdownTab] = useState<"spending" | "income">("spending");
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
 
-  const { periodLabel, totalDaysInPeriod, isDateInPeriod, isDateInPrevPeriod } =
-    useMemo(() => {
-      const now = new Date();
-      if (periodMode === "30d") {
-        const end = todayISO();
-        const start = addDaysISO(-29);
-        const prevEnd = addDaysISO(-30);
-        const prevStart = addDaysISO(-59);
-        return {
-          periodLabel: tr("Last 30 Days", "آخر 30 يوماً"),
-          totalDaysInPeriod: 30,
-          isDateInPeriod: (d: string) => d >= start && d <= end,
-          isDateInPrevPeriod: (d: string) => d >= prevStart && d <= prevEnd,
-        };
-      }
+  const { periodLabel, totalDaysInPeriod, isDateInPeriod, isDateInPrevPeriod } = useMemo(() => {
+    const now = new Date();
+    if (periodMode === "30d") {
+      const end = todayISO();
+      const start = addDaysISO(-29);
+      const prevEnd = addDaysISO(-30);
+      const prevStart = addDaysISO(-59);
+      return {
+        periodLabel: tr("Last 30 Days", "آخر 30 يوماً"),
+        totalDaysInPeriod: 30,
+        isDateInPeriod: (d: string) => d >= start && d <= end,
+        isDateInPrevPeriod: (d: string) => d >= prevStart && d <= prevEnd,
+      };
+    }
 
-      if (periodMode === "cycle" && paydayStart > 1) {
-        const refCurrent = new Date(
-          now.getFullYear(),
-          now.getMonth() - monthOffset,
-          Math.min(now.getDate(), 28),
-        );
-        const cycle = getFinancialCycle(refCurrent, paydayStart);
-        const refPrev = new Date(
-          now.getFullYear(),
-          now.getMonth() - monthOffset - 1,
-          Math.min(now.getDate(), 28),
-        );
-        const prevCycle = getFinancialCycle(refPrev, paydayStart);
-        return {
-          periodLabel: cycle.cycleLabel,
-          totalDaysInPeriod:
-            monthOffset === 0 ? cycle.currentDayInCycle : cycle.totalDays,
-          isDateInPeriod: cycle.isDateInCycle,
-          isDateInPrevPeriod: prevCycle.isDateInCycle,
-        };
-      }
-
-      const target = new Date(now.getFullYear(), now.getMonth() - monthOffset, 1);
-      const prev = new Date(
+    if (periodMode === "cycle" && paydayStart > 1) {
+      const refCurrent = new Date(
+        now.getFullYear(),
+        now.getMonth() - monthOffset,
+        Math.min(now.getDate(), 28),
+      );
+      const cycle = getFinancialCycle(refCurrent, paydayStart);
+      const refPrev = new Date(
         now.getFullYear(),
         now.getMonth() - monthOffset - 1,
-        1,
+        Math.min(now.getDate(), 28),
       );
-      const mKey = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, "0")}`;
-      const pKey = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}`;
-      const daysInTarget = new Date(
-        target.getFullYear(),
-        target.getMonth() + 1,
-        0,
-      ).getDate();
-
+      const prevCycle = getFinancialCycle(refPrev, paydayStart);
       return {
-        periodLabel: target.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
-          month: "long",
-          year: "numeric",
-        }),
-        totalDaysInPeriod: monthOffset === 0 ? now.getDate() : daysInTarget,
-        isDateInPeriod: (d: string) => d.startsWith(mKey),
-        isDateInPrevPeriod: (d: string) => d.startsWith(pKey),
+        periodLabel: cycle.cycleLabel,
+        totalDaysInPeriod: monthOffset === 0 ? cycle.currentDayInCycle : cycle.totalDays,
+        isDateInPeriod: cycle.isDateInCycle,
+        isDateInPrevPeriod: prevCycle.isDateInCycle,
       };
-    }, [monthOffset, periodMode, paydayStart, lang, tr]);
+    }
+
+    const target = new Date(now.getFullYear(), now.getMonth() - monthOffset, 1);
+    const prev = new Date(now.getFullYear(), now.getMonth() - monthOffset - 1, 1);
+    const mKey = `${target.getFullYear()}-${String(target.getMonth() + 1).padStart(2, "0")}`;
+    const pKey = `${prev.getFullYear()}-${String(prev.getMonth() + 1).padStart(2, "0")}`;
+    const daysInTarget = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+
+    return {
+      periodLabel: target.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
+        month: "long",
+        year: "numeric",
+      }),
+      totalDaysInPeriod: monthOffset === 0 ? now.getDate() : daysInTarget,
+      isDateInPeriod: (d: string) => d.startsWith(mKey),
+      isDateInPrevPeriod: (d: string) => d.startsWith(pKey),
+    };
+  }, [monthOffset, periodMode, paydayStart, lang, tr]);
 
   const stats = useMemo(() => {
     const periodTxs = transactions.filter(
@@ -172,8 +157,7 @@ export function ReportsPanel() {
       if (baseAmt === null) continue;
       if (tx.type === "income") {
         income += baseAmt;
-        incomeSources[tx.category] =
-          (incomeSources[tx.category] ?? 0) + baseAmt;
+        incomeSources[tx.category] = (incomeSources[tx.category] ?? 0) + baseAmt;
       } else if (tx.type === "expense") {
         expenses += baseAmt;
         catSpend[tx.category] = (catSpend[tx.category] ?? 0) + baseAmt;
@@ -188,9 +172,7 @@ export function ReportsPanel() {
 
     const topCategories = Object.entries(catSpend).sort(([, a], [, b]) => b - a);
     const topIncome = Object.entries(incomeSources).sort(([, a], [, b]) => b - a);
-    const biggestExpenses = expenseTxs
-      .sort((a, b) => b.baseAmt - a.baseAmt)
-      .slice(0, 5);
+    const biggestExpenses = expenseTxs.sort((a, b) => b.baseAmt - a.baseAmt).slice(0, 5);
 
     const prevTxs = transactions.filter(
       (tx) => !tx.isIou && !tx.isReconciliation && isDateInPrevPeriod(tx.date),
@@ -205,14 +187,11 @@ export function ReportsPanel() {
       else if (tx.type === "expense") prevExpenses += baseAmt;
     }
 
-    const incomeChange =
-      prevIncome > 0 ? ((income - prevIncome) / prevIncome) * 100 : 0;
-    const expenseChange =
-      prevExpenses > 0 ? ((expenses - prevExpenses) / prevExpenses) * 100 : 0;
+    const incomeChange = prevIncome > 0 ? ((income - prevIncome) / prevIncome) * 100 : 0;
+    const expenseChange = prevExpenses > 0 ? ((expenses - prevExpenses) / prevExpenses) * 100 : 0;
 
     const topCat = topCategories[0];
-    const topCatShare =
-      topCat && expenses > 0 ? Math.round((topCat[1] / expenses) * 100) : 0;
+    const topCatShare = topCat && expenses > 0 ? Math.round((topCat[1] / expenses) * 100) : 0;
 
     return {
       income,
@@ -240,13 +219,10 @@ export function ReportsPanel() {
   ]);
 
   const net = stats.income - stats.expenses;
-  const savingsRate =
-    stats.income > 0 ? Math.round((net / stats.income) * 100) : 0;
+  const savingsRate = stats.income > 0 ? Math.round((net / stats.income) * 100) : 0;
   const defCur = "EGP";
   const fixedShare =
-    stats.expenses > 0
-      ? Math.round((stats.fixedExpenses / stats.expenses) * 100)
-      : 0;
+    stats.expenses > 0 ? Math.round((stats.fixedExpenses / stats.expenses) * 100) : 0;
   const blur = privacyMode && "privacy-blur";
 
   return (
@@ -330,10 +306,7 @@ export function ReportsPanel() {
           ) : (
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.07] text-xs font-mono text-white/70">
               <Calendar size={12} className="text-blue-400" />
-              {tr(
-                `Rolling 30d (${stats.txCount} records)`,
-                `آخر 30 يوم (${stats.txCount} حركة)`,
-              )}
+              {tr(`Rolling 30d (${stats.txCount} records)`, `آخر 30 يوم (${stats.txCount} حركة)`)}
             </span>
           )}
         </div>
@@ -467,8 +440,7 @@ export function ReportsPanel() {
                               {tx.note || translateCategory(tx.category, lang)}
                             </p>
                             <p className="text-[10px] text-white/40 truncate">
-                              {formatDayLabel(tx.date)} ·{" "}
-                              {acc?.name ?? tr("Account", "حساب")}
+                              {formatDayLabel(tx.date)} · {acc?.name ?? tr("Account", "حساب")}
                             </p>
                           </div>
                         </div>
@@ -490,10 +462,7 @@ export function ReportsPanel() {
         </Card>
       </div>
 
-      <TransactionDetailModal
-        transaction={selectedTx}
-        onClose={() => setSelectedTx(null)}
-      />
+      <TransactionDetailModal transaction={selectedTx} onClose={() => setSelectedTx(null)} />
     </div>
   );
 }

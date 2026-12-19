@@ -24,8 +24,7 @@ type WorkerRequest =
   | { id: number; fn: "analyzeBatch"; args: [BatchAnalysisJob[]] };
 
 type WorkerResponse =
-  | { id: number; ok: true; result: unknown }
-  | { id: number; ok: false; error: string };
+  { id: number; ok: true; result: unknown } | { id: number; ok: false; error: string };
 
 self.addEventListener("message", (event: MessageEvent<WorkerRequest>) => {
   const { id, fn, args } = event.data;
@@ -39,8 +38,7 @@ self.addEventListener("message", (event: MessageEvent<WorkerRequest>) => {
         result = analyzeFixedIncome(args[0], args[1]);
         break;
       case "analyzeBatch": {
-        const out: Record<string, AssetDecisionAnalysis | FixedIncomeAnalysis> =
-          {};
+        const out: Record<string, AssetDecisionAnalysis | FixedIncomeAnalysis> = {};
         for (const job of args[0]) {
           out[job.key] =
             job.kind === "fixed"

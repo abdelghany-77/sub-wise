@@ -38,9 +38,7 @@ function AppContent() {
   const processRecurring = useStore((s) => s.processRecurringTransactions);
   const recurring = useStore((s) => s.recurring);
   const accounts = useStore((s) => s.accounts);
-  const notificationsEnabled = useStore(
-    (s) => s.settings.notificationsEnabled !== false,
-  );
+  const notificationsEnabled = useStore((s) => s.settings.notificationsEnabled !== false);
   const pinHash = useStore((s) => s.settings.pinHash);
   const biometricCredentialId = useStore((s) => s.settings.biometricCredentialId);
   const autoLockOnResume = useStore((s) => s.settings.autoLockOnResume);
@@ -136,9 +134,7 @@ function AppContent() {
         map,
       ).catch(() => {});
       import("./store/useInvestmentsStore")
-        .then(({ useInvestmentsStore }) =>
-          useInvestmentsStore.getState().evaluateSmartAlerts(),
-        )
+        .then(({ useInvestmentsStore }) => useInvestmentsStore.getState().evaluateSmartAlerts())
         .catch(() => {});
     };
 
@@ -182,11 +178,7 @@ function AppContent() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isLocked) return;
       const activeTag = document.activeElement?.tagName;
-      if (
-        activeTag === "INPUT" ||
-        activeTag === "TEXTAREA" ||
-        activeTag === "SELECT"
-      ) {
+      if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT") {
         return;
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -232,11 +224,7 @@ function AppContent() {
 
   return (
     <div className="flex h-[100dvh] bg-bg overflow-hidden text-ink font-sans antialiased selection:bg-accent/25 selection:text-ink">
-      <Sidebar
-        current={page}
-        onChange={setPage}
-        onOpenQuickAdd={() => setShowQuickAdd(true)}
-      />
+      <Sidebar current={page} onChange={setPage} onOpenQuickAdd={() => setShowQuickAdd(true)} />
       <MainContent
         page={page}
         onChangePage={setPage}
@@ -245,10 +233,7 @@ function AppContent() {
       />
       {showQuickAdd && (
         <Suspense fallback={null}>
-          <AddTransactionModal
-            autoOpen
-            onClose={() => setShowQuickAdd(false)}
-          />
+          <AddTransactionModal autoOpen onClose={() => setShowQuickAdd(false)} />
         </Suspense>
       )}
       {isLocked && pinHash && (

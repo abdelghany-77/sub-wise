@@ -1,10 +1,5 @@
 import type { StateCreator } from "zustand";
-import type {
-  Account,
-  Budget,
-  ExchangeRates,
-  Transaction,
-} from "../../types";
+import type { Account, Budget, ExchangeRates, Transaction } from "../../types";
 import {
   generateId,
   getFinancialCycle,
@@ -29,10 +24,7 @@ function syncUnitBalances(accounts: Account[]): Account[] {
 }
 
 /** Returns accounts with the balance effect of `tx` undone. */
-function reverseTransactionEffect(
-  accounts: Account[],
-  tx: Transaction,
-): Account[] {
+function reverseTransactionEffect(accounts: Account[], tx: Transaction): Account[] {
   const creditAmount = tx.toAmount ?? tx.amount;
   return syncUnitBalances(
     accounts.map((acc) => {
@@ -43,18 +35,15 @@ function reverseTransactionEffect(
         return { ...acc, balance: acc.balance + tx.amount };
       }
       if (tx.type === "transfer") {
-        if (acc.id === tx.accountId)
-          return { ...acc, balance: acc.balance + tx.amount };
-        if (acc.id === tx.toAccountId)
-          return { ...acc, balance: acc.balance - creditAmount };
+        if (acc.id === tx.accountId) return { ...acc, balance: acc.balance + tx.amount };
+        if (acc.id === tx.toAccountId) return { ...acc, balance: acc.balance - creditAmount };
       }
       return acc;
     }),
   );
 }
 
-const isSettlementTx = (tx: Transaction) =>
-  tx.category.startsWith("Settlement");
+const isSettlementTx = (tx: Transaction) => tx.category.startsWith("Settlement");
 
 /** Warn when the budget for the just-spent category crosses 80% or 100% */
 function checkBudgetAlerts(
@@ -72,17 +61,10 @@ function checkBudgetAlerts(
   transactions
     .filter(
       (tx) =>
-        tx.type === "expense" &&
-        cycle.isDateInCycle(tx.date) &&
-        !tx.isIou &&
-        !tx.isReconciliation,
+        tx.type === "expense" && cycle.isDateInCycle(tx.date) && !tx.isIou && !tx.isReconciliation,
     )
     .forEach((tx) => {
-      const baseAmt = tryAmountInBase(
-        tx.amount,
-        accMap.get(tx.accountId),
-        exchangeRates,
-      );
+      const baseAmt = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
       if (baseAmt !== null) {
         spending[tx.category] = (spending[tx.category] ?? 0) + baseAmt;
       }
@@ -137,19 +119,10 @@ export const createTransactionsSlice: StateCreator<
 
     const stateBefore = get();
     let computedToAmount = tx.toAmount;
-    if (
-      tx.type === "transfer" &&
-      tx.toAccountId &&
-      computedToAmount === undefined
-    ) {
+    if (tx.type === "transfer" && tx.toAccountId && computedToAmount === undefined) {
       const fromAcc = stateBefore.accounts.find((a) => a.id === tx.accountId);
       const toAcc = stateBefore.accounts.find((a) => a.id === tx.toAccountId);
-      const converted = convertTransferAmount(
-        tx.amount,
-        fromAcc,
-        toAcc,
-        stateBefore.exchangeRates,
-      );
+      const converted = convertTransferAmount(tx.amount, fromAcc, toAcc, stateBefore.exchangeRates);
       if (!Number.isFinite(converted)) {
         useToastStore.getState().addToast({
           type: "error",
@@ -220,8 +193,7 @@ export const createTransactionsSlice: StateCreator<
 
     // Check budget alerts after expense (unless it's an IOU or reconciliation)
     if (tx.type === "expense" && !tx.isIou && !tx.isReconciliation) {
-      const { budgets, transactions, accounts, exchangeRates, settings } =
-        get();
+      const { budgets, transactions, accounts, exchangeRates, settings } = get();
       checkBudgetAlerts(
         budgets,
         transactions,
@@ -250,19 +222,10 @@ export const createTransactionsSlice: StateCreator<
     }
 
     let nextToAmount = updates.toAmount;
-    if (
-      updates.type === "transfer" &&
-      updates.toAccountId &&
-      nextToAmount === undefined
-    ) {
+    if (updates.type === "transfer" && updates.toAccountId && nextToAmount === undefined) {
       const fromAcc = currentAccounts.find((a) => a.id === updates.accountId);
       const toAcc = currentAccounts.find((a) => a.id === updates.toAccountId);
-      const converted = convertTransferAmount(
-        updates.amount,
-        fromAcc,
-        toAcc,
-        exchangeRates,
-      );
+      const converted = convertTransferAmount(updates.amount, fromAcc, toAcc, exchangeRates);
       if (!Number.isFinite(converted)) {
         useToastStore.getState().addToast({
           type: "error",
@@ -288,8 +251,7 @@ export const createTransactionsSlice: StateCreator<
           return { ...acc, balance: acc.balance + oldTx.amount };
         }
         if (oldTx.type === "transfer") {
-          if (acc.id === oldTx.accountId)
-            return { ...acc, balance: acc.balance + oldTx.amount };
+          if (acc.id === oldTx.accountId) return { ...acc, balance: acc.balance + oldTx.amount };
           if (acc.id === oldTx.toAccountId)
             return { ...acc, balance: acc.balance - oldCreditAmount };
         }
@@ -321,8 +283,7 @@ export const createTransactionsSlice: StateCreator<
           ? {
               ...t,
               ...updates,
-              toAmount:
-                updates.type === "transfer" ? nextToAmount : undefined,
+              toAmount: updates.type === "transfer" ? nextToAmount : undefined,
             }
           : t,
       );
@@ -346,15 +307,8 @@ export const createTransactionsSlice: StateCreator<
               if (i.id !== tx.iouId) return i;
               const txAcc = accounts.find((a) => a.id === tx.accountId);
               const iouAcc = accounts.find((a) => a.id === i.accountId);
-              const convertedBack = convertTransferAmount(
-                tx.amount,
-                txAcc,
-                iouAcc,
-                exchangeRates,
-              );
-              const deltaInIouCur = Number.isFinite(convertedBack)
-                ? convertedBack
-                : tx.amount;
+              const convertedBack = convertTransferAmount(tx.amount, txAcc, iouAcc, exchangeRates);
+              const deltaInIouCur = Number.isFinite(convertedBack) ? convertedBack : tx.amount;
               const restored =
                 i.status === "settled"
                   ? Math.min(i.originalAmount ?? deltaInIouCur, deltaInIouCur)
@@ -394,9 +348,7 @@ export const createTransactionsSlice: StateCreator<
 
   processRecurringTransactions: () => {
     const today = todayISO();
-    const templates = get().transactions.filter(
-      (tx) => tx.isRecurring && tx.recurrenceFrequency,
-    );
+    const templates = get().transactions.filter((tx) => tx.isRecurring && tx.recurrenceFrequency);
 
     for (const template of templates) {
       const parsedTemplateDate = parseLocalDate(template.date);
@@ -406,25 +358,14 @@ export const createTransactionsSlice: StateCreator<
       const existingGenerated = get()
         .transactions.filter((t) => t.parentRecurringId === template.id)
         .sort((a, b) => b.date.localeCompare(a.date));
-      let lastDate =
-        existingGenerated.length > 0
-          ? existingGenerated[0].date
-          : template.date;
+      let lastDate = existingGenerated.length > 0 ? existingGenerated[0].date : template.date;
 
       // Catch up on every missed occurrence, not just the next one
       for (let guard = 0; guard < 400; guard++) {
-        const nextDate = nextRecurrenceDate(
-          lastDate,
-          template.recurrenceFrequency!,
-          anchorDay,
-        );
+        const nextDate = nextRecurrenceDate(lastDate, template.recurrenceFrequency!, anchorDay);
 
         if (nextDate <= lastDate || nextDate > today) break;
-        if (
-          template.recurrenceEndDate &&
-          nextDate > template.recurrenceEndDate
-        )
-          break;
+        if (template.recurrenceEndDate && nextDate > template.recurrenceEndDate) break;
 
         const countBefore = get().transactions.length;
         get().addTransaction({

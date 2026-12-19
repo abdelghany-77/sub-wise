@@ -27,12 +27,7 @@ import {
   convertTransferAmount,
 } from "../../lib/utils";
 import { translateCategory, useT } from "../../lib/i18n";
-import {
-  type TxFormData,
-  DEFAULT_TX_FORM,
-  validateTxForm,
-  buildTxPayload,
-} from "./txFormHelpers";
+import { type TxFormData, DEFAULT_TX_FORM, validateTxForm, buildTxPayload } from "./txFormHelpers";
 import { TransferFieldsSection } from "./TransferFieldsSection";
 import { RecurrenceFieldsSection } from "./RecurrenceFieldsSection";
 
@@ -82,10 +77,7 @@ export function AddTransactionModal({
   const isEditMode = !!editTransaction;
 
   const customCatsForType = useMemo(
-    () =>
-      form.type === "transfer"
-        ? []
-        : customCategories.filter((c) => c.type === form.type),
+    () => (form.type === "transfer" ? [] : customCategories.filter((c) => c.type === form.type)),
     [customCategories, form.type],
   );
 
@@ -117,10 +109,7 @@ export function AddTransactionModal({
       setForm({
         type: editTransaction.type,
         amount: String(editTransaction.amount),
-        toAmount:
-          editTransaction.toAmount !== undefined
-            ? String(editTransaction.toAmount)
-            : "",
+        toAmount: editTransaction.toAmount !== undefined ? String(editTransaction.toAmount) : "",
         category: editTransaction.category,
         note: editTransaction.note,
         date: editTransaction.date,
@@ -282,9 +271,7 @@ export function AddTransactionModal({
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2 bg-white/[0.04] p-1 rounded-2xl border border-white/[0.08]">
             <button
               type="button"
-              onClick={() =>
-                setForm({ ...form, type: "expense", category: EXPENSE_CATEGORIES[0] })
-              }
+              onClick={() => setForm({ ...form, type: "expense", category: EXPENSE_CATEGORIES[0] })}
               className={cn(
                 "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
                 form.type === "expense"
@@ -298,9 +285,7 @@ export function AddTransactionModal({
 
             <button
               type="button"
-              onClick={() =>
-                setForm({ ...form, type: "income", category: INCOME_CATEGORIES[0] })
-              }
+              onClick={() => setForm({ ...form, type: "income", category: INCOME_CATEGORIES[0] })}
               className={cn(
                 "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
                 form.type === "income"
@@ -363,9 +348,7 @@ export function AddTransactionModal({
             </div>
 
             {errors.amount && (
-              <p className="text-xs text-rose-400 font-medium mt-1.5">
-                {errors.amount}
-              </p>
+              <p className="text-xs text-rose-400 font-medium mt-1.5">{errors.amount}</p>
             )}
             {!errors.amount && isCreditCardOverBalance && (
               <p className="text-[11px] text-amber-300 font-medium mt-1.5 inline-flex items-center gap-1">
@@ -382,9 +365,7 @@ export function AddTransactionModal({
           <div>
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-semibold text-white/50 uppercase tracking-wider">
-                {form.type === "transfer"
-                  ? tr("From Account", "من حساب")
-                  : tr("Account", "الحساب")}
+                {form.type === "transfer" ? tr("From Account", "من حساب") : tr("Account", "الحساب")}
               </span>
               {selectedAccount && (
                 <span
@@ -419,19 +400,14 @@ export function AddTransactionModal({
                         : "bg-white/[0.04] text-white/60 hover:text-white border-white/[0.08]",
                     )}
                   >
-                    <span
-                      className="w-2 h-2 rounded-full"
-                      style={{ backgroundColor: acc.color }}
-                    />
+                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: acc.color }} />
                     <span>{acc.name}</span>
                     {isSelected && <Check size={12} strokeWidth={3} />}
                   </button>
                 );
               })}
             </div>
-            {errors.accountId && (
-              <p className="text-xs text-rose-400 mt-1">{errors.accountId}</p>
-            )}
+            {errors.accountId && <p className="text-xs text-rose-400 mt-1">{errors.accountId}</p>}
           </div>
 
           {/* Destination Account for Transfers */}
@@ -509,9 +485,7 @@ export function AddTransactionModal({
                   );
                 })}
               </div>
-              {errors.category && (
-                <p className="text-xs text-rose-400 mt-1">{errors.category}</p>
-              )}
+              {errors.category && <p className="text-xs text-rose-400 mt-1">{errors.category}</p>}
             </div>
           )}
 
@@ -535,7 +509,10 @@ export function AddTransactionModal({
               </label>
               <input
                 type="text"
-                placeholder={tr("e.g. Lunch at Arkan, Uber ride", "مثال: غداء، مشوار أوبر، سوبرماركت")}
+                placeholder={tr(
+                  "e.g. Lunch at Arkan, Uber ride",
+                  "مثال: غداء، مشوار أوبر، سوبرماركت",
+                )}
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
                 className="w-full min-h-[40px] bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-white placeholder-white/30 focus:outline-none focus:ring-1 focus:ring-blue-500"
@@ -548,30 +525,25 @@ export function AddTransactionModal({
             isRecurring={form.isRecurring}
             frequency={form.recurrenceFrequency}
             endDate={form.recurrenceEndDate}
-            onToggleRecurring={() =>
-              setForm({ ...form, isRecurring: !form.isRecurring })
-            }
-            onFrequencyChange={(freq) =>
-              setForm({ ...form, recurrenceFrequency: freq })
-            }
-            onEndDateChange={(date) =>
-              setForm({ ...form, recurrenceEndDate: date })
-            }
+            onToggleRecurring={() => setForm({ ...form, isRecurring: !form.isRecurring })}
+            onFrequencyChange={(freq) => setForm({ ...form, recurrenceFrequency: freq })}
+            onEndDateChange={(date) => setForm({ ...form, recurrenceEndDate: date })}
           />
 
           {/* Submit Actions */}
           <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
-            <Button type="button" variant="ghost" onClick={handleClose} className="flex-1 min-h-[44px]">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={handleClose}
+              className="flex-1 min-h-[44px]"
+            >
               {t("common.cancel")}
             </Button>
             <Button
               type="submit"
               variant={
-                form.type === "income"
-                  ? "income"
-                  : form.type === "expense"
-                    ? "expense"
-                    : "primary"
+                form.type === "income" ? "income" : form.type === "expense" ? "expense" : "primary"
               }
               className="flex-1 font-bold text-sm py-2.5 min-h-[44px] shadow-lg"
             >

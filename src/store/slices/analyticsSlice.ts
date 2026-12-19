@@ -45,11 +45,7 @@ export const createAnalyticsSlice: StateCreator<
           !tx.isReconciliation,
       )
       .reduce((sum, tx) => {
-        const val = tryAmountInBase(
-          tx.amount,
-          accMap.get(tx.accountId),
-          exchangeRates,
-        );
+        const val = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
         return val !== null ? sum + val : sum;
       }, 0);
 
@@ -57,74 +53,46 @@ export const createAnalyticsSlice: StateCreator<
     const monthToDateIncome = transactions
       .filter(
         (tx) =>
-          tx.type === "income" &&
-          cycle.isDateInCycle(tx.date) &&
-          !tx.isIou &&
-          !tx.isReconciliation,
+          tx.type === "income" && cycle.isDateInCycle(tx.date) && !tx.isIou && !tx.isReconciliation,
       )
       .reduce((sum, tx) => {
-        const val = tryAmountInBase(
-          tx.amount,
-          accMap.get(tx.accountId),
-          exchangeRates,
-        );
+        const val = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
         return val !== null ? sum + val : sum;
       }, 0);
 
     // 3. Fixed Unpaid Bills + Active Installments due within the current cycle
     const upcomingRecurringBills = recurring
       .filter(
-        (r) =>
-          r.type === "expense" &&
-          r.status !== "paused" &&
-          cycle.isDateInCycle(r.nextDueDate),
+        (r) => r.type === "expense" && r.status !== "paused" && cycle.isDateInCycle(r.nextDueDate),
       )
       .reduce((sum, r) => {
-        const val = tryAmountInBase(
-          r.amount,
-          accMap.get(r.accountId),
-          exchangeRates,
-        );
+        const val = tryAmountInBase(r.amount, accMap.get(r.accountId), exchangeRates);
         return val !== null ? sum + val : sum;
       }, 0);
 
     const upcomingInstallments = (installments ?? [])
-      .filter(
-        (inst) =>
-          inst.status === "active" &&
-          cycle.isDateInCycle(inst.nextDueDate),
-      )
+      .filter((inst) => inst.status === "active" && cycle.isDateInCycle(inst.nextDueDate))
       .reduce((sum, inst) => {
-        const val = tryAmountInBase(
-          inst.monthlyAmount,
-          accMap.get(inst.accountId),
-          exchangeRates,
-        );
+        const val = tryAmountInBase(inst.monthlyAmount, accMap.get(inst.accountId), exchangeRates);
         return val !== null ? sum + val : sum;
       }, 0);
 
     const fixedUpcomingBills = upcomingRecurringBills + upcomingInstallments;
 
     // Formula: (Monthly Target Budget OR Income - Fixed Upcoming Bills - Cycle Variable Expenses) / Remaining Days
-    const monthlyBase =
-      monthlyBudgetTarget > 0 ? monthlyBudgetTarget : monthToDateIncome;
-    const totalRemaining =
-      monthlyBase - fixedUpcomingBills - monthToDateExpenses;
+    const monthlyBase = monthlyBudgetTarget > 0 ? monthlyBudgetTarget : monthToDateIncome;
+    const totalRemaining = monthlyBase - fixedUpcomingBills - monthToDateExpenses;
     const dailyAllowance = Math.round(totalRemaining / cycle.remainingDays);
 
     // Status classification (avoid showing "overpace" when neither target nor income/spend exists yet)
     let status: "safe" | "caution" | "overpace" = "safe";
-    const benchmarkDaily =
-      monthlyBase > 0 ? monthlyBase / cycle.totalDays : 0;
+    const benchmarkDaily = monthlyBase > 0 ? monthlyBase / cycle.totalDays : 0;
 
     if (monthlyBase <= 0 && monthToDateExpenses === 0) {
       status = "safe";
     } else if (totalRemaining <= 0 || dailyAllowance <= 0) {
       status = "overpace";
-    } else if (
-      benchmarkDaily > 0 &&
-      dailyAllowance < benchmarkDaily * 0.75
-    ) {
+    } else if (benchmarkDaily > 0 && dailyAllowance < benchmarkDaily * 0.75) {
       status = "caution";
     }
 
@@ -147,14 +115,7 @@ export const createAnalyticsSlice: StateCreator<
 
   // Net Worth Breakdown
   getNetWorthBreakdown: () => {
-    const {
-      accounts,
-      budgets,
-      transactions,
-      ious,
-      exchangeRates,
-      settings,
-    } = get();
+    const { accounts, budgets, transactions, ious, exchangeRates, settings } = get();
     const accMap = new Map(accounts.map((a) => [a.id, a]));
     const unpriced = new Set<string>();
 
@@ -219,14 +180,9 @@ export const createAnalyticsSlice: StateCreator<
         !tx.isReconciliation &&
         cycle.isDateInCycle(tx.date)
       ) {
-        const val = tryAmountInBase(
-          tx.amount,
-          accMap.get(tx.accountId),
-          exchangeRates,
-        );
+        const val = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
         if (val !== null) {
-          spentByCategory[tx.category] =
-            (spentByCategory[tx.category] ?? 0) + val;
+          spentByCategory[tx.category] = (spentByCategory[tx.category] ?? 0) + val;
         }
       }
     }
@@ -245,8 +201,7 @@ export const createAnalyticsSlice: StateCreator<
         return sum + remaining;
       }, 0);
 
-    const totalNetWorth =
-      liquidCash + hardAssets + receivables - payables - committedBudgets;
+    const totalNetWorth = liquidCash + hardAssets + receivables - payables - committedBudgets;
 
     return {
       liquidCash,
@@ -255,9 +210,7 @@ export const createAnalyticsSlice: StateCreator<
       payables,
       committedBudgets,
       totalNetWorth,
-      ...(unpriced.size > 0
-        ? { unpricedCurrencies: Array.from(unpriced) }
-        : {}),
+      ...(unpriced.size > 0 ? { unpricedCurrencies: Array.from(unpriced) } : {}),
     };
   },
 

@@ -127,9 +127,7 @@ export function PortfolioEquityChart({
               onClick={() => setMode("value")}
               className={cn(
                 "px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap",
-                mode === "value"
-                  ? "bg-white/[0.14] text-white"
-                  : "text-white/50 hover:text-white",
+                mode === "value" ? "bg-white/[0.14] text-white" : "text-white/50 hover:text-white",
               )}
             >
               {tr("Value", "القيمة")}
@@ -149,7 +147,10 @@ export function PortfolioEquityChart({
           </div>
 
           {/* Time Range Selector */}
-          <div className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]" dir="ltr">
+          <div
+            className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
+            dir="ltr"
+          >
             {RANGES.map((r) => (
               <button
                 key={r}
@@ -157,9 +158,7 @@ export function PortfolioEquityChart({
                 onClick={() => setRange(r)}
                 className={cn(
                   "px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition-colors whitespace-nowrap",
-                  range === r
-                    ? "bg-blue-600 text-white"
-                    : "text-white/50 hover:text-white",
+                  range === r ? "bg-blue-600 text-white" : "text-white/50 hover:text-white",
                 )}
               >
                 {r}
@@ -233,7 +232,11 @@ export function PortfolioEquityChart({
                   <stop offset="100%" stopColor={strokeColor} stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgba(255,255,255,0.05)"
+                vertical={false}
+              />
               <XAxis
                 dataKey="date"
                 tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }}
@@ -282,7 +285,11 @@ export function PortfolioEquityChart({
             </AreaChart>
           ) : (
             <LineChart data={series} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgba(255,255,255,0.05)"
+                vertical={false}
+              />
               <XAxis
                 dataKey="date"
                 tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 10 }}

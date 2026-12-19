@@ -8,14 +8,7 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   options: { value: string; label: string }[];
 }
 
-export function Select({
-  label,
-  error,
-  options,
-  className,
-  id: propId,
-  ...props
-}: SelectProps) {
+export function Select({ label, error, options, className, id: propId, ...props }: SelectProps) {
   const autoId = useId();
   const inputId = propId || autoId;
   return (
@@ -59,14 +52,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   icon?: React.ReactNode;
 }
 
-export function Input({
-  label,
-  error,
-  icon,
-  className,
-  id: propId,
-  ...props
-}: InputProps) {
+export function Input({ label, error, icon, className, id: propId, ...props }: InputProps) {
   const autoId = useId();
   const inputId = propId || autoId;
   return (
@@ -78,18 +64,11 @@ export function Input({
       )}
       <div className="relative">
         {icon && (
-          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30">
-            {icon}
-          </div>
+          <div className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30">{icon}</div>
         )}
         <input
           id={inputId}
-          className={cn(
-            "input-base",
-            icon && "pl-10",
-            error && "border-rose-500/50",
-            className,
-          )}
+          className={cn("input-base", icon && "pl-10", error && "border-rose-500/50", className)}
           {...props}
         />
       </div>
@@ -97,4 +76,3 @@ export function Input({
     </div>
   );
 }
-

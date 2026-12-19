@@ -46,7 +46,13 @@ export const MARKET_DIRECTORY: DirectoryAsset[] = [
     egxCode: "AMES",
     nameEn: "Alexandria New Medical Center",
     nameAr: "المركز الطبي الجديد الإسكندرية",
-    aliases: ["المركز الطبي الجديد", "اسكندرية الطبي", "الاسكندرية الطبي", "المركز الطبى", "alex medical"],
+    aliases: [
+      "المركز الطبي الجديد",
+      "اسكندرية الطبي",
+      "الاسكندرية الطبي",
+      "المركز الطبى",
+      "alex medical",
+    ],
     exchange: "EGX",
     currency: "EGP",
     assetClass: "egx_stock",
@@ -378,7 +384,12 @@ export const MARKET_DIRECTORY: DirectoryAsset[] = [
     egxCode: "ALCN",
     nameEn: "Alexandria Container & Cargo Handling",
     nameAr: "الإسكندرية لتداول الحاويات",
-    aliases: ["اسكندرية للحاويات", "تداول الحاويات", "الاسكندريه لتداول الحاويات", "alex container"],
+    aliases: [
+      "اسكندرية للحاويات",
+      "تداول الحاويات",
+      "الاسكندريه لتداول الحاويات",
+      "alex container",
+    ],
     exchange: "EGX",
     currency: "EGP",
     assetClass: "egx_stock",
@@ -1133,20 +1144,22 @@ export const MARKET_DIRECTORY: DirectoryAsset[] = [
 
 /** Normalizes Arabic & Latin text so spelling variants (أ/إ/آ, ى/ي, ة/ه, diacritics) match cleanly. */
 export function normalizeSearchText(input: string): string {
-  return String(input || "")
-    .normalize("NFKC")
-    // Remove Arabic diacritics (tashkeel) and tatweel
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
-    // Normalize Arabic letter variants
-    .replace(/[أإآٱ]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .replace(/ؤ/g, "و")
-    .replace(/ئ/g, "ي")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}.\- ]/gu, " ")
-    .replace(/\s+/g, " ")
-    .trim();
+  return (
+    String(input || "")
+      .normalize("NFKC")
+      // Remove Arabic diacritics (tashkeel) and tatweel
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      // Normalize Arabic letter variants
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}.\- ]/gu, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
 
 function stripArabicAl(word: string): string {
@@ -1164,26 +1177,15 @@ function damerauLevenshtein(a: string, b: string): number {
   if (n === 0) return m;
   if (Math.abs(m - n) > 3) return Math.abs(m - n);
 
-  const dp: number[][] = Array.from({ length: m + 1 }, () =>
-    new Array<number>(n + 1).fill(0),
-  );
+  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
   for (let i = 0; i <= m; i++) dp[i][0] = i;
   for (let j = 0; j <= n; j++) dp[0][j] = j;
 
   for (let i = 1; i <= m; i++) {
     for (let j = 1; j <= n; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let val = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost,
-      );
-      if (
-        i > 1 &&
-        j > 1 &&
-        a[i - 1] === b[j - 2] &&
-        a[i - 2] === b[j - 1]
-      ) {
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
         val = Math.min(val, dp[i - 2][j - 2] + 1);
       }
       dp[i][j] = val;
@@ -1262,11 +1264,9 @@ function scoreAsset(queryNorm: string, asset: DirectoryAsset): number {
 
   const targetWords = Array.from(
     new Set(
-      [
-        symBase,
-        codeNorm,
-        ...searchablePhrases.flatMap((p) => p.split(" ")),
-      ].filter((w) => w.length >= 2),
+      [symBase, codeNorm, ...searchablePhrases.flatMap((p) => p.split(" "))].filter(
+        (w) => w.length >= 2,
+      ),
     ),
   );
 

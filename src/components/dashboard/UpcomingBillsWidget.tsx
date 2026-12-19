@@ -1,9 +1,4 @@
-import {
-  CheckCircle2,
-  ChevronRight,
-  Layers,
-  Sparkles,
-} from "lucide-react";
+import { CheckCircle2, ChevronRight, Layers, Sparkles } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
@@ -33,23 +28,17 @@ interface UpcomingItem {
 }
 
 export function UpcomingBillsWidget({ onViewAll }: Props) {
-  const {
-    recurring,
-    installments,
-    accounts,
-    markBillAsPaid,
-    payInstallment,
-    privacyMode,
-  } = useStore(
-    useShallow((s) => ({
-      recurring: s.recurring,
-      installments: s.installments,
-      accounts: s.accounts,
-      markBillAsPaid: s.markBillAsPaid,
-      payInstallment: s.payInstallment,
-      privacyMode: s.privacyMode,
-    })),
-  );
+  const { recurring, installments, accounts, markBillAsPaid, payInstallment, privacyMode } =
+    useStore(
+      useShallow((s) => ({
+        recurring: s.recurring,
+        installments: s.installments,
+        accounts: s.accounts,
+        markBillAsPaid: s.markBillAsPaid,
+        payInstallment: s.payInstallment,
+        privacyMode: s.privacyMode,
+      })),
+    );
   const { tr, lang, isRtl } = useT();
 
   const today = new Date();
@@ -105,9 +94,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
     .slice(0, 4);
 
   const getDaysLeft = (dueDate: string) => {
-    const diff = Math.round(
-      (parseLocalDate(dueDate).getTime() - today.getTime()) / 864e5,
-    );
+    const diff = Math.round((parseLocalDate(dueDate).getTime() - today.getTime()) / 864e5);
     if (dueDate < todayStr) return { label: tr("Overdue", "متأخر"), urgent: true };
     if (diff <= 0) return { label: tr("Due today", "مستحق اليوم"), urgent: true };
     if (diff === 1) return { label: tr("Tomorrow", "غداً"), urgent: true };
@@ -170,9 +157,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
                     {item.kind === "installment" && (
                       <Layers size={13} className="text-accent flex-shrink-0" />
                     )}
-                    <p className="text-sm font-semibold text-ink truncate">
-                      {item.name}
-                    </p>
+                    <p className="text-sm font-semibold text-ink truncate">{item.name}</p>
                     <span
                       className={cn(
                         "text-xs font-semibold whitespace-nowrap",
@@ -182,9 +167,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
                       · {daysLeft.label}
                     </span>
                   </div>
-                  <p className="text-xs text-muted truncate mt-0.5">
-                    {item.subtitle}
-                  </p>
+                  <p className="text-xs text-muted truncate mt-0.5">{item.subtitle}</p>
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-3 flex-wrap">
@@ -199,9 +182,7 @@ export function UpcomingBillsWidget({ onViewAll }: Props) {
                   <button
                     type="button"
                     onClick={() =>
-                      item.kind === "bill"
-                        ? markBillAsPaid(item.id)
-                        : payInstallment(item.id)
+                      item.kind === "bill" ? markBillAsPaid(item.id) : payInstallment(item.id)
                     }
                     className="min-h-[44px] px-3.5 rounded-xl bg-transparent hover:bg-accent/10 text-accent border border-accent text-xs font-semibold inline-flex items-center gap-1.5 transition-colors flex-shrink-0"
                     title={tr(

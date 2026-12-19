@@ -1,9 +1,5 @@
 import { CapacitorHttp } from "@capacitor/core";
-import type {
-  CandlePoint,
-  GoldFxSnapshot,
-  MarketQuoteCache,
-} from "../types/investments";
+import type { CandlePoint, GoldFxSnapshot, MarketQuoteCache } from "../types/investments";
 import { parseSabayekEgyptHtml } from "./egyptGoldParser";
 
 const OZ_TO_GRAM = 31.1034768;
@@ -115,12 +111,14 @@ async function fetchDirectGoldAndFx(deps: GoldFxDeps): Promise<GoldFxSnapshot> {
   // Fallback live spot gold API (CORS-enabled public endpoint) if Yahoo chart wasn't available
   if (goldOunceUsd <= 0) {
     const spotRes = await deps
-      .fetchJsonDirect<{ price?: number }>(
-        "https://api.gold-api.com/price/XAU",
-        8_000,
-      )
+      .fetchJsonDirect<{ price?: number }>("https://api.gold-api.com/price/XAU", 8_000)
       .catch(() => null);
-    if (spotRes && typeof spotRes.price === "number" && Number.isFinite(spotRes.price) && spotRes.price > 0) {
+    if (
+      spotRes &&
+      typeof spotRes.price === "number" &&
+      Number.isFinite(spotRes.price) &&
+      spotRes.price > 0
+    ) {
       goldOunceUsd = spotRes.price;
       goldHigh52Usd = spotRes.price;
       goldLow52Usd = spotRes.price;
@@ -145,8 +143,7 @@ async function fetchDirectGoldAndFx(deps: GoldFxDeps): Promise<GoldFxSnapshot> {
     ? Number(egyptMarket.karats.k18.sell.toFixed(2))
     : Number((gold24kEgp * (18 / 24)).toFixed(2));
 
-  const candleFactor =
-    goldOunceUsd > 0 ? gold24kEgp / goldOunceUsd : globalSpotFactor;
+  const candleFactor = goldOunceUsd > 0 ? gold24kEgp / goldOunceUsd : globalSpotFactor;
 
   const candles24kEgp: CandlePoint[] = rawGoldCandles.map((c) => ({
     date: c.date,
@@ -163,19 +160,16 @@ async function fetchDirectGoldAndFx(deps: GoldFxDeps): Promise<GoldFxSnapshot> {
     gbpEgp: gbpEgp ? Number(gbpEgp.toFixed(4)) : undefined,
     sarEgp: sarEgp ? Number(sarEgp.toFixed(4)) : Number((usdEgp / 3.75).toFixed(4)),
     aedEgp: aedEgp ? Number(aedEgp.toFixed(4)) : Number((usdEgp / 3.6725).toFixed(4)),
-    goldOunceUsd: goldOunceUsd > 0 ? goldOunceUsd : Number(((gold24kEgp * OZ_TO_GRAM) / usdEgp).toFixed(2)),
+    goldOunceUsd:
+      goldOunceUsd > 0 ? goldOunceUsd : Number(((gold24kEgp * OZ_TO_GRAM) / usdEgp).toFixed(2)),
     goldChangePercent,
     gold24kEgp,
     gold21kEgp,
     gold18kEgp,
     fiftyTwoWeekHigh24k:
-      goldHigh52Usd > 0
-        ? Number((goldHigh52Usd * candleFactor).toFixed(2))
-        : gold24kEgp,
+      goldHigh52Usd > 0 ? Number((goldHigh52Usd * candleFactor).toFixed(2)) : gold24kEgp,
     fiftyTwoWeekLow24k:
-      goldLow52Usd > 0
-        ? Number((goldLow52Usd * candleFactor).toFixed(2))
-        : gold24kEgp,
+      goldLow52Usd > 0 ? Number((goldLow52Usd * candleFactor).toFixed(2)) : gold24kEgp,
     candles24kEgp,
     egyptMarket: egyptMarket ?? undefined,
     updatedAt: new Date().toISOString(),

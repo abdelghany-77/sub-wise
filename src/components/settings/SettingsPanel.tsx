@@ -14,10 +14,7 @@ import {
   todayISO,
   cn,
 } from "../../lib/utils";
-import {
-  validateBackupPayload,
-  type ImportPayload,
-} from "../../lib/importValidation";
+import { validateBackupPayload, type ImportPayload } from "../../lib/importValidation";
 import { PRESET_COLORS } from "../../types";
 import { useT } from "../../lib/i18n";
 import { TABS, type TabId } from "./sections/settingsShared";
@@ -118,9 +115,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
   );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [pendingImport, setPendingImport] = useState<ImportPayload | null>(
-    null,
-  );
+  const [pendingImport, setPendingImport] = useState<ImportPayload | null>(null);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
 
   const backupNeeded = isBackupNeeded();
@@ -158,9 +153,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     addToast({
       type: "success",
       message:
-        result === "shared"
-          ? "Backup ready — saved or shared successfully."
-          : "Backup downloaded.",
+        result === "shared" ? "Backup ready — saved or shared successfully." : "Backup downloaded.",
     });
   };
 
@@ -278,16 +271,10 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     for (const acc of accounts) {
       currencyByAccount[acc.id] = getAccountBalanceCurrency(acc);
     }
-    await NotificationService.syncAllBillReminders(
-      recurring,
-      nextVal,
-      currencyByAccount,
-    );
+    await NotificationService.syncAllBillReminders(recurring, nextVal, currencyByAccount);
     addToast({
       type: nextVal ? "success" : "info",
-      message: nextVal
-        ? "Bill reminders enabled & synced."
-        : "Bill reminders disabled.",
+      message: nextVal ? "Bill reminders enabled & synced." : "Bill reminders disabled.",
     });
   };
 
@@ -309,8 +296,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     } catch {
       addToast({
         type: "error",
-        message:
-          "Import failed. Make sure this is a valid Walleteer JSON backup file.",
+        message: "Import failed. Make sure this is a valid Walleteer JSON backup file.",
       });
     } finally {
       input.value = "";
@@ -338,7 +324,10 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
   const dataStats = [
     { label: tr("Accounts", "الحسابات"), value: accounts.length },
     { label: tr("Transactions", "المعاملات"), value: transactions.length },
-    { label: tr("Plans & Bills", "الفواتير والأقساط"), value: recurring.length + installments.length },
+    {
+      label: tr("Plans & Bills", "الفواتير والأقساط"),
+      value: recurring.length + installments.length,
+    },
     { label: tr("Budgets", "الميزانيات"), value: budgets.length },
   ];
 

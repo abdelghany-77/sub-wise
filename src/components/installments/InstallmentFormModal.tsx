@@ -160,9 +160,7 @@ export function InstallmentFormModal({
             <span className="font-mono font-bold text-violet-200 ltr-nums">
               {formatCurrency(
                 previewTotal,
-                getAccountBalanceCurrency(
-                  accounts.find((a) => a.id === accountId),
-                ),
+                getAccountBalanceCurrency(accounts.find((a) => a.id === accountId)),
               )}
             </span>
           </div>

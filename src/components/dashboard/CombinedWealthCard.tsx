@@ -62,10 +62,7 @@ export function CombinedWealthCard({
               "Hide from Dashboard (re-enable anytime in Settings)",
               "إخفاء من الرئيسية (يمكن إعادته من الإعدادات)",
             )}
-            aria-label={tr(
-              "Hide combined wealth card",
-              "إخفاء بطاقة الثروة الكلية",
-            )}
+            aria-label={tr("Hide combined wealth card", "إخفاء بطاقة الثروة الكلية")}
             className="min-h-[44px] min-w-[44px] rounded-xl bg-bg border border-border hover:border-accent/50 text-muted hover:text-ink flex items-center justify-center transition-colors"
           >
             <EyeOff size={15} />
@@ -75,9 +72,7 @@ export function CombinedWealthCard({
 
       <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-3 pt-3.5 border-t border-border">
         <div className="min-w-0 space-y-1">
-          <span className="text-xs text-muted block">
-            {tr("Accounts", "الحسابات")}
-          </span>
+          <span className="text-xs text-muted block">{tr("Accounts", "الحسابات")}</span>
           <MoneyValue
             amount={accountsNetWorth}
             currency="EGP"
@@ -87,9 +82,7 @@ export function CombinedWealthCard({
           />
         </div>
         <div className="min-w-0 space-y-1">
-          <span className="text-xs text-muted block">
-            {tr("Stocks", "الأسهم")}
-          </span>
+          <span className="text-xs text-muted block">{tr("Stocks", "الأسهم")}</span>
           <MoneyValue
             amount={stocksEgp}
             currency="EGP"
@@ -99,9 +92,7 @@ export function CombinedWealthCard({
           />
         </div>
         <div className="min-w-0 space-y-1">
-          <span className="text-xs text-muted block">
-            {tr("Gold", "الذهب")}
-          </span>
+          <span className="text-xs text-muted block">{tr("Gold", "الذهب")}</span>
           <MoneyValue
             amount={goldEgp}
             currency="EGP"
@@ -121,10 +112,7 @@ export function CombinedWealthCard({
               sign={unrealizedEgp >= 0 ? "+" : "-"}
               size="sm"
               privacyMode={privacyMode}
-              className={cn(
-                "font-bold",
-                unrealizedEgp >= 0 ? "text-up" : "text-down",
-              )}
+              className={cn("font-bold", unrealizedEgp >= 0 ? "text-up" : "text-down")}
             />
             <span
               className={cn(

@@ -1,11 +1,5 @@
 import type { ReactNode } from "react";
-import {
-  Edit2,
-  Trash2,
-  Scale,
-  ArrowUpRight,
-  ArrowDownLeft,
-} from "lucide-react";
+import { Edit2, Trash2, Scale, ArrowUpRight, ArrowDownLeft } from "lucide-react";
 import { MoneyValue } from "../ui/MoneyValue";
 import { tryAccountBalanceInBase, formatCurrency, cn } from "../../lib/utils";
 import { translateAccountType, useT } from "../../lib/i18n";
@@ -21,20 +15,8 @@ import {
 function ContactlessChip({ chipColor = "#F59E0B" }: { chipColor?: string }) {
   return (
     <div className="flex items-center gap-1.5" aria-hidden="true">
-      <svg
-        width="30"
-        height="21"
-        viewBox="0 0 34 24"
-        fill="none"
-        className="drop-shadow"
-      >
-        <rect
-          width="34"
-          height="24"
-          rx="4"
-          fill={chipColor}
-          fillOpacity="0.9"
-        />
+      <svg width="30" height="21" viewBox="0 0 34 24" fill="none" className="drop-shadow">
+        <rect width="34" height="24" rx="4" fill={chipColor} fillOpacity="0.9" />
         <rect
           x="1"
           y="1"
@@ -45,36 +27,11 @@ function ContactlessChip({ chipColor = "#F59E0B" }: { chipColor?: string }) {
           strokeOpacity="0.25"
           strokeWidth="0.8"
         />
-        <path
-          d="M0 8H13V16H0"
-          stroke="#000"
-          strokeOpacity="0.3"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M21 8H34V16H21"
-          stroke="#000"
-          strokeOpacity="0.3"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M13 12H21"
-          stroke="#000"
-          strokeOpacity="0.3"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M13 0V24"
-          stroke="#000"
-          strokeOpacity="0.3"
-          strokeWidth="0.8"
-        />
-        <path
-          d="M21 0V24"
-          stroke="#000"
-          strokeOpacity="0.3"
-          strokeWidth="0.8"
-        />
+        <path d="M0 8H13V16H0" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
+        <path d="M21 8H34V16H21" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
+        <path d="M13 12H21" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
+        <path d="M13 0V24" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
+        <path d="M21 0V24" stroke="#000" strokeOpacity="0.3" strokeWidth="0.8" />
       </svg>
       <svg
         width="14"
@@ -122,9 +79,7 @@ export function SummaryTile({
   return (
     <div className="glass-card px-4 py-4 min-w-0 flex items-center justify-between gap-3">
       <div className="min-w-0 space-y-1.5">
-        <span className={cn("text-xs font-medium block leading-snug", tone)}>
-          {label}
-        </span>
+        <span className={cn("text-xs font-medium block leading-snug", tone)}>{label}</span>
         <MoneyValue
           amount={amount}
           currency="EGP"
@@ -195,10 +150,7 @@ export function AccountCard({
             onClick={() => onReconcile(account)}
             className={ICON_BTN}
             title={tr("Adjust / reconcile real balance", "مطابقة الرصيد الفعلي")}
-            aria-label={tr(
-              `Reconcile balance of ${account.name}`,
-              `مطابقة رصيد ${account.name}`,
-            )}
+            aria-label={tr(`Reconcile balance of ${account.name}`, `مطابقة رصيد ${account.name}`)}
           >
             <Scale size={14} />
           </button>
@@ -214,10 +166,7 @@ export function AccountCard({
           <button
             type="button"
             onClick={() => onDelete(account.id)}
-            className={cn(
-              ICON_BTN,
-              "hover:bg-rose-500/25 hover:text-rose-300",
-            )}
+            className={cn(ICON_BTN, "hover:bg-rose-500/25 hover:text-rose-300")}
             title={tr("Delete account", "حذف الحساب")}
             aria-label={tr(`Delete ${account.name}`, `حذف ${account.name}`)}
           >
@@ -258,20 +207,17 @@ export function AccountCard({
             privacyMode={privacyMode}
             className="font-bold text-white"
           />
-          {account.unitBalance !== undefined &&
-            account.assetType !== "standard" && (
-              <span
-                className={cn(
-                  "text-[11px] text-amber-200/90 font-mono ltr-nums block mt-0.5",
-                  privacyMode && "privacy-blur",
-                )}
-              >
-                {tr("Vault:", "الخزينة:")} {account.unitBalance.toLocaleString()}{" "}
-                {account.assetType?.includes("gold")
-                  ? tr("g", "جم")
-                  : account.currency}
-              </span>
-            )}
+          {account.unitBalance !== undefined && account.assetType !== "standard" && (
+            <span
+              className={cn(
+                "text-[11px] text-amber-200/90 font-mono ltr-nums block mt-0.5",
+                privacyMode && "privacy-blur",
+              )}
+            >
+              {tr("Vault:", "الخزينة:")} {account.unitBalance.toLocaleString()}{" "}
+              {account.assetType?.includes("gold") ? tr("g", "جم") : account.currency}
+            </span>
+          )}
         </div>
 
         <div
@@ -284,15 +230,9 @@ export function AccountCard({
           )}
           title={tr("Net flow in the last 30 days", "صافي التدفق آخر 30 يوم")}
         >
-          {netFlow >= 0 ? (
-            <ArrowUpRight size={12} />
-          ) : (
-            <ArrowDownLeft size={12} />
-          )}
+          {netFlow >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownLeft size={12} />}
           <span>
-            <span className="sr-only">
-              {tr("30-day net flow ", "صافي التدفق خلال 30 يوم ")}
-            </span>
+            <span className="sr-only">{tr("30-day net flow ", "صافي التدفق خلال 30 يوم ")}</span>
             {netFlow >= 0 ? "+" : "-"}
             {formatCurrency(netFlow, displayCurrency)}
           </span>
@@ -318,14 +258,10 @@ export function AccountCard({
             aria-valuemax={100}
             aria-valuenow={Math.round(share)}
           >
-            <div
-              className="h-full rounded-full bg-white/70"
-              style={{ width: `${share}%` }}
-            />
+            <div className="h-full rounded-full bg-white/70" style={{ width: `${share}%` }} />
           </div>
           <span className="text-[10px] font-medium text-white/70 tabular-nums ltr-nums whitespace-nowrap">
-            {share.toFixed(share >= 10 || share === 0 ? 0 : 1)}%{" "}
-            {tr("of assets", "من الأصول")}
+            {share.toFixed(share >= 10 || share === 0 ? 0 : 1)}% {tr("of assets", "من الأصول")}
           </span>
         </div>
       )}

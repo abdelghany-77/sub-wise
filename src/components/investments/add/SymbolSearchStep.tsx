@@ -2,10 +2,7 @@ import { AlertCircle, Check, Loader2, Search } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { Input, Select } from "../../ui/FormFields";
 import { formatCurrency } from "../../../lib/utils";
-import type {
-  InvestmentAssetClass,
-  MarketSearchResult,
-} from "../../../types/investments";
+import type { InvestmentAssetClass, MarketSearchResult } from "../../../types/investments";
 import type { TranslateFn } from "./types";
 
 interface SymbolSearchStepProps {
@@ -111,11 +108,7 @@ export function SymbolSearchStep({
           disabled={probingPrice || !(symbol || searchQuery).trim()}
           className="min-h-[44px] whitespace-nowrap border border-white/[0.1]"
         >
-          {probingPrice ? (
-            <Loader2 size={14} className="animate-spin" />
-          ) : (
-            tr("Verify", "تحقق")
-          )}
+          {probingPrice ? <Loader2 size={14} className="animate-spin" /> : tr("Verify", "تحقق")}
         </Button>
       </div>
 
@@ -166,11 +159,7 @@ export function SymbolSearchStep({
           value={symbol}
           onChange={(e) => onChangeSymbol(e.target.value.toUpperCase())}
           placeholder={
-            assetClass === "egx_stock"
-              ? "COMI.CA"
-              : assetClass === "crypto"
-                ? "BTC-USD"
-                : "AAPL"
+            assetClass === "egx_stock" ? "COMI.CA" : assetClass === "crypto" ? "BTC-USD" : "AAPL"
           }
           required
         />

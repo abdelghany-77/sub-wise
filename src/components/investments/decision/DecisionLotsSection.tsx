@@ -75,9 +75,7 @@ export function DecisionLotsSection({
             <Select
               label={tr("Action", "نوع العملية")}
               value={tradeType}
-              onChange={(e) =>
-                onChangeTradeType(e.target.value as "buy" | "sell" | "dividend")
-              }
+              onChange={(e) => onChangeTradeType(e.target.value as "buy" | "sell" | "dividend")}
               options={[
                 { value: "buy", label: tr("Buy / Add", "شراء / إضافة") },
                 { value: "sell", label: tr("Sell / Trim", "بيع / تخفيف") },
@@ -137,10 +135,7 @@ export function DecisionLotsSection({
 
       <div className="divide-y divide-white/[0.05] max-h-44 overflow-y-auto">
         {(Array.isArray(holding.lots) ? holding.lots : []).map((lot) => (
-          <div
-            key={lot.id}
-            className="py-2 flex items-center justify-between gap-2 text-xs"
-          >
+          <div key={lot.id} className="py-2 flex items-center justify-between gap-2 text-xs">
             <div className="min-w-0">
               <span
                 className={cn(
@@ -160,7 +155,12 @@ export function DecisionLotsSection({
                 {lot.note ? ` · ${lot.note}` : ""}
               </span>
             </div>
-            <div className={cn("font-mono text-end tabular-nums ltr-nums text-white/80 whitespace-nowrap", blur)}>
+            <div
+              className={cn(
+                "font-mono text-end tabular-nums ltr-nums text-white/80 whitespace-nowrap",
+                blur,
+              )}
+            >
               {lot.type === "dividend"
                 ? `+${formatCurrency(lot.price * Math.max(1, lot.quantity), cur)}`
                 : `${lot.quantity} @ ${formatCurrency(lot.price, cur)}`}

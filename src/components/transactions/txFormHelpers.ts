@@ -50,8 +50,7 @@ export function validateTxForm({
   if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0)
     e.amount = tr("Enter a valid amount", "أدخل مبلغاً صحيحاً");
   if (!form.accountId) e.accountId = tr("Select an account", "اختر حساباً");
-  if (form.type !== "transfer" && !form.category)
-    e.category = tr("Select a category", "اختر فئة");
+  if (form.type !== "transfer" && !form.category) e.category = tr("Select a category", "اختر فئة");
   if (form.type === "transfer" && !form.toAccountId)
     e.toAccountId = tr("Select destination account", "اختر الحساب المحوّل إليه");
   if (form.type === "transfer" && form.accountId === form.toAccountId)
@@ -63,10 +62,7 @@ export function validateTxForm({
     isCrossCurrencyTransfer &&
     (!form.toAmount || isNaN(Number(form.toAmount)) || Number(form.toAmount) <= 0)
   ) {
-    e.toAmount = tr(
-      "Enter a valid destination amount",
-      "أدخل مبلغاً صحيحاً للحساب المستلم",
-    );
+    e.toAmount = tr("Enter a valid destination amount", "أدخل مبلغاً صحيحاً للحساب المستلم");
   }
 
   if (
@@ -89,17 +85,12 @@ export function validateTxForm({
   return e;
 }
 
-export function buildTxPayload(
-  form: TxFormData,
-  isCrossCurrencyTransfer: boolean,
-) {
+export function buildTxPayload(form: TxFormData, isCrossCurrencyTransfer: boolean) {
   return {
     type: form.type,
     amount: Number(form.amount),
     toAmount:
-      isCrossCurrencyTransfer && Number(form.toAmount) > 0
-        ? Number(form.toAmount)
-        : undefined,
+      isCrossCurrencyTransfer && Number(form.toAmount) > 0 ? Number(form.toAmount) : undefined,
     category: form.type === "transfer" ? "Transfer" : form.category,
     note: form.note,
     date: form.date,

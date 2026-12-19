@@ -1,11 +1,4 @@
-import {
-  Plus,
-  Pencil,
-  Trash2,
-  CalendarClock,
-  Check,
-  Landmark,
-} from "lucide-react";
+import { Plus, Pencil, Trash2, CalendarClock, Check, Landmark } from "lucide-react";
 import { formatCurrency, formatDate, cn } from "../../lib/utils";
 import type { Account, SavingsGoal } from "../../types";
 import { useT } from "../../lib/i18n";
@@ -30,11 +23,7 @@ function GoalRing({
 }) {
   const clamped = Math.min(Math.max(pct, 0), 100);
   return (
-    <div
-      className="relative w-12 h-12 flex-shrink-0"
-      role="img"
-      aria-label={label}
-    >
+    <div className="relative w-12 h-12 flex-shrink-0" role="img" aria-label={label}>
       <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
         <circle
           cx="20"
@@ -58,11 +47,7 @@ function GoalRing({
         />
       </svg>
       <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold font-mono text-white/90 ltr-nums">
-        {complete ? (
-          <Check size={16} className="text-emerald-400" />
-        ) : (
-          `${Math.floor(clamped)}%`
-        )}
+        {complete ? <Check size={16} className="text-emerald-400" /> : `${Math.floor(clamped)}%`}
       </span>
     </div>
   );
@@ -132,22 +117,13 @@ export function GoalCard({
           >
             {formatCurrency(g.currentAmount, g.currency)}
           </p>
-          <p
-            className={cn(
-              "text-[11px] text-white/40 font-mono break-words leading-snug",
-              blur,
-            )}
-          >
+          <p className={cn("text-[11px] text-white/40 font-mono break-words leading-snug", blur)}>
             {tr("of", "من")}{" "}
-            <span className="ltr-nums">
-              {formatCurrency(g.targetAmount, g.currency)}
-            </span>
+            <span className="ltr-nums">{formatCurrency(g.targetAmount, g.currency)}</span>
             {!isComplete && (
               <>
                 {" · "}
-                <span className="ltr-nums">
-                  {formatCurrency(remaining, g.currency)}
-                </span>{" "}
+                <span className="ltr-nums">{formatCurrency(remaining, g.currency)}</span>{" "}
                 {tr("to go", "متبقي")}
               </>
             )}
@@ -194,21 +170,15 @@ export function GoalCard({
             )
           )}
           {monthlyNeed !== null && (
-            <span
-              className={cn("text-white/50 font-mono whitespace-nowrap", blur)}
-            >
+            <span className={cn("text-white/50 font-mono whitespace-nowrap", blur)}>
               {tr("Needs", "يحتاج")}{" "}
-              <span className="ltr-nums">
-                {formatCurrency(monthlyNeed, g.currency)}
-              </span>
+              <span className="ltr-nums">{formatCurrency(monthlyNeed, g.currency)}</span>
               {tr("/mo", "/شهر")}
             </span>
           )}
           {!isComplete && days !== null && days < 0 && (
             <span className={cn("text-white/40", blur)}>
-              <span className="ltr-nums">
-                {formatCurrency(remaining, g.currency)}
-              </span>{" "}
+              <span className="ltr-nums">{formatCurrency(remaining, g.currency)}</span>{" "}
               {tr("still needed", "متبقي")}
             </span>
           )}

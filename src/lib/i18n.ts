@@ -36,8 +36,7 @@ const EN: Record<string, string> = {
   "sub.settings": "Preferences, security & backup",
   // Demo banner
   "demo.title": "Viewing sample demo data",
-  "demo.desc":
-    "Explore freely, or clear the sample entries to start tracking your real finances.",
+  "demo.desc": "Explore freely, or clear the sample entries to start tracking your real finances.",
   "demo.startFresh": "Start Fresh",
   "demo.dismiss": "Dismiss",
   // Commitments tabs

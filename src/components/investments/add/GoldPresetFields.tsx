@@ -1,11 +1,4 @@
-import {
-  AlertCircle,
-  Check,
-  Loader2,
-  Minus,
-  Plus,
-  RefreshCw,
-} from "lucide-react";
+import { AlertCircle, Check, Loader2, Minus, Plus, RefreshCw } from "lucide-react";
 import { Input } from "../../ui/FormFields";
 import { EgyptGoldBreakdownCard } from "../EgyptGoldBreakdownCard";
 import {
@@ -16,10 +9,7 @@ import {
   type GoldFormPreset,
 } from "../../../lib/goldPresets";
 import { cn, formatCurrency } from "../../../lib/utils";
-import type {
-  EgyptGoldMarketData,
-  GoldSubtype,
-} from "../../../types/investments";
+import type { EgyptGoldMarketData, GoldSubtype } from "../../../types/investments";
 import type { GoldHoldingMetrics } from "./types";
 
 interface GoldPresetFieldsProps {
@@ -98,12 +88,8 @@ export function GoldPresetFields({
                     : "bg-white/[0.025] border-white/[0.08] text-white/70 hover:bg-white/[0.06] hover:text-white",
                 )}
               >
-                <span className="text-xs font-bold leading-tight truncate">
-                  {preset.labelAr}
-                </span>
-                <span className="text-[10px] text-white/50 truncate">
-                  {preset.labelEn}
-                </span>
+                <span className="text-xs font-bold leading-tight truncate">{preset.labelAr}</span>
+                <span className="text-[10px] text-white/50 truncate">{preset.labelEn}</span>
                 <span
                   className={cn(
                     "text-[10px] font-mono mt-1",
@@ -197,9 +183,7 @@ export function GoldPresetFields({
             />
             <button
               type="button"
-              onClick={() =>
-                onChangePieceCount(String((parseFloat(pieceCount) || 0) + 1))
-              }
+              onClick={() => onChangePieceCount(String((parseFloat(pieceCount) || 0) + 1))}
               className="w-10 h-10 rounded-lg bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-white/80 hover:bg-white/[0.1]"
               aria-label="Increase count"
             >
@@ -210,8 +194,8 @@ export function GoldPresetFields({
       )}
 
       {/* Live Egypt Sabayek Gold Breakdown Card (or fallback spot valuation) */}
-      {!goldPreset.isFund && (
-        goldMetrics.egyptProduct || egyptMarket ? (
+      {!goldPreset.isFund &&
+        (goldMetrics.egyptProduct || egyptMarket ? (
           <EgyptGoldBreakdownCard
             product={goldMetrics.egyptProduct}
             egyptMarket={egyptMarket}
@@ -253,10 +237,7 @@ export function GoldPresetFields({
                 disabled={probingPrice}
                 className="text-[11px] text-amber-200/80 hover:text-amber-100 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.06]"
               >
-                <RefreshCw
-                  size={11}
-                  className={cn(probingPrice && "animate-spin")}
-                />
+                <RefreshCw size={11} className={cn(probingPrice && "animate-spin")} />
                 Refresh
               </button>
             </div>
@@ -287,9 +268,7 @@ export function GoldPresetFields({
                 )}
                 {mode === "holding" && goldMetrics.liveTotalValueEgp !== null && (
                   <div>
-                    <p className="text-[10px] text-white/50">
-                      Total ({goldMetrics.totalGrams}g)
-                    </p>
+                    <p className="text-[10px] text-white/50">Total ({goldMetrics.totalGrams}g)</p>
                     <p className="font-mono font-extrabold text-emerald-300 tabular-nums">
                       {formatCurrency(goldMetrics.liveTotalValueEgp, "EGP")}
                     </p>
@@ -300,8 +279,7 @@ export function GoldPresetFields({
               <p className="text-[11px] text-amber-200/80">{priceFetchError}</p>
             ) : null}
           </div>
-        )
-      )}
+        ))}
 
       {/* Gold Fund Code / Custom Name */}
       {goldPreset.isFund ? (

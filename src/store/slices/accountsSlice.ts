@@ -1,10 +1,6 @@
 import type { StateCreator } from "zustand";
 import type { Account, Transaction } from "../../types";
-import {
-  generateId,
-  todayISO,
-  getAccountBalanceCurrency,
-} from "../../lib/utils";
+import { generateId, todayISO, getAccountBalanceCurrency } from "../../lib/utils";
 import { DEMO_ACCOUNTS } from "../../data/demo";
 import { useToastStore } from "../useToastStore";
 import type { AccountsSlice, WealthState } from "../types";
@@ -19,10 +15,7 @@ function syncUnitBalances(accounts: Account[]): Account[] {
 }
 
 /** Returns accounts with the balance effect of `tx` undone. */
-function reverseTransactionEffect(
-  accounts: Account[],
-  tx: Transaction,
-): Account[] {
+function reverseTransactionEffect(accounts: Account[], tx: Transaction): Account[] {
   const creditAmount = tx.toAmount ?? tx.amount;
   return syncUnitBalances(
     accounts.map((acc) => {
@@ -33,10 +26,8 @@ function reverseTransactionEffect(
         return { ...acc, balance: acc.balance + tx.amount };
       }
       if (tx.type === "transfer") {
-        if (acc.id === tx.accountId)
-          return { ...acc, balance: acc.balance + tx.amount };
-        if (acc.id === tx.toAccountId)
-          return { ...acc, balance: acc.balance - creditAmount };
+        if (acc.id === tx.accountId) return { ...acc, balance: acc.balance + tx.amount };
+        if (acc.id === tx.toAccountId) return { ...acc, balance: acc.balance - creditAmount };
       }
       return acc;
     }),
@@ -64,8 +55,7 @@ export const createAccountsSlice: StateCreator<
       newAccount.unitBalance !== undefined &&
       newAccount.exchangeRateToBase !== undefined
     ) {
-      newAccount.balance =
-        newAccount.unitBalance * newAccount.exchangeRateToBase;
+      newAccount.balance = newAccount.unitBalance * newAccount.exchangeRateToBase;
     }
 
     set((s) => ({ accounts: [...s.accounts, newAccount] }));
@@ -82,8 +72,7 @@ export const createAccountsSlice: StateCreator<
           updated.unitBalance !== undefined &&
           updated.exchangeRateToBase !== undefined
         ) {
-          updated.balance =
-            updated.unitBalance * updated.exchangeRateToBase;
+          updated.balance = updated.unitBalance * updated.exchangeRateToBase;
         }
         return updated;
       }),
@@ -95,27 +84,20 @@ export const createAccountsSlice: StateCreator<
       let accounts = s.accounts.filter((a) => a.id !== id);
       // Transfers touching the deleted account are removed, so restore the other side
       for (const tx of s.transactions) {
-        if (
-          tx.type === "transfer" &&
-          (tx.accountId === id || tx.toAccountId === id)
-        ) {
+        if (tx.type === "transfer" && (tx.accountId === id || tx.toAccountId === id)) {
           accounts = reverseTransactionEffect(accounts, tx);
         }
       }
       return {
         accounts,
-        transactions: s.transactions.filter(
-          (t) => t.accountId !== id && t.toAccountId !== id,
-        ),
+        transactions: s.transactions.filter((t) => t.accountId !== id && t.toAccountId !== id),
         recurring: s.recurring.filter((r) => r.accountId !== id),
         ious: s.ious.filter((i) => i.accountId !== id),
         installments: s.installments.filter((inst) => inst.accountId !== id),
         savingsGoals: s.savingsGoals.map((g) =>
           g.accountId === id ? { ...g, accountId: undefined } : g,
         ),
-        budgets: s.budgets.map((b) =>
-          b.accountId === id ? { ...b, accountId: undefined } : b,
-        ),
+        budgets: s.budgets.map((b) => (b.accountId === id ? { ...b, accountId: undefined } : b)),
       };
     });
   },

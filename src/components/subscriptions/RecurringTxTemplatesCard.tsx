@@ -1,10 +1,6 @@
 import { Repeat, StopCircle } from "lucide-react";
 import { Card } from "../ui/Card";
-import {
-  formatCurrency,
-  getAccountBalanceCurrency,
-  cn,
-} from "../../lib/utils";
+import { formatCurrency, getAccountBalanceCurrency, cn } from "../../lib/utils";
 import type { Account, Transaction } from "../../types";
 import { useT, translateCategory } from "../../lib/i18n";
 
@@ -72,9 +68,7 @@ export function RecurringTxTemplatesCard({
                   <span>{freqLabel}</span>
                   {" · "}
                   {acc?.name ?? tr("Account", "حساب")}
-                  {tx.recurrenceEndDate
-                    ? ` · ${tr("until", "حتى")} ${tx.recurrenceEndDate}`
-                    : ""}
+                  {tx.recurrenceEndDate ? ` · ${tr("until", "حتى")} ${tx.recurrenceEndDate}` : ""}
                 </p>
               </div>
               <div className="flex items-center gap-2 flex-shrink-0">
@@ -92,7 +86,10 @@ export function RecurringTxTemplatesCard({
                   type="button"
                   onClick={() => onStop(tx.id)}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition-colors"
-                  title={tr("Stop auto-repeating this transaction", "إيقاف تكرار هذه المعاملة تلقائياً")}
+                  title={tr(
+                    "Stop auto-repeating this transaction",
+                    "إيقاف تكرار هذه المعاملة تلقائياً",
+                  )}
                 >
                   <StopCircle size={13} />
                   <span>{tr("Stop", "إيقاف")}</span>

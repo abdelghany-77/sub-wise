@@ -104,10 +104,7 @@ export function getRiskLabel(rk: RiskProfile, tr: TranslateFn): string {
       : tr("Balanced", "متوازن");
 }
 
-export function getAssetClassLabel(
-  cls: InvestmentAssetClass,
-  tr: TranslateFn,
-): string {
+export function getAssetClassLabel(cls: InvestmentAssetClass, tr: TranslateFn): string {
   return cls === "egx_stock"
     ? tr("EGX", "البورصة المصرية")
     : cls === "global_stock"

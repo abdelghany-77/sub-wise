@@ -31,9 +31,7 @@ export function ReconcileBalanceModal({
   const { t, tr } = useT();
 
   const actualParsed = parseFloat(actualBalanceInput);
-  const reconcileDiff = !isNaN(actualParsed)
-    ? actualParsed - reconcileAccount.balance
-    : null;
+  const reconcileDiff = !isNaN(actualParsed) ? actualParsed - reconcileAccount.balance : null;
   const reconcileCurrency = getDisplayCurrency(reconcileAccount);
 
   return (
@@ -54,9 +52,7 @@ export function ReconcileBalanceModal({
         </p>
 
         <div className="bg-white/[0.03] px-3 py-2 rounded-xl border border-white/[0.06] flex items-center justify-between gap-2 text-xs font-mono">
-          <span className="text-white/60 font-sans">
-            {tr("Recorded Balance", "الرصيد المسجل")}
-          </span>
+          <span className="text-white/60 font-sans">{tr("Recorded Balance", "الرصيد المسجل")}</span>
           <span
             className={cn(
               "font-bold text-white ltr-nums break-words",
@@ -82,9 +78,7 @@ export function ReconcileBalanceModal({
 
         {reconcileDiff !== null && (
           <div className="px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between gap-2 text-xs">
-            <span className="text-blue-300">
-              {tr("Adjustment Difference", "فرق التسوية")}
-            </span>
+            <span className="text-blue-300">{tr("Adjustment Difference", "فرق التسوية")}</span>
             <span
               className={cn(
                 "font-mono font-bold ltr-nums",
@@ -100,10 +94,7 @@ export function ReconcileBalanceModal({
         <Input
           label={tr("Note (Optional)", "ملاحظة (اختياري)")}
           type="text"
-          placeholder={tr(
-            "e.g. Month-end bank statement sync",
-            "مثال: مطابقة كشف الحساب الشهري",
-          )}
+          placeholder={tr("e.g. Month-end bank statement sync", "مثال: مطابقة كشف الحساب الشهري")}
           value={reconcileNote}
           onChange={(e) => setReconcileNote(e.target.value)}
         />
@@ -112,11 +103,7 @@ export function ReconcileBalanceModal({
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button
-            type="submit"
-            disabled={reconcileDiff === null}
-            className={PRIMARY_BTN}
-          >
+          <Button type="submit" disabled={reconcileDiff === null} className={PRIMARY_BTN}>
             {tr("Apply & Reconcile", "تطبيق ومطابقة")}
           </Button>
         </div>

@@ -47,12 +47,7 @@ export function WatchlistConvertBanner({
             </span>
           ) : null}
         </div>
-        <Button
-          type="button"
-          size="sm"
-          onClick={onToggleBuyWatchlist}
-          className="min-h-[38px]"
-        >
+        <Button type="button" size="sm" onClick={onToggleBuyWatchlist} className="min-h-[38px]">
           <ArrowRightLeft size={13} />
           {tr("Buy & Move to Portfolio", "شراء ونقل إلى المحفظة")}
         </Button>
@@ -120,7 +115,10 @@ export function TradeFormSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-white flex items-center gap-1.5">
           <Calculator size={14} className="text-blue-400" />
-          {tr("What-If Decision Simulator (DCA / Partial Trim)", "محاكي القرار (شراء تعزيزي / بيع جزئي)")}
+          {tr(
+            "What-If Decision Simulator (DCA / Partial Trim)",
+            "محاكي القرار (شراء تعزيزي / بيع جزئي)",
+          )}
         </h4>
         <div className="flex bg-white/[0.04] rounded-lg p-0.5 border border-white/[0.08]">
           <button
@@ -128,9 +126,7 @@ export function TradeFormSection({
             onClick={() => onChangeSimAction("buy")}
             className={cn(
               "px-2.5 py-1 text-[11px] font-semibold rounded-md",
-              simAction === "buy"
-                ? "bg-emerald-600 text-white"
-                : "text-white/55 hover:text-white",
+              simAction === "buy" ? "bg-emerald-600 text-white" : "text-white/55 hover:text-white",
             )}
           >
             {tr("Simulate Buy", "محاكاة شراء")}
@@ -140,9 +136,7 @@ export function TradeFormSection({
             onClick={() => onChangeSimAction("sell")}
             className={cn(
               "px-2.5 py-1 text-[11px] font-semibold rounded-md",
-              simAction === "sell"
-                ? "bg-rose-600 text-white"
-                : "text-white/55 hover:text-white",
+              simAction === "sell" ? "bg-rose-600 text-white" : "text-white/55 hover:text-white",
             )}
           >
             {tr("Simulate Sell", "محاكاة بيع")}
@@ -196,8 +190,7 @@ export function TradeFormSection({
                 {tr("New Quantity", "الكمية الجديدة")}
               </span>
               <span className="font-mono font-bold text-white tabular-nums ltr-nums">
-                {simulation.newQty.toFixed(2)} (
-                {simAction === "buy" ? "+" : "-"}
+                {simulation.newQty.toFixed(2)} ({simAction === "buy" ? "+" : "-"}
                 {simulation.qtyDelta.toFixed(2)})
               </span>
             </div>
@@ -216,12 +209,7 @@ export function TradeFormSection({
               </span>
             </div>
           </div>
-          <Button
-            type="button"
-            size="sm"
-            onClick={onCommitSimulation}
-            className="min-h-[38px]"
-          >
+          <Button type="button" size="sm" onClick={onCommitSimulation} className="min-h-[38px]">
             {tr("Commit Trade", "تنفيذ العملية")}
           </Button>
         </div>

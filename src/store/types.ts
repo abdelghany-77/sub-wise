@@ -31,21 +31,14 @@ export interface AccountsSlice {
   addAccount: (account: Omit<Account, "id" | "createdAt">) => void;
   updateAccount: (id: string, updates: Partial<Account>) => void;
   deleteAccount: (id: string) => void;
-  reconcileAccountBalance: (
-    accountId: string,
-    actualBalance: number,
-    note?: string,
-  ) => void;
+  reconcileAccountBalance: (accountId: string, actualBalance: number, note?: string) => void;
   getAccountById: (id: string) => Account | undefined;
 }
 
 export interface TransactionsSlice {
   transactions: Transaction[];
   addTransaction: (tx: Omit<Transaction, "id" | "createdAt">) => void;
-  updateTransaction: (
-    id: string,
-    updates: Omit<Transaction, "id" | "createdAt">,
-  ) => void;
+  updateTransaction: (id: string, updates: Omit<Transaction, "id" | "createdAt">) => void;
   deleteTransaction: (id: string) => void;
   stopRecurringTransaction: (id: string) => void;
   processRecurringTransactions: () => void;
@@ -76,34 +69,21 @@ export interface BudgetsGoalsSlice {
   updateSavingsGoal: (id: string, updates: Partial<SavingsGoal>) => void;
   deleteSavingsGoal: (id: string) => void;
   /** When the goal has a linked account and `fromAccountId` is given, the amount is transferred into it. */
-  contributeSavingsGoal: (
-    id: string,
-    amount: number,
-    fromAccountId?: string,
-  ) => void;
+  contributeSavingsGoal: (id: string, amount: number, fromAccountId?: string) => void;
 }
 
 export interface CommitmentsSlice {
   ious: Iou[];
   installments: Installment[];
-  addInstallment: (
-    plan: Omit<Installment, "id" | "createdAt" | "status">,
-  ) => void;
+  addInstallment: (plan: Omit<Installment, "id" | "createdAt" | "status">) => void;
   updateInstallment: (id: string, updates: Partial<Installment>) => void;
   deleteInstallment: (id: string) => void;
   payInstallment: (id: string, customDate?: string) => void;
-  addIou: (
-    iou: Omit<Iou, "id" | "createdAt" | "status">,
-    deductFromAccount?: boolean,
-  ) => void;
+  addIou: (iou: Omit<Iou, "id" | "createdAt" | "status">, deductFromAccount?: boolean) => void;
   updateIou: (id: string, updates: Partial<Iou>) => void;
   /** When `reverseTransactions` is true the IOU's ledger entries are deleted and balances restored. */
   deleteIou: (id: string, reverseTransactions?: boolean) => void;
-  settleIou: (
-    id: string,
-    targetAccountId?: string,
-    partialAmount?: number,
-  ) => void;
+  settleIou: (id: string, targetAccountId?: string, partialAmount?: number) => void;
 }
 
 export interface AnalyticsSlice {

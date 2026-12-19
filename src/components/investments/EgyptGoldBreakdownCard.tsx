@@ -62,10 +62,7 @@ export function EgyptGoldBreakdownCard({
     }> = [
       {
         label: isCoin ? tr("Coin", "اسم العملة") : tr("Bullion Bar", "اسم السبيكة"),
-        value:
-          safeQty !== 1
-            ? `${product.nameAr} × ${safeQty}`
-            : product.nameAr,
+        value: safeQty !== 1 ? `${product.nameAr} × ${safeQty}` : product.nameAr,
         tone: "default",
       },
       {
@@ -73,7 +70,10 @@ export function EgyptGoldBreakdownCard({
         value: `${fmtEgp(totalBuy)} ${curUnit}`,
         sub:
           safeQty !== 1
-            ? tr(`Per piece: ${fmtEgp(product.buyPrice)} EGP`, `سعر القطعة: ${fmtEgp(product.buyPrice)} ج.م`)
+            ? tr(
+                `Per piece: ${fmtEgp(product.buyPrice)} EGP`,
+                `سعر القطعة: ${fmtEgp(product.buyPrice)} ج.م`,
+              )
             : tr("Incl. making charge", "شامل المصنعية"),
         tone: "highlight",
       },
@@ -101,7 +101,10 @@ export function EgyptGoldBreakdownCard({
         value: `${fmtEgp(totalSealed)} ${curUnit}`,
         sub:
           safeQty !== 1
-            ? tr(`Sealed · ${fmtEgp(product.resaleSealedPrice)} / pc`, `بالغلاف · القطعة ${fmtEgp(product.resaleSealedPrice)}`)
+            ? tr(
+                `Sealed · ${fmtEgp(product.resaleSealedPrice)} / pc`,
+                `بالغلاف · القطعة ${fmtEgp(product.resaleSealedPrice)}`,
+              )
             : tr("Sealed (incl. cashback)", "بالغلاف (شامل الكاش باك)"),
         tone: "emerald",
       },
@@ -110,7 +113,10 @@ export function EgyptGoldBreakdownCard({
         value: `${fmtEgp(totalUnsealed)} ${curUnit}`,
         sub:
           safeQty !== 1
-            ? tr(`${fmtEgp(product.resaleUnsealedPrice)} / pc`, `القطعة ${fmtEgp(product.resaleUnsealedPrice)}`)
+            ? tr(
+                `${fmtEgp(product.resaleUnsealedPrice)} / pc`,
+                `القطعة ${fmtEgp(product.resaleUnsealedPrice)}`,
+              )
             : undefined,
         tone: "muted",
       },
@@ -132,7 +138,10 @@ export function EgyptGoldBreakdownCard({
                 : `${product.nameAr} (${product.karat}K) — Live Egypt Sagha`}
             </p>
             <p className="text-[10px] text-white/55 mt-0.5">
-              {tr("Live Egypt Sagha · Sabayek Egypt", "أسعار الصاغة المصرية المباشرة · Sabayek Egypt")}
+              {tr(
+                "Live Egypt Sagha · Sabayek Egypt",
+                "أسعار الصاغة المصرية المباشرة · Sabayek Egypt",
+              )}
               {egyptMarket?.goldDollarEgp
                 ? isRtl
                   ? ` · دولار الذهب ${fmtEgp(egyptMarket.goldDollarEgp)} ج.م`
@@ -147,10 +156,7 @@ export function EgyptGoldBreakdownCard({
               disabled={isRefreshing}
               className="text-[11px] text-amber-200/90 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.07] flex-shrink-0"
             >
-              <RefreshCw
-                size={11}
-                className={cn(isRefreshing && "animate-spin")}
-              />
+              <RefreshCw size={11} className={cn(isRefreshing && "animate-spin")} />
               <span>{tr("Refresh", "تحديث")}</span>
             </button>
           )}
@@ -181,16 +187,16 @@ export function EgyptGoldBreakdownCard({
                 >
                   {r.value}
                 </p>
-                {r.sub && (
-                  <p className="text-[10px] text-white/45 mt-0.5">{r.sub}</p>
-                )}
+                {r.sub && <p className="text-[10px] text-white/45 mt-0.5">{r.sub}</p>}
               </div>
             </div>
           ))}
         </div>
 
         <div className="px-3.5 py-2 bg-white/[0.025] border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/55">
-          <span>{tr("Buy vs Sealed Resale Spread", "تكلفة الشراء مقابل إعادة البيع (بالغلاف)")}</span>
+          <span>
+            {tr("Buy vs Sealed Resale Spread", "تكلفة الشراء مقابل إعادة البيع (بالغلاف)")}
+          </span>
           <span dir="ltr" className="font-mono tabular-nums text-amber-300/90">
             -{fmtEgp(spreadLoss)} {curUnit} ({spreadPct.toFixed(2)}%)
           </span>
@@ -324,10 +330,7 @@ export function EgyptGoldBreakdownCard({
               disabled={isRefreshing}
               className="text-[11px] text-amber-200/90 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.07]"
             >
-              <RefreshCw
-                size={11}
-                className={cn(isRefreshing && "animate-spin")}
-              />
+              <RefreshCw size={11} className={cn(isRefreshing && "animate-spin")} />
               <span>{tr("Refresh", "تحديث")}</span>
             </button>
           )}
@@ -354,7 +357,10 @@ export function EgyptGoldBreakdownCard({
               </div>
               <div className="px-3.5 py-2 flex items-center justify-between gap-3">
                 <span className="text-white/65">
-                  {tr(`Total Resale Value (${quantity}g)`, `إجمالي قيمة إعادة البيع (${quantity} جرام)`)}
+                  {tr(
+                    `Total Resale Value (${quantity}g)`,
+                    `إجمالي قيمة إعادة البيع (${quantity} جرام)`,
+                  )}
                 </span>
                 <span dir="ltr" className="font-mono font-bold text-emerald-300 tabular-nums">
                   {fmtEgp(karatInfo.data.buy * quantity)} {curUnit}
@@ -368,14 +374,16 @@ export function EgyptGoldBreakdownCard({
                     </span>
                     <span className="text-[10px] text-white/45">
                       {tr("Break-even:", "نقطة التعادل:")}{" "}
-                      <span className="font-mono ltr-nums">{fmtEgp(holdingAvgCostPerGram)}</span> {curUnit}/{tr("g", "جرام")}
+                      <span className="font-mono ltr-nums">{fmtEgp(holdingAvgCostPerGram)}</span>{" "}
+                      {curUnit}/{tr("g", "جرام")}
                     </span>
                   </div>
                   {(() => {
                     const net = (karatInfo.data.buy - holdingAvgCostPerGram) * quantity;
                     const pct =
                       holdingAvgCostPerGram > 0
-                        ? ((karatInfo.data.buy - holdingAvgCostPerGram) / holdingAvgCostPerGram) * 100
+                        ? ((karatInfo.data.buy - holdingAvgCostPerGram) / holdingAvgCostPerGram) *
+                          100
                         : 0;
                     return (
                       <span

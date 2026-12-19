@@ -5,10 +5,7 @@ import { Button } from "../ui/Button";
 import { useShallow } from "zustand/react/shallow";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useToastStore } from "../../store/useToastStore";
-import {
-  fetchSymbolChart,
-  searchMarketSymbols,
-} from "../../lib/marketClient";
+import { fetchSymbolChart, searchMarketSymbols } from "../../lib/marketClient";
 import {
   computeGoldHoldingMetrics,
   getGoldFormPreset,
@@ -28,14 +25,8 @@ import { SymbolSearchStep } from "./add/SymbolSearchStep";
 import { GoldPresetFields } from "./add/GoldPresetFields";
 import { FixedIncomeFormFields } from "./add/FixedIncomeFormFields";
 import { HoldingDetailsStep } from "./add/HoldingDetailsStep";
-import {
-  submitFixedIncomeHolding,
-  submitMarketOrGoldAsset,
-} from "./add/submitHelpers";
-import {
-  loadGoldPriceHintHelper,
-  verifyDirectTickerHelper,
-} from "./add/lookupHelpers";
+import { submitFixedIncomeHolding, submitMarketOrGoldAsset } from "./add/submitHelpers";
+import { loadGoldPriceHintHelper, verifyDirectTickerHelper } from "./add/lookupHelpers";
 
 interface AddInvestmentModalProps {
   isOpen: boolean;
@@ -48,29 +39,22 @@ export function AddInvestmentModal({
   onClose,
   defaultMode = "holding",
 }: AddInvestmentModalProps) {
-  const {
-    addHolding,
-    addToWatchlist,
-    goldFx,
-    profile,
-    setGoldFxSnapshot,
-    setQuoteCache,
-  } = useInvestmentsStore(
-    useShallow((s) => ({
-      addHolding: s.addHolding,
-      addToWatchlist: s.addToWatchlist,
-      goldFx: s.goldFx,
-      profile: s.profile,
-      setGoldFxSnapshot: s.setGoldFxSnapshot,
-      setQuoteCache: s.setQuoteCache,
-    })),
-  );
+  const { addHolding, addToWatchlist, goldFx, profile, setGoldFxSnapshot, setQuoteCache } =
+    useInvestmentsStore(
+      useShallow((s) => ({
+        addHolding: s.addHolding,
+        addToWatchlist: s.addToWatchlist,
+        goldFx: s.goldFx,
+        profile: s.profile,
+        setGoldFxSnapshot: s.setGoldFxSnapshot,
+        setQuoteCache: s.setQuoteCache,
+      })),
+    );
   const addToast = useToastStore((s) => s.addToast);
   const { t, tr } = useT();
 
   const [mode, setMode] = useState<"holding" | "watchlist">(defaultMode);
-  const [assetClass, setAssetClass] =
-    useState<InvestmentAssetClass>("egx_stock");
+  const [assetClass, setAssetClass] = useState<InvestmentAssetClass>("egx_stock");
 
   // Search state (ONLY shows results matching what user explicitly types)
   const [searchQuery, setSearchQuery] = useState("");
@@ -109,8 +93,7 @@ export function AddInvestmentModal({
   const [institution, setInstitution] = useState("");
   const [principal, setPrincipal] = useState("");
   const [annualYieldPct, setAnnualYieldPct] = useState("");
-  const [payoutFrequency, setPayoutFrequency] =
-    useState<PayoutFrequency>("monthly");
+  const [payoutFrequency, setPayoutFrequency] = useState<PayoutFrequency>("monthly");
   const [termMonths, setTermMonths] = useState("12");
   const [cdStartDate, setCdStartDate] = useState(todayISO());
 
@@ -184,10 +167,7 @@ export function AddInvestmentModal({
       setProbingPrice,
     });
 
-  const applyGoldFormSelection = (
-    nextFormId: GoldFormId,
-    nextBarWeight = barWeightGrams,
-  ) => {
+  const applyGoldFormSelection = (nextFormId: GoldFormId, nextBarWeight = barWeightGrams) => {
     const preset = getGoldFormPreset(nextFormId);
     setGoldFormId(nextFormId);
     setGoldSubtype(preset.goldSubtype);
@@ -264,11 +244,7 @@ export function AddInvestmentModal({
     }
 
     const marketParam =
-      assetClass === "egx_stock"
-        ? "egx"
-        : assetClass === "crypto"
-          ? "crypto"
-          : "global";
+      assetClass === "egx_stock" ? "egx" : assetClass === "crypto" ? "crypto" : "global";
 
     let cancelled = false;
     const timer = setTimeout(async () => {
@@ -289,9 +265,7 @@ export function AddInvestmentModal({
       } catch (err) {
         if (!cancelled) {
           setSearchError(
-            err instanceof Error
-              ? err.message
-              : "Live search temporarily unavailable.",
+            err instanceof Error ? err.message : "Live search temporarily unavailable.",
           );
           setSearchResults([]);
         }
@@ -329,9 +303,7 @@ export function AddInvestmentModal({
     } catch (err) {
       setLiveHintPrice(null);
       setPriceFetchError(
-        err instanceof Error
-          ? err.message
-          : "Could not fetch live quote right now.",
+        err instanceof Error ? err.message : "Could not fetch live quote right now.",
       );
     } finally {
       setProbingPrice(false);
@@ -412,17 +384,12 @@ export function AddInvestmentModal({
   };
 
   const isSearchAsset =
-    assetClass === "egx_stock" ||
-    assetClass === "global_stock" ||
-    assetClass === "crypto";
+    assetClass === "egx_stock" || assetClass === "global_stock" || assetClass === "crypto";
 
   // Live total value preview for Stocks / Crypto
   const stockQtyNum = parseFloat(quantity);
   const stockLiveTotal =
-    isSearchAsset &&
-    liveHintPrice !== null &&
-    Number.isFinite(stockQtyNum) &&
-    stockQtyNum > 0
+    isSearchAsset && liveHintPrice !== null && Number.isFinite(stockQtyNum) && stockQtyNum > 0
       ? liveHintPrice * stockQtyNum
       : null;
 
@@ -557,19 +524,10 @@ export function AddInvestmentModal({
         )}
 
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2 border-t border-white/[0.08]">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            className="min-h-[44px]"
-          >
+          <Button type="button" variant="ghost" onClick={onClose} className="min-h-[44px]">
             {t("common.cancel")}
           </Button>
-          <Button
-            type="submit"
-            disabled={submitting}
-            className="min-h-[44px]"
-          >
+          <Button type="submit" disabled={submitting} className="min-h-[44px]">
             {submitting ? (
               <span className="inline-flex items-center gap-2">
                 <Loader2 size={14} className="animate-spin" />

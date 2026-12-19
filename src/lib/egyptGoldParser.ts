@@ -1,7 +1,4 @@
-import type {
-  EgyptGoldMarketData,
-  EgyptGoldProductQuote,
-} from "../types/investments";
+import type { EgyptGoldMarketData, EgyptGoldProductQuote } from "../types/investments";
 
 function parseNumber(text: string): number {
   const cleaned = text.replace(/,/g, "").match(/\d+(?:\.\d+)?/);
@@ -49,10 +46,7 @@ export function buildEgyptGoldProductId(kind: "bar" | "coin", grams: number): st
  * Resolve an Egypt gold product ID (e.g. "coin_8g", "bar_10g") from either
  * an explicit goldProductId or a standard holding symbol like GOLD_21K_POUND / GOLD_24K_BAR_10G.
  */
-export function resolveEgyptGoldProductId(
-  symbol: string,
-  goldProductId?: string,
-): string | null {
+export function resolveEgyptGoldProductId(symbol: string, goldProductId?: string): string | null {
   if (goldProductId && /^(bar|coin)_[\d.]+g$/.test(goldProductId)) {
     return goldProductId;
   }
@@ -97,8 +91,8 @@ export function parseSabayekEgyptHtml(html: string): EgyptGoldMarketData | null 
   for (const table of tables) {
     const rowMatches = [...table.matchAll(/<tr[\s\S]*?<\/tr>/gi)];
     const rows = rowMatches.map((m) => {
-      const cells = [...m[0].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map(
-        (c) => stripTags(c[1]),
+      const cells = [...m[0].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)].map((c) =>
+        stripTags(c[1]),
       );
       return cells;
     });
@@ -107,13 +101,8 @@ export function parseSabayekEgyptHtml(html: string): EgyptGoldMarketData | null 
 
     // 1. Check if it's a Gold Bar or Gold Coin detail table
     const firstRowLabel = rows[0]?.[0] ?? "";
-    if (
-      firstRowLabel.includes("اسم السبيكة") ||
-      firstRowLabel.includes("اسم العملة")
-    ) {
-      const kind: "bar" | "coin" = firstRowLabel.includes("اسم العملة")
-        ? "coin"
-        : "bar";
+    if (firstRowLabel.includes("اسم السبيكة") || firstRowLabel.includes("اسم العملة")) {
+      const kind: "bar" | "coin" = firstRowLabel.includes("اسم العملة") ? "coin" : "bar";
       const karat: 24 | 21 = kind === "coin" ? 21 : 24;
       const kv = new Map<string, string>();
       for (const r of rows) {
@@ -122,21 +111,16 @@ export function parseSabayekEgyptHtml(html: string): EgyptGoldMarketData | null 
         }
       }
 
-      const nameAr =
-        kv.get("اسم العملة") || kv.get("اسم السبيكة") || rows[0]?.[1] || "";
+      const nameAr = kv.get("اسم العملة") || kv.get("اسم السبيكة") || rows[0]?.[1] || "";
       const grams = extractGramsFromName(nameAr, kind);
-      const buyPrice = parseNumber(
-        kv.get("سعر العملة") || kv.get("سعر السبيكة") || "",
-      );
+      const buyPrice = parseNumber(kv.get("سعر العملة") || kv.get("سعر السبيكة") || "");
       const gramNums = parseAllNumbers(kv.get("سعر الجرام") || "");
       const gramSellPrice = gramNums[0] ?? Number.NaN;
       const gramBuyPrice = gramNums[1] ?? gramNums[0] ?? Number.NaN;
       const makingChargePerGram = parseNumber(kv.get("سعر المصنعية للجرام") || "");
       const cashbackPerGram = parseNumber(kv.get("الكاش باك") || "");
       const resaleSealedPrice = parseNumber(kv.get("سعر إعادة البيع") || "");
-      const resaleUnsealedPrice = parseNumber(
-        kv.get("سعر إعادة البيع بدون غلاف") || "",
-      );
+      const resaleUnsealedPrice = parseNumber(kv.get("سعر إعادة البيع بدون غلاف") || "");
 
       if (
         grams > 0 &&
@@ -153,26 +137,18 @@ export function parseSabayekEgyptHtml(html: string): EgyptGoldMarketData | null 
           kind,
           karat,
           grams,
-          nameAr:
-            kind === "bar" && !nameAr.includes("سبيكة")
-              ? `سبيكة ذهب ${nameAr}`
-              : nameAr,
+          nameAr: kind === "bar" && !nameAr.includes("سبيكة") ? `سبيكة ذهب ${nameAr}` : nameAr,
           buyPrice,
           gramSellPrice,
           gramBuyPrice,
-          makingChargePerGram: Number.isFinite(makingChargePerGram)
-            ? makingChargePerGram
-            : 0,
-          cashbackPerGram: Number.isFinite(cashbackPerGram)
-            ? cashbackPerGram
-            : 0,
+          makingChargePerGram: Number.isFinite(makingChargePerGram) ? makingChargePerGram : 0,
+          cashbackPerGram: Number.isFinite(cashbackPerGram) ? cashbackPerGram : 0,
           resaleSealedPrice: Number.isFinite(resaleSealedPrice)
             ? resaleSealedPrice
             : Number(
                 (
                   grams *
-                  (gramBuyPrice +
-                    (Number.isFinite(cashbackPerGram) ? cashbackPerGram : 0))
+                  (gramBuyPrice + (Number.isFinite(cashbackPerGram) ? cashbackPerGram : 0))
                 ).toFixed(2),
               ),
           resaleUnsealedPrice: Number.isFinite(resaleUnsealedPrice)
@@ -204,38 +180,22 @@ export function parseSabayekEgyptHtml(html: string): EgyptGoldMarketData | null 
             sell,
             buy: Number.isFinite(buy) && buy > 0 ? buy : sell,
           };
-        } else if (
-          unit.includes("عيار 22") &&
-          Number.isFinite(sell) &&
-          sell > 0
-        ) {
+        } else if (unit.includes("عيار 22") && Number.isFinite(sell) && sell > 0) {
           k22 = {
             sell,
             buy: Number.isFinite(buy) && buy > 0 ? buy : sell,
           };
-        } else if (
-          unit.includes("عيار 21") &&
-          Number.isFinite(sell) &&
-          sell > 0
-        ) {
+        } else if (unit.includes("عيار 21") && Number.isFinite(sell) && sell > 0) {
           k21 = {
             sell,
             buy: Number.isFinite(buy) && buy > 0 ? buy : sell,
           };
-        } else if (
-          unit.includes("عيار 18") &&
-          Number.isFinite(sell) &&
-          sell > 0
-        ) {
+        } else if (unit.includes("عيار 18") && Number.isFinite(sell) && sell > 0) {
           k18 = {
             sell,
             buy: Number.isFinite(buy) && buy > 0 ? buy : sell,
           };
-        } else if (
-          unit.includes("دولار الذهب") &&
-          Number.isFinite(sell) &&
-          sell > 0
-        ) {
+        } else if (unit.includes("دولار الذهب") && Number.isFinite(sell) && sell > 0) {
           goldDollarEgp = sell;
         } else if (
           unit.includes("سعر الدولار") &&

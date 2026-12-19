@@ -76,11 +76,7 @@ export function HeroStat({
                 privacyMode={privacyMode}
                 className="font-semibold"
               />
-              {changeLabel && (
-                <span className="text-xs text-muted font-normal">
-                  {changeLabel}
-                </span>
-              )}
+              {changeLabel && <span className="text-xs text-muted font-normal">{changeLabel}</span>}
             </span>
           )}
         </div>
@@ -91,10 +87,7 @@ export function HeroStat({
       {hasChart && (
         <div
           dir="ltr"
-          className={cn(
-            "w-full min-w-0",
-            privacyMode && "privacy-blur pointer-events-none",
-          )}
+          className={cn("w-full min-w-0", privacyMode && "privacy-blur pointer-events-none")}
           style={{ height: chartHeight }}
         >
           <Suspense fallback={<Skeleton className="w-full h-full rounded-xl" />}>
@@ -103,9 +96,7 @@ export function HeroStat({
         </div>
       )}
 
-      {footer && (
-        <div className="pt-3.5 border-t border-border min-w-0">{footer}</div>
-      )}
+      {footer && <div className="pt-3.5 border-t border-border min-w-0">{footer}</div>}
     </Card>
   );
 }

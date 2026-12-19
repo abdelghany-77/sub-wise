@@ -28,9 +28,7 @@ export const createRecurringSlice: StateCreator<
       createdAt: new Date().toISOString(),
     };
     set((s) => ({ recurring: [...s.recurring, newBill] }));
-    const cur = getAccountBalanceCurrency(
-      get().accounts.find((a) => a.id === bill.accountId),
-    );
+    const cur = getAccountBalanceCurrency(get().accounts.find((a) => a.id === bill.accountId));
     if (get().settings.notificationsEnabled !== false) {
       NotificationService.scheduleBillReminder(newBill, cur).catch(() => {});
     }
@@ -57,9 +55,7 @@ export const createRecurringSlice: StateCreator<
     }));
     const updated = get().recurring.find((r) => r.id === id);
     if (updated && get().settings.notificationsEnabled !== false) {
-      const cur = getAccountBalanceCurrency(
-        get().accounts.find((a) => a.id === updated.accountId),
-      );
+      const cur = getAccountBalanceCurrency(get().accounts.find((a) => a.id === updated.accountId));
       NotificationService.scheduleBillReminder(updated, cur).catch(() => {});
     }
     useToastStore.getState().addToast({
@@ -74,21 +70,11 @@ export const createRecurringSlice: StateCreator<
     const currentStatus = bill.status ?? "active";
     const nextStatus = currentStatus === "active" ? "paused" : "active";
     set((s) => ({
-      recurring: s.recurring.map((r) =>
-        r.id === id ? { ...r, status: nextStatus } : r,
-      ),
+      recurring: s.recurring.map((r) => (r.id === id ? { ...r, status: nextStatus } : r)),
     }));
-    if (
-      nextStatus === "active" &&
-      get().settings.notificationsEnabled !== false
-    ) {
-      const cur = getAccountBalanceCurrency(
-        get().accounts.find((a) => a.id === bill.accountId),
-      );
-      NotificationService.scheduleBillReminder(
-        { ...bill, status: "active" },
-        cur,
-      ).catch(() => {});
+    if (nextStatus === "active" && get().settings.notificationsEnabled !== false) {
+      const cur = getAccountBalanceCurrency(get().accounts.find((a) => a.id === bill.accountId));
+      NotificationService.scheduleBillReminder({ ...bill, status: "active" }, cur).catch(() => {});
     } else {
       NotificationService.cancelBillReminder(bill.id).catch(() => {});
     }
@@ -127,13 +113,8 @@ export const createRecurringSlice: StateCreator<
     });
 
     // 2. Advance the due date by at least one cycle, catching up if it was overdue
-    const anchorDay =
-      bill.anchorDay ?? parseLocalDate(bill.nextDueDate).getDate();
-    let nextDate = nextRecurrenceDate(
-      bill.nextDueDate,
-      bill.frequency,
-      anchorDay,
-    );
+    const anchorDay = bill.anchorDay ?? parseLocalDate(bill.nextDueDate).getDate();
+    let nextDate = nextRecurrenceDate(bill.nextDueDate, bill.frequency, anchorDay);
     let skipped = 0;
     while (nextDate <= today && skipped < 120) {
       nextDate = nextRecurrenceDate(nextDate, bill.frequency, anchorDay);
@@ -141,9 +122,7 @@ export const createRecurringSlice: StateCreator<
     }
     set((s) => ({
       recurring: s.recurring.map((r) =>
-        r.id === id
-          ? { ...r, nextDueDate: nextDate, lastPaidDate: date, anchorDay }
-          : r,
+        r.id === id ? { ...r, nextDueDate: nextDate, lastPaidDate: date, anchorDay } : r,
       ),
     }));
 
@@ -152,18 +131,14 @@ export const createRecurringSlice: StateCreator<
       const cur = getAccountBalanceCurrency(
         get().accounts.find((a) => a.id === updatedBill.accountId),
       );
-      NotificationService.scheduleBillReminder(updatedBill, cur).catch(
-        () => {},
-      );
+      NotificationService.scheduleBillReminder(updatedBill, cur).catch(() => {});
     }
 
     useToastStore.getState().addToast({
       type: "success",
       message:
         `${bill.type === "income" ? "Received" : "Paid"} "${bill.name}". Next due ${nextDate}` +
-        (skipped > 0
-          ? ` (skipped ${skipped} missed cycle${skipped > 1 ? "s" : ""})`
-          : ""),
+        (skipped > 0 ? ` (skipped ${skipped} missed cycle${skipped > 1 ? "s" : ""})` : ""),
     });
   },
 });

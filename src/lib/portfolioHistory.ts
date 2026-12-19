@@ -56,7 +56,13 @@ export function buildPortfolioEquitySeries(params: {
   goldCandles24k?: CandlePoint[];
   egx30Candles?: CandlePoint[];
 }): PortfolioEquityPoint[] {
-  const { holdings, convertToDisplayCurrency, range, goldCandles24k = [], egx30Candles = [] } = params;
+  const {
+    holdings,
+    convertToDisplayCurrency,
+    range,
+    goldCandles24k = [],
+    egx30Candles = [],
+  } = params;
   if (holdings.length === 0) return [];
 
   const cutoff = cutoffIsoDate(range);
@@ -125,13 +131,10 @@ export function buildPortfolioEquitySeries(params: {
       if (typeof exact === "number" && exact > 0) {
         entry.lastKnown = exact;
       }
-      const price = entry.holding.assetClass === "fixed_income"
-        ? entry.holding.currentPrice
-        : entry.lastKnown;
+      const price =
+        entry.holding.assetClass === "fixed_income" ? entry.holding.currentPrice : entry.lastKnown;
       const nativeVal =
-        entry.holding.assetClass === "fixed_income"
-          ? price
-          : entry.holding.quantity * price;
+        entry.holding.assetClass === "fixed_income" ? price : entry.holding.quantity * price;
       const dispVal = convertToDisplayCurrency(nativeVal, entry.holding.currency);
       if (!Number.isFinite(dispVal)) continue;
 
@@ -175,7 +178,8 @@ export function buildPortfolioEquitySeries(params: {
     stocksValue: pt.stocksValue,
     goldValue: pt.goldValue,
     otherValue: pt.otherValue,
-    portfolioPct: startVal > 0 ? Number((((pt.portfolioValue - startVal) / startVal) * 100).toFixed(2)) : 0,
+    portfolioPct:
+      startVal > 0 ? Number((((pt.portfolioValue - startVal) / startVal) * 100).toFixed(2)) : 0,
     goldPct:
       baseGold && pt.goldClose
         ? Number((((pt.goldClose - baseGold) / baseGold) * 100).toFixed(2))

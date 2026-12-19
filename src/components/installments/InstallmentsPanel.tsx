@@ -5,12 +5,7 @@ import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
-import {
-  tryAmountInBase,
-  cn,
-  formatCurrency,
-  todayISO,
-} from "../../lib/utils";
+import { tryAmountInBase, cn, formatCurrency, todayISO } from "../../lib/utils";
 import { EXPENSE_CATEGORIES, type Installment } from "../../types";
 import { useT } from "../../lib/i18n";
 import { startOfToday } from "./installmentUtils";
@@ -67,9 +62,7 @@ export function InstallmentsPanel() {
       Array.from(
         new Set([
           ...EXPENSE_CATEGORIES,
-          ...customCategories
-            .filter((c) => c.type === "expense")
-            .map((c) => c.name),
+          ...customCategories.filter((c) => c.type === "expense").map((c) => c.name),
         ]),
       ),
     [customCategories],
@@ -130,9 +123,7 @@ export function InstallmentsPanel() {
     setPaidMonths(String(plan.paidMonths));
     setNextDueDate(plan.nextDueDate);
     setAccountId(
-      accounts.some((a) => a.id === plan.accountId)
-        ? plan.accountId
-        : (accounts[0]?.id ?? ""),
+      accounts.some((a) => a.id === plan.accountId) ? plan.accountId : (accounts[0]?.id ?? ""),
     );
     setCategory(plan.category);
     setNote(plan.note ?? "");

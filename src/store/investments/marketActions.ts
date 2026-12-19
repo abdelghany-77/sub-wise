@@ -1,19 +1,9 @@
 import type { StateCreator } from "zustand";
 import { resolveEgyptGoldProductId } from "../../lib/egyptGoldParser";
-import {
-  isValidGoldFxSnapshot,
-  isValidMarketQuote,
-} from "../../lib/marketClient";
-import {
-  NotificationService,
-  type SmartInvestmentAlert,
-} from "../../lib/NotificationService";
+import { isValidGoldFxSnapshot, isValidMarketQuote } from "../../lib/marketClient";
+import { NotificationService, type SmartInvestmentAlert } from "../../lib/NotificationService";
 import { useToastStore } from "../useToastStore";
-import type {
-  CandlePoint,
-  GoldSubtype,
-  InvestmentAssetClass,
-} from "../../types/investments";
+import type { CandlePoint, GoldSubtype, InvestmentAssetClass } from "../../types/investments";
 import type { InvestmentsState } from "./types";
 
 function goldSubtypeRatio(subtype?: GoldSubtype): number {
@@ -129,18 +119,14 @@ export const createMarketActions: StateCreator<
 
     // 2. Owned Holding Target Exit Hits & Bank CDs Maturing within 7 Days
     let analyzeFixedIncomeFn:
-      | typeof import("../../lib/technicalAnalysis").analyzeFixedIncome
-      | null = null;
+      typeof import("../../lib/technicalAnalysis").analyzeFixedIncome | null = null;
     for (const h of holdings) {
       if (h.assetClass === "fixed_income" && h.fixedIncome) {
         if (!analyzeFixedIncomeFn) {
           const ta = await import("../../lib/technicalAnalysis");
           analyzeFixedIncomeFn = ta.analyzeFixedIncome;
         }
-        const cd = analyzeFixedIncomeFn(
-          h.fixedIncome,
-          profile.inflationRatePct,
-        );
+        const cd = analyzeFixedIncomeFn(h.fixedIncome, profile.inflationRatePct);
         if (cd.isMatured || (cd.daysRemaining >= 0 && cd.daysRemaining <= 7)) {
           candidates.push({
             id: `cd-mat-${h.id}-${cd.maturityDate}`,
@@ -171,14 +157,22 @@ export const createMarketActions: StateCreator<
     // 3. Egypt Gold 21K Price Threshold Alerts
     const k21 = goldFx?.egyptMarket?.karats?.k21?.sell ?? goldFx?.gold21kEgp ?? 0;
     if (k21 > 0) {
-      if (profile.gold21kAlertBelow && profile.gold21kAlertBelow > 0 && k21 <= profile.gold21kAlertBelow) {
+      if (
+        profile.gold21kAlertBelow &&
+        profile.gold21kAlertBelow > 0 &&
+        k21 <= profile.gold21kAlertBelow
+      ) {
         candidates.push({
           id: `gold21k-below-${profile.gold21kAlertBelow}`,
           title: "Gold 21K Drop Alert",
           body: `Egypt 21K gold is now EGP ${k21.toLocaleString()}/g (≤ your EGP ${profile.gold21kAlertBelow.toLocaleString()} alert).`,
         });
       }
-      if (profile.gold21kAlertAbove && profile.gold21kAlertAbove > 0 && k21 >= profile.gold21kAlertAbove) {
+      if (
+        profile.gold21kAlertAbove &&
+        profile.gold21kAlertAbove > 0 &&
+        k21 >= profile.gold21kAlertAbove
+      ) {
         candidates.push({
           id: `gold21k-above-${profile.gold21kAlertAbove}`,
           title: "Gold 21K Surge Alert",
@@ -262,9 +256,7 @@ export const createMarketActions: StateCreator<
     const symList = Array.from(tickerSymbols);
     for (let i = 0; i < symList.length; i += 4) {
       const batch = symList.slice(i, i + 4);
-      const results = await Promise.all(
-        batch.map((sym) => get().refreshSingleSymbol(sym, force)),
-      );
+      const results = await Promise.all(batch.map((sym) => get().refreshSingleSymbol(sym, force)));
       for (const ok of results) {
         if (ok) updated += 1;
         else failed += 1;
@@ -300,9 +292,7 @@ export const createMarketActions: StateCreator<
       if (isValidMarketQuote(directQuote) && !item.manualPrice) {
         return {
           price: directQuote.price,
-          changePercent: Number.isFinite(directQuote.changePercent)
-            ? directQuote.changePercent
-            : 0,
+          changePercent: Number.isFinite(directQuote.changePercent) ? directQuote.changePercent : 0,
           candles: Array.isArray(directQuote.candles) ? directQuote.candles : [],
           fiftyTwoWeekHigh: directQuote.fiftyTwoWeekHigh,
           fiftyTwoWeekLow: directQuote.fiftyTwoWeekLow,
@@ -315,10 +305,7 @@ export const createMarketActions: StateCreator<
       const purity = goldSubtypeRatio(item.goldSubtype);
 
       if (isValidGoldFxSnapshot(goldFx)) {
-        const productId = resolveEgyptGoldProductId(
-          item.symbol,
-          item.goldProductId,
-        );
+        const productId = resolveEgyptGoldProductId(item.symbol, item.goldProductId);
         const egyptProduct =
           productId && goldFx.egyptMarket?.products
             ? goldFx.egyptMarket.products[productId]
@@ -349,11 +336,8 @@ export const createMarketActions: StateCreator<
               ? item.avgCost * (1 + safeChangePct / 100)
               : Number(spotPerGram.toFixed(2));
 
-        const scale =
-          goldFx.gold24kEgp > 0 ? basePrice / goldFx.gold24kEgp : 1;
-        const rawCandles = Array.isArray(goldFx.candles24kEgp)
-          ? goldFx.candles24kEgp
-          : [];
+        const scale = goldFx.gold24kEgp > 0 ? basePrice / goldFx.gold24kEgp : 1;
+        const rawCandles = Array.isArray(goldFx.candles24kEgp) ? goldFx.candles24kEgp : [];
         const scaledCandles: CandlePoint[] = rawCandles.map((c) => ({
           date: c.date,
           open: Number((c.open * scale).toFixed(2)),
@@ -392,14 +376,10 @@ export const createMarketActions: StateCreator<
     // 3. EGX Stocks, Global Stocks, Crypto
     const q = quotes[item.symbol];
     if (isValidMarketQuote(q)) {
-      const effectivePrice =
-        item.manualPrice && item.manualPrice > 0 ? item.manualPrice : q.price;
+      const effectivePrice = item.manualPrice && item.manualPrice > 0 ? item.manualPrice : q.price;
       return {
         price: effectivePrice,
-        changePercent:
-          item.manualPrice || !Number.isFinite(q.changePercent)
-            ? 0
-            : q.changePercent,
+        changePercent: item.manualPrice || !Number.isFinite(q.changePercent) ? 0 : q.changePercent,
         candles: Array.isArray(q.candles) ? q.candles : [],
         fiftyTwoWeekHigh: q.fiftyTwoWeekHigh,
         fiftyTwoWeekLow: q.fiftyTwoWeekLow,

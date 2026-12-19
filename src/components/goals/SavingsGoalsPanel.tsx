@@ -14,11 +14,7 @@ import {
 import { PRESET_COLORS } from "../../types";
 import type { SavingsGoal } from "../../types";
 import { useT } from "../../lib/i18n";
-import {
-  DAYS_PER_MONTH,
-  daysUntil,
-  type GoalFormState,
-} from "./goalUtils";
+import { DAYS_PER_MONTH, daysUntil, type GoalFormState } from "./goalUtils";
 import { GoalCard } from "./GoalCard";
 import { GoalFormModal } from "./GoalFormModal";
 import { GoalContributeModal } from "./GoalContributeModal";
@@ -131,11 +127,7 @@ export function SavingsGoalsPanel() {
   const handleSubmit = () => {
     const e: Partial<Record<string, string>> = {};
     if (!form.name.trim()) e.name = tr("Enter a goal name", "أدخل اسم الهدف");
-    if (
-      !form.targetAmount ||
-      isNaN(Number(form.targetAmount)) ||
-      Number(form.targetAmount) <= 0
-    )
+    if (!form.targetAmount || isNaN(Number(form.targetAmount)) || Number(form.targetAmount) <= 0)
       e.targetAmount = tr("Enter a valid target amount", "أدخل مبلغاً مستهدفاً صحيحاً");
 
     if (Object.keys(e).length > 0) {
@@ -170,9 +162,7 @@ export function SavingsGoalsPanel() {
       setContributeError(tr("Enter a valid amount", "أدخل مبلغاً صحيحاً"));
       return;
     }
-    const source = contributeFrom
-      ? accounts.find((a) => a.id === contributeFrom)
-      : undefined;
+    const source = contributeFrom ? accounts.find((a) => a.id === contributeFrom) : undefined;
     if (source && contributeGoal) {
       const sourceCur = getAccountBalanceCurrency(source);
       const requiredFromSource =
@@ -195,33 +185,22 @@ export function SavingsGoalsPanel() {
       }
       if (requiredFromSource > source.balance) {
         setContributeError(
-          tr(
-            `Insufficient funds in ${source.name}`,
-            `الرصيد غير كافٍ في ${source.name}`,
-          ),
+          tr(`Insufficient funds in ${source.name}`, `الرصيد غير كافٍ في ${source.name}`),
         );
         return;
       }
     }
-    contributeSavingsGoal(
-      contributeGoalId,
-      amount,
-      contributeFrom || undefined,
-    );
+    contributeSavingsGoal(contributeGoalId, amount, contributeFrom || undefined);
     closeContribute();
   };
 
   const primaryCurrency = savingsGoals[0]?.currency ?? "EGP";
-  const summaryGoals = savingsGoals.filter(
-    (g) => g.currency === primaryCurrency,
-  );
+  const summaryGoals = savingsGoals.filter((g) => g.currency === primaryCurrency);
   const hasMixedCurrencies = summaryGoals.length !== savingsGoals.length;
   const totalTarget = summaryGoals.reduce((s, g) => s + g.targetAmount, 0);
   const totalSaved = summaryGoals.reduce((s, g) => s + g.currentAmount, 0);
   const totalPct = totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0;
-  const completedCount = savingsGoals.filter(
-    (g) => g.currentAmount >= g.targetAmount,
-  ).length;
+  const completedCount = savingsGoals.filter((g) => g.currentAmount >= g.targetAmount).length;
 
   const contributeRemaining = contributeGoal
     ? Math.max(0, contributeGoal.targetAmount - contributeGoal.currentAmount)
@@ -230,8 +209,7 @@ export function SavingsGoalsPanel() {
   const contributeSuggestion =
     contributeGoal && contributeRemaining > 0 && (contributeDays ?? 0) > 0
       ? Math.ceil(
-          contributeRemaining /
-            Math.max(1, Math.ceil((contributeDays ?? 0) / DAYS_PER_MONTH)),
+          contributeRemaining / Math.max(1, Math.ceil((contributeDays ?? 0) / DAYS_PER_MONTH)),
         )
       : 0;
 
@@ -246,12 +224,7 @@ export function SavingsGoalsPanel() {
               )
             : tr("Set targets and track milestones", "حدد أهدافك وتابع تقدمك")}
         </p>
-        <Button
-          size="sm"
-          icon={<Plus size={16} />}
-          onClick={openAdd}
-          className="flex-shrink-0"
-        >
+        <Button size="sm" icon={<Plus size={16} />} onClick={openAdd} className="flex-shrink-0">
           <span className="hidden xs:inline">{tr("Add Goal", "إضافة هدف")}</span>
           <span className="xs:hidden">{tr("Add", "إضافة")}</span>
         </Button>
@@ -292,10 +265,7 @@ export function SavingsGoalsPanel() {
               </p>
               <p className="text-sm sm:text-base font-bold text-white font-mono ltr-nums">
                 {completedCount}
-                <span className="text-white/30 font-normal">
-                  {" "}
-                  / {savingsGoals.length}
-                </span>
+                <span className="text-white/30 font-normal"> / {savingsGoals.length}</span>
               </p>
             </div>
           </div>
@@ -347,9 +317,7 @@ export function SavingsGoalsPanel() {
             <GoalCard
               key={g.id}
               goal={g}
-              linkedAccount={
-                g.accountId ? accounts.find((a) => a.id === g.accountId) : null
-              }
+              linkedAccount={g.accountId ? accounts.find((a) => a.id === g.accountId) : null}
               privacyMode={privacyMode}
               onEdit={openEdit}
               onDelete={setConfirmDelete}

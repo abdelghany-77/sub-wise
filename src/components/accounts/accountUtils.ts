@@ -7,12 +7,7 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
-import type {
-  Account,
-  AccountType,
-  CardBrandTheme,
-  ExchangeRates,
-} from "../../types";
+import type { Account, AccountType, CardBrandTheme, ExchangeRates } from "../../types";
 
 export interface AccountFormData {
   name: string;
@@ -35,22 +30,61 @@ export const DEFAULT_FORM: AccountFormData = {
 };
 
 export const RATE_FIELDS: {
-  key: keyof Pick<
-    ExchangeRates,
-    "USD" | "EUR" | "GBP" | "SAR" | "AED" | "GOLD_24K" | "GOLD_21K"
-  >;
+  key: keyof Pick<ExchangeRates, "USD" | "EUR" | "GBP" | "SAR" | "AED" | "GOLD_24K" | "GOLD_21K">;
   label: string;
   labelAr: string;
   unit: string;
   unitAr: string;
 }[] = [
-  { key: "USD", label: "USD — US Dollar", labelAr: "USD — دولار أمريكي", unit: "EGP / 1 USD", unitAr: "ج.م / 1 دولار" },
-  { key: "EUR", label: "EUR — Euro", labelAr: "EUR — يورو", unit: "EGP / 1 EUR", unitAr: "ج.م / 1 يورو" },
-  { key: "GBP", label: "GBP — British Pound", labelAr: "GBP — جنيه إسترليني", unit: "EGP / 1 GBP", unitAr: "ج.م / 1 إسترليني" },
-  { key: "SAR", label: "SAR — Saudi Riyal", labelAr: "SAR — ريال سعودي", unit: "EGP / 1 SAR", unitAr: "ج.م / 1 ريال" },
-  { key: "AED", label: "AED — UAE Dirham", labelAr: "AED — درهم إماراتي", unit: "EGP / 1 AED", unitAr: "ج.م / 1 درهم" },
-  { key: "GOLD_24K", label: "Gold 24K Bullion", labelAr: "ذهب عيار 24", unit: "EGP / gram", unitAr: "ج.م / جرام" },
-  { key: "GOLD_21K", label: "Gold 21K Bullion", labelAr: "ذهب عيار 21", unit: "EGP / gram", unitAr: "ج.م / جرام" },
+  {
+    key: "USD",
+    label: "USD — US Dollar",
+    labelAr: "USD — دولار أمريكي",
+    unit: "EGP / 1 USD",
+    unitAr: "ج.م / 1 دولار",
+  },
+  {
+    key: "EUR",
+    label: "EUR — Euro",
+    labelAr: "EUR — يورو",
+    unit: "EGP / 1 EUR",
+    unitAr: "ج.م / 1 يورو",
+  },
+  {
+    key: "GBP",
+    label: "GBP — British Pound",
+    labelAr: "GBP — جنيه إسترليني",
+    unit: "EGP / 1 GBP",
+    unitAr: "ج.م / 1 إسترليني",
+  },
+  {
+    key: "SAR",
+    label: "SAR — Saudi Riyal",
+    labelAr: "SAR — ريال سعودي",
+    unit: "EGP / 1 SAR",
+    unitAr: "ج.م / 1 ريال",
+  },
+  {
+    key: "AED",
+    label: "AED — UAE Dirham",
+    labelAr: "AED — درهم إماراتي",
+    unit: "EGP / 1 AED",
+    unitAr: "ج.م / 1 درهم",
+  },
+  {
+    key: "GOLD_24K",
+    label: "Gold 24K Bullion",
+    labelAr: "ذهب عيار 24",
+    unit: "EGP / gram",
+    unitAr: "ج.م / جرام",
+  },
+  {
+    key: "GOLD_21K",
+    label: "Gold 21K Bullion",
+    labelAr: "ذهب عيار 21",
+    unit: "EGP / gram",
+    unitAr: "ج.م / جرام",
+  },
 ];
 
 export const PRIMARY_BTN = "bg-blue-600 hover:bg-blue-500 text-white";
@@ -102,9 +136,7 @@ export function getAccountTypeBadgeClass(type: AccountType): string {
 
 /** Non-standard assets (gold / FX) store `balance` as the EGP-converted value. */
 export function getDisplayCurrency(account: Account) {
-  return account.assetType && account.assetType !== "standard"
-    ? "EGP"
-    : account.currency;
+  return account.assetType && account.assetType !== "standard" ? "EGP" : account.currency;
 }
 
 /**
@@ -120,9 +152,7 @@ export function buildAccountPayload(
   const nextBalance = Number.isFinite(parsedBalance) ? parsedBalance : 0;
 
   const isNonStandardVault =
-    !!editingAccount &&
-    !!editingAccount.assetType &&
-    editingAccount.assetType !== "standard";
+    !!editingAccount && !!editingAccount.assetType && editingAccount.assetType !== "standard";
 
   if (isNonStandardVault && editingAccount) {
     const rate = editingAccount.exchangeRateToBase;

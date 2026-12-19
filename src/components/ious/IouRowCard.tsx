@@ -1,16 +1,5 @@
-import {
-  CheckCircle2,
-  Pencil,
-  Trash2,
-  CalendarClock,
-  CreditCard,
-} from "lucide-react";
-import {
-  formatCurrency,
-  formatDate,
-  getAccountBalanceCurrency,
-  cn,
-} from "../../lib/utils";
+import { CheckCircle2, Pencil, Trash2, CalendarClock, CreditCard } from "lucide-react";
+import { formatCurrency, formatDate, getAccountBalanceCurrency, cn } from "../../lib/utils";
 import type { Account, Iou } from "../../types";
 import { useT } from "../../lib/i18n";
 import { DUE_TONE_CLASS, FOCUS_RING, getDueBadge } from "./iouUtils";
@@ -26,9 +15,7 @@ export function MoneyValue({
 }) {
   return (
     <span className={cn("ltr-nums inline-flex items-baseline gap-1", className)}>
-      <span className="text-[9px] sm:text-[10px] font-medium text-white/40">
-        {currency}
-      </span>
+      <span className="text-[9px] sm:text-[10px] font-medium text-white/40">{currency}</span>
       <span>{formatCurrency(value, "").trim()}</span>
     </span>
   );
@@ -43,14 +30,7 @@ interface IouRowCardProps {
   onDelete: (iouId: string) => void;
 }
 
-export function IouRowCard({
-  iou,
-  account,
-  blur,
-  onSettle,
-  onEdit,
-  onDelete,
-}: IouRowCardProps) {
+export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: IouRowCardProps) {
   const { tr, lang } = useT();
 
   const cur = getAccountBalanceCurrency(account);
@@ -59,25 +39,15 @@ export function IouRowCard({
   const due = getDueBadge(iou, tr, lang);
   const initial = iou.personName.trim().charAt(0).toUpperCase() || "?";
   const hasPartial =
-    !isSettled &&
-    iou.originalAmount !== undefined &&
-    iou.originalAmount > iou.amount;
+    !isSettled && iou.originalAmount !== undefined && iou.originalAmount > iou.amount;
   const settledPct =
     hasPartial && iou.originalAmount
-      ? Math.min(
-          100,
-          Math.round(
-            ((iou.originalAmount - iou.amount) / iou.originalAmount) * 100,
-          ),
-        )
+      ? Math.min(100, Math.round(((iou.originalAmount - iou.amount) / iou.originalAmount) * 100))
       : 0;
 
   return (
     <article
-      title={tr(
-        `Created ${formatDate(iou.createdAt)}`,
-        `أُنشئ في ${formatDate(iou.createdAt)}`,
-      )}
+      title={tr(`Created ${formatDate(iou.createdAt)}`, `أُنشئ في ${formatDate(iou.createdAt)}`)}
       className={cn(
         "glass-card p-3.5 sm:p-4 flex flex-col gap-3 transition-colors duration-150 animate-fade-in",
         "hover:border-white/[0.14]",
@@ -126,9 +96,7 @@ export function IouRowCard({
                   : "bg-amber-500/20 text-amber-300 border-amber-400/35",
               )}
             >
-              {isSettled
-                ? tr("✓ Paid / Settled", "✓ مسدّد")
-                : tr("● Unpaid", "● معلّق")}
+              {isSettled ? tr("✓ Paid / Settled", "✓ مسدّد") : tr("● Unpaid", "● معلّق")}
             </span>
           </div>
           <p
@@ -156,9 +124,7 @@ export function IouRowCard({
           {hasPartial && iou.originalAmount && (
             <p className={cn("text-[10px] font-mono text-white/40", blur)}>
               {tr("of", "من")}{" "}
-              <span className="ltr-nums">
-                {formatCurrency(iou.originalAmount, cur)}
-              </span>
+              <span className="ltr-nums">{formatCurrency(iou.originalAmount, cur)}</span>
             </p>
           )}
         </div>
@@ -173,8 +139,7 @@ export function IouRowCard({
             />
           </div>
           <p className="text-[10px] text-emerald-300/80 font-mono">
-            <span className="ltr-nums">{settledPct}%</span>{" "}
-            {tr("partially settled", "مسدّد جزئياً")}
+            <span className="ltr-nums">{settledPct}%</span> {tr("partially settled", "مسدّد جزئياً")}
           </p>
         </div>
       )}
@@ -188,28 +153,18 @@ export function IouRowCard({
                 DUE_TONE_CLASS[due.tone],
               )}
             >
-              {due.tone !== "settled" && (
-                <CalendarClock size={10} aria-hidden="true" />
-              )}
-              {due.tone === "settled" && (
-                <CheckCircle2 size={10} aria-hidden="true" />
-              )}
+              {due.tone !== "settled" && <CalendarClock size={10} aria-hidden="true" />}
+              {due.tone === "settled" && <CheckCircle2 size={10} aria-hidden="true" />}
               {due.label}
             </span>
           )}
           <span
             className="flex items-center gap-1 min-w-0"
             title={
-              account
-                ? undefined
-                : tr("This account no longer exists", "هذا الحساب لم يعد موجوداً")
+              account ? undefined : tr("This account no longer exists", "هذا الحساب لم يعد موجوداً")
             }
           >
-            <CreditCard
-              size={11}
-              className="flex-shrink-0"
-              aria-hidden="true"
-            />
+            <CreditCard size={11} className="flex-shrink-0" aria-hidden="true" />
             <span className="truncate">
               {account?.name || tr("Unknown account", "حساب غير معروف")}
             </span>
@@ -254,10 +209,7 @@ export function IouRowCard({
           <button
             type="button"
             onClick={() => onDelete(iou.id)}
-            aria-label={tr(
-              `Delete IOU with ${iou.personName}`,
-              `حذف الدين مع ${iou.personName}`,
-            )}
+            aria-label={tr(`Delete IOU with ${iou.personName}`, `حذف الدين مع ${iou.personName}`)}
             title={tr("Delete record", "حذف السجل")}
             className={cn(
               "w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:bg-rose-500/15 hover:text-rose-400 active:bg-rose-500/25 transition-colors",

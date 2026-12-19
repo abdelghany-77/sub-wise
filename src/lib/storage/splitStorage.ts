@@ -128,9 +128,7 @@ export interface SplitStorageOptions {
   debounceMs?: number;
 }
 
-export function createSplitPersistStorage<S>(
-  opts: SplitStorageOptions = {},
-): PersistStorage<S> {
+export function createSplitPersistStorage<S>(opts: SplitStorageOptions = {}): PersistStorage<S> {
   const codec = opts.codec ?? identityCodec;
   const debounceMs = opts.debounceMs ?? 400;
 

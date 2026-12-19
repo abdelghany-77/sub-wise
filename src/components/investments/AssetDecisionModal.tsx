@@ -5,16 +5,10 @@ import { useShallow } from "zustand/react/shallow";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
-import {
-  useFixedIncomeAnalysis,
-  useMarketAnalysis,
-} from "../../lib/taWorkerClient";
+import { useFixedIncomeAnalysis, useMarketAnalysis } from "../../lib/taWorkerClient";
 import { todayISO } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
-import type {
-  InvestmentHolding,
-  WatchlistItem,
-} from "../../types/investments";
+import type { InvestmentHolding, WatchlistItem } from "../../types/investments";
 import { resolveEgyptGoldProductId } from "../../lib/egyptGoldParser";
 import { EgyptGoldBreakdownCard } from "./EgyptGoldBreakdownCard";
 import { DecisionHeaderSection } from "./decision/DecisionHeaderSection";
@@ -22,10 +16,7 @@ import { FixedIncomeDecisionSection } from "./decision/FixedIncomeDecisionSectio
 import { DecisionVerdictSection } from "./decision/DecisionVerdictSection";
 import { DecisionChartSection } from "./decision/DecisionChartSection";
 import { DecisionFactorsSection } from "./decision/DecisionFactorsSection";
-import {
-  TradeFormSection,
-  WatchlistConvertBanner,
-} from "./decision/TradeFormSection";
+import { TradeFormSection, WatchlistConvertBanner } from "./decision/TradeFormSection";
 import { DecisionLotsSection } from "./decision/DecisionLotsSection";
 import {
   computePositionMetrics,
@@ -133,7 +124,7 @@ export function AssetDecisionModal({
       : null;
   const egyptGoldProduct =
     egyptGoldProductId && goldFx?.egyptMarket?.products
-      ? goldFx.egyptMarket.products[egyptGoldProductId] ?? null
+      ? (goldFx.egyptMarket.products[egyptGoldProductId] ?? null)
       : null;
 
   const isFixed = activeItem?.assetClass === "fixed_income";
@@ -194,10 +185,7 @@ export function AssetDecisionModal({
   );
 
   // Chart data slice by range
-  const chartData = useMemo(
-    () => sliceChartData(live?.candles, chartRange),
-    [live, chartRange],
-  );
+  const chartData = useMemo(() => sliceChartData(live?.candles, chartRange), [live, chartRange]);
 
   // What-If DCA / Partial Sell Simulator calculation
   const simulation = useMemo(
@@ -341,10 +329,7 @@ export function AssetDecisionModal({
     if (!Number.isFinite(q) || q <= 0 || p <= 0) {
       addToast({
         type: "error",
-        message: tr(
-          "Enter valid quantity and purchase price.",
-          "أدخل كمية وسعر شراء صحيحين.",
-        ),
+        message: tr("Enter valid quantity and purchase price.", "أدخل كمية وسعر شراء صحيحين."),
       });
       return;
     }
@@ -416,9 +401,7 @@ export function AssetDecisionModal({
             onToggleManualEdit={() => {
               if (!holding) return;
               setEditManualPrice(holding.manualPrice ? String(holding.manualPrice) : "");
-              setEditTargetExit(
-                holding.targetExitPrice ? String(holding.targetExitPrice) : "",
-              );
+              setEditTargetExit(holding.targetExitPrice ? String(holding.targetExitPrice) : "");
               setShowManualEdit((v) => !v);
             }}
             onOpenDelete={() => setConfirmDelete(true)}
@@ -451,9 +434,7 @@ export function AssetDecisionModal({
                       quantity={
                         holding
                           ? egyptGoldProduct
-                            ? Number(
-                                (holding.quantity / egyptGoldProduct.grams).toFixed(4),
-                              )
+                            ? Number((holding.quantity / egyptGoldProduct.grams).toFixed(4))
                             : holding.quantity
                           : 1
                       }
@@ -462,9 +443,7 @@ export function AssetDecisionModal({
                       isRefreshing={refreshing}
                       onRefresh={() => {
                         setRefreshing(true);
-                        void refreshAllMarketData(true).finally(() =>
-                          setRefreshing(false),
-                        );
+                        void refreshAllMarketData(true).finally(() => setRefreshing(false));
                       }}
                     />
                   )}

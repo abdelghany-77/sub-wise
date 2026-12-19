@@ -70,10 +70,7 @@ export function GoalContributeModal({
             {tr("left to reach your target.", "متبقي للوصول إلى هدفك.")}
           </p>
           <Input
-            label={tr(
-              `Amount (${contributeGoal.currency})`,
-              `المبلغ (${contributeGoal.currency})`,
-            )}
+            label={tr(`Amount (${contributeGoal.currency})`, `المبلغ (${contributeGoal.currency})`)}
             type="number"
             dir="ltr"
             inputMode="decimal"
@@ -93,9 +90,7 @@ export function GoalContributeModal({
           />
           {contributeGoal.accountId && (
             <label className="block space-y-1">
-              <span className="label-base !mb-0">
-                {tr("Move money from", "تحويل المبلغ من")}
-              </span>
+              <span className="label-base !mb-0">{tr("Move money from", "تحويل المبلغ من")}</span>
               <select
                 className="input-base text-sm [&>option]:bg-[#111827]"
                 value={contributeFrom}
@@ -105,10 +100,7 @@ export function GoalContributeModal({
                 }}
               >
                 <option value="">
-                  {tr(
-                    "Just track it (don't move money)",
-                    "متابعة فقط (بدون تحويل أموال)",
-                  )}
+                  {tr("Just track it (don't move money)", "متابعة فقط (بدون تحويل أموال)")}
                 </option>
                 {accounts
                   .filter((a) => a.id !== contributeGoal.accountId)
@@ -134,9 +126,7 @@ export function GoalContributeModal({
                 className="px-2.5 py-1 rounded-full text-xs border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors"
               >
                 {tr("Monthly need", "الاحتياج الشهري")} ·{" "}
-                <span className="ltr-nums">
-                  {contributeSuggestion.toLocaleString("en-US")}
-                </span>
+                <span className="ltr-nums">{contributeSuggestion.toLocaleString("en-US")}</span>
               </button>
             )}
             {QUICK_AMOUNTS.map((a) => (

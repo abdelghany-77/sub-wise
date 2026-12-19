@@ -4,10 +4,7 @@ import path from "node:path";
 const MAX_LINES = 650;
 const srcDir = path.resolve(process.cwd(), "src");
 
-const ALLOW_LIST = [
-  "src/lib/marketDirectory.ts",
-  "src/lib/i18n.ts",
-];
+const ALLOW_LIST = ["src/lib/marketDirectory.ts", "src/lib/i18n.ts"];
 
 function isAllowlisted(relPath) {
   const norm = relPath.replace(/\\/g, "/");

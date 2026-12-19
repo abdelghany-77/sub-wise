@@ -17,10 +17,7 @@ export function Progress({ value, className }: ProgressProps) {
       aria-valuenow={Math.round(clamped)}
       aria-valuemin={0}
       aria-valuemax={100}
-      className={cn(
-        "w-full h-[6px] rounded-full bg-border overflow-hidden",
-        className,
-      )}
+      className={cn("w-full h-[6px] rounded-full bg-border overflow-hidden", className)}
     >
       <div
         className={cn(

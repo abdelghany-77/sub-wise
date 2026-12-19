@@ -70,24 +70,13 @@ export function BalanceTrendChart() {
       dateSet.add(tx.date);
       let delta = 0;
       if (tx.type === "income") {
-        delta =
-          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
-          0;
+        delta = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ?? 0;
       } else if (tx.type === "expense") {
-        delta = -(
-          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
-          0
-        );
+        delta = -(tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ?? 0);
       } else if (tx.type === "transfer" && tx.toAccountId) {
-        const outBase =
-          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
-          0;
+        const outBase = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ?? 0;
         const inBase =
-          tryAmountInBase(
-            tx.toAmount ?? tx.amount,
-            accMap.get(tx.toAccountId),
-            exchangeRates,
-          ) ?? 0;
+          tryAmountInBase(tx.toAmount ?? tx.amount, accMap.get(tx.toAccountId), exchangeRates) ?? 0;
         delta = inBase - outBase;
       }
       dailyChange.set(tx.date, (dailyChange.get(tx.date) ?? 0) + delta);
@@ -128,9 +117,7 @@ export function BalanceTrendChart() {
     return (
       <Card className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
         <div>
-          <h3 className="text-sm font-semibold text-white">
-            {tr("Balance Trend", "تطور الرصيد")}
-          </h3>
+          <h3 className="text-sm font-semibold text-white">{tr("Balance Trend", "تطور الرصيد")}</h3>
           <p className="text-[11px] text-white/40">
             {tr("Total portfolio progression (EGP)", "تطور إجمالي الأرصدة (ج.م)")}
           </p>
@@ -182,21 +169,14 @@ export function BalanceTrendChart() {
         )}
       >
         <ResponsiveContainer width="100%" height={240}>
-          <AreaChart
-            data={chartData}
-            margin={{ top: 8, right: 8, bottom: 0, left: -10 }}
-          >
+          <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -10 }}>
             <defs>
               <linearGradient id="balanceGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.35} />
                 <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.0} />
               </linearGradient>
             </defs>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="rgba(255,255,255,0.05)"
-              vertical={false}
-            />
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
             <XAxis
               dataKey="date"
               tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
@@ -209,9 +189,7 @@ export function BalanceTrendChart() {
               axisLine={false}
               tickLine={false}
               tickFormatter={(v: number) =>
-                Math.abs(v) >= 1000
-                  ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k`
-                  : String(v)
+                Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : String(v)
               }
               width={40}
             />

@@ -48,12 +48,12 @@ export function computePositionMetrics(params: {
   const currentValNative =
     holding && livePrice !== null && livePrice !== undefined
       ? isFixed
-        ? holding.fixedIncome?.principal ?? holding.avgCost
+        ? (holding.fixedIncome?.principal ?? holding.avgCost)
         : holding.quantity * livePrice
       : 0;
   const costBasisNative = holding
     ? isFixed
-      ? holding.fixedIncome?.principal ?? holding.avgCost
+      ? (holding.fixedIncome?.principal ?? holding.avgCost)
       : holding.quantity * holding.avgCost
     : 0;
   const unrealizedPnlNative = egxNet?.feesApplied
@@ -65,9 +65,7 @@ export function computePositionMetrics(params: {
       ? (unrealizedPnlNative / costBasisNative) * 100
       : 0;
 
-  const currentValDisplay = currency
-    ? convertToDisplayCurrency(currentValNative, currency)
-    : 0;
+  const currentValDisplay = currency ? convertToDisplayCurrency(currentValNative, currency) : 0;
   const portfolioWeightPct =
     totalPortfolioDisplayValue > 0 && holding
       ? (currentValDisplay / totalPortfolioDisplayValue) * 100
@@ -163,12 +161,9 @@ export function computeTradeSimulation(params: {
     const addedDisplay = convertToDisplayCurrency(amt, holding.currency);
     const newWeight =
       totalPortfolioDisplayValue + addedDisplay > 0
-        ? ((currentValDisplay + addedDisplay) /
-            (totalPortfolioDisplayValue + addedDisplay)) *
-          100
+        ? ((currentValDisplay + addedDisplay) / (totalPortfolioDisplayValue + addedDisplay)) * 100
         : 100;
-    const breakEvenChangePct =
-      livePrice > 0 ? ((newAvg - livePrice) / livePrice) * 100 : 0;
+    const breakEvenChangePct = livePrice > 0 ? ((newAvg - livePrice) / livePrice) * 100 : 0;
 
     return {
       qtyDelta: addedQty,
@@ -185,10 +180,7 @@ export function computeTradeSimulation(params: {
   const sellQty = Math.min(holding.quantity, amt / p);
   const newQty = Math.max(0, holding.quantity - sellQty);
   const realizedPreview = (p - holding.avgCost) * sellQty;
-  const reducedDisplay = convertToDisplayCurrency(
-    sellQty * livePrice,
-    holding.currency,
-  );
+  const reducedDisplay = convertToDisplayCurrency(sellQty * livePrice, holding.currency);
   const remainingTotal = Math.max(1, totalPortfolioDisplayValue - reducedDisplay);
   const newWeight = ((currentValDisplay - reducedDisplay) / remainingTotal) * 100;
 

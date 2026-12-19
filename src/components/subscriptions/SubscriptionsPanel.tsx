@@ -99,9 +99,7 @@ export function SubscriptionsPanel() {
     setCategory(bill.category);
     setNextDueDate(bill.nextDueDate);
     setAccountId(
-      accounts.some((a) => a.id === bill.accountId)
-        ? bill.accountId
-        : accounts[0]?.id || "",
+      accounts.some((a) => a.id === bill.accountId) ? bill.accountId : accounts[0]?.id || "",
     );
     setStatus(bill.status ?? "active");
     setShowModal(true);
@@ -109,21 +107,14 @@ export function SubscriptionsPanel() {
 
   const switchType = (next: "expense" | "income") => {
     setType(next);
-    const list: readonly string[] =
-      next === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
+    const list: readonly string[] = next === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
     if (!list.includes(category)) setCategory(list[0]);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedAmount = parseFloat(amount);
-    if (
-      !name.trim() ||
-      isNaN(parsedAmount) ||
-      parsedAmount <= 0 ||
-      !accountId ||
-      !nextDueDate
-    ) {
+    if (!name.trim() || isNaN(parsedAmount) || parsedAmount <= 0 || !accountId || !nextDueDate) {
       return;
     }
 
@@ -275,14 +266,9 @@ export function SubscriptionsPanel() {
     setStatusFilter("all");
   };
 
-  const customTypeCats = customCategories
-    .filter((c) => c.type === type)
-    .map((c) => c.name);
+  const customTypeCats = customCategories.filter((c) => c.type === type).map((c) => c.name);
   const categoryOptions = Array.from(
-    new Set([
-      ...(type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES),
-      ...customTypeCats,
-    ]),
+    new Set([...(type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES), ...customTypeCats]),
   );
   const categoryList = categoryOptions.includes(category)
     ? categoryOptions

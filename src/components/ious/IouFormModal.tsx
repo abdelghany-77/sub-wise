@@ -71,9 +71,7 @@ export function IouFormModal({
             disabled={accounts.length === 0}
             className="bg-indigo-600 hover:bg-indigo-500 text-white"
           >
-            {editingIou
-              ? tr("Save Changes", "حفظ التعديلات")
-              : tr("Save Record", "حفظ السجل")}
+            {editingIou ? tr("Save Changes", "حفظ التعديلات") : tr("Save Record", "حفظ السجل")}
           </Button>
         </div>
       }
@@ -133,10 +131,7 @@ export function IouFormModal({
           <div>
             <label htmlFor="iou-amount" className="label-base">
               {tr("Amount", "المبلغ")} (
-              {getAccountBalanceCurrency(
-                accounts.find((a) => a.id === formAccountId),
-              )}
-              )
+              {getAccountBalanceCurrency(accounts.find((a) => a.id === formAccountId))})
             </label>
             <input
               id="iou-amount"
@@ -173,10 +168,7 @@ export function IouFormModal({
           </label>
           {accounts.length === 0 ? (
             <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
-              {tr(
-                "Add an account first to record an IOU.",
-                "أضف حساباً أولاً لتتمكن من تسجيل دين.",
-              )}
+              {tr("Add an account first to record an IOU.", "أضف حساباً أولاً لتتمكن من تسجيل دين.")}
             </p>
           ) : (
             <select

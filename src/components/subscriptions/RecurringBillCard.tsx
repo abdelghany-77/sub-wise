@@ -9,19 +9,10 @@ import {
   AlertCircle,
   Repeat,
 } from "lucide-react";
-import {
-  formatCurrency,
-  getAccountBalanceCurrency,
-  cn,
-} from "../../lib/utils";
+import { formatCurrency, getAccountBalanceCurrency, cn } from "../../lib/utils";
 import type { Account, RecurringBill } from "../../types";
 import { useT, translateCategory } from "../../lib/i18n";
-import {
-  ICON_BTN,
-  formatDueDate,
-  getDueInfo,
-  type BillStatus,
-} from "./subscriptionUtils";
+import { ICON_BTN, formatDueDate, getDueInfo, type BillStatus } from "./subscriptionUtils";
 
 interface RecurringBillCardProps {
   bill: RecurringBill;
@@ -101,29 +92,18 @@ export function RecurringBillCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <h4
-            className="text-sm font-semibold text-white truncate"
-            title={bill.name}
-          >
+          <h4 className="text-sm font-semibold text-white truncate" title={bill.name}>
             {bill.name}
           </h4>
           <p className="text-[11px] text-white/45 truncate flex items-center gap-1">
             <span className="truncate">{translateCategory(bill.category, lang)}</span>
             <span aria-hidden>·</span>
             <span className="flex-shrink-0">
-              {bill.frequency === "monthly"
-                ? tr("Monthly", "شهري")
-                : tr("Yearly", "سنوي")}
+              {bill.frequency === "monthly" ? tr("Monthly", "شهري") : tr("Yearly", "سنوي")}
             </span>
             <span aria-hidden>·</span>
-            <CreditCard
-              size={10}
-              className="text-white/35 flex-shrink-0"
-              aria-hidden
-            />
-            <span className="truncate">
-              {account?.name || tr("No account", "بدون حساب")}
-            </span>
+            <CreditCard size={10} className="text-white/35 flex-shrink-0" aria-hidden />
+            <span className="truncate">{account?.name || tr("No account", "بدون حساب")}</span>
           </p>
         </div>
 
@@ -131,11 +111,7 @@ export function RecurringBillCard({
           <p
             className={cn(
               "text-base sm:text-lg font-bold tabular-nums ltr-nums leading-tight",
-              isPaused
-                ? "text-white/40"
-                : isIncome
-                  ? "text-emerald-300"
-                  : "text-[#F5F7FA]",
+              isPaused ? "text-white/40" : isIncome ? "text-emerald-300" : "text-[#F5F7FA]",
               blur,
             )}
           >
@@ -143,12 +119,7 @@ export function RecurringBillCard({
             {formatCurrency(bill.amount, currency)}
           </p>
           {bill.frequency === "yearly" && (
-            <p
-              className={cn(
-                "text-[10px] text-white/40",
-                blur,
-              )}
-            >
+            <p className={cn("text-[10px] text-white/40", blur)}>
               ≈{" "}
               <span className="font-mono tabular-nums ltr-nums">
                 {formatCurrency(bill.amount / 12, currency)}

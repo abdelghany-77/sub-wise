@@ -12,10 +12,7 @@ import { useBatchAnalysis } from "../../lib/taWorkerClient";
 import { getEgxMarketStatus } from "../../lib/marketHours";
 import { cn } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
-import {
-  RISK_PROFILE_PRESETS,
-  type RiskProfile,
-} from "../../types/investments";
+import { RISK_PROFILE_PRESETS, type RiskProfile } from "../../types/investments";
 import { OnboardingEmptyState } from "./panel/OnboardingEmptyState";
 import { PortfolioSummaryCards } from "./panel/PortfolioSummaryCards";
 import { RadarAlertsStrip } from "./panel/RadarAlertsStrip";
@@ -29,11 +26,7 @@ import {
   evaluateHoldingsAndTotals,
   evaluateWatchlistItems,
 } from "./panel/portfolioCalculations";
-import {
-  getRiskLabel,
-  type HoldingGroupFilter,
-  type SubTab,
-} from "./panel/types";
+import { getRiskLabel, type HoldingGroupFilter, type SubTab } from "./panel/types";
 
 export function InvestmentsPanel() {
   const {
@@ -110,9 +103,12 @@ export function InvestmentsPanel() {
     if (isStale || hasMissingQuote) {
       void refreshAllMarketData(false);
     }
-    const timer = setInterval(() => {
-      void refreshAllMarketData(false);
-    }, 5 * 60 * 1000);
+    const timer = setInterval(
+      () => {
+        void refreshAllMarketData(false);
+      },
+      5 * 60 * 1000,
+    );
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [holdings.length, watchlist.length]);
@@ -147,26 +143,25 @@ export function InvestmentsPanel() {
   };
 
   // Prepare raw holding & watchlist snapshots and dispatch batch TA to Web Worker
-  const { prelimHoldings, holdingTotalValue, prelimWatchlist, analysisJobs } =
-    useMemo(
-      () =>
-        buildPrelimSnapshot({
-          holdings,
-          watchlist,
-          profile,
-          getLiveAssetPriceAndCandles,
-          convertToDisplayCurrency,
-        }),
-      [
+  const { prelimHoldings, holdingTotalValue, prelimWatchlist, analysisJobs } = useMemo(
+    () =>
+      buildPrelimSnapshot({
         holdings,
         watchlist,
-        quotes,
-        goldFx,
         profile,
         getLiveAssetPriceAndCandles,
         convertToDisplayCurrency,
-      ],
-    );
+      }),
+    [
+      holdings,
+      watchlist,
+      quotes,
+      goldFx,
+      profile,
+      getLiveAssetPriceAndCandles,
+      convertToDisplayCurrency,
+    ],
+  );
 
   const { data: analysisMap } = useBatchAnalysis(analysisJobs);
 
@@ -180,13 +175,7 @@ export function InvestmentsPanel() {
         analysisMap,
         convertToDisplayCurrency,
       }),
-    [
-      prelimHoldings,
-      holdingTotalValue,
-      holdings,
-      analysisMap,
-      convertToDisplayCurrency,
-    ],
+    [prelimHoldings, holdingTotalValue, holdings, analysisMap, convertToDisplayCurrency],
   );
 
   // Evaluate user's watchlist items (attaching async worker TA results)
@@ -197,13 +186,7 @@ export function InvestmentsPanel() {
 
   // Actionable Radar — surfaces ONLY urgent triggers on the user's own added stocks/assets
   const radarAlerts = useMemo(
-    () =>
-      buildRadarAlerts(
-        evaluatedHoldings,
-        evaluatedWatchlist,
-        profile.maxSingleAssetPct,
-        tr,
-      ),
+    () => buildRadarAlerts(evaluatedHoldings, evaluatedWatchlist, profile.maxSingleAssetPct, tr),
     [evaluatedHoldings, evaluatedWatchlist, profile.maxSingleAssetPct, tr],
   );
 
@@ -257,20 +240,15 @@ export function InvestmentsPanel() {
 
   // Allocation & Rebalancing breakdown
   const allocationRows = useMemo(
-    () =>
-      buildAllocationRows(
-        evaluatedHoldings,
-        totals.totalValue,
-        profile.targetAllocation,
-      ),
+    () => buildAllocationRows(evaluatedHoldings, totals.totalValue, profile.targetAllocation),
     [evaluatedHoldings, totals.totalValue, profile.targetAllocation],
   );
 
   const selectedHolding = selectedHoldingId
-    ? holdings.find((h) => h.id === selectedHoldingId) ?? null
+    ? (holdings.find((h) => h.id === selectedHoldingId) ?? null)
     : null;
   const selectedWatchlist = selectedWatchId
-    ? watchlist.find((w) => w.id === selectedWatchId) ?? null
+    ? (watchlist.find((w) => w.id === selectedWatchId) ?? null)
     : null;
 
   const isEmpty = holdings.length === 0 && watchlist.length === 0;
@@ -356,8 +334,17 @@ export function InvestmentsPanel() {
             <div className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07] overflow-x-auto max-w-full">
               {(
                 [
-                  { id: "holdings", label: tr(`My Holdings (${holdings.length})`, `محفظتي (${holdings.length})`) },
-                  { id: "watchlist", label: tr(`Watchlist (${watchlist.length})`, `قائمة المراقبة (${watchlist.length})`) },
+                  {
+                    id: "holdings",
+                    label: tr(`My Holdings (${holdings.length})`, `محفظتي (${holdings.length})`),
+                  },
+                  {
+                    id: "watchlist",
+                    label: tr(
+                      `Watchlist (${watchlist.length})`,
+                      `قائمة المراقبة (${watchlist.length})`,
+                    ),
+                  },
                   { id: "analytics", label: tr("Analytics & Profile", "التحليلات والإعدادات") },
                 ] as Array<{ id: SubTab; label: string }>
               ).map((tabItem) => (
@@ -477,7 +464,10 @@ export function InvestmentsPanel() {
         onConfirm={() => {
           resetPortfolio();
           setConfirmReset(false);
-          addToast({ type: "info", message: tr("Investment portfolio cleared.", "تم مسح محفظة الاستثمارات.") });
+          addToast({
+            type: "info",
+            message: tr("Investment portfolio cleared.", "تم مسح محفظة الاستثمارات."),
+          });
         }}
         onClose={() => setConfirmReset(false)}
       />

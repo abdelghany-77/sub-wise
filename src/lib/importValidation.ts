@@ -62,11 +62,7 @@ function isValidDateString(v: unknown): v is string {
   const [y, m, d] = v.slice(0, 10).split("-").map(Number);
   if (m < 1 || m > 12 || d < 1 || d > 31) return false;
   const check = new Date(y, m - 1, d);
-  return (
-    check.getFullYear() === y &&
-    check.getMonth() === m - 1 &&
-    check.getDate() === d
-  );
+  return check.getFullYear() === y && check.getMonth() === m - 1 && check.getDate() === d;
 }
 
 export function validateBackupPayload(
@@ -287,7 +283,7 @@ export function validateBackupPayload(
   let safeRates: ExchangeRates | undefined;
   if (raw.exchangeRates !== undefined) {
     if (!isPlainObject(raw.exchangeRates)) {
-      return { ok: false, error: "Field \"exchangeRates\" must be an object." };
+      return { ok: false, error: 'Field "exchangeRates" must be an object.' };
     }
     const sanitized: Record<string, number> = {};
     for (const [k, v] of Object.entries(raw.exchangeRates)) {
@@ -310,7 +306,7 @@ export function validateBackupPayload(
     if (!isFiniteNumber(raw.monthlyBudgetTarget) || raw.monthlyBudgetTarget < 0) {
       return {
         ok: false,
-        error: "Field \"monthlyBudgetTarget\" must be a non-negative number.",
+        error: 'Field "monthlyBudgetTarget" must be a non-negative number.',
       };
     }
     monthlyBudgetTarget = raw.monthlyBudgetTarget;
@@ -319,7 +315,7 @@ export function validateBackupPayload(
   let safeSettings: Partial<AppSettings> | undefined;
   if (raw.settings !== undefined) {
     if (!isPlainObject(raw.settings)) {
-      return { ok: false, error: "Field \"settings\" must be an object." };
+      return { ok: false, error: 'Field "settings" must be an object.' };
     }
     for (const k of Object.keys(raw.settings)) {
       if (DANGEROUS_KEYS.has(k)) {
@@ -334,7 +330,7 @@ export function validateBackupPayload(
     if (!isPlainObject(raw.investmentsPortfolio)) {
       return {
         ok: false,
-        error: "Field \"investmentsPortfolio\" must be an object.",
+        error: 'Field "investmentsPortfolio" must be an object.',
       };
     }
     const inv = raw.investmentsPortfolio;

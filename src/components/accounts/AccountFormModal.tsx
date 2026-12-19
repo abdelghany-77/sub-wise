@@ -6,11 +6,7 @@ import { Input, Select } from "../ui/FormFields";
 import { cn } from "../../lib/utils";
 import { translateAccountType, useT } from "../../lib/i18n";
 import type { Account, AccountType } from "../../types";
-import {
-  ACCOUNT_TYPE_LABELS,
-  ASSET_TYPE_LABELS,
-  CARD_THEMES,
-} from "../../types";
+import { ACCOUNT_TYPE_LABELS, ASSET_TYPE_LABELS, CARD_THEMES } from "../../types";
 import { PRIMARY_BTN, type AccountFormData } from "./accountUtils";
 
 interface AccountFormModalProps {
@@ -33,19 +29,13 @@ export function AccountFormModal({
   const { t, tr, lang } = useT();
 
   const isEditingVault =
-    !!editingAccount &&
-    !!editingAccount.assetType &&
-    editingAccount.assetType !== "standard";
+    !!editingAccount && !!editingAccount.assetType && editingAccount.assetType !== "standard";
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={
-        editingAccount
-          ? tr("Edit Account", "تعديل الحساب")
-          : tr("Add Account", "إضافة حساب")
-      }
+      title={editingAccount ? tr("Edit Account", "تعديل الحساب") : tr("Add Account", "إضافة حساب")}
     >
       <form onSubmit={onSubmit} className="space-y-3">
         <Input
@@ -62,22 +52,16 @@ export function AccountFormModal({
         <Select
           label={tr("Account Type", "نوع الحساب")}
           value={form.type}
-          onChange={(e) =>
-            setForm({ ...form, type: e.target.value as AccountType })
-          }
-          options={(Object.keys(ACCOUNT_TYPE_LABELS) as AccountType[]).map(
-            (value) => ({
-              value,
-              label: translateAccountType(value, lang),
-            }),
-          )}
+          onChange={(e) => setForm({ ...form, type: e.target.value as AccountType })}
+          options={(Object.keys(ACCOUNT_TYPE_LABELS) as AccountType[]).map((value) => ({
+            value,
+            label: translateAccountType(value, lang),
+          }))}
         />
 
         {isEditingVault && editingAccount?.assetType && (
           <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 space-y-0.5">
-            <p className="font-semibold">
-              {ASSET_TYPE_LABELS[editingAccount.assetType]}
-            </p>
+            <p className="font-semibold">{ASSET_TYPE_LABELS[editingAccount.assetType]}</p>
             <p className="text-[11px] text-amber-200/75 font-mono ltr-nums">
               {tr(
                 `Vault units (${editingAccount.unitBalance?.toFixed(2) ?? "—"}) & rate (${editingAccount.exchangeRateToBase ?? "—"} EGP) are preserved on save.`,
@@ -142,9 +126,7 @@ export function AccountFormModal({
                     : "border-white/10 opacity-70 hover:opacity-100",
                 )}
               >
-                <span className="truncate text-white drop-shadow">
-                  {theme.name}
-                </span>
+                <span className="truncate text-white drop-shadow">{theme.name}</span>
                 {form.brandTheme === theme.id && (
                   <Check size={14} className="text-white flex-shrink-0" />
                 )}
@@ -158,19 +140,12 @@ export function AccountFormModal({
           type="text"
           placeholder={tr("e.g. •••• 4829 or 010 •••• 9102", "مثال: •••• 4829 أو 010 •••• 9102")}
           value={form.accountNumberMasked}
-          onChange={(e) =>
-            setForm({ ...form, accountNumberMasked: e.target.value })
-          }
+          onChange={(e) => setForm({ ...form, accountNumberMasked: e.target.value })}
           className="font-mono"
         />
 
         <div className="flex gap-3 pt-3 border-t border-white/[0.08]">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            className="flex-1"
-          >
+          <Button type="button" variant="ghost" onClick={onClose} className="flex-1">
             {t("common.cancel")}
           </Button>
           <Button type="submit" className={cn("flex-1", PRIMARY_BTN)}>

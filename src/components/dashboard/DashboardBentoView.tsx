@@ -1,11 +1,5 @@
 import { useState, useMemo, Suspense, lazy } from "react";
-import {
-  Calendar,
-  Edit3,
-  Check,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { Calendar, Edit3, Check, RotateCcw, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
@@ -77,9 +71,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const invQuotes = useInvestmentsStore((s) => s.quotes);
   const invGoldFx = useInvestmentsStore((s) => s.goldFx);
   const invProfile = useInvestmentsStore((s) => s.profile);
-  const getLiveAssetPriceAndCandles = useInvestmentsStore(
-    (s) => s.getLiveAssetPriceAndCandles,
-  );
+  const getLiveAssetPriceAndCandles = useInvestmentsStore((s) => s.getLiveAssetPriceAndCandles);
   const { t, tr, isRtl } = useT();
   const [confirmStartFresh, setConfirmStartFresh] = useState(false);
 
@@ -103,24 +95,13 @@ export function DashboardBentoView({ onNavigate }: Props) {
       dateSet.add(tx.date);
       let delta = 0;
       if (tx.type === "income") {
-        delta =
-          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
-          0;
+        delta = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ?? 0;
       } else if (tx.type === "expense") {
-        delta = -(
-          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
-          0
-        );
+        delta = -(tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ?? 0);
       } else if (tx.type === "transfer" && tx.toAccountId) {
-        const outBase =
-          tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ??
-          0;
+        const outBase = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates) ?? 0;
         const inBase =
-          tryAmountInBase(
-            tx.toAmount ?? tx.amount,
-            accMap.get(tx.toAccountId),
-            exchangeRates,
-          ) ?? 0;
+          tryAmountInBase(tx.toAmount ?? tx.amount, accMap.get(tx.toAccountId), exchangeRates) ?? 0;
         delta = inBase - outBase;
       }
       dailyChange.set(tx.date, (dailyChange.get(tx.date) ?? 0) + delta);
@@ -211,12 +192,9 @@ export function DashboardBentoView({ onNavigate }: Props) {
       : 0;
 
   const awaitingIncomeEarlyCycle =
-    monthlyBudgetTarget <= 0 &&
-    currentDay <= 7 &&
-    safeData.totalRemaining <= 0;
+    monthlyBudgetTarget <= 0 && currentDay <= 7 && safeData.totalRemaining <= 0;
   const hasNoBaseYet =
-    (safeData.monthlyBase <= 0 && safeData.monthToDateExpenses === 0) ||
-    awaitingIncomeEarlyCycle;
+    (safeData.monthlyBase <= 0 && safeData.monthToDateExpenses === 0) || awaitingIncomeEarlyCycle;
 
   const cycle = useMemo(
     () => getFinancialCycle(new Date(), settings.monthStartsOnDay ?? 1),
@@ -230,10 +208,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
 
   const spendPercent =
     safeData.monthlyBase > 0
-      ? Math.min(
-          100,
-          Math.round((safeData.monthToDateExpenses / safeData.monthlyBase) * 100),
-        )
+      ? Math.min(100, Math.round((safeData.monthToDateExpenses / safeData.monthlyBase) * 100))
       : 0;
 
   const [isEditingTarget, setIsEditingTarget] = useState(false);
@@ -387,9 +362,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
             <button
               type="button"
               onClick={() => {
-                setTempBudget(
-                  monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "",
-                );
+                setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
                 setIsEditingTarget(!isEditingTarget);
               }}
               aria-label={tr("Set spending target", "تحديد سقف الصرف الشهري")}
@@ -439,9 +412,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
               <span
                 className={cn(
                   "font-semibold ltr-nums",
-                  spendPercent > 85 || status === "overpace"
-                    ? "text-down"
-                    : "text-muted",
+                  spendPercent > 85 || status === "overpace" ? "text-down" : "text-muted",
                 )}
               >
                 {hasNoBaseYet
@@ -492,10 +463,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
                       sign={netIou >= 0 ? "+" : "-"}
                       size="xs"
                       privacyMode={privacyMode}
-                      className={cn(
-                        "font-semibold",
-                        netIou >= 0 ? "text-up" : "text-down",
-                      )}
+                      className={cn("font-semibold", netIou >= 0 ? "text-up" : "text-down")}
                     />
                   </span>
                 )}
@@ -534,10 +502,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
 
         {/* Right 1/3 List: Recent Activity as separate ListRow cards with 8px gap */}
         <div className="lg:col-span-4 min-w-0">
-          <RecentTransactions
-            onViewAll={() => onNavigate("transactions")}
-            limit={5}
-          />
+          <RecentTransactions onViewAll={() => onNavigate("transactions")} limit={5} />
         </div>
       </div>
 
@@ -563,10 +528,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
           startFresh();
           onNavigate("accounts");
         }}
-        title={tr(
-          "Clear Sample Data & Start Fresh?",
-          "مسح البيانات التجريبية والبدء من جديد؟",
-        )}
+        title={tr("Clear Sample Data & Start Fresh?", "مسح البيانات التجريبية والبدء من جديد؟")}
         message={tr(
           "This removes all sample accounts, transactions, bills, and IOUs so you can start tracking your real finances from scratch.",
           "سيؤدي هذا إلى إزالة الحسابات والمعاملات والفواتير والديون التجريبية لتبدأ بتسجيل أرقامك الحقيقية من الصفر.",

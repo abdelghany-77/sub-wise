@@ -1,8 +1,13 @@
 import React from "react";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
-interface Props { children: React.ReactNode; }
-interface State { hasError: boolean; error: Error | null; }
+interface Props {
+  children: React.ReactNode;
+}
+interface State {
+  hasError: boolean;
+  error: Error | null;
+}
 
 export class ErrorBoundary extends React.Component<Props, State> {
   constructor(props: Props) {
@@ -37,7 +42,10 @@ export class ErrorBoundary extends React.Component<Props, State> {
                 {this.state.error.message}
               </pre>
             )}
-            <button onClick={this.handleReset} className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-400 text-white font-medium rounded-xl px-6 py-3 transition-all shadow-lg shadow-blue-900/30">
+            <button
+              onClick={this.handleReset}
+              className="inline-flex items-center gap-2 bg-blue-500 hover:bg-blue-400 text-white font-medium rounded-xl px-6 py-3 transition-all shadow-lg shadow-blue-900/30"
+            >
               <RotateCcw size={16} /> Try Again
             </button>
           </div>

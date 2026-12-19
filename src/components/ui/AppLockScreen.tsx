@@ -160,9 +160,7 @@ export function AppLockScreen({
         </div>
 
         <div className="h-5 mb-4 text-center">
-          {error && (
-            <p className="text-xs font-medium text-rose-400">{t("pin.wrong")}</p>
-          )}
+          {error && <p className="text-xs font-medium text-rose-400">{t("pin.wrong")}</p>}
         </div>
 
         {/* Mobile-Ergonomic Numeric Keypad */}

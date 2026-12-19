@@ -1,10 +1,4 @@
-import {
-  Cell,
-  Pie,
-  PieChart,
-  ResponsiveContainer,
-  Tooltip,
-} from "recharts";
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import {
   AlertTriangle,
   Bell,
@@ -128,9 +122,7 @@ export function AnalyticsTab({
                         {getAssetClassLabel(row.assetClass, tr)}
                       </span>
                       <span className="font-mono text-[11px] tabular-nums whitespace-nowrap ltr-nums">
-                        <strong className="text-white">
-                          {row.actualPct.toFixed(1)}%
-                        </strong>{" "}
+                        <strong className="text-white">{row.actualPct.toFixed(1)}%</strong>{" "}
                         <span className="text-white/40">
                           / {tr("target", "المستهدف")} {row.targetPct}%
                         </span>
@@ -146,7 +138,13 @@ export function AnalyticsTab({
                       />
                     </div>
                     {Math.abs(diffPct) >= 3 && (
-                      <p className={cn("text-[10px]", blur, diffPct > 0 ? "text-amber-300/80" : "text-emerald-400/80")}>
+                      <p
+                        className={cn(
+                          "text-[10px]",
+                          blur,
+                          diffPct > 0 ? "text-amber-300/80" : "text-emerald-400/80",
+                        )}
+                      >
                         {diffPct > 0
                           ? tr(
                               `Overweight by ${diffPct.toFixed(1)}% (trim ~${formatCurrency(Math.abs(row.deltaVal), dispCur)})`,
@@ -182,8 +180,8 @@ export function AnalyticsTab({
                 `فحص تركز الأصل الواحد (الحد الأقصى ${profile.maxSingleAssetPct}%)`,
               )}
             </h4>
-            {evaluatedHoldings.filter((e) => e.weightPct > profile.maxSingleAssetPct)
-              .length === 0 ? (
+            {evaluatedHoldings.filter((e) => e.weightPct > profile.maxSingleAssetPct).length ===
+            0 ? (
               <p className="text-xs text-emerald-300/85">
                 {tr(
                   `All individual holdings are within your ${profile.maxSingleAssetPct}% risk concentration limit.`,
@@ -316,7 +314,10 @@ export function AnalyticsTab({
           </div>
           {profile.includeEgxFees !== false && (
             <Input
-              label={tr("Fee Rate per Side (% — default 0.30%)", "نسبة العمولة لكل عملية (% — الافتراضي 0.30%)")}
+              label={tr(
+                "Fee Rate per Side (% — default 0.30%)",
+                "نسبة العمولة لكل عملية (% — الافتراضي 0.30%)",
+              )}
               type="number"
               step="0.05"
               min="0"
@@ -435,7 +436,8 @@ export function AnalyticsTab({
 
         <div className="pt-2 border-t border-white/[0.07] flex items-center justify-between gap-2">
           <span className="text-[11px] text-white/40 flex items-center gap-1">
-            <Landmark size={12} /> {tr("Isolated from daily expenses", "منفصل عن المصروفات اليومية")}
+            <Landmark size={12} />{" "}
+            {tr("Isolated from daily expenses", "منفصل عن المصروفات اليومية")}
           </span>
           <Button
             type="button"

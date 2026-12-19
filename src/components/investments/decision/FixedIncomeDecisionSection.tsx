@@ -1,9 +1,6 @@
 import { AlertTriangle, CheckCircle2, Landmark } from "lucide-react";
 import { cn, formatCurrency, formatDate } from "../../../lib/utils";
-import type {
-  FixedIncomeAnalysis,
-  FixedIncomeDetails,
-} from "../../../types/investments";
+import type { FixedIncomeAnalysis, FixedIncomeDetails } from "../../../types/investments";
 import type { TranslateFn } from "./helpers";
 
 interface FixedIncomeDecisionSectionProps {
@@ -30,13 +27,10 @@ export function FixedIncomeDecisionSection({
             {cdAnalysis.verdictLabel}
           </span>
           <span className="text-xs font-mono text-white/60 ltr-nums">
-            {fixedIncome.institution} · {fixedIncome.annualYieldPct}%{" "}
-            {tr("/ yr", "سنوياً")}
+            {fixedIncome.institution} · {fixedIncome.annualYieldPct}% {tr("/ yr", "سنوياً")}
           </span>
         </div>
-        <p className="text-xs text-white/80 leading-relaxed">
-          {cdAnalysis.actionSummary}
-        </p>
+        <p className="text-xs text-white/80 leading-relaxed">{cdAnalysis.actionSummary}</p>
         <div className="pt-2">
           <div className="flex justify-between gap-2 flex-wrap text-[11px] text-white/50 mb-1">
             <span>
@@ -62,7 +56,12 @@ export function FixedIncomeDecisionSection({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
           <p className="text-[11px] text-white/45">{tr("Principal", "أصل المبلغ")}</p>
-          <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words", blur)}>
+          <p
+            className={cn(
+              "text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words",
+              blur,
+            )}
+          >
             {formatCurrency(cdAnalysis.principal, cur)}
           </p>
         </div>
@@ -70,7 +69,12 @@ export function FixedIncomeDecisionSection({
           <p className="text-[11px] text-white/45">
             {tr("Est. Monthly Income", "العائد الشهري المتوقع")}
           </p>
-          <p className={cn("text-sm font-bold font-mono text-emerald-400 mt-0.5 tabular-nums ltr-nums break-words", blur)}>
+          <p
+            className={cn(
+              "text-sm font-bold font-mono text-emerald-400 mt-0.5 tabular-nums ltr-nums break-words",
+              blur,
+            )}
+          >
             +{formatCurrency(cdAnalysis.monthlyIncome, cur)}
           </p>
         </div>
@@ -78,7 +82,12 @@ export function FixedIncomeDecisionSection({
           <p className="text-[11px] text-white/45">
             {tr("Accrued to Date", "العائد المتراكم حتى اليوم")}
           </p>
-          <p className={cn("text-sm font-bold font-mono text-sky-300 mt-0.5 tabular-nums ltr-nums break-words", blur)}>
+          <p
+            className={cn(
+              "text-sm font-bold font-mono text-sky-300 mt-0.5 tabular-nums ltr-nums break-words",
+              blur,
+            )}
+          >
             {formatCurrency(cdAnalysis.accruedInterestToDate, cur)}
           </p>
         </div>

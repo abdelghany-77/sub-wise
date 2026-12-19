@@ -1,10 +1,7 @@
 import type { StateCreator } from "zustand";
 import type { Account, ExchangeRates } from "../../types";
 import { DEFAULT_EXCHANGE_RATES } from "../../types";
-import {
-  getAccountBalanceCurrency,
-  setDateFormatPreference,
-} from "../../lib/utils";
+import { getAccountBalanceCurrency, setDateFormatPreference } from "../../lib/utils";
 import { useToastStore } from "../useToastStore";
 import { NotificationService } from "../../lib/NotificationService";
 import { DEFAULT_SETTINGS } from "../defaults";
@@ -135,15 +132,13 @@ export const createSettingsDataSlice: StateCreator<
   },
 
   isBackupNeeded: () => {
-    const { lastBackupDate, transactionsSinceLastBackup, transactions } =
-      get();
+    const { lastBackupDate, transactionsSinceLastBackup, transactions } = get();
     if (transactions.length === 0) return false;
     if (transactionsSinceLastBackup >= 15) return true;
     if (!lastBackupDate) return transactions.length >= 5;
 
     const daysSinceBackup =
-      (Date.now() - new Date(lastBackupDate).getTime()) /
-      (1000 * 60 * 60 * 24);
+      (Date.now() - new Date(lastBackupDate).getTime()) / (1000 * 60 * 60 * 24);
     return daysSinceBackup >= 7 && transactionsSinceLastBackup > 0;
   },
 

@@ -30,9 +30,7 @@ export const createBudgetsGoalsSlice: StateCreator<
 
   updateBudget: (id, updates) => {
     set((s) => ({
-      budgets: s.budgets.map((b) =>
-        b.id === id ? { ...b, ...updates } : b,
-      ),
+      budgets: s.budgets.map((b) => (b.id === id ? { ...b, ...updates } : b)),
     }));
   },
 
@@ -52,9 +50,7 @@ export const createBudgetsGoalsSlice: StateCreator<
 
   updateSavingsGoal: (id, updates) => {
     set((s) => ({
-      savingsGoals: s.savingsGoals.map((g) =>
-        g.id === id ? { ...g, ...updates } : g,
-      ),
+      savingsGoals: s.savingsGoals.map((g) => (g.id === id ? { ...g, ...updates } : g)),
     }));
   },
 
@@ -68,11 +64,7 @@ export const createBudgetsGoalsSlice: StateCreator<
     const goal = get().savingsGoals.find((g) => g.id === id);
     if (!goal || !Number.isFinite(amount) || amount <= 0) return;
 
-    if (
-      fromAccountId &&
-      goal.accountId &&
-      fromAccountId !== goal.accountId
-    ) {
+    if (fromAccountId && goal.accountId && fromAccountId !== goal.accountId) {
       const fromAcc = get().accounts.find((a) => a.id === fromAccountId);
       const toAcc = get().accounts.find((a) => a.id === goal.accountId);
       const rates = get().exchangeRates;
@@ -91,17 +83,9 @@ export const createBudgetsGoalsSlice: StateCreator<
       const transferToAmount =
         goal.currency === toCur
           ? amount
-          : convertTransferAmount(
-              amount,
-              { currency: goal.currency },
-              { currency: toCur },
-              rates,
-            );
+          : convertTransferAmount(amount, { currency: goal.currency }, { currency: toCur }, rates);
 
-      if (
-        !Number.isFinite(transferFromAmount) ||
-        !Number.isFinite(transferToAmount)
-      ) {
+      if (!Number.isFinite(transferFromAmount) || !Number.isFinite(transferToAmount)) {
         useToastStore.getState().addToast({
           type: "error",
           message: `Missing exchange rate for ${goal.currency} savings contribution`,
@@ -111,9 +95,7 @@ export const createBudgetsGoalsSlice: StateCreator<
 
       set((s) => ({
         savingsGoals: s.savingsGoals.map((g) =>
-          g.id === id
-            ? { ...g, currentAmount: g.currentAmount + amount }
-            : g,
+          g.id === id ? { ...g, currentAmount: g.currentAmount + amount } : g,
         ),
       }));
 

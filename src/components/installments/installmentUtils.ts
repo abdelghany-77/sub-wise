@@ -15,9 +15,7 @@ export const formatDueDate = (dateStr: string, lang: "en" | "ar") => {
   return date.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
     month: "short",
     day: "numeric",
-    ...(date.getFullYear() !== new Date().getFullYear()
-      ? { year: "numeric" }
-      : {}),
+    ...(date.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
   });
 };
 
@@ -36,13 +34,9 @@ export function getDueBadge(
       isPaidThisCycle: true,
     };
   }
-  const days = Math.round(
-    (parseLocalDate(plan.nextDueDate).getTime() - today.getTime()) / DAY_MS,
-  );
+  const days = Math.round((parseLocalDate(plan.nextDueDate).getTime() - today.getTime()) / DAY_MS);
   const daysSincePaid = plan.lastPaidDate
-    ? Math.round(
-        (today.getTime() - parseLocalDate(plan.lastPaidDate).getTime()) / DAY_MS,
-      )
+    ? Math.round((today.getTime() - parseLocalDate(plan.lastPaidDate).getTime()) / DAY_MS)
     : Infinity;
   const isPaidThisCycle = days > 7 && daysSincePaid >= 0 && daysSincePaid <= 31;
 

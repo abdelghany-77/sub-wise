@@ -76,33 +76,23 @@ export function AccountsPanel() {
   const [ratesError, setRatesError] = useState<string | null>(null);
 
   // Reconcile modal state
-  const [reconcileAccount, setReconcileAccount] = useState<Account | null>(
-    null,
-  );
+  const [reconcileAccount, setReconcileAccount] = useState<Account | null>(null);
   const [actualBalanceInput, setActualBalanceInput] = useState("");
   const [reconcileNote, setReconcileNote] = useState("");
 
   const breakdown = getNetWorthBreakdown();
   const totalAssets = breakdown.liquidCash + breakdown.hardAssets;
 
-  const typeCounts = accounts.reduce<Partial<Record<AccountType, number>>>(
-    (acc, a) => {
-      acc[a.type] = (acc[a.type] ?? 0) + 1;
-      return acc;
-    },
-    {},
-  );
+  const typeCounts = accounts.reduce<Partial<Record<AccountType, number>>>((acc, a) => {
+    acc[a.type] = (acc[a.type] ?? 0) + 1;
+    return acc;
+  }, {});
   const typeKeys = Object.keys(typeCounts) as AccountType[];
-  const activeFilter =
-    typeFilter !== "all" && !typeCounts[typeFilter] ? "all" : typeFilter;
+  const activeFilter = typeFilter !== "all" && !typeCounts[typeFilter] ? "all" : typeFilter;
   const visibleAccounts =
-    activeFilter === "all"
-      ? accounts
-      : accounts.filter((a) => a.type === activeFilter);
+    activeFilter === "all" ? accounts : accounts.filter((a) => a.type === activeFilter);
 
-  const accountToDelete = confirmDelete
-    ? accounts.find((a) => a.id === confirmDelete)
-    : undefined;
+  const accountToDelete = confirmDelete ? accounts.find((a) => a.id === confirmDelete) : undefined;
 
   const openRatesModal = () => {
     const initial: Record<string, string> = {};
@@ -203,11 +193,7 @@ export function AccountsPanel() {
     const actual = parseFloat(actualBalanceInput);
     if (isNaN(actual)) return;
 
-    reconcileAccountBalance(
-      reconcileAccount.id,
-      actual,
-      reconcileNote || "Balance Reconciliation",
-    );
+    reconcileAccountBalance(reconcileAccount.id, actual, reconcileNote || "Balance Reconciliation");
     setReconcileAccount(null);
   };
 
@@ -299,12 +285,7 @@ export function AccountsPanel() {
           >
             {tr("Exchange Rates", "أسعار الصرف")}
           </Button>
-          <Button
-            icon={<Plus size={16} />}
-            onClick={openAdd}
-            size="sm"
-            className={PRIMARY_BTN}
-          >
+          <Button icon={<Plus size={16} />} onClick={openAdd} size="sm" className={PRIMARY_BTN}>
             {tr("Add Account", "إضافة حساب")}
           </Button>
         </div>
@@ -361,12 +342,7 @@ export function AccountsPanel() {
               "أضف أول حساب بنكي أو محفظة إلكترونية أو كاش لبدء المتابعة.",
             )}
           </p>
-          <Button
-            icon={<Plus size={16} />}
-            onClick={openAdd}
-            size="sm"
-            className={PRIMARY_BTN}
-          >
+          <Button icon={<Plus size={16} />} onClick={openAdd} size="sm" className={PRIMARY_BTN}>
             {tr("Add Account", "إضافة حساب")}
           </Button>
         </Card>

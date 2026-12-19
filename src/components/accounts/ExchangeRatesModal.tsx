@@ -5,11 +5,7 @@ import { Button } from "../ui/Button";
 import { Input } from "../ui/FormFields";
 import { cn } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
-import {
-  PRIMARY_BTN,
-  RATE_FIELDS,
-  formatRatesTimestamp,
-} from "./accountUtils";
+import { PRIMARY_BTN, RATE_FIELDS, formatRatesTimestamp } from "./accountUtils";
 
 interface ExchangeRatesModalProps {
   isOpen: boolean;
@@ -62,12 +58,7 @@ export function ExchangeRatesModal({
             variant="ghost"
             onClick={onFetchLiveRates}
             disabled={fetchingLiveRates}
-            icon={
-              <RefreshCw
-                size={13}
-                className={cn(fetchingLiveRates && "animate-spin")}
-              />
-            }
+            icon={<RefreshCw size={13} className={cn(fetchingLiveRates && "animate-spin")} />}
             className="border border-blue-500/30 text-blue-300 hover:bg-blue-500/15"
           >
             {fetchingLiveRates
@@ -111,12 +102,7 @@ export function ExchangeRatesModal({
         </p>
 
         <div className="flex gap-3 pt-3 border-t border-white/[0.08]">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-            className="flex-1"
-          >
+          <Button type="button" variant="ghost" onClick={onClose} className="flex-1">
             {t("common.cancel")}
           </Button>
           <Button type="submit" className={cn("flex-1", PRIMARY_BTN)}>

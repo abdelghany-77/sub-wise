@@ -1,9 +1,6 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import { computeGoldHoldingMetrics } from "../goldPresets";
-import {
-  parseSabayekEgyptHtml,
-  resolveEgyptGoldProductId,
-} from "../egyptGoldParser";
+import { parseSabayekEgyptHtml, resolveEgyptGoldProductId } from "../egyptGoldParser";
 import { isValidGoldFxSnapshot, isValidMarketQuote } from "../marketClient";
 import { analyzeMarketAsset } from "../technicalAnalysis";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";

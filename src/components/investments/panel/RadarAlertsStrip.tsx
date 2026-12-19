@@ -9,12 +9,7 @@ interface RadarAlertsStripProps {
   onSelectAlert: (alert: RadarAlert) => void;
 }
 
-export function RadarAlertsStrip({
-  alerts,
-  isRtl,
-  tr,
-  onSelectAlert,
-}: RadarAlertsStripProps) {
+export function RadarAlertsStrip({ alerts, isRtl, tr, onSelectAlert }: RadarAlertsStripProps) {
   if (alerts.length === 0) return null;
 
   return (
@@ -49,9 +44,7 @@ export function RadarAlertsStrip({
                   {alert.badge}
                 </span>
               </div>
-              <p className="text-[11px] text-white/60 line-clamp-2 leading-snug">
-                {alert.reason}
-              </p>
+              <p className="text-[11px] text-white/60 line-clamp-2 leading-snug">{alert.reason}</p>
             </div>
             <ChevronRight
               size={15}

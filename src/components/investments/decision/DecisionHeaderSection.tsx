@@ -1,11 +1,4 @@
-import {
-  AlertTriangle,
-  Edit3,
-  RefreshCw,
-  Trash2,
-  TrendingDown,
-  TrendingUp,
-} from "lucide-react";
+import { AlertTriangle, Edit3, RefreshCw, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { Input } from "../../ui/FormFields";
 import { cn, formatCurrency } from "../../../lib/utils";
@@ -74,20 +67,22 @@ export function DecisionHeaderSection({
                 <span>
                   {tr("Updated", "آخر تحديث")}{" "}
                   <span className="ltr-nums">
-                    {new Date(updatedAt).toLocaleTimeString(
-                      lang === "ar" ? "ar-EG" : undefined,
-                      {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      },
-                    )}
+                    {new Date(updatedAt).toLocaleTimeString(lang === "ar" ? "ar-EG" : undefined, {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
                   </span>
                 </span>
               </>
             )}
           </div>
           <div className="flex items-baseline gap-2.5 mt-1 flex-wrap">
-            <span className={cn("text-2xl sm:text-3xl font-extrabold font-mono text-white tabular-nums ltr-nums break-words", blur)}>
+            <span
+              className={cn(
+                "text-2xl sm:text-3xl font-extrabold font-mono text-white tabular-nums ltr-nums break-words",
+                blur,
+              )}
+            >
               {formatCurrency(price, cur)}
             </span>
             {!isFixed && (
@@ -97,11 +92,7 @@ export function DecisionHeaderSection({
                   changePercent >= 0 ? "text-emerald-400" : "text-rose-400",
                 )}
               >
-                {changePercent >= 0 ? (
-                  <TrendingUp size={13} />
-                ) : (
-                  <TrendingDown size={13} />
-                )}
+                {changePercent >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
                 {changePercent >= 0 ? "+" : ""}
                 {changePercent.toFixed(2)}% {tr("today", "اليوم")}
               </span>

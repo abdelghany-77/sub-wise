@@ -56,9 +56,7 @@ export function CategoriesSettingsSection({
         />
         <select
           value={newCatType}
-          onChange={(e) =>
-            setNewCatType(e.target.value as "expense" | "income")
-          }
+          onChange={(e) => setNewCatType(e.target.value as "expense" | "income")}
           className="input-base text-xs py-2 sm:w-32 [&>option]:bg-[#111827]"
           aria-label="Category type"
         >
@@ -83,12 +81,7 @@ export function CategoriesSettingsSection({
               />
             ))}
           </div>
-          <Button
-            type="submit"
-            size="sm"
-            icon={<Plus size={14} />}
-            disabled={!newCatName.trim()}
-          >
+          <Button type="submit" size="sm" icon={<Plus size={14} />} disabled={!newCatName.trim()}>
             {tr("Add", "إضافة")}
           </Button>
         </div>
@@ -106,9 +99,7 @@ export function CategoriesSettingsSection({
                 style={{ backgroundColor: c.color }}
               />
               <span>{c.name}</span>
-              <span className="text-[10px] text-white/35 capitalize">
-                ({c.type})
-              </span>
+              <span className="text-[10px] text-white/35 capitalize">({c.type})</span>
               <button
                 type="button"
                 onClick={() => onDeleteCategory(c.id)}

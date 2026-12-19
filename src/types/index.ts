@@ -1,11 +1,5 @@
 export type AccountType =
-  | "bank"
-  | "wallet"
-  | "debit_card"
-  | "card"
-  | "cash"
-  | "savings"
-  | "investment";
+  "bank" | "wallet" | "debit_card" | "card" | "cash" | "savings" | "investment";
 export type TransactionType = "income" | "expense" | "transfer";
 
 export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
@@ -18,8 +12,7 @@ export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   investment: "Investment",
 };
 
-type AssetType =
-  "standard" | "foreign_currency" | "gold_24k" | "gold_21k";
+type AssetType = "standard" | "foreign_currency" | "gold_24k" | "gold_21k";
 
 export const ASSET_TYPE_LABELS: Record<AssetType, string> = {
   standard: "Standard (EGP)",
@@ -222,8 +215,8 @@ export const CATEGORY_COLORS: Record<string, string> = {
   Transfer: "#38BDF8",
   Adjustment: "#A78BFA",
   "Balance Reconciliation": "#8B5CF6",
-  "Lent": "#F59E0B",
-  "Settlement": "#10B981",
+  Lent: "#F59E0B",
+  Settlement: "#10B981",
 };
 
 export const PRESET_COLORS = [

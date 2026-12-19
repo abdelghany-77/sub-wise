@@ -1,15 +1,9 @@
 import { isEgxSymbol } from "../../lib/egxTradingView";
-import {
-  isValidGoldFxSnapshot,
-  isValidMarketQuote,
-} from "../../lib/marketClient";
+import { isValidGoldFxSnapshot, isValidMarketQuote } from "../../lib/marketClient";
 import type { MarketQuoteCache } from "../../types/investments";
 import { DEFAULT_PROFILE, type InvestmentsState } from "./types";
 
-export function migrateInvestmentsState(
-  persistedState: unknown,
-  version: number,
-) {
+export function migrateInvestmentsState(persistedState: unknown, version: number) {
   const persisted = (persistedState ?? {}) as Partial<InvestmentsState>;
   const cleanQuotes: Record<string, MarketQuoteCache> = {};
   let purgedEgxCache = false;
@@ -25,28 +19,21 @@ export function migrateInvestmentsState(
     }
   }
   return {
-    profile: persisted.profile
-      ? { ...DEFAULT_PROFILE, ...persisted.profile }
-      : DEFAULT_PROFILE,
+    profile: persisted.profile ? { ...DEFAULT_PROFILE, ...persisted.profile } : DEFAULT_PROFILE,
     holdings: Array.isArray(persisted.holdings)
       ? persisted.holdings.map((h) => ({
           ...h,
           lots: Array.isArray(h?.lots) ? h.lots : [],
         }))
       : [],
-    watchlist: Array.isArray(persisted.watchlist)
-      ? persisted.watchlist
-      : [],
+    watchlist: Array.isArray(persisted.watchlist) ? persisted.watchlist : [],
     quotes: cleanQuotes,
-    goldFx: isValidGoldFxSnapshot(persisted.goldFx)
-      ? persisted.goldFx
-      : null,
-    lastRefreshAt:
-      purgedEgxCache
-        ? null
-        : typeof persisted.lastRefreshAt === "string"
-          ? persisted.lastRefreshAt
-          : null,
+    goldFx: isValidGoldFxSnapshot(persisted.goldFx) ? persisted.goldFx : null,
+    lastRefreshAt: purgedEgxCache
+      ? null
+      : typeof persisted.lastRefreshAt === "string"
+        ? persisted.lastRefreshAt
+        : null,
   };
 }
 
@@ -81,12 +68,7 @@ export function mergeInvestmentsState(
     holdings: cleanHoldings,
     watchlist: cleanWatchlist,
     quotes: cleanQuotes,
-    goldFx: isValidGoldFxSnapshot(persisted.goldFx)
-      ? persisted.goldFx
-      : null,
-    lastRefreshAt:
-      typeof persisted.lastRefreshAt === "string"
-        ? persisted.lastRefreshAt
-        : null,
+    goldFx: isValidGoldFxSnapshot(persisted.goldFx) ? persisted.goldFx : null,
+    lastRefreshAt: typeof persisted.lastRefreshAt === "string" ? persisted.lastRefreshAt : null,
   };
 }

@@ -1,10 +1,4 @@
-import {
-  CreditCard,
-  CheckCircle2,
-  Pencil,
-  Trash2,
-  AlertCircle,
-} from "lucide-react";
+import { CreditCard, CheckCircle2, Pencil, Trash2, AlertCircle } from "lucide-react";
 import { cn, formatCurrency, getAccountBalanceCurrency } from "../../lib/utils";
 import type { Account, Installment } from "../../types";
 import { useT, translateCategory } from "../../lib/i18n";
@@ -36,9 +30,7 @@ export function InstallmentCard({
   const remainingMonths = Math.max(0, plan.totalMonths - plan.paidMonths);
   const remainingAmount = remainingMonths * plan.monthlyAmount;
   const pct =
-    plan.totalMonths > 0
-      ? Math.min(100, (plan.paidMonths / plan.totalMonths) * 100)
-      : 100;
+    plan.totalMonths > 0 ? Math.min(100, (plan.paidMonths / plan.totalMonths) * 100) : 100;
   const isDone = plan.status === "completed";
   const due = getDueBadge(plan, today, tr, lang);
 
@@ -58,9 +50,7 @@ export function InstallmentCard({
       <div className="flex items-start justify-between gap-2.5">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <h4 className="text-sm font-semibold text-white truncate">
-              {plan.name}
-            </h4>
+            <h4 className="text-sm font-semibold text-white truncate">{plan.name}</h4>
             {plan.provider && (
               <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-violet-500/15 text-violet-300 border border-violet-500/25 flex-shrink-0">
                 {plan.provider}
@@ -77,26 +67,17 @@ export function InstallmentCard({
 
         <div className="text-end flex-shrink-0">
           <p
-            className={cn(
-              "text-sm sm:text-base font-bold font-mono tabular-nums text-white",
-              blur,
-            )}
+            className={cn("text-sm sm:text-base font-bold font-mono tabular-nums text-white", blur)}
           >
-            <span className="ltr-nums">
-              {formatCurrency(plan.monthlyAmount, currency)}
-            </span>
-            <span className="text-[10px] font-normal text-white/40">
-              {tr("/mo", "/شهر")}
-            </span>
+            <span className="ltr-nums">{formatCurrency(plan.monthlyAmount, currency)}</span>
+            <span className="text-[10px] font-normal text-white/40">{tr("/mo", "/شهر")}</span>
           </p>
           <p className={cn("text-[10px] font-mono text-white/45", blur)}>
             {isDone ? (
               t("common.completed")
             ) : (
               <>
-                <span className="ltr-nums">
-                  {formatCurrency(remainingAmount, currency)}
-                </span>{" "}
+                <span className="ltr-nums">{formatCurrency(remainingAmount, currency)}</span>{" "}
                 {tr("left", "متبقي")}
               </>
             )}
@@ -113,9 +94,7 @@ export function InstallmentCard({
             </span>{" "}
             {tr("months paid", "شهر مدفوع")}
           </span>
-          <span className="text-white/45 font-mono ltr-nums">
-            {Math.round(pct)}%
-          </span>
+          <span className="text-white/45 font-mono ltr-nums">{Math.round(pct)}%</span>
         </div>
         <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
           <div

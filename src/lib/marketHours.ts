@@ -67,7 +67,11 @@ export function getEgxMarketStatus(now: Date = new Date()): EgxMarketStatus {
 
   let nextText = "Opens 10:00 AM CLT";
   let nextTextAr = "تفتح 10:00 ص بتوقيت القاهرة";
-  if (weekday === "Fri" || weekday === "Sat" || (weekday === "Thu" && totalMinutes >= closeMinutes)) {
+  if (
+    weekday === "Fri" ||
+    weekday === "Sat" ||
+    (weekday === "Thu" && totalMinutes >= closeMinutes)
+  ) {
     nextText = "Opens Sun 10:00 AM CLT";
     nextTextAr = "تفتح الأحد 10:00 ص";
   } else if (isTradingDay && totalMinutes >= closeMinutes) {

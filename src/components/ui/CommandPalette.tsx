@@ -24,11 +24,7 @@ import {
 } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
-import {
-  formatCurrency,
-  formatDate,
-  getAccountBalanceCurrency,
-} from "../../lib/utils";
+import { formatCurrency, formatDate, getAccountBalanceCurrency } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
 
@@ -169,10 +165,7 @@ export function CommandPalette({
       {
         id: "nav-bud",
         title: tr("Go to Budgets & Goals", "الانتقال إلى الميزانيات والأهداف"),
-        subtitle: tr(
-          "Spending limits, targets & savings milestones",
-          "حدود الصرف وأهداف الادخار",
-        ),
+        subtitle: tr("Spending limits, targets & savings milestones", "حدود الصرف وأهداف الادخار"),
         icon: <PieChart size={16} />,
         action: () => onNavigate("budgets"),
         category: tr("Navigation", "التنقل"),
@@ -237,7 +230,10 @@ export function CommandPalette({
           : tr("Enable Privacy Mode", "تفعيل وضع الخصوصية"),
         subtitle: privacyMode
           ? tr("Show real balances and amounts", "إظهار الأرصدة والأرقام الحقيقية")
-          : tr("Blur all financial numbers across the app", "إخفاء جميع الأرقام المالية في التطبيق"),
+          : tr(
+              "Blur all financial numbers across the app",
+              "إخفاء جميع الأرقام المالية في التطبيق",
+            ),
         icon: privacyMode ? (
           <Eye size={16} className="text-blue-400" />
         ) : (
@@ -265,15 +261,7 @@ export function CommandPalette({
       });
     }
     return items;
-  }, [
-    privacyMode,
-    togglePrivacyMode,
-    settings.pinHash,
-    onClose,
-    onOpenAddModal,
-    onLockApp,
-    tr,
-  ]);
+  }, [privacyMode, togglePrivacyMode, settings.pinHash, onClose, onOpenAddModal, onLockApp, tr]);
 
   // Dynamic search across Accounts, Transactions, Bills, Installments, IOUs, Goals
   const matchedEntities: CommandItem[] = useMemo(() => {
@@ -368,8 +356,7 @@ export function CommandPalette({
     ious
       .filter(
         (i) =>
-          i.personName.toLowerCase().includes(q) ||
-          (i.note && i.note.toLowerCase().includes(q)),
+          i.personName.toLowerCase().includes(q) || (i.note && i.note.toLowerCase().includes(q)),
       )
       .slice(0, 3)
       .forEach((i) => {
@@ -421,13 +408,11 @@ export function CommandPalette({
     const q = query.toLowerCase();
     const actions = quickActions.filter(
       (a) =>
-        a.title.toLowerCase().includes(q) ||
-        (a.subtitle && a.subtitle.toLowerCase().includes(q)),
+        a.title.toLowerCase().includes(q) || (a.subtitle && a.subtitle.toLowerCase().includes(q)),
     );
     const navs = navItems.filter(
       (n) =>
-        n.title.toLowerCase().includes(q) ||
-        (n.subtitle && n.subtitle.toLowerCase().includes(q)),
+        n.title.toLowerCase().includes(q) || (n.subtitle && n.subtitle.toLowerCase().includes(q)),
     );
     return [...matchedEntities, ...actions, ...navs];
   }, [query, quickActions, navItems, matchedEntities]);
@@ -439,8 +424,7 @@ export function CommandPalette({
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelectedIndex(
-        (prev) =>
-          (prev - 1 + filteredItems.length) % Math.max(1, filteredItems.length),
+        (prev) => (prev - 1 + filteredItems.length) % Math.max(1, filteredItems.length),
       );
     } else if (e.key === "Enter") {
       e.preventDefault();
@@ -456,9 +440,7 @@ export function CommandPalette({
 
   useEffect(() => {
     if (listRef.current) {
-      const selectedEl = listRef.current.querySelector(
-        `[data-index="${selectedIndex}"]`,
-      );
+      const selectedEl = listRef.current.querySelector(`[data-index="${selectedIndex}"]`);
       if (selectedEl) {
         selectedEl.scrollIntoView({ block: "nearest" });
       }
@@ -518,10 +500,7 @@ export function CommandPalette({
         </div>
 
         {/* Results List */}
-        <div
-          ref={listRef}
-          className="flex-1 overflow-y-auto p-2 space-y-1 max-h-[60dvh]"
-        >
+        <div ref={listRef} className="flex-1 overflow-y-auto p-2 space-y-1 max-h-[60dvh]">
           {filteredItems.length === 0 ? (
             <div className="py-12 text-center text-white/40 text-sm">
               <Coins size={28} className="mx-auto mb-2 opacity-30" />
@@ -549,22 +528,16 @@ export function CommandPalette({
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        isSelected
-                          ? "bg-blue-500/30 text-white"
-                          : "bg-white/[0.05] text-white/60"
+                        isSelected ? "bg-blue-500/30 text-white" : "bg-white/[0.05] text-white/60"
                       }`}
                     >
                       {item.icon}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium truncate text-white">
-                        {item.title}
-                      </p>
+                      <p className="text-sm font-medium truncate text-white">{item.title}</p>
                       {(item.subtitle || item.amountText) && (
                         <p className="text-xs text-white/45 truncate flex items-center gap-1.5">
-                          {item.subtitle && (
-                            <span className="truncate">{item.subtitle}</span>
-                          )}
+                          {item.subtitle && <span className="truncate">{item.subtitle}</span>}
                           {item.amountText && (
                             <span
                               className={`font-semibold text-white/75 ltr-nums flex-shrink-0 ${

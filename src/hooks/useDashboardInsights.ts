@@ -62,10 +62,7 @@ const SEVERITY_ORDER: Record<InsightSeverity, number> = {
   info: 3,
 };
 
-function getWeekStart(
-  date: Date,
-  weekStartsOn: "sunday" | "monday" | "saturday",
-): Date {
+function getWeekStart(date: Date, weekStartsOn: "sunday" | "monday" | "saturday"): Date {
   const dayMap = { sunday: 0, monday: 1, saturday: 6 };
   const target = dayMap[weekStartsOn];
   const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -115,9 +112,7 @@ export function useDashboardInsights() {
     const cycle = getFinancialCycle(today, startDay);
 
     // Previous cycle: get cycle for the day before current cycle start
-    const prevRefDate = new Date(
-      parseLocalDate(cycle.startDate).getTime() - 864e5,
-    );
+    const prevRefDate = new Date(parseLocalDate(cycle.startDate).getTime() - 864e5);
     const prevCycle = getFinancialCycle(prevRefDate, startDay);
 
     // ── Currency conversion helper ───────────────────────────────
@@ -129,18 +124,12 @@ export function useDashboardInsights() {
 
     const cycleExpenses = transactions.filter(
       (tx) =>
-        tx.type === "expense" &&
-        cycle.isDateInCycle(tx.date) &&
-        !tx.isIou &&
-        !tx.isReconciliation,
+        tx.type === "expense" && cycle.isDateInCycle(tx.date) && !tx.isIou && !tx.isReconciliation,
     );
 
     const cycleIncome = transactions.filter(
       (tx) =>
-        tx.type === "income" &&
-        cycle.isDateInCycle(tx.date) &&
-        !tx.isIou &&
-        !tx.isReconciliation,
+        tx.type === "income" && cycle.isDateInCycle(tx.date) && !tx.isIou && !tx.isReconciliation,
     );
 
     const prevCycleExpenses = transactions.filter(
@@ -161,25 +150,15 @@ export function useDashboardInsights() {
 
     // ── Basic Metrics ────────────────────────────────────────────
 
-    const income = cycleIncome.reduce(
-      (s, tx) => s + toBase(tx.amount, tx.accountId),
-      0,
-    );
-    const expenses = cycleExpenses.reduce(
-      (s, tx) => s + toBase(tx.amount, tx.accountId),
-      0,
-    );
-    const prevIncome = prevCycleIncome.reduce(
-      (s, tx) => s + toBase(tx.amount, tx.accountId),
-      0,
-    );
+    const income = cycleIncome.reduce((s, tx) => s + toBase(tx.amount, tx.accountId), 0);
+    const expenses = cycleExpenses.reduce((s, tx) => s + toBase(tx.amount, tx.accountId), 0);
+    const prevIncome = prevCycleIncome.reduce((s, tx) => s + toBase(tx.amount, tx.accountId), 0);
     const prevExpenses = prevCycleExpenses.reduce(
       (s, tx) => s + toBase(tx.amount, tx.accountId),
       0,
     );
 
-    const savingsRate =
-      income > 0 ? Math.round(((income - expenses) / income) * 100) : 0;
+    const savingsRate = income > 0 ? Math.round(((income - expenses) / income) * 100) : 0;
 
     const daysElapsed = Math.max(1, cycle.currentDayInCycle);
     const avgDailySpend = expenses / daysElapsed;
@@ -190,8 +169,7 @@ export function useDashboardInsights() {
     const catSpend: Record<string, number> = {};
     for (const tx of cycleExpenses) {
       if (!tx.isReconciliation) {
-        catSpend[tx.category] =
-          (catSpend[tx.category] ?? 0) + toBase(tx.amount, tx.accountId);
+        catSpend[tx.category] = (catSpend[tx.category] ?? 0) + toBase(tx.amount, tx.accountId);
       }
     }
     const sortedCats = Object.entries(catSpend).sort((a, b) => b[1] - a[1]);
@@ -230,10 +208,7 @@ export function useDashboardInsights() {
     const weekStart = getWeekStart(today, settings.weekStartsOn ?? "saturday");
     const lastWeekStart = new Date(weekStart.getTime() - 7 * 864e5);
 
-    const dayOfWeek = Math.max(
-      1,
-      Math.round((today.getTime() - weekStart.getTime()) / 864e5) + 1,
-    );
+    const dayOfWeek = Math.max(1, Math.round((today.getTime() - weekStart.getTime()) / 864e5) + 1);
 
     // This week spend (up to current day)
     const weekStartStr = `${weekStart.getFullYear()}-${String(weekStart.getMonth() + 1).padStart(2, "0")}-${String(weekStart.getDate()).padStart(2, "0")}`;
@@ -250,9 +225,7 @@ export function useDashboardInsights() {
 
     // Last week spend (same number of elapsed days)
     const lastWeekStartStr = `${lastWeekStart.getFullYear()}-${String(lastWeekStart.getMonth() + 1).padStart(2, "0")}-${String(lastWeekStart.getDate()).padStart(2, "0")}`;
-    const lastWeekCutoff = new Date(
-      lastWeekStart.getTime() + (dayOfWeek - 1) * 864e5,
-    );
+    const lastWeekCutoff = new Date(lastWeekStart.getTime() + (dayOfWeek - 1) * 864e5);
     const lastWeekCutoffStr = `${lastWeekCutoff.getFullYear()}-${String(lastWeekCutoff.getMonth() + 1).padStart(2, "0")}-${String(lastWeekCutoff.getDate()).padStart(2, "0")}`;
 
     const lastWeekSpend = transactions
@@ -279,17 +252,10 @@ export function useDashboardInsights() {
     let nw30Income = 0;
     let nw30Expenses = 0;
     for (const tx of transactions) {
-      if (
-        tx.date < thirtyDaysAgo ||
-        tx.isIou ||
-        tx.isReconciliation ||
-        tx.type === "transfer"
-      )
+      if (tx.date < thirtyDaysAgo || tx.isIou || tx.isReconciliation || tx.type === "transfer")
         continue;
-      if (tx.type === "income")
-        nw30Income += toBase(tx.amount, tx.accountId);
-      if (tx.type === "expense")
-        nw30Expenses += toBase(tx.amount, tx.accountId);
+      if (tx.type === "income") nw30Income += toBase(tx.amount, tx.accountId);
+      if (tx.type === "expense") nw30Expenses += toBase(tx.amount, tx.accountId);
     }
     const netWorthChange30d = nw30Income - nw30Expenses;
 
@@ -298,14 +264,9 @@ export function useDashboardInsights() {
     const in7DaysStr = addDaysISO(7);
     const overdueBills =
       recurring.filter(
-        (r) =>
-          r.type === "expense" &&
-          r.status !== "paused" &&
-          r.nextDueDate < todayStr,
+        (r) => r.type === "expense" && r.status !== "paused" && r.nextDueDate < todayStr,
       ).length +
-      (installments ?? []).filter(
-        (i) => i.status === "active" && i.nextDueDate < todayStr,
-      ).length;
+      (installments ?? []).filter((i) => i.status === "active" && i.nextDueDate < todayStr).length;
 
     const upcomingBills7d =
       recurring.filter(
@@ -316,20 +277,13 @@ export function useDashboardInsights() {
           r.nextDueDate <= in7DaysStr,
       ).length +
       (installments ?? []).filter(
-        (i) =>
-          i.status === "active" &&
-          i.nextDueDate >= todayStr &&
-          i.nextDueDate <= in7DaysStr,
+        (i) => i.status === "active" && i.nextDueDate >= todayStr && i.nextDueDate <= in7DaysStr,
       ).length;
 
     // ── IOUs ─────────────────────────────────────────────────────
 
     const overdueIous = ious.filter(
-      (i) =>
-        i.status === "pending" &&
-        i.type === "lent" &&
-        i.dueDate &&
-        i.dueDate < todayStr,
+      (i) => i.status === "pending" && i.type === "lent" && i.dueDate && i.dueDate < todayStr,
     ).length;
 
     // ── Goals ────────────────────────────────────────────────────
@@ -362,9 +316,7 @@ export function useDashboardInsights() {
     // 1. Projected overspend (skip early-cycle noise before payday unless a budget target is set)
     if (
       (monthlyBudgetTarget > 0 && projectedSpend > monthlyBudgetTarget * 1.1) ||
-      (income > 0 &&
-        cycle.currentDayInCycle >= 7 &&
-        projectedSpend > income * 1.1)
+      (income > 0 && cycle.currentDayInCycle >= 7 && projectedSpend > income * 1.1)
     ) {
       const base = monthlyBudgetTarget > 0 ? monthlyBudgetTarget : income;
       const overPct = Math.round(((projectedSpend - base) / base) * 100);
@@ -524,9 +476,7 @@ export function useDashboardInsights() {
     }
 
     // 9. Backup reminder (only if transactions > 0) and cap alerts cleanly at 3 high-signal items
-    insights.sort(
-      (a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity],
-    );
+    insights.sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
     const capped = insights.slice(0, 3);
 
     const stats: CycleStats = {
@@ -569,4 +519,3 @@ export function useDashboardInsights() {
     exchangeRates,
   ]);
 }
-

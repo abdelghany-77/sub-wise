@@ -1,11 +1,5 @@
 import { useState, useEffect, Suspense, lazy } from "react";
-import {
-  Eye,
-  EyeOff,
-  Plus,
-  Lock,
-  Languages,
-} from "lucide-react";
+import { Eye, EyeOff, Plus, Lock, Languages } from "lucide-react";
 import { BrandLogo } from "../ui/BrandLogo";
 import { PageSkeleton } from "../ui/Skeleton";
 import type { Page } from "./Sidebar";
@@ -76,21 +70,15 @@ const PAGE_TITLE_KEYS: Record<Page, string> = {
   data: "nav.settings",
 };
 
-export function MainContent({
-  page,
-  onChangePage,
-  onOpenQuickAdd,
-  onLockApp,
-}: Props) {
-  const { privacyMode, togglePrivacyMode, settings, updateSettings } =
-    useStore(
-      useShallow((s) => ({
-        privacyMode: s.privacyMode,
-        togglePrivacyMode: s.togglePrivacyMode,
-        settings: s.settings,
-        updateSettings: s.updateSettings,
-      })),
-    );
+export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: Props) {
+  const { privacyMode, togglePrivacyMode, settings, updateSettings } = useStore(
+    useShallow((s) => ({
+      privacyMode: s.privacyMode,
+      togglePrivacyMode: s.togglePrivacyMode,
+      settings: s.settings,
+      updateSettings: s.updateSettings,
+    })),
+  );
   const { t, lang } = useT();
   const [isCommandOpen, setIsCommandOpen] = useState(false);
 
@@ -146,9 +134,7 @@ export function MainContent({
           {/* Language Switcher — icon-only */}
           <button
             type="button"
-            onClick={() =>
-              updateSettings({ language: lang === "ar" ? "en" : "ar" })
-            }
+            onClick={() => updateSettings({ language: lang === "ar" ? "en" : "ar" })}
             aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
             title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
             className="min-h-[44px] min-w-[44px] rounded-xl bg-card hover:border-accent/50 border border-border text-accent transition-colors inline-flex items-center justify-center"
@@ -160,9 +146,7 @@ export function MainContent({
           <button
             type="button"
             onClick={togglePrivacyMode}
-            aria-label={
-              privacyMode ? t("nav.showAmounts") : t("nav.hideAmounts")
-            }
+            aria-label={privacyMode ? t("nav.showAmounts") : t("nav.hideAmounts")}
             aria-pressed={privacyMode ? "true" : "false"}
             title={privacyMode ? t("nav.showAmounts") : t("nav.hideAmounts")}
             className={`min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center border transition-colors duration-150 ${
@@ -179,18 +163,12 @@ export function MainContent({
       {/* Main Page Content */}
       <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 pb-28 md:pb-10">
         <Suspense fallback={<PageSkeleton />}>
-          {page === "dashboard" && (
-            <DashboardBentoView onNavigate={onChangePage} />
-          )}
+          {page === "dashboard" && <DashboardBentoView onNavigate={onChangePage} />}
           {page === "accounts" && <AccountsPanel />}
-          {page === "transactions" && (
-            <TransactionsHubPanel initialTab="history" />
-          )}
+          {page === "transactions" && <TransactionsHubPanel initialTab="history" />}
           {page === "reports" && <TransactionsHubPanel initialTab="reports" />}
           {page === "commitments" && <CommitmentsPanel />}
-          {page === "subscriptions" && (
-            <CommitmentsPanel initialTab="subscriptions" />
-          )}
+          {page === "subscriptions" && <CommitmentsPanel initialTab="subscriptions" />}
           {page === "ious" && <CommitmentsPanel initialTab="ious" />}
           {page === "budgets" && <PlanningPanel initialTab="budgets" />}
           {page === "goals" && <PlanningPanel initialTab="goals" />}

@@ -14,7 +14,9 @@ function toBase64Url(buf: ArrayBuffer): string {
 }
 
 function fromBase64Url(base64url: string): ArrayBuffer {
-  const padded = base64url.replace(/-/g, "+").replace(/_/g, "/") + "==".slice(0, (4 - (base64url.length % 4)) % 4);
+  const padded =
+    base64url.replace(/-/g, "+").replace(/_/g, "/") +
+    "==".slice(0, (4 - (base64url.length % 4)) % 4);
   const bin = atob(padded);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) {

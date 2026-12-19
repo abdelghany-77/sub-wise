@@ -157,10 +157,7 @@ class NotificationServiceManager {
   /**
    * Schedules a 1-day-prior reminder for a recurring bill or subscription.
    */
-  async scheduleBillReminder(
-    bill: RecurringBill,
-    currency = "EGP",
-  ): Promise<boolean> {
+  async scheduleBillReminder(bill: RecurringBill, currency = "EGP"): Promise<boolean> {
     await this.init();
 
     const notifId = stringToNotificationId(bill.id);
@@ -316,9 +313,7 @@ class NotificationServiceManager {
    * Gold 21K price thresholds, or bank CDs maturing within 7 days). Each alert ID fires at
    * most once per 12 hours unless its key changes.
    */
-  async notifyInvestmentAlerts(
-    alerts: SmartInvestmentAlert[],
-  ): Promise<SmartInvestmentAlert[]> {
+  async notifyInvestmentAlerts(alerts: SmartInvestmentAlert[]): Promise<SmartInvestmentAlert[]> {
     if (!alerts || alerts.length === 0) return [];
     await this.init();
 

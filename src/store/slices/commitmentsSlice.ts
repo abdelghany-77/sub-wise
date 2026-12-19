@@ -43,15 +43,11 @@ export const createCommitmentsSlice: StateCreator<
       installments: s.installments.map((inst) => {
         if (inst.id !== id) return inst;
         const merged = { ...inst, ...updates };
-        const clampedPaid = Math.max(
-          0,
-          Math.min(merged.paidMonths, merged.totalMonths),
-        );
+        const clampedPaid = Math.max(0, Math.min(merged.paidMonths, merged.totalMonths));
         return {
           ...merged,
           paidMonths: clampedPaid,
-          status:
-            clampedPaid >= merged.totalMonths ? "completed" : "active",
+          status: clampedPaid >= merged.totalMonths ? "completed" : "active",
         };
       }),
     }));
@@ -85,13 +81,8 @@ export const createCommitmentsSlice: StateCreator<
       accountId: inst.accountId,
     });
 
-    const anchorDay =
-      inst.anchorDay ?? parseLocalDate(inst.nextDueDate).getDate();
-    const nextDate = nextRecurrenceDate(
-      inst.nextDueDate,
-      "monthly",
-      anchorDay,
-    );
+    const anchorDay = inst.anchorDay ?? parseLocalDate(inst.nextDueDate).getDate();
+    const nextDate = nextRecurrenceDate(inst.nextDueDate, "monthly", anchorDay);
 
     set((s) => ({
       installments: s.installments.map((item) =>
@@ -158,9 +149,7 @@ export const createCommitmentsSlice: StateCreator<
       }
     }
 
-    const cur = getAccountBalanceCurrency(
-      get().accounts.find((a) => a.id === iou.accountId),
-    );
+    const cur = getAccountBalanceCurrency(get().accounts.find((a) => a.id === iou.accountId));
     useToastStore.getState().addToast({
       type: "success",
       message: `IOU record created for ${iou.personName} (${iou.amount.toLocaleString()} ${cur})`,
@@ -199,19 +188,12 @@ export const createCommitmentsSlice: StateCreator<
     const settleCur = getAccountBalanceCurrency(settleAcc);
 
     const payAmountInIouCur =
-      partialAmount !== undefined
-        ? Math.min(partialAmount, iou.amount)
-        : iou.amount;
+      partialAmount !== undefined ? Math.min(partialAmount, iou.amount) : iou.amount;
 
     if (!(payAmountInIouCur > 0)) return;
 
     // Convert into settlement account currency if settling in a different currency
-    const txAmount = convertTransferAmount(
-      payAmountInIouCur,
-      iouAcc,
-      settleAcc,
-      exchangeRates,
-    );
+    const txAmount = convertTransferAmount(payAmountInIouCur, iouAcc, settleAcc, exchangeRates);
     if (!Number.isFinite(txAmount) || txAmount <= 0) {
       useToastStore.getState().addToast({
         type: "error",
@@ -221,10 +203,7 @@ export const createCommitmentsSlice: StateCreator<
       return;
     }
 
-    const remaining = Math.max(
-      0,
-      Math.round((iou.amount - payAmountInIouCur) * 100) / 100,
-    );
+    const remaining = Math.max(0, Math.round((iou.amount - payAmountInIouCur) * 100) / 100);
     const isFull = remaining < 0.01;
 
     set((s) => ({
@@ -233,7 +212,7 @@ export const createCommitmentsSlice: StateCreator<
         return {
           ...i,
           originalAmount: i.originalAmount ?? i.amount,
-          amount: isFull ? i.originalAmount ?? i.amount : remaining,
+          amount: isFull ? (i.originalAmount ?? i.amount) : remaining,
           status: isFull ? "settled" : "pending",
           settledDate: isFull ? today : undefined,
         };

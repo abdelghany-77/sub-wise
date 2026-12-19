@@ -51,14 +51,9 @@ export async function loadGoldPriceHintHelper(args: {
     const hasFreshEgyptData =
       !forceRefresh &&
       isValidGoldFxSnapshot(goldFx) &&
-      Boolean(
-        goldFx.egyptMarket?.products &&
-          Object.keys(goldFx.egyptMarket.products).length > 0,
-      );
+      Boolean(goldFx.egyptMarket?.products && Object.keys(goldFx.egyptMarket.products).length > 0);
 
-    const snap = hasFreshEgyptData
-      ? goldFx!
-      : await fetchLiveGoldAndFx(forceRefresh);
+    const snap = hasFreshEgyptData ? goldFx! : await fetchLiveGoldAndFx(forceRefresh);
 
     if (!isValidGoldFxSnapshot(snap)) {
       throw new Error("Live gold price unavailable right now.");
@@ -128,25 +123,18 @@ export async function verifyDirectTickerHelper(args: {
   if (!rawInput) return;
 
   const marketParam =
-    assetClass === "egx_stock"
-      ? "egx"
-      : assetClass === "crypto"
-        ? "crypto"
-        : "global";
+    assetClass === "egx_stock" ? "egx" : assetClass === "crypto" ? "crypto" : "global";
 
   // If user typed Arabic text, a company name with spaces, or has search hits ready,
   // resolve via bilingual fuzzy search first (e.g. "طلعت مصفطي" -> TMGH.CA, "GOUR" -> EGS540S1C014.CA).
-  const looksLikeNonTicker =
-    /[\u0600-\u06FF]/.test(rawInput) || /\s/.test(rawInput);
+  const looksLikeNonTicker = /[\u0600-\u06FF]/.test(rawInput) || /\s/.test(rawInput);
 
   if (looksLikeNonTicker || searchResults.length > 0) {
     setProbingPrice(true);
     setSearchError(null);
     try {
       const hits =
-        searchResults.length > 0
-          ? searchResults
-          : await searchMarketSymbols(rawInput, marketParam);
+        searchResults.length > 0 ? searchResults : await searchMarketSymbols(rawInput, marketParam);
       if (hits.length > 0) {
         await selectSearchHit(hits[0]);
         return;

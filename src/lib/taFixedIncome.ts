@@ -1,7 +1,4 @@
-import type {
-  FixedIncomeAnalysis,
-  FixedIncomeDetails,
-} from "../types/investments";
+import type { FixedIncomeAnalysis, FixedIncomeDetails } from "../types/investments";
 import { parseLocalDate } from "./utils";
 
 /** Deterministic Bank CD / Deposit / Fixed-Income Engine */
@@ -19,10 +16,7 @@ export function analyzeFixedIncome(
   today.setHours(0, 0, 0, 0);
 
   const msPerDay = 86_400_000;
-  const totalDays = Math.max(
-    1,
-    Math.round((maturity.getTime() - start.getTime()) / msPerDay),
-  );
+  const totalDays = Math.max(1, Math.round((maturity.getTime() - start.getTime()) / msPerDay));
   const daysElapsed = Math.max(
     0,
     Math.min(totalDays, Math.round((today.getTime() - start.getTime()) / msPerDay)),

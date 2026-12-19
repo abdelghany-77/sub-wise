@@ -6,18 +6,10 @@ import { Card } from "../ui/Card";
 import { ListRow } from "../ui/ListRow";
 import { SectionTitle } from "../ui/SectionTitle";
 import { MoneyValue } from "../ui/MoneyValue";
-import {
-  formatDayLabel,
-  getAccountBalanceCurrency,
-  cn,
-} from "../../lib/utils";
+import { formatDayLabel, getAccountBalanceCurrency, cn } from "../../lib/utils";
 import type { Transaction } from "../../types";
 import { TransactionDetailModal } from "../transactions/TransactionDetailModal";
-import {
-  TX_TYPE_META,
-  getCategoryColor,
-  getCategoryIcon,
-} from "../transactions/transactionMeta";
+import { TX_TYPE_META, getCategoryColor, getCategoryIcon } from "../transactions/transactionMeta";
 import { useT, translateCategory } from "../../lib/i18n";
 
 interface RecentTransactionsProps {
@@ -26,20 +18,15 @@ interface RecentTransactionsProps {
   className?: string;
 }
 
-export function RecentTransactions({
-  onViewAll,
-  limit = 5,
-  className,
-}: RecentTransactionsProps) {
-  const { transactions, getAccountById, privacyMode, customCategories } =
-    useStore(
-      useShallow((s) => ({
-        transactions: s.transactions,
-        getAccountById: s.getAccountById,
-        privacyMode: s.privacyMode,
-        customCategories: s.customCategories,
-      })),
-    );
+export function RecentTransactions({ onViewAll, limit = 5, className }: RecentTransactionsProps) {
+  const { transactions, getAccountById, privacyMode, customCategories } = useStore(
+    useShallow((s) => ({
+      transactions: s.transactions,
+      getAccountById: s.getAccountById,
+      privacyMode: s.privacyMode,
+      customCategories: s.customCategories,
+    })),
+  );
   const { tr, lang, isRtl } = useT();
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
 
@@ -83,9 +70,7 @@ export function RecentTransactions({
         <div className="space-y-2">
           {recent.map((tx) => {
             const fromAcc = getAccountById(tx.accountId);
-            const toAcc = tx.toAccountId
-              ? getAccountById(tx.toAccountId)
-              : undefined;
+            const toAcc = tx.toAccountId ? getAccountById(tx.toAccountId) : undefined;
             const fromCur = getAccountBalanceCurrency(fromAcc);
             const meta = TX_TYPE_META[tx.type];
             const catColor = getCategoryColor(tx, customCategories);
@@ -96,10 +81,7 @@ export function RecentTransactions({
               <ListRow
                 key={tx.id}
                 onClick={() => setSelectedTx(tx)}
-                ariaLabel={tr(
-                  `View details for ${displayTitle}`,
-                  `عرض تفاصيل ${displayTitle}`,
-                )}
+                ariaLabel={tr(`View details for ${displayTitle}`, `عرض تفاصيل ${displayTitle}`)}
                 leading={
                   <div
                     className="w-9 h-9 rounded-xl flex items-center justify-center border border-border bg-bg"
@@ -111,9 +93,7 @@ export function RecentTransactions({
                 title={
                   <span className="inline-flex items-center gap-1.5 max-w-full">
                     <span className="truncate">{displayTitle}</span>
-                    {tx.isRecurring && (
-                      <Repeat size={12} className="text-accent flex-shrink-0" />
-                    )}
+                    {tx.isRecurring && <Repeat size={12} className="text-accent flex-shrink-0" />}
                   </span>
                 }
                 subtitle={
@@ -133,13 +113,7 @@ export function RecentTransactions({
                   <MoneyValue
                     amount={tx.amount}
                     currency={fromCur}
-                    sign={
-                      meta.sign === "+"
-                        ? "+"
-                        : meta.sign === "-"
-                          ? "-"
-                          : "none"
-                    }
+                    sign={meta.sign === "+" ? "+" : meta.sign === "-" ? "-" : "none"}
                     size="sm"
                     privacyMode={privacyMode}
                     className={cn("font-bold", meta.text)}
@@ -151,10 +125,7 @@ export function RecentTransactions({
         </div>
       )}
 
-      <TransactionDetailModal
-        transaction={selectedTx}
-        onClose={() => setSelectedTx(null)}
-      />
+      <TransactionDetailModal transaction={selectedTx} onClose={() => setSelectedTx(null)} />
     </div>
   );
 }

@@ -82,9 +82,7 @@ export function InsightsStrip({ insights, onNavigate }: Props) {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1.5">
-                  <p className="text-sm font-semibold text-ink truncate">
-                    {insight.title}
-                  </p>
+                  <p className="text-sm font-semibold text-ink truncate">{insight.title}</p>
                   <ChevronRight
                     size={14}
                     className={cn(

@@ -116,11 +116,7 @@ async function fetchJsonDirect<T>(url: string, timeoutMs = 10_000): Promise<T> {
   }
 }
 
-async function postJsonDirect<T>(
-  url: string,
-  body: unknown,
-  timeoutMs = 10_000,
-): Promise<T> {
+async function postJsonDirect<T>(url: string, body: unknown, timeoutMs = 10_000): Promise<T> {
   const headers = {
     ...MOBILE_HEADERS,
     "Content-Type": "application/json",
@@ -264,9 +260,7 @@ function parseYahooChartPayload(raw: unknown, fallbackSymbol: string): MarketQuo
   )?.chart;
 
   if (!chartRoot || chartRoot.error || !chartRoot.result?.[0]) {
-    throw new Error(
-      chartRoot?.error?.description || `No market data found for ${fallbackSymbol}`,
-    );
+    throw new Error(chartRoot?.error?.description || `No market data found for ${fallbackSymbol}`);
   }
 
   const result = chartRoot.result[0] as {
@@ -324,10 +318,7 @@ function parseYahooChartPayload(raw: unknown, fallbackSymbol: string): MarketQuo
   const prevCandle = candles.length >= 2 ? candles[candles.length - 2] : undefined;
 
   const metaPrice = Number(meta.regularMarketPrice);
-  const price =
-    Number.isFinite(metaPrice) && metaPrice > 0
-      ? metaPrice
-      : lastCandle?.close ?? 0;
+  const price = Number.isFinite(metaPrice) && metaPrice > 0 ? metaPrice : (lastCandle?.close ?? 0);
 
   if (price <= 0) {
     throw new Error(`No valid price returned for ${fallbackSymbol}`);
@@ -461,7 +452,10 @@ export async function searchMarketSymbols(
       }
     }
 
-    const latinQ = q.replace(/[^a-zA-Z0-9.\s&^=-]/g, "").trim().slice(0, 50);
+    const latinQ = q
+      .replace(/[^a-zA-Z0-9.\s&^=-]/g, "")
+      .trim()
+      .slice(0, 50);
     const hasArabic = /[\u0600-\u06FF]/.test(q);
     if (market !== "egx" && latinQ.length >= 2 && (!hasArabic || merged.length === 0)) {
       const queries = [latinQ];
@@ -485,7 +479,9 @@ export async function searchMarketSymbols(
             8_000,
           );
           for (const item of data?.quotes ?? []) {
-            const sym = String(item.symbol ?? "").trim().toUpperCase();
+            const sym = String(item.symbol ?? "")
+              .trim()
+              .toUpperCase();
             if (!sym || seen.has(sym)) continue;
             const qt = String(item.quoteType ?? "");
             if (
@@ -559,9 +555,7 @@ export async function fetchSymbolChart(
   return fetchYahooChartDirect(resolvedSym, range);
 }
 
-export function fetchLiveGoldAndFx(
-  forceRefresh = false,
-): Promise<GoldFxSnapshot> {
+export function fetchLiveGoldAndFx(forceRefresh = false): Promise<GoldFxSnapshot> {
   return fetchLiveGoldAndFxWithDeps(
     {
       isNativeApp,

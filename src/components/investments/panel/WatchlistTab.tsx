@@ -5,11 +5,7 @@ import { Skeleton } from "../../ui/Skeleton";
 import { Sparkline } from "../Sparkline";
 import { VERDICT_META } from "../../../lib/taVerdictMeta";
 import { cn, formatCurrency } from "../../../lib/utils";
-import {
-  getAssetClassLabel,
-  type EvaluatedWatchlist,
-  type TranslateFn,
-} from "./types";
+import { getAssetClassLabel, type EvaluatedWatchlist, type TranslateFn } from "./types";
 
 interface WatchlistTabProps {
   evaluatedWatchlist: EvaluatedWatchlist[];
@@ -34,12 +30,7 @@ export function WatchlistTab({
               "قائمة المراقبة فارغة. أضف الأسهم أو الذهب التي تتابعها لتصلك تنبيهات عند الوصول لسعر الشراء المستهدف.",
             )}
           </p>
-          <Button
-            type="button"
-            size="sm"
-            icon={<Plus size={15} />}
-            onClick={onAddWatchlist}
-          >
+          <Button type="button" size="sm" icon={<Plus size={15} />} onClick={onAddWatchlist}>
             {tr("Add Stock to Watchlist", "أضف أصل للمراقبة")}
           </Button>
         </Card>
@@ -86,9 +77,7 @@ export function WatchlistTab({
                     <span
                       className={cn(
                         "text-xs font-mono font-semibold tabular-nums ltr-nums",
-                        ew.changePercent >= 0
-                          ? "text-emerald-400"
-                          : "text-rose-400",
+                        ew.changePercent >= 0 ? "text-emerald-400" : "text-rose-400",
                       )}
                     >
                       {ew.changePercent >= 0 ? "+" : ""}
@@ -102,7 +91,9 @@ export function WatchlistTab({
 
                 <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-white/[0.06]">
                   <div>
-                    <span className="text-white/45 block">{tr("Suggested Buy Zone", "منطقة الشراء المقترحة")}</span>
+                    <span className="text-white/45 block">
+                      {tr("Suggested Buy Zone", "منطقة الشراء المقترحة")}
+                    </span>
                     {analysis ? (
                       <span className="font-mono font-semibold text-emerald-300 tabular-nums ltr-nums">
                         {analysis.buyZone[0]} – {analysis.buyZone[1]}

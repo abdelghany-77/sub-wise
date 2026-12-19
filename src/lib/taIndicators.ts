@@ -107,8 +107,7 @@ export function calcBollinger(closes: number[], period = 20, mult = 2) {
   }
   const slice = closes.slice(-period);
   const middle = slice.reduce((s, v) => s + v, 0) / period;
-  const variance =
-    slice.reduce((s, v) => s + (v - middle) ** 2, 0) / period;
+  const variance = slice.reduce((s, v) => s + (v - middle) ** 2, 0) / period;
   const stdDev = Math.sqrt(variance);
   const upper = middle + mult * stdDev;
   const lower = middle - mult * stdDev;
@@ -151,10 +150,7 @@ export function calcMaxDrawdown(closes: number[]): number {
   return maxDd;
 }
 
-export function detectSupportResistance(
-  candles: CandlePoint[],
-  currentPrice: number,
-) {
+export function detectSupportResistance(candles: CandlePoint[], currentPrice: number) {
   const recent = candles.slice(-65);
   if (recent.length < 5) {
     return {
@@ -187,9 +183,7 @@ export function detectSupportResistance(
     }
   }
 
-  const belowSupports = swingLows
-    .filter((v) => v <= currentPrice * 0.995)
-    .sort((a, b) => b - a);
+  const belowSupports = swingLows.filter((v) => v <= currentPrice * 0.995).sort((a, b) => b - a);
   const aboveResistances = swingHighs
     .filter((v) => v >= currentPrice * 1.005)
     .sort((a, b) => a - b);
@@ -197,8 +191,7 @@ export function detectSupportResistance(
   const minRecent = Math.min(...recent.map((c) => c.low));
   const maxRecent = Math.max(...recent.map((c) => c.high));
 
-  const support =
-    belowSupports[0] ?? (minRecent < currentPrice ? minRecent : currentPrice * 0.94);
+  const support = belowSupports[0] ?? (minRecent < currentPrice ? minRecent : currentPrice * 0.94);
   const resistance =
     aboveResistances[0] ?? (maxRecent > currentPrice ? maxRecent : currentPrice * 1.1);
 

@@ -91,7 +91,10 @@ export function HoldingDetailsStep({
           >
             <span>
               {avgCost
-                ? tr(`Custom buy price set: ${avgCost} ${currency}`, `سعر شراء مخصص: ${avgCost} ${currency}`)
+                ? tr(
+                    `Custom buy price set: ${avgCost} ${currency}`,
+                    `سعر شراء مخصص: ${avgCost} ${currency}`,
+                  )
                 : tr(
                     "Optional: Bought earlier at a different price? (Defaults to live price)",
                     "اختياري: اشتريت بسعر سابق مختلف؟ (الافتراضي السعر المباشر)",
@@ -147,7 +150,10 @@ export function HoldingDetailsStep({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <Input
-        label={tr(`Target Buy Price (${currency}, optional)`, `سعر الشراء المستهدف (${currency}، اختياري)`)}
+        label={tr(
+          `Target Buy Price (${currency}, optional)`,
+          `سعر الشراء المستهدف (${currency}، اختياري)`,
+        )}
         type="number"
         step="any"
         value={targetBuyPrice}

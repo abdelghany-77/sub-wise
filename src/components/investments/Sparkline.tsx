@@ -70,16 +70,11 @@ export function Sparkline({
 
   const coords = safe.map((v, idx) => {
     const x = padX + (idx / (safe.length - 1)) * usableW;
-    const y =
-      span > 0
-        ? padY + usableH - ((v - min) / span) * usableH
-        : height / 2;
+    const y = span > 0 ? padY + usableH - ((v - min) / span) * usableH : height / 2;
     return [Number(x.toFixed(2)), Number(y.toFixed(2))] as const;
   });
 
-  const linePath = coords
-    .map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`)
-    .join(" ");
+  const linePath = coords.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x},${y}`).join(" ");
   const areaPath = `${linePath} L${coords[coords.length - 1][0]},${height} L${coords[0][0]},${height} Z`;
 
   return (

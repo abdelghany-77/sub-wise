@@ -184,9 +184,7 @@ export interface MarketOrGoldSubmitArgs {
   onClose: () => void;
 }
 
-export async function submitMarketOrGoldAsset(
-  args: MarketOrGoldSubmitArgs,
-): Promise<void> {
+export async function submitMarketOrGoldAsset(args: MarketOrGoldSubmitArgs): Promise<void> {
   const {
     mode,
     assetClass,
@@ -238,8 +236,7 @@ export async function submitMarketOrGoldAsset(
     cleanSymbol = `${cleanSymbol}-USD`;
   }
   const cleanName =
-    name.trim() ||
-    (assetClass === "gold" ? goldMetrics.defaultDisplayName : cleanSymbol);
+    name.trim() || (assetClass === "gold" ? goldMetrics.defaultDisplayName : cleanSymbol);
 
   if (mode === "watchlist" && assetClass !== "fixed_income") {
     const targetNum = parseFloat(targetBuyPrice);
@@ -249,10 +246,8 @@ export async function submitMarketOrGoldAsset(
       name: cleanName,
       currency,
       goldSubtype: assetClass === "gold" ? goldSubtype : undefined,
-      goldProductId:
-        assetClass === "gold" ? (goldMetrics.productId ?? undefined) : undefined,
-      targetBuyPrice:
-        Number.isFinite(targetNum) && targetNum > 0 ? targetNum : undefined,
+      goldProductId: assetClass === "gold" ? (goldMetrics.productId ?? undefined) : undefined,
+      targetBuyPrice: Number.isFinite(targetNum) && targetNum > 0 ? targetNum : undefined,
       notes: notes.trim() || undefined,
     });
     addToast({
@@ -265,9 +260,7 @@ export async function submitMarketOrGoldAsset(
 
   // Owned Holding — Quantity check
   const qtyNum =
-    assetClass === "gold" && !goldPreset.isFund
-      ? goldMetrics.totalGrams
-      : parseFloat(quantity);
+    assetClass === "gold" && !goldPreset.isFund ? goldMetrics.totalGrams : parseFloat(quantity);
 
   if (!Number.isFinite(qtyNum) || qtyNum <= 0) {
     addToast({
@@ -296,7 +289,7 @@ export async function submitMarketOrGoldAsset(
       // For Egypt coins/bars, prefer exact buyPrice/grams (includes making charge)
       let livePriceToUse =
         assetClass === "gold" && !goldPreset.isFund
-          ? goldMetrics.effectiveBuyCostPerGram ?? liveHintPrice
+          ? (goldMetrics.effectiveBuyCostPerGram ?? liveHintPrice)
           : liveHintPrice;
 
       if (!livePriceToUse || livePriceToUse <= 0) {
@@ -310,8 +303,7 @@ export async function submitMarketOrGoldAsset(
             liveGramPriceEgp: loaded.gramPrice,
             egyptMarket: loaded.egyptMarket ?? null,
           });
-          livePriceToUse =
-            recomputed.effectiveBuyCostPerGram ?? loaded.gramPrice;
+          livePriceToUse = recomputed.effectiveBuyCostPerGram ?? loaded.gramPrice;
         } else if (
           assetClass === "egx_stock" ||
           assetClass === "global_stock" ||
@@ -369,12 +361,9 @@ export async function submitMarketOrGoldAsset(
       avgCost: resolvedAvgCostPerUnit,
       date,
       goldSubtype: assetClass === "gold" ? goldSubtype : undefined,
-      goldProductId:
-        assetClass === "gold" ? (goldMetrics.productId ?? undefined) : undefined,
-      manualPrice:
-        Number.isFinite(manualNum) && manualNum > 0 ? manualNum : undefined,
-      targetExitPrice:
-        Number.isFinite(exitNum) && exitNum > 0 ? exitNum : undefined,
+      goldProductId: assetClass === "gold" ? (goldMetrics.productId ?? undefined) : undefined,
+      manualPrice: Number.isFinite(manualNum) && manualNum > 0 ? manualNum : undefined,
+      targetExitPrice: Number.isFinite(exitNum) && exitNum > 0 ? exitNum : undefined,
       notes: finalNotes,
     });
 

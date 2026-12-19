@@ -126,9 +126,7 @@ export function ReportStatsGrid({
         </p>
         <p className={cn("text-[11px] text-white/40 mt-0.5 break-words leading-snug", blur)}>
           {tr("Avg", "متوسط")}{" "}
-          <span className="ltr-nums">
-            {formatCurrency(Math.round(dailyAvgExpense), defCur)}
-          </span>{" "}
+          <span className="ltr-nums">{formatCurrency(Math.round(dailyAvgExpense), defCur)}</span>{" "}
           {tr("/ day", "/ يوم")}
         </p>
       </Card>
@@ -145,13 +143,16 @@ export function ReportStatsGrid({
             ? translateCategory(topCategoryName, lang)
             : tr("None yet", "لا يوجد بعد")}
         </p>
-        <p className={cn("text-[11px] text-amber-300/80 font-mono mt-0.5 break-words leading-snug", blur)}>
+        <p
+          className={cn(
+            "text-[11px] text-amber-300/80 font-mono mt-0.5 break-words leading-snug",
+            blur,
+          )}
+        >
           {topCategoryName ? (
             <>
               <span className="ltr-nums">{topCatShare}%</span> ·{" "}
-              <span className="ltr-nums">
-                {formatCurrency(topCategoryAmt, defCur)}
-              </span>
+              <span className="ltr-nums">{formatCurrency(topCategoryAmt, defCur)}</span>
             </>
           ) : (
             tr("No expenses in period", "لا توجد مصاريف في هذه الفترة")

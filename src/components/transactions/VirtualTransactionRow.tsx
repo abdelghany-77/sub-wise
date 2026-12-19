@@ -1,19 +1,10 @@
 import type { CSSProperties } from "react";
 import { ChevronRight, Repeat } from "lucide-react";
-import {
-  cn,
-  formatCurrency,
-  formatDayLabel,
-  getAccountBalanceCurrency,
-} from "../../lib/utils";
+import { cn, formatCurrency, formatDayLabel, getAccountBalanceCurrency } from "../../lib/utils";
 import { translateCategory, useT } from "../../lib/i18n";
 import type { Account, CustomCategory, Transaction } from "../../types";
 import { MoneyValue } from "../ui/MoneyValue";
-import {
-  TX_TYPE_META,
-  getCategoryColor,
-  getCategoryIcon,
-} from "./transactionMeta";
+import { TX_TYPE_META, getCategoryColor, getCategoryIcon } from "./transactionMeta";
 import type { SortField } from "./TransactionFilterBar";
 
 export type VirtualRow =
@@ -47,11 +38,7 @@ export function VirtualTransactionRow({
 
   if (row.kind === "header") {
     return (
-      <div
-        data-index={index}
-        ref={measureElement}
-        style={style}
-      >
+      <div data-index={index} ref={measureElement} style={style}>
         <div
           className={cn(
             "flex items-center justify-between px-4 py-1.5 bg-white/[0.025] border-y border-white/[0.04]",
@@ -126,12 +113,8 @@ export function VirtualTransactionRow({
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <p className="text-[13px] font-semibold text-white truncate">
-              {tx.note || displayCat}
-            </p>
-            {tx.isRecurring && (
-              <Repeat size={11} className="text-blue-400 flex-shrink-0" />
-            )}
+            <p className="text-[13px] font-semibold text-white truncate">{tx.note || displayCat}</p>
+            {tx.isRecurring && <Repeat size={11} className="text-blue-400 flex-shrink-0" />}
           </div>
           <p className="text-[11px] text-white/40 truncate">
             <span style={{ color: catColor }} className="opacity-90">
@@ -158,13 +141,7 @@ export function VirtualTransactionRow({
           <MoneyValue
             amount={tx.amount}
             currency={fromCur}
-            sign={
-              meta.sign === "+"
-                ? "+"
-                : meta.sign === "-"
-                  ? "-"
-                  : "none"
-            }
+            sign={meta.sign === "+" ? "+" : meta.sign === "-" ? "-" : "none"}
             size="sm"
             privacyMode={privacyMode}
             className={cn("font-bold", meta.text)}
@@ -184,9 +161,7 @@ export function VirtualTransactionRow({
           size={14}
           className={cn(
             "text-white/15 group-hover:text-white/50 transition-all flex-shrink-0 hidden sm:block",
-            isRtl
-              ? "rotate-180 group-hover:-translate-x-0.5"
-              : "group-hover:translate-x-0.5",
+            isRtl ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5",
           )}
         />
       </button>

@@ -1,23 +1,10 @@
 import type { ChangeEvent, RefObject } from "react";
-import {
-  Download,
-  Upload,
-  Trash2,
-  ShieldCheck,
-  ShieldAlert,
-  Database,
-  Copy,
-} from "lucide-react";
+import { Download, Upload, Trash2, ShieldCheck, ShieldAlert, Database, Copy } from "lucide-react";
 import { Card } from "../../ui/Card";
 import { Button } from "../../ui/Button";
 import { cn } from "../../../lib/utils";
 import { useT } from "../../../lib/i18n";
-import {
-  ActionTile,
-  SectionHeader,
-  TINTS,
-  describeBackupAge,
-} from "./settingsShared";
+import { ActionTile, SectionHeader, TINTS, describeBackupAge } from "./settingsShared";
 
 interface DataSettingsSectionProps {
   backupNeeded: boolean;
@@ -83,11 +70,7 @@ export function DataSettingsSection({
               {tr("Last backup:", "آخر نسخة:")}{" "}
               <span
                 className="font-mono text-white/70"
-                title={
-                  lastBackupDate
-                    ? new Date(lastBackupDate).toLocaleString()
-                    : undefined
-                }
+                title={lastBackupDate ? new Date(lastBackupDate).toLocaleString() : undefined}
               >
                 {describeBackupAge(lastBackupDate)}
               </span>
@@ -98,12 +81,8 @@ export function DataSettingsSection({
         <dl className="flex items-center gap-4 text-xs sm:flex-shrink-0">
           {dataStats.map((s) => (
             <div key={s.label} className="text-start sm:text-end">
-              <dd className="font-mono font-bold text-white text-sm leading-none">
-                {s.value}
-              </dd>
-              <dt className="text-[10px] text-white/40 mt-1">
-                {s.label}
-              </dt>
+              <dd className="font-mono font-bold text-white text-sm leading-none">{s.value}</dd>
+              <dt className="text-[10px] text-white/40 mt-1">{s.label}</dt>
             </div>
           ))}
         </dl>

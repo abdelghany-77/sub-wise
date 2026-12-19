@@ -2,31 +2,13 @@ import { Pencil, Trash2, Coins } from "lucide-react";
 import { formatCurrency, cn } from "../../lib/utils";
 import { CATEGORY_COLORS, type Budget, type CustomCategory } from "../../types";
 import { useT, translateCategory } from "../../lib/i18n";
-import {
-  RING_CIRCUMFERENCE,
-  RING_RADIUS,
-  TONES,
-  getTone,
-  type Tone,
-} from "./budgetUtils";
+import { RING_CIRCUMFERENCE, RING_RADIUS, TONES, getTone, type Tone } from "./budgetUtils";
 
-function BudgetRing({
-  pct,
-  tone,
-  label: ariaLabel,
-}: {
-  pct: number;
-  tone: Tone;
-  label: string;
-}) {
+function BudgetRing({ pct, tone, label: ariaLabel }: { pct: number; tone: Tone; label: string }) {
   const clamped = Math.min(Math.max(pct, 0), 100);
   const label = pct > 999 ? "999+" : `${Math.round(pct)}`;
   return (
-    <div
-      className="relative w-11 h-11 flex-shrink-0"
-      role="img"
-      aria-label={ariaLabel}
-    >
+    <div className="relative w-11 h-11 flex-shrink-0" role="img" aria-label={ariaLabel}>
       <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
         <circle
           cx="20"
@@ -93,9 +75,7 @@ export function BudgetCard({
   const customColor = customCategories.find((c) => c.name === b.category)?.color;
   const catColor = customColor ?? CATEGORY_COLORS[b.category] ?? "#94a3b8";
   const perDay =
-    !missingRate && !isOver && remaining > 0
-      ? remaining / Math.max(1, remainingDays)
-      : 0;
+    !missingRate && !isOver && remaining > 0 ? remaining / Math.max(1, remainingDays) : 0;
   const displayCat = translateCategory(b.category, lang);
 
   return (
@@ -123,18 +103,12 @@ export function BudgetCard({
           <p className="text-sm font-semibold text-white truncate">{displayCat}</p>
           {b.deductFromNetWorth && (
             <span
-              title={tr(
-                "Auto-deducts from Net Worth",
-                "يُخصم تلقائياً من صافي الثروة",
-              )}
+              title={tr("Auto-deducts from Net Worth", "يُخصم تلقائياً من صافي الثروة")}
               className="flex-shrink-0 text-blue-400"
             >
               <Coins
                 size={12}
-                aria-label={tr(
-                  "Auto-deducts from Net Worth",
-                  "يُخصم تلقائياً من صافي الثروة",
-                )}
+                aria-label={tr("Auto-deducts from Net Worth", "يُخصم تلقائياً من صافي الثروة")}
               />
             </span>
           )}
@@ -142,11 +116,7 @@ export function BudgetCard({
         <p
           className={cn(
             "text-sm font-bold font-mono mt-0.5 break-words leading-snug",
-            missingRate
-              ? "text-amber-300"
-              : isOver
-                ? "text-rose-400"
-                : "text-white/90",
+            missingRate ? "text-amber-300" : isOver ? "text-rose-400" : "text-white/90",
             blur,
           )}
         >
@@ -154,31 +124,22 @@ export function BudgetCard({
             tr(`Missing ${b.currency} rate`, `سعر صرف ${b.currency} غير محدد`)
           ) : isOver ? (
             <>
-              <span className="ltr-nums">
-                {formatCurrency(-remaining, b.currency)}
-              </span>{" "}
+              <span className="ltr-nums">{formatCurrency(-remaining, b.currency)}</span>{" "}
               {tr("over", "زيادة")}
             </>
           ) : (
             <>
-              <span className="ltr-nums">
-                {formatCurrency(remaining, b.currency)}
-              </span>{" "}
+              <span className="ltr-nums">{formatCurrency(remaining, b.currency)}</span>{" "}
               {tr("left", "متبقي")}
             </>
           )}
         </p>
-        <p
-          className={cn(
-            "text-[11px] text-white/40 font-mono break-words leading-snug",
-            blur,
-          )}
-        >
+        <p className={cn("text-[11px] text-white/40 font-mono break-words leading-snug", blur)}>
           {missingRate ? (
             <>
               {tr("Limit", "الحد")}{" "}
-              <span className="ltr-nums">{formatCurrency(b.limit, b.currency)}</span>{" "}
-              · {tr("Set rate in Accounts", "حدد السعر في الحسابات")}
+              <span className="ltr-nums">{formatCurrency(b.limit, b.currency)}</span> ·{" "}
+              {tr("Set rate in Accounts", "حدد السعر في الحسابات")}
             </>
           ) : (
             <>
@@ -188,9 +149,7 @@ export function BudgetCard({
               {perDay > 0 && (
                 <>
                   {" · "}
-                  <span className="ltr-nums">
-                    {formatCurrency(perDay, b.currency)}
-                  </span>
+                  <span className="ltr-nums">{formatCurrency(perDay, b.currency)}</span>
                   {tr("/day", "/يوم")}
                 </>
               )}

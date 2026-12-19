@@ -32,11 +32,7 @@ type TAFnMap = {
 
 type TAFnName = keyof TAFnMap;
 
-const ALLOWED_FNS = new Set<string>([
-  "analyzeMarketAsset",
-  "analyzeFixedIncome",
-  "analyzeBatch",
-]);
+const ALLOWED_FNS = new Set<string>(["analyzeMarketAsset", "analyzeFixedIncome", "analyzeBatch"]);
 
 interface PendingRequest {
   resolve: (value: unknown) => void;
@@ -52,14 +48,12 @@ function getWorker(): Worker | null {
   if (workerFailed || typeof Worker === "undefined") return null;
   if (workerInstance) return workerInstance;
   try {
-    const w = new Worker(
-      new URL("../workers/technicalAnalysis.worker.ts", import.meta.url),
-      { type: "module" },
-    );
+    const w = new Worker(new URL("../workers/technicalAnalysis.worker.ts", import.meta.url), {
+      type: "module",
+    });
     w.addEventListener("message", (event: MessageEvent) => {
       const msg = event.data as
-        | { id: number; ok: true; result: unknown }
-        | { id: number; ok: false; error: string };
+        { id: number; ok: true; result: unknown } | { id: number; ok: false; error: string };
       const req = pending.get(msg.id);
       if (!req) return;
       pending.delete(msg.id);
@@ -240,9 +234,7 @@ export function useBatchAnalysis(jobs: BatchAnalysisJob[]): {
   data: Record<string, AssetDecisionAnalysis | FixedIncomeAnalysis>;
   loading: boolean;
 } {
-  const [data, setData] = useState<
-    Record<string, AssetDecisionAnalysis | FixedIncomeAnalysis>
-  >({});
+  const [data, setData] = useState<Record<string, AssetDecisionAnalysis | FixedIncomeAnalysis>>({});
   const [loading, setLoading] = useState(false);
   const reqRef = useRef(0);
   const key = useMemo(() => batchKey(jobs), [jobs]);

@@ -1,17 +1,11 @@
 import type { computeGoldHoldingMetrics } from "../../../lib/goldPresets";
-import type {
-  InvestmentAssetClass,
-  PayoutFrequency,
-} from "../../../types/investments";
+import type { InvestmentAssetClass, PayoutFrequency } from "../../../types/investments";
 
 export type GoldHoldingMetrics = ReturnType<typeof computeGoldHoldingMetrics>;
 
 export type TranslateFn = (en: string, ar: string) => string;
 
-export function getAssetShortLabel(
-  cls: InvestmentAssetClass,
-  tr: TranslateFn,
-): string {
+export function getAssetShortLabel(cls: InvestmentAssetClass, tr: TranslateFn): string {
   return cls === "egx_stock"
     ? tr("EGX", "البورصة")
     : cls === "global_stock"

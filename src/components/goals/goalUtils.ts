@@ -24,9 +24,7 @@ export const startOfToday = () => {
 
 export const daysUntil = (dateStr?: string) => {
   if (!dateStr) return null;
-  return Math.round(
-    (parseLocalDate(dateStr).getTime() - startOfToday().getTime()) / 864e5,
-  );
+  return Math.round((parseLocalDate(dateStr).getTime() - startOfToday().getTime()) / 864e5);
 };
 
 export function describeDays(

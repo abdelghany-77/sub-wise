@@ -14,10 +14,7 @@ interface Props {
   compact?: boolean;
 }
 
-function useFocusTrap(
-  ref: React.RefObject<HTMLElement | null>,
-  isActive: boolean,
-) {
+function useFocusTrap(ref: React.RefObject<HTMLElement | null>, isActive: boolean) {
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key !== "Tab" || !ref.current) return;
@@ -60,15 +57,7 @@ function useFocusTrap(
   }, [isActive, handleKeyDown, ref]);
 }
 
-export function Modal({
-  isOpen,
-  onClose,
-  title,
-  children,
-  footer,
-  size = "md",
-  compact,
-}: Props) {
+export function Modal({ isOpen, onClose, title, children, footer, size = "md", compact }: Props) {
   const overlayRef = useRef<HTMLDivElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -151,14 +140,10 @@ export function Modal({
         <div
           className={cn(
             "flex items-center justify-between gap-2 px-5 sm:px-6 pb-3.5 sm:py-4 border-b border-white/[0.07] flex-shrink-0",
-            isCompactMobile
-              ? "pt-3"
-              : "pt-[calc(0.85rem+env(safe-area-inset-top))]",
+            isCompactMobile ? "pt-3" : "pt-[calc(0.85rem+env(safe-area-inset-top))]",
           )}
         >
-          <h2 className="text-base sm:text-lg font-semibold text-white truncate">
-            {title}
-          </h2>
+          <h2 className="text-base sm:text-lg font-semibold text-white truncate">{title}</h2>
           <button
             type="button"
             onClick={onClose}

@@ -14,16 +14,11 @@ export const createCategoriesSlice: StateCreator<
     const trimmed = cat.name.trim();
     if (!trimmed) return;
     const exists = get().customCategories.some(
-      (c) =>
-        c.name.toLowerCase() === trimmed.toLowerCase() &&
-        c.type === cat.type,
+      (c) => c.name.toLowerCase() === trimmed.toLowerCase() && c.type === cat.type,
     );
     if (exists) return;
     set((s) => ({
-      customCategories: [
-        ...s.customCategories,
-        { ...cat, name: trimmed, id: generateId() },
-      ],
+      customCategories: [...s.customCategories, { ...cat, name: trimmed, id: generateId() }],
     }));
   },
 

@@ -49,9 +49,7 @@ export function DisplayLanguageCard({
             onClick={() => updateSettings({ language: "en" })}
             className={cn(
               "py-2 rounded-lg text-xs font-semibold transition-all",
-              lang === "en"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "text-white/55 hover:text-white",
+              lang === "en" ? "bg-blue-600 text-white shadow-sm" : "text-white/55 hover:text-white",
             )}
           >
             English (LTR)
@@ -61,9 +59,7 @@ export function DisplayLanguageCard({
             onClick={() => updateSettings({ language: "ar" })}
             className={cn(
               "py-2 rounded-lg text-xs font-semibold transition-all",
-              lang === "ar"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "text-white/55 hover:text-white",
+              lang === "ar" ? "bg-blue-600 text-white shadow-sm" : "text-white/55 hover:text-white",
             )}
           >
             العربية (RTL)
@@ -77,10 +73,7 @@ export function DisplayLanguageCard({
         onChange={(e) =>
           updateSettings({
             dateFormat: e.target.value as
-              | "MMM D, YYYY"
-              | "MM/DD/YYYY"
-              | "DD/MM/YYYY"
-              | "YYYY-MM-DD",
+              "MMM D, YYYY" | "MM/DD/YYYY" | "DD/MM/YYYY" | "YYYY-MM-DD",
           })
         }
         options={DATE_FORMATS}
@@ -93,10 +86,7 @@ export function DisplayLanguageCard({
       </div>
       <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-white/[0.06]">
         <div className="min-w-0">
-          <p
-            id={dashboardWealthLabelId}
-            className="text-xs font-medium text-white"
-          >
+          <p id={dashboardWealthLabelId} className="text-xs font-medium text-white">
             {tr(
               "Show Investments in Dashboard Total Wealth",
               "عرض الاستثمارات ضمن صافي الثروة بالرئيسية",
@@ -113,9 +103,7 @@ export function DisplayLanguageCard({
           checked={settings.showInvestmentsOnDashboard !== false}
           onChange={() =>
             updateSettings({
-              showInvestmentsOnDashboard: !(
-                settings.showInvestmentsOnDashboard !== false
-              ),
+              showInvestmentsOnDashboard: !(settings.showInvestmentsOnDashboard !== false),
             })
           }
           labelledBy={dashboardWealthLabelId}
@@ -175,10 +163,7 @@ export function FinancialCycleCard({
           value={weekStartsOn}
           onChange={(e) =>
             updateSettings({
-              weekStartsOn: e.target.value as
-                | "sunday"
-                | "monday"
-                | "saturday",
+              weekStartsOn: e.target.value as "sunday" | "monday" | "saturday",
             })
           }
           options={WEEK_START_OPTIONS}
@@ -188,11 +173,7 @@ export function FinancialCycleCard({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
         <div className="sm:col-span-1 p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
           <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold text-white/40">
-            <Sparkles
-              size={12}
-              className="text-blue-400"
-              aria-hidden="true"
-            />
+            <Sparkles size={12} className="text-blue-400" aria-hidden="true" />
             {tr("Active cycle", "الدورة الحالية")}
           </span>
           <span className="block mt-1 font-mono font-bold text-blue-300 text-sm">
@@ -299,13 +280,7 @@ export function NotificationsCard({
           </p>
         </div>
         <div className="flex items-center gap-3 flex-shrink-0">
-          <Button
-            type="button"
-            size="sm"
-            variant="ghost"
-            onClick={onTestAlert}
-            className="text-xs"
-          >
+          <Button type="button" size="sm" variant="ghost" onClick={onTestAlert} className="text-xs">
             <Bell size={13} />
             {tr("Test Alert", "اختبار تنبيه")}
           </Button>

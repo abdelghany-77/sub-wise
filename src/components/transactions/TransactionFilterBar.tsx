@@ -1,10 +1,4 @@
-import {
-  Search,
-  SlidersHorizontal,
-  Download,
-  RotateCcw,
-  X,
-} from "lucide-react";
+import { Search, SlidersHorizontal, Download, RotateCcw, X } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { translateCategory, useT } from "../../lib/i18n";
 import type { Account } from "../../types";
@@ -115,9 +109,7 @@ export function TransactionFilterBar({
                 onClick={() => onFilterTypeChange(t.id)}
                 className={cn(
                   "min-h-[38px] px-1.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors truncate",
-                  filterType === t.id
-                    ? "bg-accent text-on-accent"
-                    : "text-muted hover:text-ink",
+                  filterType === t.id ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
                 )}
               >
                 {t.label}
@@ -191,9 +183,7 @@ export function TransactionFilterBar({
             >
               {allCategoryOptions.map((c) => (
                 <option key={c} value={c}>
-                  {c === "All"
-                    ? tr("All categories", "كل الفئات")
-                    : translateCategory(c, lang)}
+                  {c === "All" ? tr("All categories", "كل الفئات") : translateCategory(c, lang)}
                 </option>
               ))}
             </select>
@@ -246,9 +236,7 @@ export function TransactionFilterBar({
                     : tr("Sort descending", "ترتيب تنازلي")
                 }
               >
-                {sortDir === "asc"
-                  ? tr("↑ Asc", "↑ تصاعدي")
-                  : tr("↓ Desc", "↓ تنازلي")}
+                {sortDir === "asc" ? tr("↑ Asc", "↑ تصاعدي") : tr("↓ Desc", "↓ تنازلي")}
               </button>
             </div>
           </div>

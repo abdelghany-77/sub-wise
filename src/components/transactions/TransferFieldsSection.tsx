@@ -55,19 +55,14 @@ export function TransferFieldsSection({
                       : "bg-white/[0.04] text-white/60 hover:text-white border-white/[0.08]",
                   )}
                 >
-                  <span
-                    className="w-2 h-2 rounded-full"
-                    style={{ backgroundColor: acc.color }}
-                  />
+                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: acc.color }} />
                   <span>{acc.name}</span>
                   {isSelected && <Check size={12} strokeWidth={3} />}
                 </button>
               );
             })}
         </div>
-        {toAccountError && (
-          <p className="text-xs text-rose-400 mt-1">{toAccountError}</p>
-        )}
+        {toAccountError && <p className="text-xs text-rose-400 mt-1">{toAccountError}</p>}
       </div>
 
       {isCrossCurrencyTransfer && (
@@ -77,10 +72,7 @@ export function TransferFieldsSection({
               htmlFor="transfer-dest-amount"
               className="text-[11px] font-semibold text-sky-300 uppercase tracking-wider"
             >
-              {tr(
-                `Destination Receives (${destCurrency})`,
-                `المبلغ المستلم (${destCurrency})`,
-              )}
+              {tr(`Destination Receives (${destCurrency})`, `المبلغ المستلم (${destCurrency})`)}
             </label>
             <span className="text-[10px] text-white/45 ltr-nums">
               {displayCurrency} → {destCurrency}
@@ -101,9 +93,7 @@ export function TransferFieldsSection({
               className="input-base py-1.5 font-mono font-bold text-sm"
             />
           </div>
-          {toAmountError && (
-            <p className="text-xs text-rose-400">{toAmountError}</p>
-          )}
+          {toAmountError && <p className="text-xs text-rose-400">{toAmountError}</p>}
         </div>
       )}
     </div>

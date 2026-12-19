@@ -80,11 +80,7 @@ export function IncomeExpenseChart() {
       const txMonth = tx.date.slice(0, 7);
       const entry = months.find((m) => m.key === txMonth);
       if (entry) {
-        const baseAmt = tryAmountInBase(
-          tx.amount,
-          accMap.get(tx.accountId),
-          exchangeRates,
-        );
+        const baseAmt = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
         if (baseAmt === null) continue;
         if (tx.type === "income") entry.income += baseAmt;
         else entry.expense += baseAmt;
@@ -158,16 +154,8 @@ export function IncomeExpenseChart() {
         )}
       >
         <ResponsiveContainer width="100%" height={240}>
-          <BarChart
-            data={chartData}
-            margin={{ top: 8, right: 6, bottom: 0, left: -10 }}
-            barGap={6}
-          >
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke="rgba(255,255,255,0.05)"
-              vertical={false}
-            />
+          <BarChart data={chartData} margin={{ top: 8, right: 6, bottom: 0, left: -10 }} barGap={6}>
+            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
             <XAxis
               dataKey="label"
               tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
@@ -179,16 +167,12 @@ export function IncomeExpenseChart() {
               axisLine={false}
               tickLine={false}
               tickFormatter={(v: number) =>
-                Math.abs(v) >= 1000
-                  ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k`
-                  : String(v)
+                Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : String(v)
               }
               width={40}
             />
             <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
-            <Legend
-              wrapperStyle={{ fontSize: 11, color: "rgba(255,255,255,0.55)" }}
-            />
+            <Legend wrapperStyle={{ fontSize: 11, color: "rgba(255,255,255,0.55)" }} />
             <Bar
               dataKey="income"
               name={tr("Income", "الدخل")}

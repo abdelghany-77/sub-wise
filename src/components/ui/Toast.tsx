@@ -1,11 +1,5 @@
 import { createPortal } from "react-dom";
-import {
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  Info,
-  X,
-} from "lucide-react";
+import { CheckCircle2, AlertTriangle, XCircle, Info, X } from "lucide-react";
 import { useToastStore } from "../../store/useToastStore";
 import type { Toast as ToastType } from "../../store/useToastStore";
 
@@ -47,9 +41,7 @@ function ToastItem({ toast }: { toast: ToastType }) {
     <div
       className={`${style.bg} ${style.border} border rounded-xl p-3.5 pr-10 shadow-2xl backdrop-blur-md animate-slide-up relative flex items-start gap-3 max-w-sm w-full`}
     >
-      <span className={`${style.color} flex-shrink-0 mt-0.5`}>
-        {style.icon}
-      </span>
+      <span className={`${style.color} flex-shrink-0 mt-0.5`}>{style.icon}</span>
       <p className="text-sm text-white/90 leading-relaxed">{toast.message}</p>
       <button
         onClick={() => removeToast(toast.id)}

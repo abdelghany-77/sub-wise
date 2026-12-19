@@ -9,10 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import { cn, formatCurrency } from "../../../lib/utils";
-import type {
-  InvestmentHolding,
-  WatchlistItem,
-} from "../../../types/investments";
+import type { InvestmentHolding, WatchlistItem } from "../../../types/investments";
 import type { ChartDatum, ChartRange, TranslateFn } from "./helpers";
 
 interface DecisionChartSectionProps {
@@ -45,9 +42,7 @@ export function DecisionChartSection({
           </h4>
           <p className="text-[11px] text-white/45">
             {tr("Overlays:", "الخطوط:")}{" "}
-            {holding
-              ? tr("Avg Cost", "متوسط التكلفة")
-              : tr("Target Entry", "سعر الشراء المستهدف")}{" "}
+            {holding ? tr("Avg Cost", "متوسط التكلفة") : tr("Target Entry", "سعر الشراء المستهدف")}{" "}
             · SMA-50 · {tr("Target 1", "الهدف الأول")}
           </p>
         </div>
@@ -62,9 +57,7 @@ export function DecisionChartSection({
               onClick={() => onChangeChartRange(r)}
               className={cn(
                 "px-2.5 py-1 rounded-md text-[11px] font-semibold font-mono transition-colors",
-                chartRange === r
-                  ? "bg-blue-600 text-white"
-                  : "text-white/50 hover:text-white",
+                chartRange === r ? "bg-blue-600 text-white" : "text-white/50 hover:text-white",
               )}
             >
               {r}
@@ -76,10 +69,7 @@ export function DecisionChartSection({
       {chartData.length >= 2 ? (
         <div dir="ltr" className="w-full h-[220px]">
           <ResponsiveContainer width="100%" height={220}>
-            <AreaChart
-              data={chartData}
-              margin={{ top: 8, right: 8, bottom: 0, left: -12 }}
-            >
+            <AreaChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
               <defs>
                 <linearGradient id="invPriceGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
@@ -140,13 +130,7 @@ export function DecisionChartSection({
                   }}
                 />
               )}
-              {sma50 && (
-                <ReferenceLine
-                  y={sma50}
-                  stroke="#f59e0b"
-                  strokeDasharray="2 3"
-                />
-              )}
+              {sma50 && <ReferenceLine y={sma50} stroke="#f59e0b" strokeDasharray="2 3" />}
               <Area
                 type="monotone"
                 dataKey="close"

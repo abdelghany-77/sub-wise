@@ -89,9 +89,7 @@ export function SectionHeader({
         <Icon size={17} aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <h3 className={cn("text-sm font-semibold text-white", titleClassName)}>
-          {title}
-        </h3>
+        <h3 className={cn("text-sm font-semibold text-white", titleClassName)}>{title}</h3>
         <p className="text-xs text-white/40 leading-snug">{description}</p>
       </div>
     </div>

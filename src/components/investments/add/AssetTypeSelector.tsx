@@ -1,16 +1,6 @@
-import {
-  Bitcoin,
-  Coins,
-  Eye,
-  Globe,
-  Landmark,
-  TrendingUp,
-} from "lucide-react";
+import { Bitcoin, Coins, Eye, Globe, Landmark, TrendingUp } from "lucide-react";
 import { cn } from "../../../lib/utils";
-import {
-  ASSET_CLASS_META,
-  type InvestmentAssetClass,
-} from "../../../types/investments";
+import { ASSET_CLASS_META, type InvestmentAssetClass } from "../../../types/investments";
 import { getAssetShortLabel, type TranslateFn } from "./types";
 
 interface AssetTypeSelectorProps {
@@ -73,9 +63,7 @@ export function AssetTypeSelector({
       <div>
         <p className="text-xs font-medium text-white/60 mb-2">{tr("Asset Type", "نوع الأصل")}</p>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
-          {(
-            Object.keys(ASSET_CLASS_META) as InvestmentAssetClass[]
-          ).map((cls) => {
+          {(Object.keys(ASSET_CLASS_META) as InvestmentAssetClass[]).map((cls) => {
             const disabled = mode === "watchlist" && cls === "fixed_income";
             const active = assetClass === cls;
             return (
@@ -98,9 +86,7 @@ export function AssetTypeSelector({
                 >
                   {CLASS_ICONS[cls]}
                 </span>
-                <span className="truncate">
-                  {getAssetShortLabel(cls, tr)}
-                </span>
+                <span className="truncate">{getAssetShortLabel(cls, tr)}</span>
               </button>
             );
           })}

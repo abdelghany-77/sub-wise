@@ -1,26 +1,13 @@
 export type InvestmentAssetClass =
-  | "egx_stock"
-  | "global_stock"
-  | "gold"
-  | "fixed_income"
-  | "crypto";
+  "egx_stock" | "global_stock" | "gold" | "fixed_income" | "crypto";
 
 export type RiskProfile = "conservative" | "balanced" | "aggressive";
 
 export type GoldSubtype = "gold_24k" | "gold_21k" | "gold_18k" | "gold_fund";
 
-export type PayoutFrequency =
-  | "monthly"
-  | "quarterly"
-  | "semiannual"
-  | "maturity";
+export type PayoutFrequency = "monthly" | "quarterly" | "semiannual" | "maturity";
 
-export type SignalVerdict =
-  | "strong_buy"
-  | "accumulate"
-  | "hold"
-  | "take_profit"
-  | "sell";
+export type SignalVerdict = "strong_buy" | "accumulate" | "hold" | "take_profit" | "sell";
 
 export interface CandlePoint {
   date: string;

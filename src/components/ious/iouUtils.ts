@@ -8,8 +8,7 @@ export type DueTone = "overdue" | "soon" | "normal" | "settled";
 export const MS_PER_DAY = 864e5;
 export const SOON_THRESHOLD_DAYS = 7;
 
-export const HIDE_SCROLLBAR =
-  "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+export const HIDE_SCROLLBAR = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 export const FOCUS_RING =
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60";
 
@@ -25,9 +24,7 @@ export const personKey = (name?: string) => (name ?? "").trim().toLowerCase();
 export function daysUntil(dateStr: string): number {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  return Math.round(
-    (parseLocalDate(dateStr).getTime() - today.getTime()) / MS_PER_DAY,
-  );
+  return Math.round((parseLocalDate(dateStr).getTime() - today.getTime()) / MS_PER_DAY);
 }
 
 export function formatLocalDate(dateStr: string, lang: "en" | "ar"): string {

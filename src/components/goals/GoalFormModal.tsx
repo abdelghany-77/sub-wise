@@ -45,9 +45,7 @@ export function GoalFormModal({
             {t("common.cancel")}
           </Button>
           <Button onClick={onSubmit} className="flex-1">
-            {editingGoal
-              ? tr("Save Goal", "حفظ الهدف")
-              : tr("Create Goal", "إنشاء الهدف")}
+            {editingGoal ? tr("Save Goal", "حفظ الهدف") : tr("Create Goal", "إنشاء الهدف")}
           </Button>
         </div>
       }
@@ -104,11 +102,7 @@ export function GoalFormModal({
           <label className="label-base" id="goal-color-label">
             {tr("Color", "اللون")}
           </label>
-          <div
-            className="flex gap-2 flex-wrap"
-            role="group"
-            aria-labelledby="goal-color-label"
-          >
+          <div className="flex gap-2 flex-wrap" role="group" aria-labelledby="goal-color-label">
             {PRESET_COLORS.map((c) => (
               <button
                 key={c}

@@ -17,9 +17,7 @@ export const formatDueDate = (dateStr: string, lang: "en" | "ar") => {
   return date.toLocaleDateString(lang === "ar" ? "ar-EG" : "en-US", {
     month: "short",
     day: "numeric",
-    ...(date.getFullYear() !== new Date().getFullYear()
-      ? { year: "numeric" }
-      : {}),
+    ...(date.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}),
   });
 };
 
@@ -48,9 +46,7 @@ export function getDueInfo(
   tr: (en: string, ar: string) => string,
   lang: "en" | "ar",
 ): DueInfo {
-  const days = Math.round(
-    (parseLocalDate(dueDate).getTime() - today.getTime()) / DAY_MS,
-  );
+  const days = Math.round((parseLocalDate(dueDate).getTime() - today.getTime()) / DAY_MS);
 
   if (status === "paused") {
     return {
@@ -67,8 +63,7 @@ export function getDueInfo(
     ? Math.round((today.getTime() - parseLocalDate(lastPaidDate).getTime()) / DAY_MS)
     : Infinity;
   const maxPaidWindow = frequency === "monthly" ? 31 : 365;
-  const isPaidThisCycle =
-    days > 7 && daysSincePaid >= 0 && daysSincePaid <= maxPaidWindow;
+  const isPaidThisCycle = days > 7 && daysSincePaid >= 0 && daysSincePaid <= maxPaidWindow;
 
   if (days < 0) {
     return {

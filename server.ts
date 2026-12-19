@@ -80,15 +80,9 @@ function setCached<T>(key: string, data: T, ttlMs: number): void {
   }
 }
 
-async function safeFetchJson(
-  urlStr: string,
-  timeoutMs = 10_000,
-): Promise<unknown> {
+async function safeFetchJson(urlStr: string, timeoutMs = 10_000): Promise<unknown> {
   const parsed = new URL(urlStr);
-  if (
-    parsed.protocol !== "https:" ||
-    !ALLOWED_UPSTREAM_HOSTS.has(parsed.hostname)
-  ) {
+  if (parsed.protocol !== "https:" || !ALLOWED_UPSTREAM_HOSTS.has(parsed.hostname)) {
     throw new Error("Blocked upstream host");
   }
 
@@ -108,15 +102,9 @@ async function safeFetchJson(
   }
 }
 
-async function safeFetchText(
-  urlStr: string,
-  timeoutMs = 10_000,
-): Promise<string> {
+async function safeFetchText(urlStr: string, timeoutMs = 10_000): Promise<string> {
   const parsed = new URL(urlStr);
-  if (
-    parsed.protocol !== "https:" ||
-    !ALLOWED_UPSTREAM_HOSTS.has(parsed.hostname)
-  ) {
+  if (parsed.protocol !== "https:" || !ALLOWED_UPSTREAM_HOSTS.has(parsed.hostname)) {
     throw new Error("Blocked upstream host");
   }
 
@@ -140,16 +128,9 @@ async function safeFetchText(
   }
 }
 
-async function safePostJson(
-  urlStr: string,
-  body: unknown,
-  timeoutMs = 10_000,
-): Promise<unknown> {
+async function safePostJson(urlStr: string, body: unknown, timeoutMs = 10_000): Promise<unknown> {
   const parsed = new URL(urlStr);
-  if (
-    parsed.protocol !== "https:" ||
-    !ALLOWED_UPSTREAM_HOSTS.has(parsed.hostname)
-  ) {
+  if (parsed.protocol !== "https:" || !ALLOWED_UPSTREAM_HOSTS.has(parsed.hostname)) {
     throw new Error("Blocked upstream host");
   }
 
@@ -201,9 +182,8 @@ async function fetchEgxTradingViewChart(
   if (!/^[A-Z0-9]{1,12}$/.test(egxCode)) {
     throw new Error(`Invalid EGX ticker code: ${rawSymbol}`);
   }
-  const safeRange = (
-    ALLOWED_RANGES.has(range) ? range : "1y"
-  ) as "1mo" | "3mo" | "6mo" | "1y" | "2y";
+  const safeRange = (ALLOWED_RANGES.has(range) ? range : "1y") as
+    "1mo" | "3mo" | "6mo" | "1y" | "2y";
   const cacheKey = `egx:tv:${egxCode}:${safeRange}`;
   const cached = getCached<ChartPayload>(cacheKey, forceRefresh);
   if (cached) {
@@ -289,11 +269,11 @@ async function fetchYahooChart(
     raw = await safeFetchJson(`https://query2.finance.yahoo.com${queryPath}`);
   }
 
-  const chartRoot = (raw as { chart?: { result?: Array<Record<string, unknown>>; error?: { description?: string } } })?.chart;
+  const chartRoot = (
+    raw as { chart?: { result?: Array<Record<string, unknown>>; error?: { description?: string } } }
+  )?.chart;
   if (!chartRoot || chartRoot.error || !chartRoot.result?.[0]) {
-    throw new Error(
-      chartRoot?.error?.description || `No market data found for ${sym}`,
-    );
+    throw new Error(chartRoot?.error?.description || `No market data found for ${sym}`);
   }
 
   const result = chartRoot.result[0] as {
@@ -351,10 +331,7 @@ async function fetchYahooChart(
   const prevCandle = candles.length >= 2 ? candles[candles.length - 2] : undefined;
 
   const metaPrice = Number(meta.regularMarketPrice);
-  const price =
-    Number.isFinite(metaPrice) && metaPrice > 0
-      ? metaPrice
-      : lastCandle?.close ?? 0;
+  const price = Number.isFinite(metaPrice) && metaPrice > 0 ? metaPrice : (lastCandle?.close ?? 0);
 
   if (price <= 0) {
     throw new Error(`No valid price returned for ${sym}`);
@@ -416,7 +393,11 @@ interface SearchHit {
   assetClass: "egx_stock" | "global_stock" | "gold" | "crypto";
 }
 
-function classifyQuote(symbol: string, exchange: string, quoteType: string): SearchHit["assetClass"] {
+function classifyQuote(
+  symbol: string,
+  exchange: string,
+  quoteType: string,
+): SearchHit["assetClass"] {
   const s = symbol.toUpperCase();
   const ex = exchange.toUpperCase();
   const qt = quoteType.toUpperCase();
@@ -439,12 +420,12 @@ async function createServer() {
   // 1. Live Symbol Search (Arabic + typo-tolerant bilingual EGX directory + Yahoo live search + direct EGX probe)
   app.get("/api/market/search", async (req: Request, res: Response) => {
     try {
-      const rawQ = String(req.query.q ?? "").trim().slice(0, 80);
+      const rawQ = String(req.query.q ?? "")
+        .trim()
+        .slice(0, 80);
       const rawMarket = String(req.query.market ?? "all").toLowerCase();
       const marketFilter: "egx" | "global" | "crypto" | "all" =
-        rawMarket === "egx" || rawMarket === "global" || rawMarket === "crypto"
-          ? rawMarket
-          : "all";
+        rawMarket === "egx" || rawMarket === "global" || rawMarket === "crypto" ? rawMarket : "all";
 
       const normQ = normalizeSearchText(rawQ);
       if (normQ.length < 1) {
@@ -484,7 +465,10 @@ async function createServer() {
       }
 
       // Layer 3: Live Yahoo Finance search for Global stocks & Crypto
-      const latinQ = rawQ.replace(/[^a-zA-Z0-9.\s&^=-]/g, "").trim().slice(0, 50);
+      const latinQ = rawQ
+        .replace(/[^a-zA-Z0-9.\s&^=-]/g, "")
+        .trim()
+        .slice(0, 50);
       const hasArabic = /[\u0600-\u06FF]/.test(rawQ);
 
       if (marketFilter !== "egx" && latinQ.length >= 2 && (!hasArabic || results.length === 0)) {
@@ -508,7 +492,9 @@ async function createServer() {
             };
 
             for (const item of data.quotes ?? []) {
-              const sym = String(item.symbol ?? "").trim().toUpperCase();
+              const sym = String(item.symbol ?? "")
+                .trim()
+                .toUpperCase();
               if (!sym || seen.has(sym) || !VALID_SYMBOL_RE.test(sym)) continue;
               const quoteType = String(item.quoteType ?? "");
               if (
@@ -534,7 +520,8 @@ async function createServer() {
               seen.add(sym);
               results.push({
                 symbol: sym,
-                egxCode: known?.egxCode ?? (sym.endsWith(".CA") ? sym.replace(/\.CA$/i, "") : undefined),
+                egxCode:
+                  known?.egxCode ?? (sym.endsWith(".CA") ? sym.replace(/\.CA$/i, "") : undefined),
                 name: known?.nameEn || String(item.longname || item.shortname || sym),
                 nameAr: known?.nameAr,
                 exchange: known?.exchange || exchange || (sym.endsWith(".CA") ? "EGX" : "Global"),
@@ -600,7 +587,9 @@ async function createServer() {
   //    - Global Stocks & Crypto -> Yahoo Finance (verified matching TradingView)
   app.get("/api/market/chart", async (req: Request, res: Response) => {
     try {
-      const rawSymbol = String(req.query.symbol ?? "").trim().toUpperCase();
+      const rawSymbol = String(req.query.symbol ?? "")
+        .trim()
+        .toUpperCase();
       const range = String(req.query.range ?? "1y").trim();
       const force = req.query.refresh === "1";
 
@@ -620,8 +609,7 @@ async function createServer() {
       return res.json(data);
     } catch (err) {
       return res.status(502).json({
-        error:
-          err instanceof Error ? err.message : "Failed to fetch live market data",
+        error: err instanceof Error ? err.message : "Failed to fetch live market data",
       });
     }
   });
@@ -636,9 +624,7 @@ async function createServer() {
 
       // Fetch live FX rates, Gold 1Y candles, and Egypt local Sagha market in parallel
       const [fxResult, goldChartRes, sabayekHtml] = await Promise.all([
-        safeFetchJson("https://open.er-api.com/v6/latest/USD", 8_000).catch(
-          () => null,
-        ),
+        safeFetchJson("https://open.er-api.com/v6/latest/USD", 8_000).catch(() => null),
         fetchYahooChart("GC=F", "1y", force).catch(() => null),
         safeFetchText("https://www.sabayekegypt.com/", 9_000).catch(() => null),
       ]);
@@ -714,9 +700,7 @@ async function createServer() {
 
       // Align 1Y Yahoo GC=F candles to the actual live Egypt 24K EGP price so technical zones match local market prices
       const candleFactor =
-        goldChartRes && goldChartRes.price > 0
-          ? gold24kEgp / goldChartRes.price
-          : globalSpotFactor;
+        goldChartRes && goldChartRes.price > 0 ? gold24kEgp / goldChartRes.price : globalSpotFactor;
 
       const candles24kEgp: CandlePoint[] = (goldChartRes?.candles ?? []).map((c) => ({
         date: c.date,
@@ -733,7 +717,8 @@ async function createServer() {
         gbpEgp: gbpEgp ? Number(gbpEgp.toFixed(4)) : undefined,
         sarEgp: sarEgp ? Number(sarEgp.toFixed(4)) : Number((usdEgp / 3.75).toFixed(4)),
         aedEgp: aedEgp ? Number(aedEgp.toFixed(4)) : Number((usdEgp / 3.6725).toFixed(4)),
-        goldOunceUsd: goldChartRes?.price ?? Number(((gold24kEgp * OZ_TO_GRAM) / usdEgp).toFixed(2)),
+        goldOunceUsd:
+          goldChartRes?.price ?? Number(((gold24kEgp * OZ_TO_GRAM) / usdEgp).toFixed(2)),
         goldChangePercent: goldChartRes?.changePercent ?? 0,
         gold24kEgp,
         gold21kEgp,
@@ -753,10 +738,7 @@ async function createServer() {
       return res.json(payload);
     } catch (err) {
       return res.status(502).json({
-        error:
-          err instanceof Error
-            ? err.message
-            : "Failed to fetch live Gold & FX data",
+        error: err instanceof Error ? err.message : "Failed to fetch live Gold & FX data",
       });
     }
   });

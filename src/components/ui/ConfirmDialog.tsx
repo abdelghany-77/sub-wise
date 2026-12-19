@@ -24,11 +24,7 @@ export function ConfirmDialog({
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm" compact>
       <p className="text-white/60 text-sm leading-relaxed mb-6">{message}</p>
       <div className="flex gap-3">
-        <Button
-          variant="ghost"
-          onClick={onClose}
-          className="flex-1 min-h-[44px]"
-        >
+        <Button variant="ghost" onClick={onClose} className="flex-1 min-h-[44px]">
           Cancel
         </Button>
         <Button

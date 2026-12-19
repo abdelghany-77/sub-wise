@@ -16,16 +16,7 @@ interface KpiProps {
   children: ReactNode;
 }
 
-function Kpi({
-  label,
-  hint,
-  icon,
-  iconClass,
-  borderClass,
-  className,
-  title,
-  children,
-}: KpiProps) {
+function Kpi({ label, hint, icon, iconClass, borderClass, className, title, children }: KpiProps) {
   return (
     <Card
       padding="sm"
@@ -35,12 +26,7 @@ function Kpi({
       <div className="flex items-center justify-between gap-1">
         <span className="stat-label !tracking-wider text-[10px] sm:text-[11px] truncate">
           {label}
-          {hint && (
-            <span className="hidden lg:inline normal-case tracking-normal">
-              {" "}
-              · {hint}
-            </span>
-          )}
+          {hint && <span className="hidden lg:inline normal-case tracking-normal"> · {hint}</span>}
         </span>
         <span
           className={cn(
@@ -66,15 +52,9 @@ interface IouSummaryRowProps {
   blur: string | false;
 }
 
-export function IouSummaryRow({
-  totalLent,
-  totalBorrowed,
-  net,
-  blur,
-}: IouSummaryRowProps) {
+export function IouSummaryRow({ totalLent, totalBorrowed, net, blur }: IouSummaryRowProps) {
   const { tr } = useT();
-  const netTone =
-    net > 0 ? "text-emerald-400" : net < 0 ? "text-rose-400" : "text-white/70";
+  const netTone = net > 0 ? "text-emerald-400" : net < 0 ? "text-rose-400" : "text-white/70";
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">

@@ -15,12 +15,7 @@ import {
 import { EXPENSE_CATEGORIES } from "../../types";
 import type { Budget } from "../../types";
 import { useT } from "../../lib/i18n";
-import {
-  TONES,
-  getTone,
-  type BudgetFormState,
-  type SortKey,
-} from "./budgetUtils";
+import { TONES, getTone, type BudgetFormState, type SortKey } from "./budgetUtils";
 import { BudgetCard } from "./BudgetCard";
 import { BudgetFormModal } from "./BudgetFormModal";
 
@@ -77,9 +72,7 @@ export function BudgetsPanel() {
   const [errors, setErrors] = useState<Partial<Record<string, string>>>({});
 
   const expenseCategoryOptions = useMemo(() => {
-    const customNames = customCategories
-      .filter((c) => c.type === "expense")
-      .map((c) => c.name);
+    const customNames = customCategories.filter((c) => c.type === "expense").map((c) => c.name);
     return Array.from(new Set([...EXPENSE_CATEGORIES, ...customNames]));
   }, [customCategories]);
 
@@ -122,8 +115,7 @@ export function BudgetsPanel() {
       };
     });
     return list.sort((a, b) => {
-      if (sortBy === "name")
-        return a.budget.category.localeCompare(b.budget.category);
+      if (sortBy === "name") return a.budget.category.localeCompare(b.budget.category);
       if (sortBy === "limit") return b.budget.limit - a.budget.limit;
       return b.pct - a.pct;
     });
@@ -160,14 +152,9 @@ export function BudgetsPanel() {
       e.limit = tr("Enter a valid limit", "أدخل حداً صحيحاً");
     if (
       form.category &&
-      budgets.some(
-        (b) => b.category === form.category && b.id !== editingBudget?.id,
-      )
+      budgets.some((b) => b.category === form.category && b.id !== editingBudget?.id)
     ) {
-      e.category = tr(
-        "Budget for this category already exists",
-        "توجد ميزانية لهذه الفئة بالفعل",
-      );
+      e.category = tr("Budget for this category already exists", "توجد ميزانية لهذه الفئة بالفعل");
     }
     if (Object.keys(e).length > 0) {
       setErrors(e);
@@ -208,28 +195,23 @@ export function BudgetsPanel() {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-white/50 min-w-0 truncate">
-          <span className="text-blue-300 font-medium font-mono ltr-nums">
-            {cycle.cycleLabel}
-          </span>{" "}
-          ·{" "}
+          <span className="text-blue-300 font-medium font-mono ltr-nums">{cycle.cycleLabel}</span> ·{" "}
           {tr(
             `${cycle.remainingDays} ${cycle.remainingDays === 1 ? "day" : "days"} left`,
             `متبقي ${cycle.remainingDays} ${cycle.remainingDays === 1 ? "يوم" : "أيام"}`,
           )}
         </p>
-        <Button
-          size="sm"
-          icon={<Plus size={16} />}
-          onClick={openAdd}
-          className="flex-shrink-0"
-        >
+        <Button size="sm" icon={<Plus size={16} />} onClick={openAdd} className="flex-shrink-0">
           <span className="hidden xs:inline">{tr("Add Budget", "إضافة ميزانية")}</span>
           <span className="xs:hidden">{tr("Add", "إضافة")}</span>
         </Button>
       </div>
 
       {/* Overall Monthly Spending Target (Safe-to-Spend baseline) */}
-      <Card padding="sm" className="!p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <Card
+        padding="sm"
+        className="!p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+      >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center flex-shrink-0">
             <Target size={15} />
@@ -269,7 +251,12 @@ export function BudgetsPanel() {
             aria-label={tr("Monthly spending ceiling in EGP", "سقف الإنفاق الشهري بالجنيه")}
             className="input-base text-xs py-1.5 px-2.5 w-32 font-mono font-bold ltr-nums"
           />
-          <Button type="submit" size="sm" variant="ghost" className="border-blue-500/30 text-blue-300">
+          <Button
+            type="submit"
+            size="sm"
+            variant="ghost"
+            className="border-blue-500/30 text-blue-300"
+          >
             {targetSaved ? <Check size={14} className="text-emerald-400" /> : tr("Set", "حفظ")}
           </Button>
         </form>
@@ -355,10 +342,7 @@ export function BudgetsPanel() {
                   <Coins size={12} className="text-blue-400 flex-shrink-0" />
                   <span>
                     <strong className={cn("ltr-nums", blur || undefined)}>
-                      {formatCurrency(
-                        totalDeductedFromNetWorth,
-                        primaryCurrency,
-                      )}
+                      {formatCurrency(totalDeductedFromNetWorth, primaryCurrency)}
                     </strong>{" "}
                     {tr(
                       "committed and auto-deducted from Net Worth",

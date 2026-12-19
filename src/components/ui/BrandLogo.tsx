@@ -47,20 +47,8 @@ export function BrandLogo({ className }: BrandLogoProps) {
         <rect x="356" y="386" width="92" height="48" rx="24" fill="#0B0F17" />
         <circle cx="384" cy="410" r="11" fill="#F5B942" />
         <circle cx="414" cy="110" r="48" fill="#F5B942" />
-        <circle
-          cx="414"
-          cy="110"
-          r="28"
-          fill="none"
-          stroke="#8A5A0B"
-          strokeWidth="8"
-        />
-        <g
-          fill="none"
-          stroke="#F5B942"
-          strokeWidth="12"
-          strokeLinecap="round"
-        >
+        <circle cx="414" cy="110" r="28" fill="none" stroke="#8A5A0B" strokeWidth="8" />
+        <g fill="none" stroke="#F5B942" strokeWidth="12" strokeLinecap="round">
           <path d="M426 40A72 72 0 0 1 484 98" />
           <path d="M431 15A96 96 0 0 1 509 93" />
         </g>

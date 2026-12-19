@@ -67,9 +67,7 @@ export function OnboardingEmptyState({
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-bold text-white">
-                      {getRiskLabel(rk, tr)}
-                    </span>
+                    <span className="text-sm font-bold text-white">{getRiskLabel(rk, tr)}</span>
                     <span className="text-[11px] font-mono text-blue-300 ltr-nums">
                       {tr(`Cap ${preset.maxSingleAssetPct}%`, `حد ${preset.maxSingleAssetPct}%`)}
                     </span>
@@ -91,7 +89,10 @@ export function OnboardingEmptyState({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-white/[0.07]">
           <div className="flex items-center gap-2 text-xs text-white/60">
             <span>{tr("Portfolio display currency:", "عملة عرض المحفظة:")}</span>
-            <div className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]" dir="ltr">
+            <div
+              className="inline-flex p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.08]"
+              dir="ltr"
+            >
               {(["EGP", "USD"] as const).map((c) => (
                 <button
                   key={c}

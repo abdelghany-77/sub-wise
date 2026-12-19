@@ -7,10 +7,7 @@ interface DecisionFactorsSectionProps {
   tr: TranslateFn;
 }
 
-export function DecisionFactorsSection({
-  analysis,
-  tr,
-}: DecisionFactorsSectionProps) {
+export function DecisionFactorsSection({ analysis, tr }: DecisionFactorsSectionProps) {
   return (
     <>
       {/* 4. WHY THIS DECISION? (Bullish vs Bearish Checklist) */}
@@ -76,11 +73,7 @@ export function DecisionFactorsSection({
         />
         <MetricBox
           label="Bollinger %B"
-          value={
-            analysis.metrics.bbPercentB !== null
-              ? `${analysis.metrics.bbPercentB}%`
-              : "—"
-          }
+          value={analysis.metrics.bbPercentB !== null ? `${analysis.metrics.bbPercentB}%` : "—"}
           sub={
             analysis.metrics.bbLower && analysis.metrics.bbUpper
               ? `${analysis.metrics.bbLower} – ${analysis.metrics.bbUpper}`
@@ -90,19 +83,13 @@ export function DecisionFactorsSection({
         <MetricBox
           label={tr("Volume vs 20D", "السيولة مقابل 20 يوم")}
           value={
-            analysis.metrics.volumeRatio20 !== null
-              ? `${analysis.metrics.volumeRatio20}x`
-              : "N/A"
+            analysis.metrics.volumeRatio20 !== null ? `${analysis.metrics.volumeRatio20}x` : "N/A"
           }
           sub={tr("Liquidity check", "فحص السيولة")}
         />
         <MetricBox
           label={tr("ATR Volatility", "تقلب ATR")}
-          value={
-            analysis.metrics.atrPercent !== null
-              ? `${analysis.metrics.atrPercent}%`
-              : "—"
-          }
+          value={analysis.metrics.atrPercent !== null ? `${analysis.metrics.atrPercent}%` : "—"}
           sub={`${tr("1Y Max DD:", "أقصى تراجع سنوي:")} -${analysis.metrics.maxDrawdownPct}%`}
         />
         <MetricBox
@@ -120,15 +107,7 @@ export function DecisionFactorsSection({
   );
 }
 
-function MetricBox({
-  label,
-  value,
-  sub,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-}) {
+function MetricBox({ label, value, sub }: { label: string; value: string; sub: string }) {
   return (
     <div className="p-2.5 rounded-xl bg-white/[0.025] border border-white/[0.07] min-w-0">
       <p className="text-[10px] text-white/45 leading-snug">{label}</p>

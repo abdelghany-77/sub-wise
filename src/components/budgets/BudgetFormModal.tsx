@@ -33,9 +33,7 @@ export function BudgetFormModal({
       isOpen={isOpen}
       onClose={onClose}
       title={
-        editingBudget
-          ? tr("Edit Budget", "تعديل الميزانية")
-          : tr("New Budget", "ميزانية جديدة")
+        editingBudget ? tr("Edit Budget", "تعديل الميزانية") : tr("New Budget", "ميزانية جديدة")
       }
       size="sm"
       footer={
@@ -92,9 +90,7 @@ export function BudgetFormModal({
             <input
               type="checkbox"
               checked={form.deductFromNetWorth}
-              onChange={(e) =>
-                setForm({ ...form, deductFromNetWorth: e.target.checked })
-              }
+              onChange={(e) => setForm({ ...form, deductFromNetWorth: e.target.checked })}
               className="mt-1 w-4 h-4 rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500/50"
             />
             <div className="flex-1 text-xs">

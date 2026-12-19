@@ -25,7 +25,8 @@ export function Button({
 
   const variants = {
     primary: "bg-accent hover:bg-accent/90 active:bg-accent/80 text-on-accent border border-accent",
-    secondary: "bg-transparent hover:bg-accent/10 active:bg-accent/15 text-accent border border-accent",
+    secondary:
+      "bg-transparent hover:bg-accent/10 active:bg-accent/15 text-accent border border-accent",
     ghost: "bg-card hover:border-accent/50 text-ink border border-border",
     danger: "bg-down/15 hover:bg-down/25 text-down border border-down/30",
     income: "bg-up/15 hover:bg-up/25 text-up border border-up/30",

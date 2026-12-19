@@ -4,10 +4,7 @@ export function Skeleton({ className }: { className?: string }) {
   return (
     <div
       aria-hidden="true"
-      className={cn(
-        "animate-pulse rounded-xl bg-card border border-border/60",
-        className,
-      )}
+      className={cn("animate-pulse rounded-xl bg-card border border-border/60", className)}
     />
   );
 }

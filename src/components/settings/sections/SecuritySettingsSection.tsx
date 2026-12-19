@@ -63,10 +63,7 @@ export function SecuritySettingsSection({
       />
       <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
         <div className="min-w-0">
-          <p
-            id={privacyLabelId}
-            className="text-sm font-medium text-white"
-          >
+          <p id={privacyLabelId} className="text-sm font-medium text-white">
             {tr("Blur sensitive amounts", "إخفاء الأرقام المالية")}
           </p>
           <p className="text-xs text-white/40 leading-snug">
@@ -79,11 +76,7 @@ export function SecuritySettingsSection({
             )}
           </p>
         </div>
-        <Switch
-          checked={privacyMode}
-          onChange={togglePrivacyMode}
-          labelledBy={privacyLabelId}
-        />
+        <Switch checked={privacyMode} onChange={togglePrivacyMode} labelledBy={privacyLabelId} />
       </div>
 
       {/* 4-Digit PIN Setup */}
@@ -109,9 +102,7 @@ export function SecuritySettingsSection({
               inputMode="numeric"
               maxLength={4}
               placeholder={
-                settings.pinHash
-                  ? tr("New PIN", "رمز جديد")
-                  : tr("4-digit PIN", "4 أرقام")
+                settings.pinHash ? tr("New PIN", "رمز جديد") : tr("4-digit PIN", "4 أرقام")
               }
               value={pinInput}
               onChange={(e) => {
@@ -133,9 +124,7 @@ export function SecuritySettingsSection({
               className="input-base text-xs py-2 font-mono tracking-widest text-center"
             />
           </div>
-          {pinError && (
-            <p className="text-[11px] text-rose-400">{pinError}</p>
-          )}
+          {pinError && <p className="text-[11px] text-rose-400">{pinError}</p>}
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" className="flex-1">
               {settings.pinHash

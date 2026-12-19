@@ -28,11 +28,7 @@ import { registerBackHandler } from "../../lib/backButtonManager";
 import { translateCategory, useT } from "../../lib/i18n";
 import type { Account, Transaction } from "../../types";
 import { AddTransactionModal } from "./AddTransactionModal";
-import {
-  TX_TYPE_META,
-  getCategoryColor,
-  getCategoryIcon,
-} from "./transactionMeta";
+import { TX_TYPE_META, getCategoryColor, getCategoryIcon } from "./transactionMeta";
 
 interface Props {
   transaction: Transaction | null;
@@ -58,9 +54,7 @@ function DetailRow({
         <span className="text-white/30">{icon}</span>
         {label}
       </div>
-      <div className="text-xs font-medium text-white text-end min-w-0">
-        {children}
-      </div>
+      <div className="text-xs font-medium text-white text-end min-w-0">{children}</div>
     </div>
   );
 }
@@ -83,19 +77,12 @@ function AccountChip({
         align === "end" && "text-end",
       )}
     >
-      <div
-        className={cn(
-          "flex items-center gap-1.5",
-          align === "end" && "justify-end",
-        )}
-      >
+      <div className={cn("flex items-center gap-1.5", align === "end" && "justify-end")}>
         <span
           className="w-2 h-2 rounded-full flex-shrink-0"
           style={{ backgroundColor: account?.color ?? "#64748b" }}
         />
-        <p className="text-xs font-semibold text-white truncate">
-          {account?.name ?? deletedLabel}
-        </p>
+        <p className="text-xs font-semibold text-white truncate">{account?.name ?? deletedLabel}</p>
       </div>
       {account && (
         <p
@@ -159,9 +146,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
   if (!transaction) return null;
 
   if (mode === "edit") {
-    return (
-      <AddTransactionModal editTransaction={transaction} onClose={onClose} />
-    );
+    return <AddTransactionModal editTransaction={transaction} onClose={onClose} />;
   }
 
   const tx = transaction;
@@ -194,9 +179,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
       amount: tx.amount,
       toAmount: tx.toAmount,
       category: tx.category,
-      note: tx.note
-        ? `${tx.note} (${tr("Copy", "نسخة")})`
-        : tr("Copy", "نسخة"),
+      note: tx.note ? `${tx.note} (${tr("Copy", "نسخة")})` : tr("Copy", "نسخة"),
       date: todayISO(),
       accountId: tx.accountId,
       toAccountId: tx.toAccountId,
@@ -204,10 +187,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
     });
     addToast({
       type: "success",
-      message: tr(
-        `Duplicated "${title}" with today's date`,
-        `تم تكرار "${title}" بتاريخ اليوم`,
-      ),
+      message: tr(`Duplicated "${title}" with today's date`, `تم تكرار "${title}" بتاريخ اليوم`),
       duration: 3500,
     });
     onClose();
@@ -334,9 +314,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             <h3 className="mt-1.5 text-sm font-semibold text-white max-w-full truncate px-2">
               {title}
             </h3>
-            <p className="text-[11px] text-white/45 mt-0.5">
-              {formatFullDate(tx.date)}
-            </p>
+            <p className="text-[11px] text-white/45 mt-0.5">{formatFullDate(tx.date)}</p>
           </div>
         </div>
 
@@ -352,10 +330,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             {toAcc ? (
               <>
                 <div className="w-7 h-7 rounded-full bg-sky-500/15 border border-sky-500/25 flex items-center justify-center flex-shrink-0">
-                  <ArrowRight
-                    size={13}
-                    className={cn("text-sky-400", isRtl && "rotate-180")}
-                  />
+                  <ArrowRight size={13} className={cn("text-sky-400", isRtl && "rotate-180")} />
                 </div>
                 <AccountChip
                   account={toAcc}

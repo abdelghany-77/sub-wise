@@ -1,15 +1,7 @@
-import type {
-  CandlePoint,
-  MarketQuoteCache,
-  MarketSearchResult,
-} from "../types/investments";
-import {
-  findDirectoryAssetBySymbol,
-  normalizeSearchText,
-} from "./marketDirectory";
+import type { CandlePoint, MarketQuoteCache, MarketSearchResult } from "../types/investments";
+import { findDirectoryAssetBySymbol, normalizeSearchText } from "./marketDirectory";
 
-export const TRADINGVIEW_EGX_SCAN_URL =
-  "https://scanner.tradingview.com/egypt/scan";
+export const TRADINGVIEW_EGX_SCAN_URL = "https://scanner.tradingview.com/egypt/scan";
 
 export const TRADINGVIEW_EGX_COLUMNS = [
   "name", // 0: ticker code (e.g. AMES)
@@ -84,9 +76,7 @@ export function buildTradingViewEgxScanBody(codes: string[]) {
 
 export function buildTradingViewEgxCatalogBody() {
   return {
-    filter: [
-      { left: "type", operation: "in_range", right: ["stock", "dr", "fund"] },
-    ],
+    filter: [{ left: "type", operation: "in_range", right: ["stock", "dr", "fund"] }],
     columns: ["name", "description", "currency", "close", "volume"],
     sort: { sortBy: "volume", sortOrder: "desc" },
     range: [0, 350],
@@ -111,18 +101,12 @@ export function parseStockAnalysisCandles(
     const close = Number(r?.c);
     if (!date || !Number.isFinite(close) || close <= 0) continue;
 
-    const open =
-      typeof r?.o === "number" && Number.isFinite(r.o) && r.o > 0 ? r.o : close;
+    const open = typeof r?.o === "number" && Number.isFinite(r.o) && r.o > 0 ? r.o : close;
     const high =
-      typeof r?.h === "number" && Number.isFinite(r.h) && r.h > 0
-        ? r.h
-        : Math.max(open, close);
+      typeof r?.h === "number" && Number.isFinite(r.h) && r.h > 0 ? r.h : Math.max(open, close);
     const low =
-      typeof r?.l === "number" && Number.isFinite(r.l) && r.l > 0
-        ? r.l
-        : Math.min(open, close);
-    const volume =
-      typeof r?.v === "number" && Number.isFinite(r.v) && r.v >= 0 ? r.v : 0;
+      typeof r?.l === "number" && Number.isFinite(r.l) && r.l > 0 ? r.l : Math.min(open, close);
+    const volume = typeof r?.v === "number" && Number.isFinite(r.v) && r.v >= 0 ? r.v : 0;
 
     candles.push({ date, open, high, low, close, volume });
   }
@@ -174,19 +158,18 @@ export function buildEgxQuoteFromTradingView(params: {
   const volumeRaw = Number(d[8]);
   const high52Raw = Number(d[9]);
   const low52Raw = Number(d[10]);
-  const currency = String(d[11] || "EGP").trim().toUpperCase();
+  const currency = String(d[11] || "EGP")
+    .trim()
+    .toUpperCase();
 
   if (!Number.isFinite(close) || close <= 0) {
     throw new Error(`No valid EGX live price returned for ${code}`);
   }
 
   const open = Number.isFinite(openRaw) && openRaw > 0 ? openRaw : close;
-  const dayHigh =
-    Number.isFinite(highRaw) && highRaw > 0 ? highRaw : Math.max(open, close);
-  const dayLow =
-    Number.isFinite(lowRaw) && lowRaw > 0 ? lowRaw : Math.min(open, close);
-  const volume =
-    Number.isFinite(volumeRaw) && volumeRaw >= 0 ? volumeRaw : 0;
+  const dayHigh = Number.isFinite(highRaw) && highRaw > 0 ? highRaw : Math.max(open, close);
+  const dayLow = Number.isFinite(lowRaw) && lowRaw > 0 ? lowRaw : Math.min(open, close);
+  const volume = Number.isFinite(volumeRaw) && volumeRaw >= 0 ? volumeRaw : 0;
 
   const change = Number.isFinite(changeAbsRaw) ? changeAbsRaw : 0;
   const previousClose =
@@ -203,18 +186,14 @@ export function buildEgxQuoteFromTradingView(params: {
   const nowCairo = new Date(Date.now() + 2 * 3600 * 1000);
   const todayCairo = `${nowCairo.getUTCFullYear()}-${String(nowCairo.getUTCMonth() + 1).padStart(2, "0")}-${String(nowCairo.getUTCDate()).padStart(2, "0")}`;
 
-  const candles = parseStockAnalysisCandles(
-    params.saHistory,
-    params.range ?? "1y",
-    {
-      date: todayCairo,
-      open,
-      high: dayHigh,
-      low: dayLow,
-      close,
-      volume,
-    },
-  );
+  const candles = parseStockAnalysisCandles(params.saHistory, params.range ?? "1y", {
+    date: todayCairo,
+    open,
+    high: dayHigh,
+    low: dayLow,
+    close,
+    volume,
+  });
 
   let calc52High = close;
   let calc52Low = close;
@@ -224,13 +203,9 @@ export function buildEgxQuoteFromTradingView(params: {
   }
 
   const fiftyTwoWeekHigh =
-    Number.isFinite(high52Raw) && high52Raw > 0
-      ? Math.max(high52Raw, calc52High)
-      : calc52High;
+    Number.isFinite(high52Raw) && high52Raw > 0 ? Math.max(high52Raw, calc52High) : calc52High;
   const fiftyTwoWeekLow =
-    Number.isFinite(low52Raw) && low52Raw > 0
-      ? Math.min(low52Raw, calc52Low)
-      : calc52Low;
+    Number.isFinite(low52Raw) && low52Raw > 0 ? Math.min(low52Raw, calc52Low) : calc52Low;
 
   // Preserve requested symbol if it's a valid .CA symbol so store quote cache keys match exactly
   const outSymbol = params.requestedSymbol.trim().toUpperCase().endsWith(".CA")
@@ -269,9 +244,13 @@ export function searchTradingViewEgxCatalog(
 
   const scored: Array<{ score: number; hit: MarketSearchResult }> = [];
   for (const row of rows) {
-    const code = String(row.d?.[0] ?? "").trim().toUpperCase();
+    const code = String(row.d?.[0] ?? "")
+      .trim()
+      .toUpperCase();
     const desc = String(row.d?.[1] ?? "").trim();
-    const cur = String(row.d?.[2] || "EGP").trim().toUpperCase();
+    const cur = String(row.d?.[2] || "EGP")
+      .trim()
+      .toUpperCase();
     if (!code) continue;
 
     const codeNorm = code.toLowerCase();

@@ -61,9 +61,7 @@ export function CategoryBreakdownSection({
                   : "text-white/50 hover:text-white",
               )}
             >
-              {tab === "spending"
-                ? tr("Spending", "المصاريف")
-                : tr("Income", "الدخل")}
+              {tab === "spending" ? tr("Spending", "المصاريف") : tr("Income", "الدخل")}
             </button>
           ))}
         </div>
@@ -84,9 +82,7 @@ export function CategoryBreakdownSection({
             const pct = total > 0 ? (amount / total) * 100 : 0;
             const customColor = customCategories.find((c) => c.name === cat)?.color;
             const color =
-              customColor ??
-              CATEGORY_COLORS[cat] ??
-              (isSpending ? "#94a3b8" : "#34d399");
+              customColor ?? CATEGORY_COLORS[cat] ?? (isSpending ? "#94a3b8" : "#34d399");
             const Icon = getCategoryIcon(cat, isSpending ? "expense" : "income");
             return (
               <div key={cat} className="space-y-1.5">
@@ -112,9 +108,7 @@ export function CategoryBreakdownSection({
                     )}
                   >
                     {formatCurrency(amount, defCur)}{" "}
-                    <span className="text-white/40 font-normal">
-                      ({pct.toFixed(0)}%)
-                    </span>
+                    <span className="text-white/40 font-normal">({pct.toFixed(0)}%)</span>
                   </span>
                 </div>
                 <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">

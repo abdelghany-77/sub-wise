@@ -23,27 +23,19 @@ import { IouFormModal } from "./IouFormModal";
 import { IouSettleModal } from "./IouSettleModal";
 
 export function IousPanel() {
-  const {
-    ious,
-    accounts,
-    exchangeRates,
-    addIou,
-    updateIou,
-    deleteIou,
-    settleIou,
-    privacyMode,
-  } = useStore(
-    useShallow((s) => ({
-      ious: s.ious,
-      accounts: s.accounts,
-      exchangeRates: s.exchangeRates,
-      addIou: s.addIou,
-      updateIou: s.updateIou,
-      deleteIou: s.deleteIou,
-      settleIou: s.settleIou,
-      privacyMode: s.privacyMode,
-    })),
-  );
+  const { ious, accounts, exchangeRates, addIou, updateIou, deleteIou, settleIou, privacyMode } =
+    useStore(
+      useShallow((s) => ({
+        ious: s.ious,
+        accounts: s.accounts,
+        exchangeRates: s.exchangeRates,
+        addIou: s.addIou,
+        updateIou: s.updateIou,
+        deleteIou: s.deleteIou,
+        settleIou: s.settleIou,
+        privacyMode: s.privacyMode,
+      })),
+    );
   const { t, tr } = useT();
 
   const [showAddModal, setShowAddModal] = useState(false);
@@ -66,19 +58,13 @@ export function IousPanel() {
   const [deletingIouId, setDeletingIouId] = useState<string | null>(null);
 
   const hasAccount = (id: string) => accounts.some((a) => a.id === id);
-  const formAccountId = hasAccount(accountId)
-    ? accountId
-    : (accounts[0]?.id ?? "");
+  const formAccountId = hasAccount(accountId) ? accountId : (accounts[0]?.id ?? "");
   const resolvedSettleAccountId = hasAccount(settleAccountId)
     ? settleAccountId
     : (accounts[0]?.id ?? "");
 
-  const settlingIou = settlingIouId
-    ? ious.find((i) => i.id === settlingIouId)
-    : undefined;
-  const deletingIou = deletingIouId
-    ? ious.find((i) => i.id === deletingIouId)
-    : undefined;
+  const settlingIou = settlingIouId ? ious.find((i) => i.id === settlingIouId) : undefined;
+  const deletingIou = deletingIouId ? ious.find((i) => i.id === deletingIouId) : undefined;
 
   const openAdd = () => {
     setEditingIou(null);
@@ -107,8 +93,7 @@ export function IousPanel() {
     e.preventDefault();
     const name = personName.trim();
     const parsedAmount = parseFloat(amount);
-    if (!name || isNaN(parsedAmount) || parsedAmount <= 0 || !formAccountId)
-      return;
+    if (!name || isNaN(parsedAmount) || parsedAmount <= 0 || !formAccountId) return;
 
     if (editingIou) {
       updateIou(editingIou.id, {
@@ -154,11 +139,7 @@ export function IousPanel() {
   const handleSettleSubmit = () => {
     if (!settlingIou || !resolvedSettleAccountId || !settleAmountValid) return;
     const isFull = parsedSettleAmount >= settlingIou.amount - 0.001;
-    settleIou(
-      settlingIou.id,
-      resolvedSettleAccountId,
-      isFull ? undefined : parsedSettleAmount,
-    );
+    settleIou(settlingIou.id, resolvedSettleAccountId, isFull ? undefined : parsedSettleAmount);
     setSettlingIouId(null);
   };
 
@@ -168,55 +149,45 @@ export function IousPanel() {
     setSettleAmountInput(String(iou.amount));
   };
 
-  const { totalLent, totalBorrowed, net, pendingCount, people } =
-    useMemo(() => {
-      let lent = 0;
-      let borrowed = 0;
-      let count = 0;
-      const byPerson = new Map<
-        string,
-        { key: string; name: string; net: number }
-      >();
+  const { totalLent, totalBorrowed, net, pendingCount, people } = useMemo(() => {
+    let lent = 0;
+    let borrowed = 0;
+    let count = 0;
+    const byPerson = new Map<string, { key: string; name: string; net: number }>();
 
-      for (const i of ious) {
-        if (i.status !== "pending") continue;
-        count += 1;
-        const acc = accounts.find((a) => a.id === i.accountId);
-        const baseAmt = tryAmountInBase(i.amount, acc, exchangeRates);
-        if (baseAmt === null) continue;
-        const signed = i.type === "lent" ? baseAmt : -baseAmt;
-        if (i.type === "lent") lent += baseAmt;
-        else borrowed += baseAmt;
+    for (const i of ious) {
+      if (i.status !== "pending") continue;
+      count += 1;
+      const acc = accounts.find((a) => a.id === i.accountId);
+      const baseAmt = tryAmountInBase(i.amount, acc, exchangeRates);
+      if (baseAmt === null) continue;
+      const signed = i.type === "lent" ? baseAmt : -baseAmt;
+      if (i.type === "lent") lent += baseAmt;
+      else borrowed += baseAmt;
 
-        const key = personKey(i.personName);
-        const entry = byPerson.get(key) ?? {
-          key,
-          name: i.personName.trim(),
-          net: 0,
-        };
-        entry.net += signed;
-        byPerson.set(key, entry);
-      }
-
-      return {
-        totalLent: lent,
-        totalBorrowed: borrowed,
-        net: roundMoney(lent - borrowed),
-        pendingCount: count,
-        people: [...byPerson.values()].sort(
-          (a, b) => Math.abs(b.net) - Math.abs(a.net),
-        ),
+      const key = personKey(i.personName);
+      const entry = byPerson.get(key) ?? {
+        key,
+        name: i.personName.trim(),
+        net: 0,
       };
-    }, [ious, accounts, exchangeRates]);
+      entry.net += signed;
+      byPerson.set(key, entry);
+    }
+
+    return {
+      totalLent: lent,
+      totalBorrowed: borrowed,
+      net: roundMoney(lent - borrowed),
+      pendingCount: count,
+      people: [...byPerson.values()].sort((a, b) => Math.abs(b.net) - Math.abs(a.net)),
+    };
+  }, [ious, accounts, exchangeRates]);
 
   const activePersonFilter =
-    personFilter && people.some((p) => p.key === personFilter)
-      ? personFilter
-      : null;
+    personFilter && people.some((p) => p.key === personFilter) ? personFilter : null;
 
-  const statusScoped = ious.filter(
-    (i) => statusFilter === "all" || i.status === statusFilter,
-  );
+  const statusScoped = ious.filter((i) => statusFilter === "all" || i.status === statusFilter);
   const typeCounts = {
     all: statusScoped.length,
     lent: statusScoped.filter((i) => i.type === "lent").length,
@@ -225,16 +196,10 @@ export function IousPanel() {
 
   const filteredIous = statusScoped
     .filter((i) => filterType === "all" || i.type === filterType)
-    .filter(
-      (i) =>
-        !activePersonFilter || personKey(i.personName) === activePersonFilter,
-    )
+    .filter((i) => !activePersonFilter || personKey(i.personName) === activePersonFilter)
     .sort(compareIous);
 
-  const isFiltered =
-    filterType !== "all" ||
-    statusFilter !== "all" ||
-    activePersonFilter !== null;
+  const isFiltered = filterType !== "all" || statusFilter !== "all" || activePersonFilter !== null;
 
   const resetFilters = () => {
     setFilterType("all");
@@ -251,22 +216,13 @@ export function IousPanel() {
       !active &&
         "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white hover:bg-white/[0.07]",
       active && tp === "all" && "bg-white/15 border-white/25 text-white",
-      active &&
-        tp === "lent" &&
-        "bg-emerald-500/20 border-emerald-500/40 text-emerald-200",
-      active &&
-        tp === "borrowed" &&
-        "bg-rose-500/20 border-rose-500/40 text-rose-200",
+      active && tp === "lent" && "bg-emerald-500/20 border-emerald-500/40 text-emerald-200",
+      active && tp === "borrowed" && "bg-rose-500/20 border-rose-500/40 text-rose-200",
     );
 
   return (
     <div className="space-y-3">
-      <IouSummaryRow
-        totalLent={totalLent}
-        totalBorrowed={totalBorrowed}
-        net={net}
-        blur={blur}
-      />
+      <IouSummaryRow totalLent={totalLent} totalBorrowed={totalBorrowed} net={net} blur={blur} />
 
       <div className="space-y-2">
         <div className="flex items-center gap-2">
@@ -310,12 +266,7 @@ export function IousPanel() {
           </Button>
         </div>
 
-        <div
-          className={cn(
-            "flex items-center gap-2 overflow-x-auto py-0.5",
-            HIDE_SCROLLBAR,
-          )}
-        >
+        <div className={cn("flex items-center gap-2 overflow-x-auto py-0.5", HIDE_SCROLLBAR)}>
           <div
             role="group"
             aria-label={tr("Filter by status", "تصفية حسب الحالة")}
@@ -346,16 +297,10 @@ export function IousPanel() {
 
           {people.length > 0 && (
             <>
-              <span
-                className="h-5 w-px bg-white/10 flex-shrink-0"
-                aria-hidden="true"
-              />
+              <span className="h-5 w-px bg-white/10 flex-shrink-0" aria-hidden="true" />
               <div
                 role="group"
-                aria-label={tr(
-                  "Filter by person (net position)",
-                  "تصفية حسب الشخص (صافي الرصيد)",
-                )}
+                aria-label={tr("Filter by person (net position)", "تصفية حسب الشخص (صافي الرصيد)")}
                 className="flex items-center gap-1.5"
               >
                 {people.map((p) => {
@@ -367,9 +312,7 @@ export function IousPanel() {
                       type="button"
                       aria-pressed={selected}
                       title={`${p.name}: ${
-                        personNet >= 0
-                          ? tr("owes you", "مدين لك بـ")
-                          : tr("you owe", "أنت مدين بـ")
+                        personNet >= 0 ? tr("owes you", "مدين لك بـ") : tr("you owe", "أنت مدين بـ")
                       } ${formatCurrency(personNet)}`}
                       onClick={() => setPersonFilter(selected ? null : p.key)}
                       className={cn(
@@ -380,9 +323,7 @@ export function IousPanel() {
                           : "bg-white/[0.03] border-white/[0.08] text-white/60 hover:text-white hover:bg-white/[0.07]",
                       )}
                     >
-                      <span className="max-w-[7rem] truncate font-medium">
-                        {p.name}
-                      </span>
+                      <span className="max-w-[7rem] truncate font-medium">{p.name}</span>
                       <span
                         className={cn(
                           "font-mono text-[10px] tabular-nums ltr-nums",
@@ -407,11 +348,7 @@ export function IousPanel() {
 
       {filteredIous.length === 0 ? (
         <Card padding="sm" className="text-center py-8 sm:py-10">
-          <Users2
-            size={30}
-            className="mx-auto text-white/20 mb-2"
-            aria-hidden="true"
-          />
+          <Users2 size={30} className="mx-auto text-white/20 mb-2" aria-hidden="true" />
           {ious.length === 0 ? (
             <>
               <h3 className="text-sm font-semibold text-white">
@@ -442,10 +379,7 @@ export function IousPanel() {
               <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-3">
                 {pendingCount === 0 && !isFiltered
                   ? tr("Nothing is pending right now.", "لا توجد مبالغ معلّقة حالياً.")
-                  : tr(
-                      "Try a different type, status or person.",
-                      "جرّب نوعاً أو حالة أو شخصاً آخر.",
-                    )}
+                  : tr("Try a different type, status or person.", "جرّب نوعاً أو حالة أو شخصاً آخر.")}
               </p>
               {isFiltered && (
                 <Button

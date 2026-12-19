@@ -41,15 +41,11 @@ export function RecurrenceFieldsSection({
       {isRecurring && (
         <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 mt-2 p-3 bg-white/[0.02] border border-white/[0.06] rounded-xl">
           <div>
-            <label className="label-base text-[10px]">
-              {tr("Frequency", "التكرار")}
-            </label>
+            <label className="label-base text-[10px]">{tr("Frequency", "التكرار")}</label>
             <select
               value={frequency}
               onChange={(e) =>
-                onFrequencyChange(
-                  e.target.value as TxFormData["recurrenceFrequency"],
-                )
+                onFrequencyChange(e.target.value as TxFormData["recurrenceFrequency"])
               }
               className="input-base text-xs py-2"
             >
@@ -69,9 +65,7 @@ export function RecurrenceFieldsSection({
           </div>
 
           <div>
-            <label className="label-base text-[10px]">
-              {tr("End Date", "تاريخ الانتهاء")}
-            </label>
+            <label className="label-base text-[10px]">{tr("End Date", "تاريخ الانتهاء")}</label>
             <input
               type="date"
               value={endDate}

@@ -67,7 +67,9 @@ for (const row of rows) {
 
 const totalKb = (totalBytes / 1024).toFixed(2);
 const limitKb = (LIMIT_BYTES / 1024).toFixed(0);
-console.log(`\nTotal static entry JS: ${totalKb} KB / ${limitKb} KB (${totalBytes} / ${LIMIT_BYTES} B)`);
+console.log(
+  `\nTotal static entry JS: ${totalKb} KB / ${limitKb} KB (${totalBytes} / ${LIMIT_BYTES} B)`,
+);
 
 if (totalBytes > LIMIT_BYTES) {
   const msg = `FAIL: Entry bundle (${totalKb} KB) exceeds ${limitKb} KB limit.`;

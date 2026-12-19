@@ -36,14 +36,7 @@ interface LabelProps {
   outerRadius: number;
   percent: number;
 }
-function CustomLabel({
-  cx,
-  cy,
-  midAngle,
-  innerRadius,
-  outerRadius,
-  percent,
-}: LabelProps) {
+function CustomLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent }: LabelProps) {
   if (percent < 0.08) return null;
   const r = innerRadius + (outerRadius - innerRadius) * 0.5;
   const x = cx + r * Math.cos(-midAngle * RADIAN);
@@ -64,23 +57,17 @@ function CustomLabel({
 }
 
 export function SpendingDonut() {
-  const {
-    transactions,
-    accounts,
-    exchangeRates,
-    customCategories,
-    privacyMode,
-    settings,
-  } = useStore(
-    useShallow((s) => ({
-      transactions: s.transactions,
-      accounts: s.accounts,
-      exchangeRates: s.exchangeRates,
-      customCategories: s.customCategories,
-      privacyMode: s.privacyMode,
-      settings: s.settings,
-    })),
-  );
+  const { transactions, accounts, exchangeRates, customCategories, privacyMode, settings } =
+    useStore(
+      useShallow((s) => ({
+        transactions: s.transactions,
+        accounts: s.accounts,
+        exchangeRates: s.exchangeRates,
+        customCategories: s.customCategories,
+        privacyMode: s.privacyMode,
+        settings: s.settings,
+      })),
+    );
   const { tr, lang } = useT();
 
   const cycle = useMemo(
@@ -102,11 +89,7 @@ export function SpendingDonut() {
     for (const tx of transactions) {
       if (tx.type !== "expense" || tx.isIou || tx.isReconciliation) continue;
       if (!cycle.isDateInCycle(tx.date)) continue;
-      const baseAmt = tryAmountInBase(
-        tx.amount,
-        accMap.get(tx.accountId),
-        exchangeRates,
-      );
+      const baseAmt = tryAmountInBase(tx.amount, accMap.get(tx.accountId), exchangeRates);
       if (baseAmt === null) continue;
       byCategory.set(tx.category, (byCategory.get(tx.category) ?? 0) + baseAmt);
     }
@@ -134,9 +117,7 @@ export function SpendingDonut() {
 
   return (
     <div className="space-y-3 h-full flex flex-col">
-      <SectionTitle>
-        {tr("Category Breakdown", "توزيع المصروفات")}
-      </SectionTitle>
+      <SectionTitle>{tr("Category Breakdown", "توزيع المصروفات")}</SectionTitle>
       <Card className="flex-1 min-h-[260px] flex flex-col justify-between gap-3">
         <div className="flex items-baseline justify-between gap-2 flex-wrap">
           <span className="text-xs text-muted ltr-nums">{cycle.cycleLabel}</span>

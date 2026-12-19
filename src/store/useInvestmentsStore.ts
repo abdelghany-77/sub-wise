@@ -9,10 +9,7 @@ import {
   type WatchlistItem,
 } from "../types/investments";
 import { createMarketActions } from "./investments/marketActions";
-import {
-  mergeInvestmentsState,
-  migrateInvestmentsState,
-} from "./investments/migrations";
+import { mergeInvestmentsState, migrateInvestmentsState } from "./investments/migrations";
 import {
   DEFAULT_PROFILE,
   type InvestmentsSnapshot,
@@ -97,7 +94,11 @@ export const useInvestmentsStore = create<InvestmentsState>()(
         ) {
           void get().refreshSingleSymbol(holding.symbol);
         } else if (input.assetClass === "gold") {
-          if (holding.goldSubtype === "gold_fund" && !holding.symbol.startsWith("GOLD_") && holding.symbol !== "AZ_GOLD") {
+          if (
+            holding.goldSubtype === "gold_fund" &&
+            !holding.symbol.startsWith("GOLD_") &&
+            holding.symbol !== "AZ_GOLD"
+          ) {
             void get().refreshSingleSymbol(holding.symbol);
           }
           void get().refreshAllMarketData(false);
@@ -107,9 +108,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
 
       updateHolding: (id, patch) =>
         set((state) => ({
-          holdings: state.holdings.map((h) =>
-            h.id === id ? { ...h, ...patch } : h,
-          ),
+          holdings: state.holdings.map((h) => (h.id === id ? { ...h, ...patch } : h)),
         })),
 
       deleteHolding: (id) =>
@@ -227,9 +226,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
 
       updateWatchlistItem: (id, patch) =>
         set((state) => ({
-          watchlist: state.watchlist.map((w) =>
-            w.id === id ? { ...w, ...patch } : w,
-          ),
+          watchlist: state.watchlist.map((w) => (w.id === id ? { ...w, ...patch } : w)),
         })),
 
       removeFromWatchlist: (id) =>
@@ -265,9 +262,7 @@ export const useInvestmentsStore = create<InvestmentsState>()(
 
       importSnapshot: (snap) =>
         set((state) => ({
-          profile: snap.profile
-            ? { ...DEFAULT_PROFILE, ...snap.profile }
-            : state.profile,
+          profile: snap.profile ? { ...DEFAULT_PROFILE, ...snap.profile } : state.profile,
           holdings: Array.isArray(snap.holdings) ? snap.holdings : state.holdings,
           watchlist: Array.isArray(snap.watchlist) ? snap.watchlist : state.watchlist,
         })),

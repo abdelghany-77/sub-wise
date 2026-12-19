@@ -30,7 +30,9 @@ export function calculateEgxNetMetrics(params: {
   const avg = Number.isFinite(params.avgCost) && params.avgCost > 0 ? params.avgCost : 0;
   const live = Number.isFinite(params.livePrice) && params.livePrice > 0 ? params.livePrice : 0;
   const ratePct =
-    typeof params.feeRatePct === "number" && Number.isFinite(params.feeRatePct) && params.feeRatePct >= 0
+    typeof params.feeRatePct === "number" &&
+    Number.isFinite(params.feeRatePct) &&
+    params.feeRatePct >= 0
       ? Math.min(5, params.feeRatePct)
       : DEFAULT_EGX_FEE_RATE_PCT;
   const r = params.includeFees ? ratePct / 100 : 0;

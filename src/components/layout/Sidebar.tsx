@@ -99,9 +99,7 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 // Mobile "More" sheet holds the remaining pages not on the 5-item bottom bar
-const MORE_NAV = PRIMARY_NAV.filter((n) =>
-  ["budgets", "commitments", "settings"].includes(n.page),
-);
+const MORE_NAV = PRIMARY_NAV.filter((n) => ["budgets", "commitments", "settings"].includes(n.page));
 
 export function Sidebar({ current, onChange }: Props) {
   const { isBackupNeeded, recurring, ious, installments } = useStore(
@@ -138,10 +136,7 @@ export function Sidebar({ current, onChange }: Props) {
   const upcomingBillsCount = useMemo(() => {
     const in7Days = addDaysISO(7);
     const billsDue = recurring.filter(
-      (r) =>
-        r.type === "expense" &&
-        r.status !== "paused" &&
-        r.nextDueDate <= in7Days,
+      (r) => r.type === "expense" && r.status !== "paused" && r.nextDueDate <= in7Days,
     ).length;
     const installmentsDue = (installments ?? []).filter(
       (inst) => inst.status === "active" && inst.nextDueDate <= in7Days,
@@ -149,10 +144,7 @@ export function Sidebar({ current, onChange }: Props) {
     return billsDue + installmentsDue;
   }, [recurring, installments]);
 
-  const pendingIousCount = useMemo(
-    () => ious.filter((i) => i.status === "pending").length,
-    [ious],
-  );
+  const pendingIousCount = useMemo(() => ious.filter((i) => i.status === "pending").length, [ious]);
 
   const totalCommitmentAlerts = upcomingBillsCount + pendingIousCount;
   const backupNeeded = isBackupNeeded();
@@ -205,10 +197,7 @@ export function Sidebar({ current, onChange }: Props) {
           </div>
         </div>
 
-        <nav
-          className="flex-1 px-3 py-3 overflow-y-auto space-y-1"
-          aria-label="Main navigation"
-        >
+        <nav className="flex-1 px-3 py-3 overflow-y-auto space-y-1" aria-label="Main navigation">
           {PRIMARY_NAV.map(({ page, activeMatch, labelKey, icon, group }, i) => {
             const isActive = activeMatch.includes(current);
             const showGroup = i === 0 || PRIMARY_NAV[i - 1].group !== group;
@@ -244,9 +233,7 @@ export function Sidebar({ current, onChange }: Props) {
                     <span
                       className={cn(
                         "ms-auto min-w-[20px] h-5 px-1.5 rounded-md text-xs font-bold flex items-center justify-center tabular-nums ltr-nums",
-                        isActive
-                          ? "bg-on-accent/15 text-on-accent"
-                          : "bg-down/15 text-down",
+                        isActive ? "bg-on-accent/15 text-on-accent" : "bg-down/15 text-down",
                       )}
                     >
                       {totalCommitmentAlerts}
@@ -273,9 +260,7 @@ export function Sidebar({ current, onChange }: Props) {
         <div className="px-4 py-3 border-t border-border flex items-center justify-between text-xs text-muted">
           <span className="inline-flex items-center gap-1.5 truncate">
             <ShieldCheck size={14} className="text-up flex-shrink-0" />
-            <span className="truncate">
-              {tr("Offline Local", "محلي بدون إنترنت")}
-            </span>
+            <span className="truncate">{tr("Offline Local", "محلي بدون إنترنت")}</span>
           </span>
           <kbd
             className="text-[11px] font-semibold text-muted bg-card px-1.5 py-0.5 rounded border border-border flex-shrink-0"
@@ -334,9 +319,7 @@ export function Sidebar({ current, onChange }: Props) {
                       <span
                         className={cn(
                           "ms-auto min-w-[22px] h-5 px-1.5 rounded-md text-xs font-bold flex items-center justify-center tabular-nums ltr-nums",
-                          isActive
-                            ? "bg-on-accent/15 text-on-accent"
-                            : "bg-down/15 text-down",
+                          isActive ? "bg-on-accent/15 text-on-accent" : "bg-down/15 text-down",
                         )}
                       >
                         {totalCommitmentAlerts}
@@ -367,24 +350,16 @@ export function Sidebar({ current, onChange }: Props) {
       >
         <div className="flex items-center justify-around px-1">
           {mobileTab("dashboard", tr("Home", "الرئيسية"), <LayoutDashboard size={19} />)}
-          {mobileTab(
+          {mobileTab("investments", tr("Portfolio", "المحفظة"), <TrendingUp size={19} />, [
             "investments",
-            tr("Portfolio", "المحفظة"),
-            <TrendingUp size={19} />,
-            ["investments"],
-          )}
-          {mobileTab(
+          ])}
+          {mobileTab("transactions", tr("Activity", "النشاط"), <ArrowLeftRight size={19} />, [
             "transactions",
-            tr("Activity", "النشاط"),
-            <ArrowLeftRight size={19} />,
-            ["transactions", "reports"],
-          )}
-          {mobileTab(
+            "reports",
+          ])}
+          {mobileTab("accounts", tr("Accounts", "الحسابات"), <CreditCard size={19} />, [
             "accounts",
-            tr("Accounts", "الحسابات"),
-            <CreditCard size={19} />,
-            ["accounts"],
-          )}
+          ])}
 
           {/* More Tab */}
           <button
@@ -407,9 +382,7 @@ export function Sidebar({ current, onChange }: Props) {
             <span
               className={cn(
                 "text-[11px] mt-1 truncate max-w-full px-0.5 leading-none",
-                moreActive || moreOpen
-                  ? "font-semibold text-accent"
-                  : "font-medium text-muted",
+                moreActive || moreOpen ? "font-semibold text-accent" : "font-medium text-muted",
               )}
             >
               {tr("More", "المزيد")}

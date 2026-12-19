@@ -127,9 +127,7 @@ export function RecurringBillModal({
           <Select
             label={tr("Frequency", "التكرار")}
             value={frequency}
-            onChange={(e) =>
-              setFrequency(e.target.value as "monthly" | "yearly")
-            }
+            onChange={(e) => setFrequency(e.target.value as "monthly" | "yearly")}
             options={[
               { value: "monthly", label: tr("Monthly", "شهري") },
               { value: "yearly", label: tr("Yearly", "سنوي") },
@@ -201,9 +199,7 @@ export function RecurringBillModal({
             disabled={accounts.length === 0}
             className="bg-blue-600 hover:bg-blue-500 text-white"
           >
-            {editingBill
-              ? tr("Save changes", "حفظ التعديلات")
-              : tr("Add bill", "إضافة الفاتورة")}
+            {editingBill ? tr("Save changes", "حفظ التعديلات") : tr("Add bill", "إضافة الفاتورة")}
           </Button>
         </div>
       </form>

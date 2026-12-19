@@ -1,9 +1,6 @@
 import { VERDICT_META } from "../../../lib/taVerdictMeta";
 import type { BatchAnalysisJob } from "../../../lib/taWorkerClient";
-import {
-  calculateEgxNetMetrics,
-  DEFAULT_EGX_FEE_RATE_PCT,
-} from "../../../lib/egxFees";
+import { calculateEgxNetMetrics, DEFAULT_EGX_FEE_RATE_PCT } from "../../../lib/egxFees";
 import {
   ASSET_CLASS_META,
   type AssetDecisionAnalysis,
@@ -79,13 +76,8 @@ export function buildPrelimSnapshot(params: {
   prelimWatchlist: PrelimWatchlistItem[];
   analysisJobs: BatchAnalysisJob[];
 } {
-  const {
-    holdings,
-    watchlist,
-    profile,
-    getLiveAssetPriceAndCandles,
-    convertToDisplayCurrency,
-  } = params;
+  const { holdings, watchlist, profile, getLiveAssetPriceAndCandles, convertToDisplayCurrency } =
+    params;
   const includeEgxFees = profile.includeEgxFees !== false;
   const egxFeeRate = profile.egxFeeRatePct ?? DEFAULT_EGX_FEE_RATE_PCT;
 
@@ -112,15 +104,9 @@ export function buildPrelimSnapshot(params: {
         })
       : null;
 
-    const valueNative = isFixed
-      ? (h.fixedIncome?.principal ?? h.avgCost)
-      : h.quantity * live.price;
-    const costNative = isFixed
-      ? (h.fixedIncome?.principal ?? h.avgCost)
-      : h.quantity * h.avgCost;
-    const pnlNative = egxNet?.feesApplied
-      ? egxNet.netPnl
-      : valueNative - costNative;
+    const valueNative = isFixed ? (h.fixedIncome?.principal ?? h.avgCost) : h.quantity * live.price;
+    const costNative = isFixed ? (h.fixedIncome?.principal ?? h.avgCost) : h.quantity * h.avgCost;
+    const pnlNative = egxNet?.feesApplied ? egxNet.netPnl : valueNative - costNative;
     const pnlPct = egxNet?.feesApplied
       ? egxNet.netPnlPct
       : costNative > 0
@@ -133,10 +119,7 @@ export function buildPrelimSnapshot(params: {
       !isFixed && live.changePercent !== 0
         ? valueNative / (1 + live.changePercent / 100)
         : valueNative;
-    const todayChangeDisplay = convertToDisplayCurrency(
-      valueNative - prevValueNative,
-      h.currency,
-    );
+    const todayChangeDisplay = convertToDisplayCurrency(valueNative - prevValueNative, h.currency);
 
     return {
       holding: h,
@@ -146,9 +129,7 @@ export function buildPrelimSnapshot(params: {
       pnlNative,
       pnlPct,
       feesApplied: Boolean(egxNet?.feesApplied),
-      breakEvenPrice: egxNet?.feesApplied
-        ? egxNet.effectiveBreakEvenPerShare
-        : undefined,
+      breakEvenPrice: egxNet?.feesApplied ? egxNet.effectiveBreakEvenPerShare : undefined,
       valueDisplay,
       costDisplay,
       pnlDisplay,
@@ -160,8 +141,7 @@ export function buildPrelimSnapshot(params: {
   const analysisJobs: BatchAnalysisJob[] = [];
 
   for (const p of prelimHoldings) {
-    const weightPct =
-      holdingTotalValue > 0 ? (p.valueDisplay / holdingTotalValue) * 100 : 0;
+    const weightPct = holdingTotalValue > 0 ? (p.valueDisplay / holdingTotalValue) * 100 : 0;
     if (p.holding.assetClass === "fixed_income" && p.holding.fixedIncome) {
       analysisJobs.push({
         key: `h:${p.holding.id}`,
@@ -227,22 +207,13 @@ export function evaluateHoldingsAndTotals(params: {
   totals: PortfolioTotals;
   groupTotals: GroupTotals;
 } {
-  const {
-    prelimHoldings,
-    holdingTotalValue,
-    holdings,
-    analysisMap,
-    convertToDisplayCurrency,
-  } = params;
+  const { prelimHoldings, holdingTotalValue, holdings, analysisMap, convertToDisplayCurrency } =
+    params;
   const totalValue = holdingTotalValue;
   const totalCost = prelimHoldings.reduce((s, x) => s + x.costDisplay, 0);
   const totalUnrealized = prelimHoldings.reduce((s, x) => s + x.pnlDisplay, 0);
-  const totalUnrealizedPct =
-    totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
-  const totalTodayChange = prelimHoldings.reduce(
-    (s, x) => s + x.todayChangeDisplay,
-    0,
-  );
+  const totalUnrealizedPct = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
+  const totalTodayChange = prelimHoldings.reduce((s, x) => s + x.todayChangeDisplay, 0);
   const totalRealized = holdings.reduce(
     (s, h) => s + convertToDisplayCurrency(h.realizedPnl, h.currency),
     0,
@@ -262,9 +233,7 @@ export function evaluateHoldingsAndTotals(params: {
 
     if (p.holding.assetClass === "fixed_income" && p.holding.fixedIncome) {
       cdAnalysis =
-        computed && "monthlyIncome" in computed
-          ? (computed as FixedIncomeAnalysis)
-          : null;
+        computed && "monthlyIncome" in computed ? (computed as FixedIncomeAnalysis) : null;
       if (cdAnalysis) {
         monthlyPassiveDisplay += convertToDisplayCurrency(
           cdAnalysis.monthlyIncome,
@@ -273,9 +242,7 @@ export function evaluateHoldingsAndTotals(params: {
       }
     } else {
       marketAnalysis =
-        computed && "verdict" in computed
-          ? (computed as AssetDecisionAnalysis)
-          : null;
+        computed && "verdict" in computed ? (computed as AssetDecisionAnalysis) : null;
     }
 
     return {
@@ -310,15 +277,11 @@ export function evaluateHoldingsAndTotals(params: {
   };
 
   const stocksItems = evaluatedHoldings.filter(
-    (e) =>
-      e.holding.assetClass === "egx_stock" ||
-      e.holding.assetClass === "global_stock",
+    (e) => e.holding.assetClass === "egx_stock" || e.holding.assetClass === "global_stock",
   );
   const goldItems = evaluatedHoldings.filter((e) => e.holding.assetClass === "gold");
   const otherItems = evaluatedHoldings.filter(
-    (e) =>
-      e.holding.assetClass === "fixed_income" ||
-      e.holding.assetClass === "crypto",
+    (e) => e.holding.assetClass === "fixed_income" || e.holding.assetClass === "crypto",
   );
   const totalGoldGrams = goldItems
     .filter((e) => e.holding.goldSubtype !== "gold_fund")
@@ -354,10 +317,7 @@ export function evaluateWatchlistItems(
 ): EvaluatedWatchlist[] {
   return prelimWatchlist.map(({ item, live }) => {
     const computed = analysisMap[`w:${item.id}`];
-    const analysis =
-      computed && "verdict" in computed
-        ? (computed as AssetDecisionAnalysis)
-        : null;
+    const analysis = computed && "verdict" in computed ? (computed as AssetDecisionAnalysis) : null;
     const hitTargetEntry = Boolean(
       item.targetBuyPrice && live.price > 0 && live.price <= item.targetBuyPrice,
     );
@@ -407,19 +367,14 @@ export function buildRadarAlerts(
           reason: `Represents ${eh.weightPct.toFixed(1)}% of portfolio (above ${maxSingleAssetPct}% cap).`,
         });
       }
-    } else if (
-      eh.cdAnalysis &&
-      (eh.cdAnalysis.isMatured || eh.cdAnalysis.isMaturingSoon)
-    ) {
+    } else if (eh.cdAnalysis && (eh.cdAnalysis.isMatured || eh.cdAnalysis.isMaturingSoon)) {
       alerts.push({
         id: `cd-${eh.holding.id}`,
         kind: "holding",
         targetId: eh.holding.id,
         symbol: eh.holding.symbol,
         name: eh.holding.name,
-        badge: eh.cdAnalysis.isMatured
-          ? "Matured"
-          : `${eh.cdAnalysis.daysRemaining}d to Maturity`,
+        badge: eh.cdAnalysis.isMatured ? "Matured" : `${eh.cdAnalysis.daysRemaining}d to Maturity`,
         badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
         reason: eh.cdAnalysis.actionSummary,
       });
@@ -430,8 +385,7 @@ export function buildRadarAlerts(
     if (
       ew.hitTargetEntry ||
       (ew.analysis &&
-        (ew.analysis.verdict === "strong_buy" ||
-          ew.analysis.verdict === "accumulate"))
+        (ew.analysis.verdict === "strong_buy" || ew.analysis.verdict === "accumulate"))
     ) {
       alerts.push({
         id: `w-${ew.item.id}`,
@@ -439,9 +393,7 @@ export function buildRadarAlerts(
         targetId: ew.item.id,
         symbol: ew.item.symbol,
         name: ew.item.name,
-        badge: ew.hitTargetEntry
-          ? "Target Entry Hit"
-          : (ew.analysis?.verdictLabel ?? "Analyzing"),
+        badge: ew.hitTargetEntry ? "Target Entry Hit" : (ew.analysis?.verdictLabel ?? "Analyzing"),
         badgeClass: ew.analysis
           ? VERDICT_META[ew.analysis.verdict].badgeClass
           : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",

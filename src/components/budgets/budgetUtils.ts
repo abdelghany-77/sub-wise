@@ -10,10 +10,7 @@ export interface BudgetFormState {
   deductFromNetWorth: boolean;
 }
 
-export const TONES: Record<
-  Tone,
-  { stroke: string; text: string; bar: string; badge: string }
-> = {
+export const TONES: Record<Tone, { stroke: string; text: string; bar: string; badge: string }> = {
   ok: {
     stroke: "stroke-emerald-400",
     text: "text-emerald-400",
@@ -34,8 +31,7 @@ export const TONES: Record<
   },
 };
 
-export const getTone = (pct: number): Tone =>
-  pct >= 100 ? "over" : pct >= 80 ? "warn" : "ok";
+export const getTone = (pct: number): Tone => (pct >= 100 ? "over" : pct >= 80 ? "warn" : "ok");
 
 export const RING_RADIUS = 16;
 export const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;

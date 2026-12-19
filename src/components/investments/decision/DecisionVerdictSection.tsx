@@ -1,16 +1,8 @@
 import { VERDICT_META } from "../../../lib/taVerdictMeta";
 import { cn, formatCurrency } from "../../../lib/utils";
-import type {
-  AssetDecisionAnalysis,
-  InvestmentHolding,
-} from "../../../types/investments";
+import type { AssetDecisionAnalysis, InvestmentHolding } from "../../../types/investments";
 import type { EgxNetMetrics } from "../../../lib/egxFees";
-import {
-  getProfileLabel,
-  getTrendLabel,
-  getVolatilityLabel,
-  type TranslateFn,
-} from "./helpers";
+import { getProfileLabel, getTrendLabel, getVolatilityLabel, type TranslateFn } from "./helpers";
 
 interface DecisionVerdictSectionProps {
   analysis: AssetDecisionAnalysis;
@@ -72,15 +64,11 @@ export function DecisionVerdictSection({
               {getVolatilityLabel(analysis.metrics.volatilityTier, tr)}
             </span>{" "}
             · {tr("Profile:", "النمط:")}{" "}
-            <span className="text-blue-300 font-medium">
-              {getProfileLabel(riskProfile, tr)}
-            </span>
+            <span className="text-blue-300 font-medium">{getProfileLabel(riskProfile, tr)}</span>
           </div>
         </div>
 
-        <p className="text-sm font-medium text-white">
-          {analysis.actionSummary}
-        </p>
+        <p className="text-sm font-medium text-white">{analysis.actionSummary}</p>
         <p className="text-xs text-white/65 leading-relaxed">
           <strong className="text-white/85">{tr("Action Plan:", "خطة التنفيذ:")}</strong>{" "}
           {analysis.suggestedPlan}
@@ -143,14 +131,18 @@ export function DecisionVerdictSection({
       {holding && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
-            <p className="text-[11px] text-white/45">
-              {tr("Owned Quantity", "الكمية المملوكة")}
-            </p>
-            <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words", blur)}>
+            <p className="text-[11px] text-white/45">{tr("Owned Quantity", "الكمية المملوكة")}</p>
+            <p
+              className={cn(
+                "text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words",
+                blur,
+              )}
+            >
               {holding.quantity.toLocaleString()}
             </p>
             <p className="text-[10px] text-white/40 font-mono ltr-nums">
-              {tr("Weight", "الوزن")} {portfolioWeightPct.toFixed(1)}% ({tr("cap", "الحد")} {maxSingleAssetPct}%)
+              {tr("Weight", "الوزن")} {portfolioWeightPct.toFixed(1)}% ({tr("cap", "الحد")}{" "}
+              {maxSingleAssetPct}%)
             </p>
           </div>
           <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
@@ -159,7 +151,12 @@ export function DecisionVerdictSection({
                 ? tr("Avg Cost / Break-Even", "متوسط التكلفة / التعادل")
                 : tr("Weighted Avg Cost", "متوسط سعر الشراء")}
             </p>
-            <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words", blur)}>
+            <p
+              className={cn(
+                "text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words",
+                blur,
+              )}
+            >
               {formatCurrency(holding.avgCost, cur)}
             </p>
             <p className={cn("text-[10px] text-white/40 font-mono ltr-nums break-words", blur)}>
@@ -172,10 +169,13 @@ export function DecisionVerdictSection({
             </p>
           </div>
           <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] min-w-0">
-            <p className="text-[11px] text-white/45">
-              {tr("Market Value", "القيمة السوقية")}
-            </p>
-            <p className={cn("text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words", blur)}>
+            <p className="text-[11px] text-white/45">{tr("Market Value", "القيمة السوقية")}</p>
+            <p
+              className={cn(
+                "text-sm font-bold font-mono text-white mt-0.5 tabular-nums ltr-nums break-words",
+                blur,
+              )}
+            >
               {formatCurrency(currentValNative, cur)}
             </p>
             <p className={cn("text-[10px] text-white/40 font-mono ltr-nums break-words", blur)}>

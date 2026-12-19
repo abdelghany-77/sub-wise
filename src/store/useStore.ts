@@ -38,9 +38,7 @@ export const useStore = create<WealthState>()(
 );
 
 // Initialize date format preference on load and sync with store changes
-setDateFormatPreference(
-  useStore.getState().settings?.dateFormat || "MMM D, YYYY",
-);
+setDateFormatPreference(useStore.getState().settings?.dateFormat || "MMM D, YYYY");
 useStore.persist.onFinishHydration((state) => {
   if (state?.settings?.dateFormat) {
     setDateFormatPreference(state.settings.dateFormat);

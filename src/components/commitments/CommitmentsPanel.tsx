@@ -24,12 +24,8 @@ export function CommitmentsPanel({ initialTab = "subscriptions" }: Props) {
     setActiveTab(initialTab);
   }, [initialTab]);
 
-  const activeBillsCount = recurring.filter(
-    (r) => (r.status ?? "active") === "active",
-  ).length;
-  const activeInstallmentsCount = installments.filter(
-    (p) => p.status === "active",
-  ).length;
+  const activeBillsCount = recurring.filter((r) => (r.status ?? "active") === "active").length;
+  const activeInstallmentsCount = installments.filter((p) => p.status === "active").length;
   const pendingIousCount = ious.filter((i) => i.status === "pending").length;
 
   const tabs: {
@@ -88,9 +84,7 @@ export function CommitmentsPanel({ initialTab = "subscriptions" }: Props) {
             >
               <Icon size={14} className="flex-shrink-0 hidden sm:block" aria-hidden="true" />
               <span className="sm:hidden whitespace-nowrap">{tab.shortLabel}</span>
-              <span className="hidden sm:inline whitespace-nowrap">
-                {tab.longLabel}
-              </span>
+              <span className="hidden sm:inline whitespace-nowrap">{tab.longLabel}</span>
               {tab.count > 0 && (
                 <span
                   className={cn(

@@ -19,10 +19,7 @@ interface SubscriptionsSummaryStripProps {
   blur: string | false;
 }
 
-export function SubscriptionsSummaryStrip({
-  stats,
-  blur,
-}: SubscriptionsSummaryStripProps) {
+export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryStripProps) {
   const { tr } = useT();
   const netPositive = stats.net >= 0;
 
@@ -127,7 +124,12 @@ export function SubscriptionsSummaryStrip({
             </span>
           )}
         </p>
-        <p className={cn("text-[13px] font-semibold text-amber-300/90 ltr-nums break-words leading-snug", blur)}>
+        <p
+          className={cn(
+            "text-[13px] font-semibold text-amber-300/90 ltr-nums break-words leading-snug",
+            blur,
+          )}
+        >
           {formatCurrency(stats.dueSoonTotal, "EGP")}
         </p>
       </Card>

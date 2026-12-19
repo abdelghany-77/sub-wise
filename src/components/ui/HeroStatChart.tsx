@@ -41,15 +41,8 @@ export default function HeroStatChart({
 }) {
   return (
     <ResponsiveContainer width="100%" height={chartHeight}>
-      <AreaChart
-        data={data}
-        margin={{ top: 6, right: 4, bottom: 0, left: -14 }}
-      >
-        <CartesianGrid
-          strokeDasharray="3 3"
-          stroke="var(--border)"
-          vertical={false}
-        />
+      <AreaChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: -14 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
         <XAxis
           dataKey="label"
           tick={{ fill: "var(--muted)", fontSize: 11 }}
@@ -64,9 +57,7 @@ export default function HeroStatChart({
           tickLine={false}
           width={44}
           tickFormatter={(v: number) =>
-            Math.abs(v) >= 1000
-              ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k`
-              : String(v)
+            Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k` : String(v)
           }
         />
         <Tooltip content={<ChartTooltip />} />
