@@ -4,6 +4,7 @@ import { cn, formatCurrency, formatDayLabel, getAccountBalanceCurrency } from ".
 import { translateCategory, useT } from "../../lib/i18n";
 import type { Account, CustomCategory, Transaction } from "../../types";
 import { MoneyValue } from "../ui/MoneyValue";
+import { SwipeableRow } from "../ui/SwipeableRow";
 import { TX_TYPE_META, getCategoryColor, getCategoryIcon } from "./transactionMeta";
 import type { SortField } from "./TransactionFilterBar";
 
@@ -21,6 +22,8 @@ interface VirtualTransactionRowProps {
   sortField: SortField;
   privacyMode: boolean;
   onSelectTx: (tx: Transaction) => void;
+  onEditTx?: (tx: Transaction) => void;
+  onDeleteTx?: (tx: Transaction) => void;
 }
 
 export function VirtualTransactionRow({
@@ -33,6 +36,8 @@ export function VirtualTransactionRow({
   sortField,
   privacyMode,
   onSelectTx,
+  onEditTx,
+  onDeleteTx,
 }: VirtualTransactionRowProps) {
   const { tr, lang, isRtl } = useT();
 
@@ -93,78 +98,86 @@ export function VirtualTransactionRow({
       data-testid="tx-row"
       className={cn(!row.isLastInGroup && "border-b border-border")}
     >
-      <button
-        onClick={() => onSelectTx(tx)}
-        className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-start hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06] focus:outline-none transition-colors group"
-        aria-label={tr(
-          `View details for ${tx.note || tx.category}`,
-          `عرض تفاصيل ${tx.note || displayCat}`,
-        )}
+      <SwipeableRow
+        isRtl={isRtl}
+        editLabel={tr("Edit", "تعديل")}
+        deleteLabel={tr("Delete", "حذف")}
+        onEdit={onEditTx ? () => onEditTx(tx) : undefined}
+        onDelete={onDeleteTx ? () => onDeleteTx(tx) : undefined}
       >
-        <div
-          className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center"
-          style={{
-            backgroundColor: `${catColor}1f`,
-            color: catColor,
-          }}
+        <button
+          onClick={() => onSelectTx(tx)}
+          className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-start hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06] focus:outline-none transition-colors group"
+          aria-label={tr(
+            `View details for ${tx.note || tx.category}`,
+            `عرض تفاصيل ${tx.note || displayCat}`,
+          )}
         >
-          <Icon size={18} />
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
-            <p className="text-[13px] font-semibold text-ink truncate">{tx.note || displayCat}</p>
-            {tx.isRecurring && <Repeat size={11} className="text-blue-400 flex-shrink-0" />}
+          <div
+            className="w-10 h-10 rounded-xl flex-shrink-0 flex items-center justify-center"
+            style={{
+              backgroundColor: `${catColor}1f`,
+              color: catColor,
+            }}
+          >
+            <Icon size={18} />
           </div>
-          <p className="text-[11px] text-muted truncate">
-            <span style={{ color: catColor }} className="opacity-90">
-              {displayCat}
-            </span>
-            <span className="mx-1 text-muted/60">•</span>
-            {fromAcc?.name ?? tr("Account", "حساب")}
-            {toAcc && (
-              <span className="text-sky-400">
-                {" "}
-                {isRtl ? "←" : "→"} {toAcc.name}
-              </span>
-            )}
-            {sortField !== "date" && (
-              <>
-                <span className="mx-1 text-muted/60">•</span>
-                {formatDayLabel(tx.date)}
-              </>
-            )}
-          </p>
-        </div>
 
-        <div className="text-end flex-shrink-0">
-          <MoneyValue
-            amount={tx.amount}
-            currency={fromCur}
-            sign={meta.sign === "+" ? "+" : meta.sign === "-" ? "-" : "none"}
-            size="sm"
-            privacyMode={privacyMode}
-            className={cn("font-bold", meta.text)}
-          />
-          {hasCrossCredit && tx.toAmount !== undefined && (
-            <p
-              className={cn(
-                "text-[11px] text-sky-300/80 ltr-nums whitespace-nowrap mt-0.5",
-                privacyMode && "privacy-blur",
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <p className="text-[13px] font-semibold text-ink truncate">{tx.note || displayCat}</p>
+              {tx.isRecurring && <Repeat size={11} className="text-blue-400 flex-shrink-0" />}
+            </div>
+            <p className="text-[11px] text-muted truncate">
+              <span style={{ color: catColor }} className="opacity-90">
+                {displayCat}
+              </span>
+              <span className="mx-1 text-muted/60">•</span>
+              {fromAcc?.name ?? tr("Account", "حساب")}
+              {toAcc && (
+                <span className="text-sky-400">
+                  {" "}
+                  {isRtl ? "←" : "→"} {toAcc.name}
+                </span>
               )}
-            >
-              → {formatCurrency(tx.toAmount, toCur)}
+              {sortField !== "date" && (
+                <>
+                  <span className="mx-1 text-muted/60">•</span>
+                  {formatDayLabel(tx.date)}
+                </>
+              )}
             </p>
-          )}
-        </div>
-        <ChevronRight
-          size={14}
-          className={cn(
-            "text-muted/60 group-hover:text-muted transition-all flex-shrink-0 hidden sm:block",
-            isRtl ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5",
-          )}
-        />
-      </button>
+          </div>
+
+          <div className="text-end flex-shrink-0">
+            <MoneyValue
+              amount={tx.amount}
+              currency={fromCur}
+              sign={meta.sign === "+" ? "+" : meta.sign === "-" ? "-" : "none"}
+              size="sm"
+              privacyMode={privacyMode}
+              className={cn("font-bold", meta.text)}
+            />
+            {hasCrossCredit && tx.toAmount !== undefined && (
+              <p
+                className={cn(
+                  "text-[11px] text-sky-300/80 ltr-nums whitespace-nowrap mt-0.5",
+                  privacyMode && "privacy-blur",
+                )}
+              >
+                → {formatCurrency(tx.toAmount, toCur)}
+              </p>
+            )}
+          </div>
+          <ChevronRight
+            size={14}
+            className={cn(
+              "text-muted/60 group-hover:text-muted transition-all flex-shrink-0 hidden sm:block",
+              isRtl ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5",
+            )}
+          />
+        </button>
+      </SwipeableRow>
     </div>
   );
 }

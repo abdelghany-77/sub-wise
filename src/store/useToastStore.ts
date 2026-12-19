@@ -1,10 +1,16 @@
 import { create } from "zustand";
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface Toast {
   id: string;
   message: string;
   type: "success" | "error" | "warning" | "info";
   duration?: number;
+  action?: ToastAction;
 }
 
 interface ToastState {

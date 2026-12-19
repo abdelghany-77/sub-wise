@@ -139,6 +139,24 @@ export function DisplayLanguageCard({
           labelledBy={dashboardWealthLabelId}
         />
       </div>
+      <div className="flex items-center justify-between gap-4 pt-2.5 border-t border-border">
+        <div className="min-w-0">
+          <p id={`${dashboardWealthLabelId}-haptics`} className="text-xs font-medium text-ink">
+            {tr("Haptic Feedback", "الاهتزاز الخفيف عند التفاعل")}
+          </p>
+          <p className="text-[11px] text-muted leading-snug">
+            {tr(
+              "Subtle vibration on swipe actions and pull-to-refresh",
+              "اهتزاز لطيف عند سحب المعاملات أو التحديث",
+            )}
+          </p>
+        </div>
+        <Switch
+          checked={settings.haptics !== false}
+          onChange={() => updateSettings({ haptics: !(settings.haptics !== false) })}
+          labelledBy={`${dashboardWealthLabelId}-haptics`}
+        />
+      </div>
     </Card>
   );
 }

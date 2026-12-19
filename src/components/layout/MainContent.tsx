@@ -1,7 +1,8 @@
-import { useState, useEffect, Suspense, lazy } from "react";
-import { Eye, EyeOff, Plus, Lock, Languages } from "lucide-react";
+import { useState, useEffect, useRef, useCallback, Suspense, lazy } from "react";
+import { Eye, EyeOff, Plus, Lock, Languages, RefreshCw } from "lucide-react";
 import { BrandLogo } from "../ui/BrandLogo";
 import { PageSkeleton } from "../ui/Skeleton";
+import { usePullToRefresh } from "../../hooks/usePullToRefresh";
 import type { Page } from "./Sidebar";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
@@ -79,8 +80,21 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
       updateSettings: s.updateSettings,
     })),
   );
-  const { t, lang } = useT();
+  const { t, tr, lang } = useT();
   const [isCommandOpen, setIsCommandOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  const canPullRefresh = page === "dashboard" || page === "investments";
+  const handlePullRefresh = useCallback(async () => {
+    try {
+      const { useInvestmentsStore } = await import("../../store/useInvestmentsStore");
+      await useInvestmentsStore.getState().refreshAllMarketData(true);
+    } catch {}
+  }, []);
+  const { pullDistance, refreshing } = usePullToRefresh(mainRef, {
+    enabled: canPullRefresh,
+    onRefresh: handlePullRefresh,
+  });
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -94,7 +108,25 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
   }, []);
 
   return (
-    <main className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-bg">
+    <main ref={mainRef} className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-bg">
+      {/* Pull-to-refresh indicator */}
+      {canPullRefresh && (pullDistance > 8 || refreshing) && (
+        <div
+          aria-live="polite"
+          className="flex items-center justify-center overflow-hidden transition-all"
+          style={{ height: refreshing ? 44 : Math.min(56, pullDistance) }}
+        >
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-border text-xs font-medium text-muted">
+            <RefreshCw
+              size={13}
+              className={refreshing ? "animate-spin text-accent" : "text-accent"}
+            />
+            {refreshing
+              ? tr("Refreshing prices...", "جاري تحديث الأسعار...")
+              : tr("Pull to refresh", "اسحب للتحديث")}
+          </span>
+        </div>
+      )}
       {/* Flat sticky top bar with 1px border */}
       <header className="sticky top-0 z-20 bg-bg border-b border-border px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.5rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -163,18 +195,20 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
       {/* Main Page Content */}
       <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 pb-28 md:pb-10">
         <Suspense fallback={<PageSkeleton />}>
-          {page === "dashboard" && <DashboardBentoView onNavigate={onChangePage} />}
-          {page === "accounts" && <AccountsPanel />}
-          {page === "transactions" && <TransactionsHubPanel initialTab="history" />}
-          {page === "reports" && <TransactionsHubPanel initialTab="reports" />}
-          {page === "commitments" && <CommitmentsPanel />}
-          {page === "subscriptions" && <CommitmentsPanel initialTab="subscriptions" />}
-          {page === "ious" && <CommitmentsPanel initialTab="ious" />}
-          {page === "budgets" && <PlanningPanel initialTab="budgets" />}
-          {page === "goals" && <PlanningPanel initialTab="goals" />}
-          {page === "investments" && <InvestmentsPanel />}
-          {page === "settings" && <SettingsPanel initialTab="general" />}
-          {page === "data" && <SettingsPanel initialTab="data" />}
+          <div key={page} className="animate-page-in">
+            {page === "dashboard" && <DashboardBentoView onNavigate={onChangePage} />}
+            {page === "accounts" && <AccountsPanel />}
+            {page === "transactions" && <TransactionsHubPanel initialTab="history" />}
+            {page === "reports" && <TransactionsHubPanel initialTab="reports" />}
+            {page === "commitments" && <CommitmentsPanel />}
+            {page === "subscriptions" && <CommitmentsPanel initialTab="subscriptions" />}
+            {page === "ious" && <CommitmentsPanel initialTab="ious" />}
+            {page === "budgets" && <PlanningPanel initialTab="budgets" />}
+            {page === "goals" && <PlanningPanel initialTab="goals" />}
+            {page === "investments" && <InvestmentsPanel />}
+            {page === "settings" && <SettingsPanel initialTab="general" />}
+            {page === "data" && <SettingsPanel initialTab="data" />}
+          </div>
         </Suspense>
       </div>
 

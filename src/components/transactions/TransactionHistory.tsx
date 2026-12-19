@@ -1,9 +1,10 @@
-import { useState, useMemo, useRef, useLayoutEffect } from "react";
+import { useState, useMemo, useRef, useLayoutEffect, Suspense, lazy } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { RotateCcw, ReceiptText, ArrowDownLeft, ArrowUpRight, Scale } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
+import { hapticWarning } from "../../lib/haptics";
 import {
   tryAmountInBase,
   cn,
@@ -26,24 +27,54 @@ import {
 } from "./TransactionFilterBar";
 import { VirtualTransactionRow, type VirtualRow } from "./VirtualTransactionRow";
 
+const AddTransactionModal = lazy(() =>
+  import("./AddTransactionModal").then((m) => ({ default: m.AddTransactionModal })),
+);
+
 const toISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export function TransactionHistory() {
-  const { transactions, accounts, customCategories, exchangeRates, recordBackup, privacyMode } =
-    useStore(
-      useShallow((s) => ({
-        transactions: s.transactions,
-        accounts: s.accounts,
-        customCategories: s.customCategories,
-        exchangeRates: s.exchangeRates,
-        recordBackup: s.recordBackup,
-        privacyMode: s.privacyMode,
-      })),
-    );
+  const {
+    transactions,
+    accounts,
+    customCategories,
+    exchangeRates,
+    recordBackup,
+    privacyMode,
+    deleteTransaction,
+    addTransaction,
+  } = useStore(
+    useShallow((s) => ({
+      transactions: s.transactions,
+      accounts: s.accounts,
+      customCategories: s.customCategories,
+      exchangeRates: s.exchangeRates,
+      recordBackup: s.recordBackup,
+      privacyMode: s.privacyMode,
+      deleteTransaction: s.deleteTransaction,
+      addTransaction: s.addTransaction,
+    })),
+  );
   const accountMap = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
   const addToast = useToastStore((s) => s.addToast);
   const { tr } = useT();
+  const [editingTx, setEditingTx] = useState<Transaction | null>(null);
+
+  const handleSwipeDelete = (tx: Transaction) => {
+    const { id: _id, createdAt: _createdAt, ...rest } = tx;
+    deleteTransaction(tx.id);
+    hapticWarning();
+    addToast({
+      type: "warning",
+      duration: 5000,
+      message: tr(`Deleted "${tx.note || tx.category}"`, `تم حذف "${tx.note || tx.category}"`),
+      action: {
+        label: tr("Undo", "تراجع"),
+        onClick: () => addTransaction(rest),
+      },
+    });
+  };
 
   const allCategoryOptions = useMemo(
     () => [
@@ -465,6 +496,8 @@ export function TransactionHistory() {
                   sortField={sortField}
                   privacyMode={privacyMode}
                   onSelectTx={setSelectedTx}
+                  onEditTx={setEditingTx}
+                  onDeleteTx={handleSwipeDelete}
                 />
               );
             })}
@@ -487,6 +520,15 @@ export function TransactionHistory() {
       )}
 
       <TransactionDetailModal transaction={selectedTx} onClose={() => setSelectedTx(null)} />
+      {editingTx && (
+        <Suspense fallback={null}>
+          <AddTransactionModal
+            autoOpen
+            editTransaction={editingTx}
+            onClose={() => setEditingTx(null)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }
