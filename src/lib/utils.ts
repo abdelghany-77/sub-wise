@@ -17,8 +17,7 @@ export function formatCurrency(amount: number, currency = "EGP"): string {
   return `${currency} ${formatted}`;
 }
 
-export type DateFormatPref =
-  "MMM D, YYYY" | "MM/DD/YYYY" | "DD/MM/YYYY" | "YYYY-MM-DD";
+export type DateFormatPref = "MMM D, YYYY" | "MM/DD/YYYY" | "DD/MM/YYYY" | "YYYY-MM-DD";
 let dateFormatPref: DateFormatPref = "MMM D, YYYY";
 
 /** Called by the app shell whenever the user changes the date-format setting. */
@@ -106,11 +105,7 @@ export function todayISO(): string {
 
 /** Local YYYY-MM-DD for today shifted by `days` (negative = past). */
 export function addDaysISO(days: number, from: Date = new Date()): string {
-  const d = new Date(
-    from.getFullYear(),
-    from.getMonth(),
-    from.getDate() + days,
-  );
+  const d = new Date(from.getFullYear(), from.getMonth(), from.getDate() + days);
   return toLocalISO(d);
 }
 
@@ -131,18 +126,8 @@ export function nextRecurrenceDate(
     return toLocalISO(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7));
   const monthsToAdd = frequency === "monthly" ? 1 : 12;
   const target = new Date(d.getFullYear(), d.getMonth() + monthsToAdd, 1);
-  const lastDay = new Date(
-    target.getFullYear(),
-    target.getMonth() + 1,
-    0,
-  ).getDate();
-  return toLocalISO(
-    new Date(
-      target.getFullYear(),
-      target.getMonth(),
-      Math.min(anchor, lastDay),
-    ),
-  );
+  const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  return toLocalISO(new Date(target.getFullYear(), target.getMonth(), Math.min(anchor, lastDay)));
 }
 
 /**
@@ -151,9 +136,7 @@ export function nextRecurrenceDate(
  * standard accounts store `balance` in their own `currency`.
  */
 export function getAccountBalanceCurrency(
-  acc:
-    | { currency: string; assetType?: string; exchangeRateToBase?: number }
-    | undefined,
+  acc: { currency: string; assetType?: string; exchangeRateToBase?: number } | undefined,
   base = "EGP",
 ): string {
   if (!acc) return base;
@@ -228,9 +211,7 @@ export function tryAccountBalanceInBase(
  */
 export function tryAmountInBase(
   amount: number,
-  acc:
-    | { currency: string; assetType?: string; exchangeRateToBase?: number }
-    | undefined,
+  acc: { currency: string; assetType?: string; exchangeRateToBase?: number } | undefined,
   rates: Record<string, number>,
   base = "EGP",
 ): number | null {
@@ -246,9 +227,7 @@ export function tryAmountInBase(
  */
 export function amountInBase(
   amount: number,
-  acc:
-    | { currency: string; assetType?: string; exchangeRateToBase?: number }
-    | undefined,
+  acc: { currency: string; assetType?: string; exchangeRateToBase?: number } | undefined,
   rates: Record<string, number>,
   base = "EGP",
 ): number {
@@ -276,12 +255,8 @@ export function accountBalanceInBase(
  */
 export function convertTransferAmount(
   amount: number,
-  fromAcc:
-    | { currency: string; assetType?: string; exchangeRateToBase?: number }
-    | undefined,
-  toAcc:
-    | { currency: string; assetType?: string; exchangeRateToBase?: number }
-    | undefined,
+  fromAcc: { currency: string; assetType?: string; exchangeRateToBase?: number } | undefined,
+  toAcc: { currency: string; assetType?: string; exchangeRateToBase?: number } | undefined,
   rates: Record<string, number>,
   base = "EGP",
 ): number {
@@ -351,7 +326,10 @@ export async function shareOrDownloadFile(
 
       return "shared";
     } catch (err) {
-      console.warn("[shareOrDownloadFile] Native share failed, trying Documents write fallback:", err);
+      console.warn(
+        "[shareOrDownloadFile] Native share failed, trying Documents write fallback:",
+        err,
+      );
       try {
         await Filesystem.writeFile({
           path: filename,
@@ -369,16 +347,12 @@ export async function shareOrDownloadFile(
   // 2. Web Mobile with Web Share API (Safari iOS, Chrome Android on web)
   const blob = new Blob([content], { type: mimeType });
   const isMobile =
-    typeof navigator !== "undefined" &&
-    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
   if (isMobile && typeof navigator !== "undefined" && "share" in navigator) {
     try {
       const file = new File([blob], filename, { type: mimeType });
-      if (
-        typeof navigator.canShare === "function" &&
-        navigator.canShare({ files: [file] })
-      ) {
+      if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
         await navigator.share({ files: [file], title: filename });
         return "shared";
       }
@@ -418,10 +392,7 @@ export function getFinancialCycle(
   referenceDate: Date | string = new Date(),
   startDay = 1,
 ): FinancialCycle {
-  const ref =
-    typeof referenceDate === "string"
-      ? parseLocalDate(referenceDate)
-      : referenceDate;
+  const ref = typeof referenceDate === "string" ? parseLocalDate(referenceDate) : referenceDate;
 
   const clampedStartDay = Math.min(31, Math.max(1, startDay || 1));
   const year = ref.getFullYear();
@@ -474,7 +445,7 @@ export function getFinancialCycle(
 
   // If clampedStartDay > 1:
   let startYear = year;
-  let startMonth = month;
+  let startMonth: number;
 
   if (day < clampedStartDay) {
     // Current date is before salary day this month, so cycle started in previous month
@@ -501,17 +472,9 @@ export function getFinancialCycle(
     nextCycleMonth = 0;
     nextCycleYear = startYear + 1;
   }
-  const maxDaysInNextMonth = new Date(
-    nextCycleYear,
-    nextCycleMonth + 1,
-    0,
-  ).getDate();
+  const maxDaysInNextMonth = new Date(nextCycleYear, nextCycleMonth + 1, 0).getDate();
   const nextActualStartDay = Math.min(clampedStartDay, maxDaysInNextMonth);
-  const nextCycleStart = new Date(
-    nextCycleYear,
-    nextCycleMonth,
-    nextActualStartDay,
-  );
+  const nextCycleStart = new Date(nextCycleYear, nextCycleMonth, nextActualStartDay);
 
   // Cycle ends the day before nextCycleStart
   const cycleEnd = new Date(
@@ -525,8 +488,7 @@ export function getFinancialCycle(
   const nextPaydayIso = toIso(nextCycleStart);
 
   const msPerDay = 864e5;
-  const totalDays =
-    Math.round((cycleEnd.getTime() - cycleStart.getTime()) / msPerDay) + 1;
+  const totalDays = Math.round((cycleEnd.getTime() - cycleStart.getTime()) / msPerDay) + 1;
 
   // Elapsed days from cycleStart to ref
   const todayDate = new Date(year, month, day);

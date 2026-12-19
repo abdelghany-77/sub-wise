@@ -1,12 +1,6 @@
 import { useState, useMemo, useRef, useLayoutEffect } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import {
-  RotateCcw,
-  ReceiptText,
-  ArrowDownLeft,
-  ArrowUpRight,
-  Scale,
-} from "lucide-react";
+import { RotateCcw, ReceiptText, ArrowDownLeft, ArrowUpRight, Scale } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
@@ -29,36 +23,24 @@ import {
   type SortField,
   type TypeFilter,
 } from "./TransactionFilterBar";
-import {
-  VirtualTransactionRow,
-  type VirtualRow,
-} from "./VirtualTransactionRow";
+import { VirtualTransactionRow, type VirtualRow } from "./VirtualTransactionRow";
 
 const toISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 export function TransactionHistory() {
-  const {
-    transactions,
-    accounts,
-    customCategories,
-    exchangeRates,
-    recordBackup,
-    privacyMode,
-  } = useStore(
-    useShallow((s) => ({
-      transactions: s.transactions,
-      accounts: s.accounts,
-      customCategories: s.customCategories,
-      exchangeRates: s.exchangeRates,
-      recordBackup: s.recordBackup,
-      privacyMode: s.privacyMode,
-    })),
-  );
-  const accountMap = useMemo(
-    () => new Map(accounts.map((a) => [a.id, a])),
-    [accounts],
-  );
+  const { transactions, accounts, customCategories, exchangeRates, recordBackup, privacyMode } =
+    useStore(
+      useShallow((s) => ({
+        transactions: s.transactions,
+        accounts: s.accounts,
+        customCategories: s.customCategories,
+        exchangeRates: s.exchangeRates,
+        recordBackup: s.recordBackup,
+        privacyMode: s.privacyMode,
+      })),
+    );
+  const accountMap = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
   const addToast = useToastStore((s) => s.addToast);
   const { tr } = useT();
 
@@ -97,10 +79,8 @@ export function TransactionHistory() {
     const result = transactions.filter((tx) => {
       if (filterType !== "all" && tx.type !== filterType) return false;
       if (filterCategory !== "All") {
-        if (filterCategory === "Transfer" && tx.type !== "transfer")
-          return false;
-        if (filterCategory !== "Transfer" && tx.category !== filterCategory)
-          return false;
+        if (filterCategory === "Transfer" && tx.type !== "transfer") return false;
+        if (filterCategory !== "Transfer" && tx.category !== filterCategory) return false;
       }
       if (
         filterAccount !== "all" &&
@@ -123,7 +103,7 @@ export function TransactionHistory() {
     });
 
     result.sort((a, b) => {
-      let cmp = 0;
+      let cmp: number;
       if (sortField === "date")
         cmp =
           (a.date ?? "").localeCompare(b.date ?? "") ||
@@ -153,11 +133,7 @@ export function TransactionHistory() {
     let expense = 0;
     for (const tx of filtered) {
       if (tx.isIou || tx.isReconciliation) continue;
-      const baseAmt = tryAmountInBase(
-        tx.amount,
-        accountMap.get(tx.accountId),
-        exchangeRates,
-      );
+      const baseAmt = tryAmountInBase(tx.amount, accountMap.get(tx.accountId), exchangeRates);
       if (baseAmt === null) continue;
       if (tx.type === "income") income += baseAmt;
       else if (tx.type === "expense") expense += baseAmt;
@@ -192,11 +168,7 @@ export function TransactionHistory() {
       let net = 0;
       for (const t of items) {
         if (t.isIou || t.isReconciliation) continue;
-        const baseAmt = tryAmountInBase(
-          t.amount,
-          accountMap.get(t.accountId),
-          exchangeRates,
-        );
+        const baseAmt = tryAmountInBase(t.amount, accountMap.get(t.accountId), exchangeRates);
         if (baseAmt === null) continue;
         if (t.type === "income") net += baseAmt;
         else if (t.type === "expense") net -= baseAmt;
@@ -248,8 +220,7 @@ export function TransactionHistory() {
 
   const virtualizer = useVirtualizer({
     count: virtualRows.length,
-    getScrollElement: () =>
-      listRef.current?.closest("main") ?? fallbackScrollRef.current,
+    getScrollElement: () => listRef.current?.closest("main") ?? fallbackScrollRef.current,
     estimateSize: (index) => (virtualRows[index]?.kind === "header" ? 36 : 64),
     overscan: 8,
     scrollMargin,
@@ -261,8 +232,7 @@ export function TransactionHistory() {
     (filterAccount !== "all" ? 1 : 0) +
     (dateFrom || dateTo ? 1 : 0) +
     (sortField !== "date" || sortDir !== "desc" ? 1 : 0);
-  const hasAnyFilter =
-    activeFilterCount > 0 || filterType !== "all" || !!search;
+  const hasAnyFilter = activeFilterCount > 0 || filterType !== "all" || !!search;
 
   const resetFilters = () => {
     setSearch("");
@@ -329,11 +299,7 @@ export function TransactionHistory() {
     });
     const csvContent = [headers.join(","), ...rows].join("\n");
     const filename = `subwise_transactions_${todayISO()}.csv`;
-    const result = await shareOrDownloadFile(
-      csvContent,
-      filename,
-      "text/csv;charset=utf-8;",
-    );
+    const result = await shareOrDownloadFile(csvContent, filename, "text/csv;charset=utf-8;");
     recordBackup();
     addToast({
       type: "success",
@@ -383,10 +349,7 @@ export function TransactionHistory() {
             valueTone: summary.net >= 0 ? "text-white" : "text-rose-300",
           },
         ].map((s) => (
-          <div
-            key={s.key}
-            className="glass-card px-4 py-4 flex items-center gap-3 min-w-0"
-          >
+          <div key={s.key} className="glass-card px-4 py-4 flex items-center gap-3 min-w-0">
             <div
               className={cn(
                 "w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0",
@@ -431,9 +394,7 @@ export function TransactionHistory() {
         sortField={sortField}
         onSortFieldChange={setSortField}
         sortDir={sortDir}
-        onToggleSortDir={() =>
-          setSortDir((d) => (d === "asc" ? "desc" : "asc"))
-        }
+        onToggleSortDir={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
         accounts={accounts}
         allCategoryOptions={allCategoryOptions}
         onApplyPreset={applyPreset}
@@ -452,10 +413,7 @@ export function TransactionHistory() {
           </h3>
           <p className="text-white/40 text-xs mt-1 mb-4 max-w-sm mx-auto">
             {transactions.length === 0
-              ? tr(
-                  "Add your first transaction with the + button.",
-                  "أضف أول معاملة باستخدام زر +.",
-                )
+              ? tr("Add your first transaction with the + button.", "أضف أول معاملة باستخدام زر +.")
               : tr(
                   "Nothing matches your current search and filters.",
                   "لا توجد معاملات تطابق البحث أو التصفية الحالية.",
@@ -520,10 +478,7 @@ export function TransactionHistory() {
         <div className="flex items-center justify-between text-xs text-white/45 px-1">
           <p className="font-mono ltr-nums">
             {filtered.length === transactions.length
-              ? tr(
-                  `Showing ${filtered.length} transactions`,
-                  `عرض ${filtered.length} معاملة`,
-                )
+              ? tr(`Showing ${filtered.length} transactions`, `عرض ${filtered.length} معاملة`)
               : tr(
                   `Showing ${filtered.length} of ${transactions.length} transactions`,
                   `عرض ${filtered.length} من ${transactions.length} معاملة`,
@@ -532,10 +487,7 @@ export function TransactionHistory() {
         </div>
       )}
 
-      <TransactionDetailModal
-        transaction={selectedTx}
-        onClose={() => setSelectedTx(null)}
-      />
+      <TransactionDetailModal transaction={selectedTx} onClose={() => setSelectedTx(null)} />
     </div>
   );
 }

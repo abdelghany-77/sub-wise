@@ -1,8 +1,4 @@
-import type {
-  EgyptGoldMarketData,
-  EgyptGoldProductQuote,
-  GoldSubtype,
-} from "../types/investments";
+import type { EgyptGoldMarketData, EgyptGoldProductQuote, GoldSubtype } from "../types/investments";
 import { buildEgyptGoldProductId } from "./egyptGoldParser";
 
 export type GoldFormId =
@@ -153,22 +149,15 @@ export function computeGoldHoldingMetrics(params: {
   defaultSymbol: string;
 } {
   const preset = getGoldFormPreset(params.formId);
-  const count =
-    Number.isFinite(params.pieceCount) && params.pieceCount > 0
-      ? params.pieceCount
-      : 0;
+  const count = Number.isFinite(params.pieceCount) && params.pieceCount > 0 ? params.pieceCount : 0;
   const barW =
-    Number.isFinite(params.barWeightGrams) && params.barWeightGrams > 0
-      ? params.barWeightGrams
-      : 5;
+    Number.isFinite(params.barWeightGrams) && params.barWeightGrams > 0 ? params.barWeightGrams : 5;
   const customG =
-    Number.isFinite(params.customGrams) && params.customGrams > 0
-      ? params.customGrams
-      : 0;
+    Number.isFinite(params.customGrams) && params.customGrams > 0 ? params.customGrams : 0;
 
-  let gramsPerUnit = 1;
-  let totalGrams = 0;
-  let defaultDisplayName = `${preset.labelAr} (${preset.labelEn})`;
+  let gramsPerUnit: number;
+  let totalGrams: number;
+  let defaultDisplayName: string;
   let defaultSymbol = preset.defaultSymbol;
   let productId: string | null = null;
 
@@ -196,7 +185,7 @@ export function computeGoldHoldingMetrics(params: {
 
   const egyptProduct =
     productId && params.egyptMarket?.products
-      ? params.egyptMarket.products[productId] ?? null
+      ? (params.egyptMarket.products[productId] ?? null)
       : null;
 
   const gramPrice =
@@ -208,19 +197,12 @@ export function computeGoldHoldingMetrics(params: {
 
   if (egyptProduct && !preset.isFund) {
     const liveUnitPriceEgp = Number(egyptProduct.buyPrice.toFixed(2));
-    const liveTotalValueEgp =
-      count > 0 ? Number((egyptProduct.buyPrice * count).toFixed(2)) : null;
-    const effectiveBuyCostPerGram = Number(
-      (egyptProduct.buyPrice / egyptProduct.grams).toFixed(4),
-    );
+    const liveTotalValueEgp = count > 0 ? Number((egyptProduct.buyPrice * count).toFixed(2)) : null;
+    const effectiveBuyCostPerGram = Number((egyptProduct.buyPrice / egyptProduct.grams).toFixed(4));
     const liveTotalResaleSealedEgp =
-      count > 0
-        ? Number((egyptProduct.resaleSealedPrice * count).toFixed(2))
-        : null;
+      count > 0 ? Number((egyptProduct.resaleSealedPrice * count).toFixed(2)) : null;
     const liveTotalResaleUnsealedEgp =
-      count > 0
-        ? Number((egyptProduct.resaleUnsealedPrice * count).toFixed(2))
-        : null;
+      count > 0 ? Number((egyptProduct.resaleUnsealedPrice * count).toFixed(2)) : null;
 
     return {
       totalGrams,
@@ -238,9 +220,7 @@ export function computeGoldHoldingMetrics(params: {
   }
 
   const liveUnitPriceEgp =
-    gramPrice !== null && !preset.isFund
-      ? Number((gramPrice * gramsPerUnit).toFixed(2))
-      : null;
+    gramPrice !== null && !preset.isFund ? Number((gramPrice * gramsPerUnit).toFixed(2)) : null;
 
   const liveTotalValueEgp =
     gramPrice !== null && !preset.isFund && totalGrams > 0

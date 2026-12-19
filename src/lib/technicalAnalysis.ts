@@ -99,9 +99,7 @@ const RISK_PARAMS: Record<
  *  4. Liquidity & Volume Confirmation (Volume vs 20D Avg)
  *  5. Personal Position & Risk Profile Calibration (AvgCost, Portfolio Weight, Target Entry)
  */
-export function analyzeMarketAsset(
-  params: AnalyzeAssetParams,
-): AssetDecisionAnalysis {
+export function analyzeMarketAsset(params: AnalyzeAssetParams): AssetDecisionAnalysis {
   const {
     candles,
     currentPrice,
@@ -116,8 +114,7 @@ export function analyzeMarketAsset(
 
   const safeCandles = Array.isArray(candles) ? candles : [];
   const rp = RISK_PARAMS[riskProfile] ?? RISK_PARAMS.balanced;
-  const price =
-    currentPrice > 0 ? currentPrice : safeCandles[safeCandles.length - 1]?.close ?? 0;
+  const price = currentPrice > 0 ? currentPrice : (safeCandles[safeCandles.length - 1]?.close ?? 0);
   const closes = safeCandles.map((c) => c.close).filter((v) => v > 0);
   const hasEnoughHistory = closes.length >= 25;
 
@@ -140,8 +137,7 @@ export function analyzeMarketAsset(
   if (validVols.length >= 10) {
     const latestVol = validVols[validVols.length - 1];
     const avgVol =
-      validVols.slice(0, -1).reduce((s, v) => s + v, 0) /
-      Math.max(1, validVols.length - 1);
+      validVols.slice(0, -1).reduce((s, v) => s + v, 0) / Math.max(1, validVols.length - 1);
     if (avgVol > 0) volumeRatio20 = latestVol / avgVol;
   }
 
@@ -155,9 +151,7 @@ export function analyzeMarketAsset(
       ? params.fiftyTwoWeekLow
       : Math.min(price, ...safeCandles.map((c) => c.low).filter((v) => v > 0));
   const range52Position =
-    high52 > low52
-      ? Math.max(0, Math.min(100, ((price - low52) / (high52 - low52)) * 100))
-      : 50;
+    high52 > low52 ? Math.max(0, Math.min(100, ((price - low52) / (high52 - low52)) * 100)) : 50;
 
   let trendDirection: TechnicalMetrics["trendDirection"] = "sideways";
   if (sma50 && sma200) {
@@ -209,9 +203,7 @@ export function analyzeMarketAsset(
       );
     } else if (price < sma20 && price < sma50) {
       score -= 6;
-      bearishFactors.push(
-        `Short-term weakness below both SMA-20 and SMA-50.`,
-      );
+      bearishFactors.push(`Short-term weakness below both SMA-20 and SMA-50.`);
     }
   }
 
@@ -224,9 +216,7 @@ export function analyzeMarketAsset(
       );
     } else if (rsi14 <= 46) {
       score += 8;
-      bullishFactors.push(
-        `RSI(14) at ${rsi14.toFixed(1)} — cool momentum with room to rally.`,
-      );
+      bullishFactors.push(`RSI(14) at ${rsi14.toFixed(1)} — cool momentum with room to rally.`);
     } else if (rsi14 >= rp.rsiOverbought + 5) {
       score -= 22;
       bearishFactors.push(
@@ -272,8 +262,7 @@ export function analyzeMarketAsset(
   }
 
   const distToSupportPct = support > 0 ? ((price - support) / support) * 100 : 10;
-  const distToResistancePct =
-    resistance > 0 ? ((resistance - price) / price) * 100 : 10;
+  const distToResistancePct = resistance > 0 ? ((resistance - price) / price) * 100 : 10;
 
   if (distToSupportPct >= 0 && distToSupportPct <= 4.5) {
     score += 10;
@@ -303,8 +292,7 @@ export function analyzeMarketAsset(
   // --- FACTOR 4: VOLUME / LIQUIDITY CONFIRMATION (Weight ~12 pts) ---
   const latestDayChange =
     safeCandles.length >= 2
-      ? safeCandles[safeCandles.length - 1].close -
-        safeCandles[safeCandles.length - 2].close
+      ? safeCandles[safeCandles.length - 1].close - safeCandles[safeCandles.length - 2].close
       : 0;
   if (volumeRatio20 !== null) {
     if (volumeRatio20 >= 1.35 && latestDayChange > 0) {
@@ -328,7 +316,12 @@ export function analyzeMarketAsset(
       bearishFactors.push(
         `Up +${unrealizedPct.toFixed(1)}% above your avg cost — exceeds your ${riskProfile} profit-taking target (+${rp.profitTakeGainPct}%).`,
       );
-    } else if (unrealizedPct <= -8 && rsi14 !== null && rsi14 < 42 && trendDirection !== "downtrend") {
+    } else if (
+      unrealizedPct <= -8 &&
+      rsi14 !== null &&
+      rsi14 < 42 &&
+      trendDirection !== "downtrend"
+    ) {
       score += 6;
       bullishFactors.push(
         `Currently ${unrealizedPct.toFixed(1)}% below your avg cost — favorable DCA averaging opportunity.`,
@@ -349,9 +342,7 @@ export function analyzeMarketAsset(
   } else if (!isOwned && targetBuyPrice && targetBuyPrice > 0) {
     if (price <= targetBuyPrice) {
       score += 18;
-      bullishFactors.push(
-        `Hit your personal target entry price (${roundPrice(targetBuyPrice)}).`,
-      );
+      bullishFactors.push(`Hit your personal target entry price (${roundPrice(targetBuyPrice)}).`);
     } else {
       const gap = ((price - targetBuyPrice) / targetBuyPrice) * 100;
       if (gap > 12) {
@@ -373,7 +364,7 @@ export function analyzeMarketAsset(
   score = Math.max(-100, Math.min(100, Math.round(score)));
 
   // Determine explicit Verdict
-  let verdict: SignalVerdict = "hold";
+  let verdict: SignalVerdict;
   if (score >= rp.strongBuyThreshold) verdict = "strong_buy";
   else if (score >= rp.accumulateThreshold) verdict = "accumulate";
   else if (score <= rp.sellThreshold) verdict = "sell";
@@ -403,10 +394,7 @@ export function analyzeMarketAsset(
       ? Math.max(price * 1.015, buyLow * 1.035)
       : Math.min(price * 0.99, Math.max(buyLow * 1.04, support * 1.02)),
   );
-  const buyZone: [number, number] = [
-    Math.min(buyLow, buyHigh),
-    Math.max(buyLow, buyHigh),
-  ];
+  const buyZone: [number, number] = [Math.min(buyLow, buyHigh), Math.max(buyLow, buyHigh)];
 
   // Stop-loss: ATR-based bounded by risk profile maxStopPct and support floor
   const atrStop = price - rp.atrStopMult * atrVal;
@@ -443,8 +431,8 @@ export function analyzeMarketAsset(
   );
 
   // Human decision summary + concrete next step
-  let actionSummary = "";
-  let suggestedPlan = "";
+  let actionSummary: string;
+  let suggestedPlan: string;
 
   if (verdict === "strong_buy") {
     actionSummary = isOwned
@@ -517,8 +505,7 @@ export function analyzeMarketAsset(
       ema26: macdData.ema26 !== null ? roundPrice(macdData.ema26) : null,
       macd: macdData.macd !== null ? Number(macdData.macd.toFixed(3)) : null,
       macdSignal: macdData.signal !== null ? Number(macdData.signal.toFixed(3)) : null,
-      macdHistogram:
-        macdData.histogram !== null ? Number(macdData.histogram.toFixed(3)) : null,
+      macdHistogram: macdData.histogram !== null ? Number(macdData.histogram.toFixed(3)) : null,
       macdSlopePositive: macdData.slopePositive,
       bbUpper: bb.upper !== null ? roundPrice(bb.upper) : null,
       bbMiddle: bb.middle !== null ? roundPrice(bb.middle) : null,
