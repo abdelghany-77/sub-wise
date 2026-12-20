@@ -42,6 +42,12 @@ export const DEFAULT_SETTINGS: AppSettings = {
   onboardingCompleted: false,
   numerals: "latin",
   dashboardLayout: DEFAULT_DASHBOARD_LAYOUT,
+  autoBackup: {
+    enabled: false,
+    frequency: "weekly",
+    keepLast: 5,
+    lastRunAt: null,
+  },
 };
 
 export const INITIAL_RECURRING: RecurringBill[] = [

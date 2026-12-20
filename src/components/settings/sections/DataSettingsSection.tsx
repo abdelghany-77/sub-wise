@@ -1,10 +1,22 @@
 import type { ChangeEvent, RefObject } from "react";
-import { Download, Upload, Trash2, ShieldCheck, ShieldAlert, Database, Copy } from "lucide-react";
+import {
+  Download,
+  Upload,
+  Trash2,
+  ShieldCheck,
+  ShieldAlert,
+  Database,
+  Copy,
+  Lock,
+  Clock,
+} from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 import { Card } from "../../ui/Card";
 import { Button } from "../../ui/Button";
 import { cn } from "../../../lib/utils";
 import { useT } from "../../../lib/i18n";
-import { ActionTile, SectionHeader, TINTS, describeBackupAge } from "./settingsShared";
+import type { AutoBackupSettings } from "../../../store/types";
+import { ActionTile, SectionHeader, Switch, TINTS, describeBackupAge } from "./settingsShared";
 
 interface DataSettingsSectionProps {
   backupNeeded: boolean;
@@ -12,8 +24,12 @@ interface DataSettingsSectionProps {
   dataStats: { label: string; value: number }[];
   fileInputRef: RefObject<HTMLInputElement | null>;
   onFileSelected: (e: ChangeEvent<HTMLInputElement>) => void;
-  onExport: () => void;
+  onExportEncrypted: () => void;
+  onExportPlainJson: () => void;
   onCopyBackup: () => void;
+  autoBackup?: AutoBackupSettings;
+  onToggleAutoBackup: (enabled: boolean) => void;
+  onUpdateAutoBackup: (patch: Partial<AutoBackupSettings>) => void;
   onShowClearConfirm: () => void;
 }
 
@@ -23,11 +39,22 @@ export function DataSettingsSection({
   dataStats,
   fileInputRef,
   onFileSelected,
-  onExport,
+  onExportEncrypted,
+  onExportPlainJson,
   onCopyBackup,
+  autoBackup,
+  onToggleAutoBackup,
+  onUpdateAutoBackup,
   onShowClearConfirm,
 }: DataSettingsSectionProps) {
   const { tr } = useT();
+  const isNative = Capacitor.isNativePlatform();
+  const ab: AutoBackupSettings = autoBackup ?? {
+    enabled: false,
+    frequency: "weekly",
+    keepLast: 5,
+    lastRunAt: null,
+  };
 
   return (
     <div className="space-y-4 animate-fade-in">
@@ -94,41 +121,123 @@ export function DataSettingsSection({
           tint="blue"
           title={tr("Backup & Restore", "النسخ الاحتياطي والاستعادة")}
           description={tr(
-            "Backups are JSON files stored on your device",
-            "ملفات JSON محفوظة محلياً على جهازك",
+            "Recommended: AES-256 encrypted .wbak files you can save or share to Drive",
+            "الموصى به: ملفات .wbak مشفّرة بـ AES-256 يمكن حفظها أو مشاركتها على Drive",
           )}
         />
         <input
           ref={fileInputRef}
           type="file"
-          accept=".json,application/json"
+          accept=".wbak,.json,application/json"
           onChange={onFileSelected}
           className="hidden"
           aria-label="Import backup file"
         />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <ActionTile
-            icon={Download}
-            tint="blue"
-            title={tr("Export / Share", "تصدير / مشاركة")}
-            description={tr("Save or share JSON backup", "حفظ أو مشاركة النسخة الاحتياطية")}
-            onClick={onExport}
-          />
-          <ActionTile
-            icon={Copy}
-            tint="violet"
-            title={tr("Copy JSON", "نسخ البيانات")}
-            description={tr("Copy backup to clipboard", "نسخ النسخة إلى الحافظة")}
-            onClick={onCopyBackup}
+            icon={Lock}
+            tint="emerald"
+            title={tr("Export Encrypted (.wbak)", "تصدير مشفّر (.wbak)")}
+            description={tr("Password-protected AES-256", "محمي بكلمة مرور AES-256")}
+            onClick={onExportEncrypted}
           />
           <ActionTile
             icon={Upload}
             tint="sky"
             title={tr("Import backup", "استعادة نسخة")}
-            description={tr("Restore from a JSON file", "استيراد ملف نسخة احتياطية")}
+            description={tr("Restore .wbak or legacy .json", "استيراد ملف .wbak أو .json")}
             onClick={() => fileInputRef.current?.click()}
           />
+          <ActionTile
+            icon={Download}
+            tint="blue"
+            title={tr("Plain JSON (Unencrypted)", "JSON عادي (غير مشفّر)")}
+            description={tr("Readable backup file", "ملف نسخة غير مشفّر")}
+            onClick={onExportPlainJson}
+          />
+          <ActionTile
+            icon={Copy}
+            tint="violet"
+            title={tr("Copy JSON", "نسخ البيانات")}
+            description={tr("Copy plain backup to clipboard", "نسخ البيانات إلى الحافظة")}
+            onClick={onCopyBackup}
+          />
         </div>
+      </Card>
+
+      <Card padding="sm" className="space-y-3">
+        <div className="flex items-start justify-between gap-3">
+          <SectionHeader
+            icon={Clock}
+            tint="violet"
+            title={tr("Automatic Encrypted Backup", "النسخ الاحتياطي التلقائي المشفّر")}
+            description={
+              isNative
+                ? tr(
+                    "Saves encrypted .wbak snapshots to Documents/Walleteer/ on resume",
+                    "يحفظ نسخاً مشفّرة تلقائياً داخل Documents/Walleteer/",
+                  )
+                : tr(
+                    "Automatic folder backups run in the Android app. On web, export .wbak and share to Google Drive.",
+                    "يعمل النسخ التلقائي داخل تطبيق أندرويد. على الويب صدّر .wbak وشاركه على Google Drive.",
+                  )
+            }
+          />
+          <Switch
+            checked={ab.enabled}
+            onChange={() => onToggleAutoBackup(!ab.enabled)}
+            labelledBy="auto-backup-switch"
+          />
+        </div>
+
+        {ab.enabled && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-border">
+            <div className="space-y-1">
+              <span className="text-[11px] font-medium text-muted block">
+                {tr("Frequency", "التكرار")}
+              </span>
+              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+                {(["daily", "weekly"] as const).map((freq) => (
+                  <button
+                    key={freq}
+                    type="button"
+                    onClick={() => onUpdateAutoBackup({ frequency: freq })}
+                    className={cn(
+                      "py-1.5 rounded-lg text-xs font-semibold transition-colors",
+                      ab.frequency === freq
+                        ? "bg-accent text-on-accent"
+                        : "text-muted hover:text-ink",
+                    )}
+                  >
+                    {freq === "daily" ? tr("Daily", "يومياً") : tr("Weekly", "أسبوعياً")}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <span className="text-[11px] font-medium text-muted block">
+                {tr("Keep last backups", "الاحتفاظ بآخر نسخ")}
+              </span>
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+                {[3, 5, 10].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => onUpdateAutoBackup({ keepLast: count })}
+                    className={cn(
+                      "py-1.5 rounded-lg text-xs font-semibold ltr-nums transition-colors",
+                      ab.keepLast === count
+                        ? "bg-accent text-on-accent"
+                        : "text-muted hover:text-ink",
+                    )}
+                  >
+                    {count}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </Card>
 
       <Card

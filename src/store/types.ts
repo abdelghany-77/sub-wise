@@ -28,6 +28,13 @@ export interface DashboardWidgetPref {
   visible: boolean;
 }
 
+export interface AutoBackupSettings {
+  enabled: boolean;
+  frequency: "daily" | "weekly";
+  keepLast: number;
+  lastRunAt: string | null;
+}
+
 export interface AppSettings {
   defaultCurrency: string;
   dateFormat: "MMM D, YYYY" | "MM/DD/YYYY" | "DD/MM/YYYY" | "YYYY-MM-DD";
@@ -44,6 +51,9 @@ export interface AppSettings {
   onboardingCompleted: boolean;
   numerals: NumeralSystem;
   dashboardLayout: DashboardWidgetPref[];
+  autoBackup?: AutoBackupSettings;
+  smsAccountMap?: Record<string, string>;
+  importedSmsHashes?: string[];
 }
 
 export interface AccountsSlice {

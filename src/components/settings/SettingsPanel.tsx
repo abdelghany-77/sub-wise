@@ -21,6 +21,13 @@ import {
   cn,
 } from "../../lib/utils";
 import { validateBackupPayload, type ImportPayload } from "../../lib/importValidation";
+import {
+  clearAutoBackupPassphrase,
+  createEncryptedBackup,
+  decryptAndValidateBackup,
+  isEncryptedBackupFile,
+  saveAutoBackupPassphrase,
+} from "../../lib/backup/encryptedBackup";
 import { PRESET_COLORS } from "../../types";
 import { useT } from "../../lib/i18n";
 import { TABS, type TabId } from "./sections/settingsShared";
@@ -32,6 +39,7 @@ import {
 import { SecuritySettingsSection } from "./sections/SecuritySettingsSection";
 import { CategoriesSettingsSection } from "./sections/CategoriesSettingsSection";
 import { DataSettingsSection } from "./sections/DataSettingsSection";
+import { EncryptedBackupModal, type EncryptedModalMode } from "./sections/EncryptedBackupModal";
 
 export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId } = {}) {
   const {
@@ -123,35 +131,37 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [pendingImport, setPendingImport] = useState<ImportPayload | null>(null);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [encModalMode, setEncModalMode] = useState<EncryptedModalMode | null>(null);
+  const [encModalBusy, setEncModalBusy] = useState(false);
+  const [encModalError, setEncModalError] = useState("");
+  const [pendingEncFileText, setPendingEncFileText] = useState<string | null>(null);
 
   const backupNeeded = isBackupNeeded();
 
-  const buildBackupJson = () => {
+  const buildBackupObject = () => {
     const now = new Date().toISOString();
-    return JSON.stringify(
-      {
-        exportedAt: now,
-        version: "4.0",
-        accounts,
-        transactions,
-        budgets,
-        savingsGoals,
-        recurring,
-        ious,
-        installments,
-        customCategories,
-        exchangeRates,
-        settings,
-        monthlyBudgetTarget,
-        investmentsPortfolio: exportInvestmentsSnapshot(),
-        lastBackupDate: now,
-      },
-      null,
-      2,
-    );
+    return {
+      exportedAt: now,
+      version: "5.0",
+      accounts,
+      transactions,
+      budgets,
+      savingsGoals,
+      recurring,
+      ious,
+      installments,
+      customCategories,
+      exchangeRates,
+      settings,
+      monthlyBudgetTarget,
+      investmentsPortfolio: exportInvestmentsSnapshot(),
+      lastBackupDate: now,
+    };
   };
 
-  const handleExport = async () => {
+  const buildBackupJson = () => JSON.stringify(buildBackupObject(), null, 2);
+
+  const handleExportPlainJson = async () => {
     const json = buildBackupJson();
     const filename = `walleteer-backup-${todayISO()}.json`;
     const result = await shareOrDownloadFile(json, filename, "application/json");
@@ -161,6 +171,76 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
       message:
         result === "shared" ? "Backup ready — saved or shared successfully." : "Backup downloaded.",
     });
+  };
+
+  const handleEncryptedModalSubmit = async (password: string) => {
+    setEncModalBusy(true);
+    setEncModalError("");
+    try {
+      if (encModalMode === "export") {
+        const wbak = await createEncryptedBackup(buildBackupObject(), password);
+        const filename = `walleteer-backup-${todayISO()}.wbak`;
+        const result = await shareOrDownloadFile(wbak, filename, "application/octet-stream");
+        recordBackup();
+        addToast({
+          type: "success",
+          message:
+            result === "shared"
+              ? tr(
+                  "Encrypted backup ready to save or share.",
+                  "النسخة المشفّرة جاهزة للحفظ أو المشاركة.",
+                )
+              : tr("Encrypted backup (.wbak) downloaded.", "تم تنزيل النسخة المشفّرة (.wbak)."),
+        });
+        setEncModalMode(null);
+      } else if (encModalMode === "autobackup") {
+        await saveAutoBackupPassphrase(password);
+        const cur = settings.autoBackup ?? {
+          enabled: false,
+          frequency: "weekly" as const,
+          keepLast: 5,
+          lastRunAt: null,
+        };
+        updateSettings({ autoBackup: { ...cur, enabled: true } });
+        addToast({
+          type: "success",
+          message: tr(
+            "Automatic encrypted backup enabled.",
+            "تم تفعيل النسخ الاحتياطي التلقائي المشفّر.",
+          ),
+        });
+        setEncModalMode(null);
+      } else if (encModalMode === "import" && pendingEncFileText) {
+        const result = await decryptAndValidateBackup(pendingEncFileText, password);
+        if (!result.ok) {
+          setEncModalError(result.error);
+          return;
+        }
+        setPendingEncFileText(null);
+        setEncModalMode(null);
+        setPendingImport(result.payload);
+      }
+    } catch (err) {
+      setEncModalError(err instanceof Error ? err.message : "Operation failed.");
+    } finally {
+      setEncModalBusy(false);
+    }
+  };
+
+  const handleToggleAutoBackup = async (enabled: boolean) => {
+    if (enabled) {
+      setEncModalError("");
+      setEncModalMode("autobackup");
+      return;
+    }
+    await clearAutoBackupPassphrase().catch(() => {});
+    const cur = settings.autoBackup ?? {
+      enabled: false,
+      frequency: "weekly" as const,
+      keepLast: 5,
+      lastRunAt: null,
+    };
+    updateSettings({ autoBackup: { ...cur, enabled: false } });
   };
 
   const handleCopyBackup = async () => {
@@ -293,7 +373,14 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     const file = input.files?.[0];
     if (!file) return;
     try {
-      const parsed: unknown = JSON.parse(await file.text());
+      const text = await file.text();
+      if (isEncryptedBackupFile(text)) {
+        setPendingEncFileText(text);
+        setEncModalError("");
+        setEncModalMode("import");
+        return;
+      }
+      const parsed: unknown = JSON.parse(text);
       const result = validateBackupPayload(parsed);
       if (!result.ok) {
         addToast({
@@ -306,7 +393,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     } catch {
       addToast({
         type: "error",
-        message: "Import failed. Make sure this is a valid Walleteer JSON backup file.",
+        message: "Import failed. Make sure this is a valid Walleteer .wbak or JSON backup file.",
       });
     } finally {
       input.value = "";
@@ -456,13 +543,40 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
               dataStats={dataStats}
               fileInputRef={fileInputRef}
               onFileSelected={handleFileSelected}
-              onExport={handleExport}
+              onExportEncrypted={() => {
+                setEncModalError("");
+                setEncModalMode("export");
+              }}
+              onExportPlainJson={handleExportPlainJson}
               onCopyBackup={handleCopyBackup}
+              autoBackup={settings.autoBackup}
+              onToggleAutoBackup={(enabled) => void handleToggleAutoBackup(enabled)}
+              onUpdateAutoBackup={(patch) => {
+                const cur = settings.autoBackup ?? {
+                  enabled: false,
+                  frequency: "weekly" as const,
+                  keepLast: 5,
+                  lastRunAt: null,
+                };
+                updateSettings({ autoBackup: { ...cur, ...patch } });
+              }}
               onShowClearConfirm={() => setShowClearConfirm(true)}
             />
           )}
         </div>
       </div>
+
+      <EncryptedBackupModal
+        mode={encModalMode}
+        busy={encModalBusy}
+        error={encModalError}
+        onClose={() => {
+          setEncModalMode(null);
+          setEncModalError("");
+          setPendingEncFileText(null);
+        }}
+        onSubmit={handleEncryptedModalSubmit}
+      />
 
       <ConfirmDialog
         isOpen={pendingImport !== null}

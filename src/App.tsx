@@ -186,6 +186,43 @@ function AppContent() {
       import("./store/useInvestmentsStore")
         .then(({ useInvestmentsStore }) => useInvestmentsStore.getState().evaluateSmartAlerts())
         .catch(() => {});
+      if (Capacitor.isNativePlatform() && state.settings.autoBackup?.enabled) {
+        Promise.all([import("./lib/backup/encryptedBackup"), import("./store/useInvestmentsStore")])
+          .then(([{ runNativeAutoBackupIfDue }, { useInvestmentsStore }]) => {
+            void runNativeAutoBackupIfDue(
+              () => {
+                const ws = useStore.getState();
+                return {
+                  exportedAt: new Date().toISOString(),
+                  version: "5.0",
+                  accounts: ws.accounts,
+                  transactions: ws.transactions,
+                  budgets: ws.budgets,
+                  savingsGoals: ws.savingsGoals,
+                  recurring: ws.recurring,
+                  ious: ws.ious,
+                  installments: ws.installments,
+                  customCategories: ws.customCategories,
+                  exchangeRates: ws.exchangeRates,
+                  settings: ws.settings,
+                  monthlyBudgetTarget: ws.monthlyBudgetTarget,
+                  investmentsPortfolio: useInvestmentsStore.getState().exportSnapshot(),
+                };
+              },
+              state.settings.autoBackup,
+              (iso) => {
+                const cur = useStore.getState().settings.autoBackup;
+                if (cur) {
+                  useStore.getState().updateSettings({
+                    autoBackup: { ...cur, lastRunAt: iso },
+                  });
+                }
+                useStore.getState().recordBackup();
+              },
+            );
+          })
+          .catch(() => {});
+      }
     };
 
     const handleVisibility = () => {
