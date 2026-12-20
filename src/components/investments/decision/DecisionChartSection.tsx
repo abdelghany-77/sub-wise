@@ -134,7 +134,9 @@ export function DecisionChartSection({
                   }}
                 />
               )}
-              {sma50 && <ReferenceLine y={sma50} stroke={themeColors.amber} strokeDasharray="2 3" />}
+              {sma50 && (
+                <ReferenceLine y={sma50} stroke={themeColors.amber} strokeDasharray="2 3" />
+              )}
               <Area
                 type="monotone"
                 dataKey="close"

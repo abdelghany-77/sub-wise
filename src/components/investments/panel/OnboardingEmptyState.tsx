@@ -89,7 +89,10 @@ export function OnboardingEmptyState({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border">
           <div className="flex items-center gap-2 text-xs text-muted">
             <span>{tr("Portfolio display currency:", "عملة عرض المحفظة:")}</span>
-            <div className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border" dir="ltr">
+            <div
+              className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border"
+              dir="ltr"
+            >
               {(["EGP", "USD"] as const).map((c) => (
                 <button
                   key={c}

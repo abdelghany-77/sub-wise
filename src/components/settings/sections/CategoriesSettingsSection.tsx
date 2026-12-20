@@ -73,9 +73,7 @@ export function CategoriesSettingsSection({
                 aria-label={`Color ${c}`}
                 className={cn(
                   "w-6 h-6 rounded-full transition-transform",
-                  newCatColor === c
-                    ? "ring-2 ring-ink scale-110"
-                    : "opacity-60 hover:opacity-100",
+                  newCatColor === c ? "ring-2 ring-ink scale-110" : "opacity-60 hover:opacity-100",
                 )}
                 style={{ backgroundColor: c }}
               />

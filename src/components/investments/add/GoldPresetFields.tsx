@@ -91,7 +91,10 @@ export function GoldPresetFields({
                 <span className="text-xs font-bold leading-tight truncate">{preset.labelAr}</span>
                 <span className="text-[10px] text-muted truncate">{preset.labelEn}</span>
                 <span
-                  className={cn("text-[10px] font-mono mt-1", active ? "text-amber-300" : "text-muted")}
+                  className={cn(
+                    "text-[10px] font-mono mt-1",
+                    active ? "text-amber-300" : "text-muted",
+                  )}
                 >
                   {preset.shortSpec}
                 </span>

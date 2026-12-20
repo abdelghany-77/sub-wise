@@ -1,6 +1,11 @@
 import { Pencil, Trash2, Coins } from "lucide-react";
 import { formatCurrency, cn } from "../../lib/utils";
-import { CATEGORY_COLORS, DEFAULT_MUTED_COLOR, type Budget, type CustomCategory } from "../../types";
+import {
+  CATEGORY_COLORS,
+  DEFAULT_MUTED_COLOR,
+  type Budget,
+  type CustomCategory,
+} from "../../types";
 import { useT, translateCategory } from "../../lib/i18n";
 import { RING_CIRCUMFERENCE, RING_RADIUS, TONES, getTone, type Tone } from "./budgetUtils";
 

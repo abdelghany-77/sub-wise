@@ -75,9 +75,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
 
         <div className="min-w-0 flex-1">
           <div className="flex items-center flex-wrap gap-1.5 min-w-0">
-            <h4 className="text-sm font-semibold text-ink truncate max-w-full">
-              {iou.personName}
-            </h4>
+            <h4 className="text-sm font-semibold text-ink truncate max-w-full">{iou.personName}</h4>
             <span
               className={cn(
                 "px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wide border flex-shrink-0",

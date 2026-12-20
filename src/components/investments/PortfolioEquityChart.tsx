@@ -147,7 +147,10 @@ export function PortfolioEquityChart({
           </div>
 
           {/* Time Range Selector */}
-          <div className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border" dir="ltr">
+          <div
+            className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border"
+            dir="ltr"
+          >
             {RANGES.map((r) => (
               <button
                 key={r}

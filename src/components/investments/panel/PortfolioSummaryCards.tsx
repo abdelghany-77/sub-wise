@@ -112,7 +112,10 @@ export function PortfolioSummaryCards({
           </div>
 
           {/* Currency Switch */}
-          <div className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border" dir="ltr">
+          <div
+            className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border"
+            dir="ltr"
+          >
             {(["EGP", "USD"] as const).map((c) => (
               <button
                 key={c}

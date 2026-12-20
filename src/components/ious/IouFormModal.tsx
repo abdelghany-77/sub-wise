@@ -89,9 +89,7 @@ export function IouFormModal({
             className={cn(
               "py-2.5 rounded-lg text-xs font-semibold transition-all",
               FOCUS_RING,
-              type === "lent"
-                ? "bg-emerald-600 text-white shadow-md"
-                : "text-muted hover:text-ink",
+              type === "lent" ? "bg-emerald-600 text-white shadow-md" : "text-muted hover:text-ink",
             )}
           >
             {tr("I Lent Money", "أقرضت مالاً")}

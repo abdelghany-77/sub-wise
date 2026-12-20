@@ -128,9 +128,7 @@ export function AppLockScreen({
           </span>
         </div>
 
-        <h1 className="text-xl font-bold text-ink tracking-tight text-center">
-          {t("pin.title")}
-        </h1>
+        <h1 className="text-xl font-bold text-ink tracking-tight text-center">{t("pin.title")}</h1>
         <p className="text-xs text-muted mt-1 text-center">
           {bioReady ? t("pin.bioSubtitle") : t("pin.subtitle")}
         </p>

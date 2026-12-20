@@ -60,3 +60,14 @@
 - Added `vitest.config.ts` (excludes `e2e/**`) and 4 React Testing Library (`jsdom`) component tests (`Skeleton`, `TransactionHistory` 2,000-row virtualization, `AddTransactionModal` submit, `MainContent` lazy Suspense). Tests: **12 test files, 60 passed**.
 - Added Playwright config (`playwright.config.ts` — Desktop Chrome + Pixel 7) and `e2e/smoke.spec.ts` (`npm run e2e`).
 - Added optional env-driven release signing to `android/app/build.gradle`, extended `.github/workflows/ci.yml` (`lint`, `format:check`, `check:lines`, `e2e`), and added `.github/workflows/android-release.yml` (Java 17, APK artifact + GitHub Release on `v*` tags).
+
+### Phase 3 — Design System, Themes, Mobile UX & Full Arabic
+- Added 4 theme modes (`system`, `light`, `dark`, `amoled`) via CSS custom properties (`:root`/`[data-theme]`) and `src/lib/theme.ts`, plus radius/space tokens.
+- Swept all 84 component files to remove hard-coded `#hex` literals (0 remaining outside `BrandLogo.tsx` & tests), using semantic theme tokens and `src/hooks/useThemeColors.ts` for Recharts.
+- Added `BottomSheet` (mobile drag-to-dismiss, desktop dialog, focus trap, Esc, back handler) and `EmptyState`; refactored `Modal` onto `BottomSheet`.
+- Added `@capacitor/haptics` wrapper (`src/lib/haptics.ts`), toast `Undo` action support, RTL-aware `SwipeableRow` edit/delete+Undo on transactions, `usePullToRefresh` on dashboard & investments, and `.animate-page-in` transitions.
+- Switched unpersisted store defaults to empty state (`onboardingCompleted: false`) with v4→v5 migration preserving existing users; added 4-step lazy `OnboardingFlow` (language/theme/sample data, currency, account presets, optional PIN).
+- Completed Arabic localization (`src/lib/i18n/{en,ar,index}.ts` with key parity test), bundled `@fontsource/ibm-plex-sans-arabic`, added `numerals` (`latin` / `arabic`) preference and `normalizeDigits` across numeric form inputs.
+- Added customizable dashboard widget order & visibility (`dashboardLayoutUtils.ts`, `DashboardCustomizeSheet.tsx`, extracted `OverviewPaceRow.tsx`).
+- Updated Playwright E2E suite (`e2e/smoke.spec.ts` onboarding helper + test, `e2e/themes.spec.ts` theme switching). Note: Playwright Chromium CDN install stalled locally; E2E runs in CI.
+- Metrics at Phase 3 end: **18 test files, 76 passed**, static entry JS **325.91 KB / 350 KB**, `check:lines` PASS, `lint` 0 errors.

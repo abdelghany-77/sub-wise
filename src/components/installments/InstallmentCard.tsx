@@ -66,9 +66,7 @@ export function InstallmentCard({
         </div>
 
         <div className="text-end flex-shrink-0">
-          <p
-            className={cn("text-sm sm:text-base font-bold font-mono tabular-nums text-ink", blur)}
-          >
+          <p className={cn("text-sm sm:text-base font-bold font-mono tabular-nums text-ink", blur)}>
             <span className="ltr-nums">{formatCurrency(plan.monthlyAmount, currency)}</span>
             <span className="text-[10px] font-normal text-muted">{tr("/mo", "/شهر")}</span>
           </p>

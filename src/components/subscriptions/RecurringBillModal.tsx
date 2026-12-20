@@ -76,9 +76,7 @@ export function RecurringBillModal({
             onClick={() => onSwitchType("expense")}
             className={cn(
               "py-2 rounded-lg text-xs font-semibold transition-all",
-              type === "expense"
-                ? "bg-rose-500 text-white shadow-md"
-                : "text-muted hover:text-ink",
+              type === "expense" ? "bg-rose-500 text-white shadow-md" : "text-muted hover:text-ink",
             )}
           >
             {tr("Expense / Outflow", "مصروف / فاتورة")}

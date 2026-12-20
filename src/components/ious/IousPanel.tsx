@@ -213,8 +213,7 @@ export function IousPanel() {
     cn(
       "px-2.5 sm:px-3 min-h-[32px] rounded-full text-xs font-semibold border whitespace-nowrap transition-all flex-shrink-0",
       FOCUS_RING,
-      !active &&
-        "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
+      !active && "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
       active && tp === "all" && "bg-ink/[0.08] border-border text-ink",
       active && tp === "lent" && "bg-emerald-500/20 border-emerald-500/40 text-emerald-200",
       active && tp === "borrowed" && "bg-rose-500/20 border-rose-500/40 text-rose-200",
