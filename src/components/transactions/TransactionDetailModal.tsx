@@ -357,6 +357,20 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             >
               {fromAcc?.name ?? deletedAccountLabel}
             </DetailRow>
+            {tx.tags && tx.tags.length > 0 && (
+              <DetailRow icon={<Hash size={13} />} label={tr("Tags", "الوسوم")}>
+                <div className="flex flex-wrap justify-end gap-1">
+                  {tx.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-2 py-0.5 rounded-md bg-accent/15 text-accent text-[10px] font-semibold"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </div>
+              </DetailRow>
+            )}
             {toAcc && (
               <DetailRow icon={<Wallet size={13} />} label={tr("To account", "إلى حساب")}>
                 {toAcc.name}

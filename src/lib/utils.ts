@@ -384,6 +384,63 @@ export async function shareOrDownloadFile(
   return "downloaded";
 }
 
+function uint8ToBase64(bytes: Uint8Array): string {
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+export async function shareOrDownloadBinaryFile(
+  bytes: Uint8Array,
+  filename: string,
+  mimeType: string,
+): Promise<"shared" | "downloaded"> {
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const b64 = uint8ToBase64(bytes);
+      const written = await Filesystem.writeFile({
+        path: filename,
+        data: b64,
+        directory: Directory.Cache,
+      });
+      await Share.share({
+        title: filename,
+        url: written.uri,
+        dialogTitle: filename,
+      });
+      return "shared";
+    } catch (err) {
+      console.warn("[shareOrDownloadBinaryFile] Native share failed:", err);
+      try {
+        await Filesystem.writeFile({
+          path: filename,
+          data: uint8ToBase64(bytes),
+          directory: Directory.Documents,
+        });
+        return "downloaded";
+      } catch (writeErr) {
+        console.error("[shareOrDownloadBinaryFile] Filesystem write failed:", writeErr);
+      }
+    }
+  }
+
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  const blob = new Blob([copy], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return "downloaded";
+}
+
 export interface FinancialCycle {
   startDate: string; // YYYY-MM-DD
   endDate: string; // YYYY-MM-DD

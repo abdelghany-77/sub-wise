@@ -13,6 +13,7 @@ export interface TxFormData {
   isRecurring: boolean;
   recurrenceFrequency: "daily" | "weekly" | "monthly" | "yearly";
   recurrenceEndDate: string;
+  tags: string[];
 }
 
 export const DEFAULT_TX_FORM: TxFormData = {
@@ -27,6 +28,7 @@ export const DEFAULT_TX_FORM: TxFormData = {
   isRecurring: false,
   recurrenceFrequency: "monthly",
   recurrenceEndDate: "",
+  tags: [],
 };
 
 interface ValidateTxParams {
@@ -100,5 +102,6 @@ export function buildTxPayload(form: TxFormData, isCrossCurrencyTransfer: boolea
     recurrenceFrequency: form.isRecurring ? form.recurrenceFrequency : undefined,
     recurrenceEndDate:
       form.isRecurring && form.recurrenceEndDate ? form.recurrenceEndDate : undefined,
+    tags: form.tags.length > 0 ? form.tags : undefined,
   };
 }

@@ -14,6 +14,7 @@ import {
   todayISO,
 } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
+import { extractUniqueTags } from "../../lib/tags";
 import type { Transaction } from "../../types";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "../../types";
 import { TransactionDetailModal } from "./TransactionDetailModal";
@@ -94,7 +95,9 @@ export function TransactionHistory() {
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
   const [filterAccount, setFilterAccount] = useState("all");
+  const [filterTag, setFilterTag] = useState("all");
   const [filterType, setFilterType] = useState<TypeFilter>("all");
+  const availableTags = useMemo(() => extractUniqueTags(transactions), [transactions]);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [sortField, setSortField] = useState<SortField>("date");
@@ -122,11 +125,13 @@ export function TransactionHistory() {
         return false;
       if (dateFrom && tx.date < dateFrom) return false;
       if (dateTo && tx.date > dateTo) return false;
+      if (filterTag !== "all" && !(tx.tags ?? []).includes(filterTag)) return false;
       if (q) {
         const acc = accountMap.get(tx.accountId);
         return (
           tx.note.toLowerCase().includes(q) ||
           tx.category.toLowerCase().includes(q) ||
+          (tx.tags ?? []).some((t) => t.toLowerCase().includes(q)) ||
           !!acc?.name.toLowerCase().includes(q) ||
           String(tx.amount).includes(q)
         );
@@ -151,6 +156,7 @@ export function TransactionHistory() {
     filterType,
     filterCategory,
     filterAccount,
+    filterTag,
     dateFrom,
     dateTo,
     search,
@@ -262,6 +268,7 @@ export function TransactionHistory() {
   const activeFilterCount =
     (filterCategory !== "All" ? 1 : 0) +
     (filterAccount !== "all" ? 1 : 0) +
+    (filterTag !== "all" ? 1 : 0) +
     (dateFrom || dateTo ? 1 : 0) +
     (sortField !== "date" || sortDir !== "desc" ? 1 : 0);
   const hasAnyFilter = activeFilterCount > 0 || filterType !== "all" || !!search;
@@ -270,6 +277,7 @@ export function TransactionHistory() {
     setSearch("");
     setFilterCategory("All");
     setFilterAccount("all");
+    setFilterTag("all");
     setFilterType("all");
     setDateFrom("");
     setDateTo("");
@@ -310,6 +318,7 @@ export function TransactionHistory() {
       "ToAccount",
       "ToAmount",
       "Note",
+      "Tags",
       "IsRecurring",
     ];
     const rows = filtered.map((tx) => {
@@ -326,6 +335,7 @@ export function TransactionHistory() {
         `"${toAcc?.name || ""}"`,
         tx.toAmount ?? "",
         `"${(tx.note || "").replace(/"/g, '""')}"`,
+        `"${(tx.tags ?? []).join(";")}"`,
         `"${tx.isRecurring ? "yes" : "no"}"`,
       ].join(",");
     });
@@ -429,6 +439,9 @@ export function TransactionHistory() {
         onToggleSortDir={() => setSortDir((d) => (d === "asc" ? "desc" : "asc"))}
         accounts={accounts}
         allCategoryOptions={allCategoryOptions}
+        filterTag={filterTag}
+        onFilterTagChange={setFilterTag}
+        availableTags={availableTags}
         onApplyPreset={applyPreset}
         onResetFilters={resetFilters}
         onExportCSV={handleExportCSV}

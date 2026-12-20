@@ -30,6 +30,9 @@ interface TransactionFilterBarProps {
   onToggleSortDir: () => void;
   accounts: Account[];
   allCategoryOptions: string[];
+  filterTag: string;
+  onFilterTagChange: (val: string) => void;
+  availableTags: string[];
   onApplyPreset: (preset: "month" | "30d" | "all") => void;
   onResetFilters: () => void;
   onExportCSV: () => void;
@@ -58,6 +61,9 @@ export function TransactionFilterBar({
   onToggleSortDir,
   accounts,
   allCategoryOptions,
+  filterTag,
+  onFilterTagChange,
+  availableTags,
   onApplyPreset,
   onResetFilters,
   onExportCSV,
@@ -242,6 +248,21 @@ export function TransactionFilterBar({
           </div>
 
           <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-2">
+            {availableTags.length > 0 && (
+              <select
+                className="input-base text-xs py-1.5 min-h-[34px] w-auto [&>option]:bg-card [&>option]:text-ink"
+                value={filterTag}
+                onChange={(e) => onFilterTagChange(e.target.value)}
+                aria-label={tr("Filter by tag", "تصفية حسب الوسم")}
+              >
+                <option value="all">{tr("All tags", "كل الوسوم")}</option>
+                {availableTags.map((tag) => (
+                  <option key={tag} value={tag}>
+                    #{tag}
+                  </option>
+                ))}
+              </select>
+            )}
             <span className="text-[10px] uppercase tracking-wider text-muted me-1">
               {tr("Quick range", "نطاق سريع")}
             </span>

@@ -173,6 +173,21 @@ export function validateBackupPayload(
         };
       }
     }
+    if (
+      tx.tags !== undefined &&
+      (!Array.isArray(tx.tags) || tx.tags.some((t) => typeof t !== "string"))
+    ) {
+      return {
+        ok: false,
+        error: `Transaction #${i + 1} has invalid tags.`,
+      };
+    }
+    if (tx.hasReceipt !== undefined && typeof tx.hasReceipt !== "boolean") {
+      return {
+        ok: false,
+        error: `Transaction #${i + 1} has invalid hasReceipt flag.`,
+      };
+    }
   }
 
   // Optional arrays validation

@@ -1,12 +1,15 @@
 import { useState, useMemo, Suspense, lazy } from "react";
-import { Flame, ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import { Flame, ChevronLeft, ChevronRight, Calendar, FileDown } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
+import { useToastStore } from "../../store/useToastStore";
 import { Card } from "../ui/Card";
 import { Skeleton } from "../ui/Skeleton";
 import { TransactionDetailModal } from "../transactions/TransactionDetailModal";
 import { ReportStatsGrid } from "./ReportStatsGrid";
 import { CategoryBreakdownSection } from "./CategoryBreakdownSection";
+import { TagBreakdownCard } from "./TagBreakdownCard";
+import { aggregateSpendByTag } from "../../lib/tags";
 
 const IncomeExpenseChart = lazy(() =>
   import("../charts/IncomeExpenseChart").then((m) => ({
@@ -63,7 +66,9 @@ export function ReportsPanel() {
       getAccountById: s.getAccountById,
     })),
   );
+  const addToast = useToastStore((s) => s.addToast);
   const { tr, lang, isRtl } = useT();
+  const [exportingPdf, setExportingPdf] = useState(false);
 
   const paydayStart = settings.monthStartsOnDay ?? 1;
 
@@ -207,6 +212,7 @@ export function ReportsPanel() {
       topCatShare,
       incomeChange,
       expenseChange,
+      topTags: aggregateSpendByTag(periodTxs, accounts, exchangeRates),
       txCount: periodTxs.filter((t) => t.type !== "transfer").length,
     };
   }, [
@@ -224,6 +230,43 @@ export function ReportsPanel() {
   const fixedShare =
     stats.expenses > 0 ? Math.round((stats.fixedExpenses / stats.expenses) * 100) : 0;
   const blur = privacyMode && "privacy-blur";
+
+  const handleExportPdf = async () => {
+    setExportingPdf(true);
+    try {
+      const { exportMonthlyReportPdf } = await import("../../lib/pdf/monthlyReportPdf");
+      const res = await exportMonthlyReportPdf({
+        periodLabel,
+        lang,
+        currency: defCur,
+        income: stats.income,
+        expenses: stats.expenses,
+        net,
+        savingsRate,
+        topCategories: stats.topCategories.map(([cat, amt]) => [translateCategory(cat, lang), amt]),
+        topTags: stats.topTags,
+        accounts: accounts.map((a) => ({
+          name: a.name,
+          balance: a.balance,
+          currency: getAccountBalanceCurrency(a),
+        })),
+      });
+      addToast({
+        type: "success",
+        message:
+          res === "shared"
+            ? tr("PDF report ready to share.", "تقرير PDF جاهز للمشاركة.")
+            : tr("Monthly PDF report downloaded.", "تم تنزيل التقرير الشهري PDF."),
+      });
+    } catch {
+      addToast({
+        type: "error",
+        message: tr("Failed to generate PDF report.", "تعذر إنشاء تقرير PDF."),
+      });
+    } finally {
+      setExportingPdf(false);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -309,6 +352,16 @@ export function ReportsPanel() {
               {tr(`Rolling 30d (${stats.txCount} records)`, `آخر 30 يوم (${stats.txCount} حركة)`)}
             </span>
           )}
+          <button
+            type="button"
+            disabled={exportingPdf}
+            onClick={() => void handleExportPdf()}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-bg border border-border hover:border-accent/50 text-xs font-semibold text-ink disabled:opacity-50 transition-colors"
+            aria-label={tr("Export Monthly PDF Report", "تصدير التقرير الشهري PDF")}
+          >
+            <FileDown size={13} className="text-accent" />
+            <span>{exportingPdf ? tr("...", "...") : "PDF"}</span>
+          </button>
         </div>
       </div>
 
@@ -461,6 +514,13 @@ export function ReportsPanel() {
           </div>
         </Card>
       </div>
+
+      <TagBreakdownCard
+        rows={stats.topTags}
+        totalExpenses={stats.expenses}
+        currency={defCur}
+        privacyMode={privacyMode}
+      />
 
       <TransactionDetailModal transaction={selectedTx} onClose={() => setSelectedTx(null)} />
     </div>

@@ -276,6 +276,8 @@ export interface Transaction {
   isReconciliation?: boolean;
   isIou?: boolean;
   iouId?: string;
+  tags?: string[];
+  hasReceipt?: boolean;
 }
 
 export interface Budget {

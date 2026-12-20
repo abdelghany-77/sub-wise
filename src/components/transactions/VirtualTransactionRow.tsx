@@ -146,6 +146,18 @@ export function VirtualTransactionRow({
                   {formatDayLabel(tx.date)}
                 </>
               )}
+              {tx.tags && tx.tags.length > 0 && (
+                <span className="inline-flex items-center gap-1 ms-1.5">
+                  {tx.tags.slice(0, 3).map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-1.5 py-0.2 rounded bg-accent/10 text-accent text-[10px] font-medium"
+                    >
+                      #{tag}
+                    </span>
+                  ))}
+                </span>
+              )}
             </p>
           </div>
 

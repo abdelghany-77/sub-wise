@@ -33,6 +33,8 @@ import { type TxFormData, DEFAULT_TX_FORM, validateTxForm, buildTxPayload } from
 import { TransferFieldsSection } from "./TransferFieldsSection";
 import { RecurrenceFieldsSection } from "./RecurrenceFieldsSection";
 import { QuickFillBar } from "./QuickFillBar";
+import { TagChipsInput } from "./TagChipsInput";
+import { extractUniqueTags } from "../../lib/tags";
 
 interface Props {
   initialType?: TransactionType;
@@ -121,6 +123,7 @@ export function AddTransactionModal({
         isRecurring: editTransaction.isRecurring ?? false,
         recurrenceFrequency: editTransaction.recurrenceFrequency ?? "monthly",
         recurrenceEndDate: editTransaction.recurrenceEndDate ?? "",
+        tags: editTransaction.tags ?? [],
       });
       setToAmountEdited(editTransaction.toAmount !== undefined);
       setErrors({});
@@ -249,6 +252,8 @@ export function AddTransactionModal({
     const custom = customCategories.find((c) => c.name === cat);
     return custom?.color ?? CATEGORY_COLORS[cat] ?? DEFAULT_ACCOUNT_COLOR;
   };
+
+  const existingTags = useMemo(() => extractUniqueTags(transactions), [transactions]);
 
   return (
     <>
@@ -540,7 +545,14 @@ export function AddTransactionModal({
             </div>
           </div>
 
-          {/* 6. Recurring options accordion toggle */}
+          {/* 6. Tags / Projects */}
+          <TagChipsInput
+            tags={form.tags}
+            onChange={(tags) => setForm({ ...form, tags })}
+            suggestions={existingTags}
+          />
+
+          {/* 7. Recurring options accordion toggle */}
           <RecurrenceFieldsSection
             isRecurring={form.isRecurring}
             frequency={form.recurrenceFrequency}
