@@ -11,6 +11,7 @@ import {
   convertTransferAmount,
 } from "../../lib/utils";
 import { useToastStore } from "../useToastStore";
+import { rawKvDel } from "../../lib/storage/splitStorage";
 import type { TransactionsSlice, WealthState } from "../types";
 
 /** Keeps foreign-currency / gold unit balances in sync with their base balance. */
@@ -295,6 +296,7 @@ export const createTransactionsSlice: StateCreator<
     const { transactions, accounts, exchangeRates } = get();
     const tx = transactions.find((t) => t.id === id);
     if (!tx) return;
+    void rawKvDel(`receipt::${id}`).catch(() => {});
 
     set((s) => ({
       accounts: reverseTransactionEffect(s.accounts, tx),

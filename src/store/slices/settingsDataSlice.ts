@@ -4,6 +4,7 @@ import { DEFAULT_EXCHANGE_RATES } from "../../types";
 import { getAccountBalanceCurrency, setDateFormatPreference } from "../../lib/utils";
 import { useToastStore } from "../useToastStore";
 import { NotificationService } from "../../lib/NotificationService";
+import { rawKvDelMany, rawKvKeysByPrefix } from "../../lib/storage/splitStorage";
 import { DEFAULT_SETTINGS, INITIAL_IOUS, INITIAL_RECURRING } from "../defaults";
 import { DEMO_ACCOUNTS, DEMO_TRANSACTIONS } from "../../data/demo";
 import type { SettingsDataSlice, WealthState } from "../types";
@@ -62,6 +63,9 @@ export const createSettingsDataSlice: StateCreator<
       transactionsSinceLastBackup: 0,
       isDemoData: false,
     });
+    void rawKvKeysByPrefix("receipt::")
+      .then((ks) => rawKvDelMany(ks))
+      .catch(() => {});
     useToastStore.getState().addToast({
       type: "success",
       message: "Sample data cleared! Add your first account to begin.",
@@ -194,5 +198,8 @@ export const createSettingsDataSlice: StateCreator<
       transactionsSinceLastBackup: 0,
       isDemoData: false,
     });
+    void rawKvKeysByPrefix("receipt::")
+      .then((ks) => rawKvDelMany(ks))
+      .catch(() => {});
   },
 });

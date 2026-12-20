@@ -124,6 +124,7 @@ export function AddTransactionModal({
         recurrenceFrequency: editTransaction.recurrenceFrequency ?? "monthly",
         recurrenceEndDate: editTransaction.recurrenceEndDate ?? "",
         tags: editTransaction.tags ?? [],
+        hasReceipt: editTransaction.hasReceipt,
       });
       setToAmountEdited(editTransaction.toAmount !== undefined);
       setErrors({});

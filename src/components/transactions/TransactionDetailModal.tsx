@@ -28,6 +28,7 @@ import { registerBackHandler } from "../../lib/backButtonManager";
 import { translateCategory, useT } from "../../lib/i18n";
 import { DEFAULT_SLATE_COLOR, type Account, type Transaction } from "../../types";
 import { AddTransactionModal } from "./AddTransactionModal";
+import { TransactionReceiptSection } from "./TransactionReceiptSection";
 import { TX_TYPE_META, getCategoryColor, getCategoryIcon } from "./transactionMeta";
 
 interface Props {
@@ -423,6 +424,8 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
               </button>
             </DetailRow>
           </div>
+
+          <TransactionReceiptSection tx={tx} />
 
           <p className="text-[10px] text-muted/60 text-center">
             {tr("Added", "أضيفت")}{" "}
