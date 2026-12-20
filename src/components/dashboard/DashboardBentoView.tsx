@@ -1,5 +1,5 @@
-import { useState, useMemo, Suspense, lazy } from "react";
-import { Calendar, Edit3, Check, RotateCcw, X } from "lucide-react";
+import { useState, useMemo, Suspense, lazy, type ReactNode } from "react";
+import { Calendar, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
@@ -8,10 +8,12 @@ import { InsightsStrip } from "./InsightsStrip";
 import { RecentTransactions } from "./RecentTransactions";
 import { UpcomingBillsWidget } from "./UpcomingBillsWidget";
 import { CombinedWealthCard } from "./CombinedWealthCard";
+import { OverviewPaceRow } from "./OverviewPaceRow";
+import { DashboardCustomizeSheet } from "./DashboardCustomizeSheet";
+import { resolveDashboardLayout } from "./dashboardLayoutUtils";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { Card } from "../ui/Card";
 import { HeroStat, type HeroStatPoint } from "../ui/HeroStat";
-import { Progress } from "../ui/Progress";
 import { SectionTitle } from "../ui/SectionTitle";
 import { MoneyValue } from "../ui/MoneyValue";
 import { Skeleton } from "../ui/Skeleton";
@@ -72,8 +74,9 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const invGoldFx = useInvestmentsStore((s) => s.goldFx);
   const invProfile = useInvestmentsStore((s) => s.profile);
   const getLiveAssetPriceAndCandles = useInvestmentsStore((s) => s.getLiveAssetPriceAndCandles);
-  const { t, tr, isRtl } = useT();
+  const { t, tr } = useT();
   const [confirmStartFresh, setConfirmStartFresh] = useState(false);
+  const [showCustomize, setShowCustomize] = useState(false);
 
   const { insights, stats } = useDashboardInsights();
   const breakdown = getNetWorthBreakdown();
@@ -211,19 +214,174 @@ export function DashboardBentoView({ onNavigate }: Props) {
       ? Math.min(100, Math.round((safeData.monthToDateExpenses / safeData.monthlyBase) * 100))
       : 0;
 
-  const [isEditingTarget, setIsEditingTarget] = useState(false);
-  const [tempBudget, setTempBudget] = useState(
-    monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "",
+  const nwDelta30d = stats.netWorthChange30d;
+  const visibleWidgets = useMemo(
+    () => resolveDashboardLayout(settings.dashboardLayout).filter((w) => w.visible),
+    [settings.dashboardLayout],
   );
 
-  const handleSaveBudget = (e: React.FormEvent) => {
-    e.preventDefault();
-    const val = parseFloat(tempBudget);
-    if (!isNaN(val) && val >= 0) setMonthlyBudgetTarget(val);
-    setIsEditingTarget(false);
-  };
+  const heroStatNode = (
+    <HeroStat
+      label={tr("Total Net Worth", "صافي الثروة النقدية")}
+      amount={breakdown.totalNetWorth}
+      currency="EGP"
+      changeAmount={nwDelta30d}
+      changeLabel={tr("30d", "30 يوم")}
+      data={balanceSeries}
+      chartHeight={210}
+      privacyMode={privacyMode}
+      footer={
+        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-xs text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span>{tr("Reserved for bills:", "محجوز للفواتير:")}</span>
+            <MoneyValue
+              amount={safeData.fixedUpcomingBills}
+              currency="EGP"
+              size="xs"
+              privacyMode={privacyMode}
+              className="font-semibold text-ink"
+            />
+          </span>
+          {(breakdown.receivables > 0 || breakdown.payables > 0) && (
+            <span className="inline-flex items-center gap-1.5">
+              <span>{tr("Net IOU:", "صافي الديون:")}</span>
+              <MoneyValue
+                amount={netIou}
+                currency="EGP"
+                sign={netIou >= 0 ? "+" : "-"}
+                size="xs"
+                privacyMode={privacyMode}
+                className={cn("font-semibold", netIou >= 0 ? "text-up" : "text-down")}
+              />
+            </span>
+          )}
+          {stats.projectedSpend > 0 && (
+            <span className="inline-flex items-center gap-1.5">
+              <span>{tr("Projected spend:", "الصرف المتوقع:")}</span>
+              <MoneyValue
+                amount={Math.round(stats.projectedSpend)}
+                currency="EGP"
+                decimals={0}
+                size="xs"
+                privacyMode={privacyMode}
+                className="font-semibold text-ink"
+              />
+            </span>
+          )}
+        </div>
+      }
+    />
+  );
 
-  const nwDelta30d = stats.netWorthChange30d;
+  const combinedWealthNode = showInvestmentsCard ? (
+    <CombinedWealthCard
+      combinedTotalWealth={combinedTotalWealth}
+      accountsNetWorth={breakdown.totalNetWorth}
+      stocksEgp={portfolioSummary.stocksEgp}
+      goldEgp={portfolioSummary.goldEgp}
+      unrealizedEgp={portfolioSummary.unrealizedEgp}
+      portfolioPnlPct={portfolioPnlPct}
+      privacyMode={privacyMode}
+      onOpenPortfolio={() => onNavigate("investments")}
+      onHide={() => updateSettings({ showInvestmentsOnDashboard: false })}
+    />
+  ) : null;
+
+  const renderedSections: ReactNode[] = [];
+  for (let i = 0; i < visibleWidgets.length; i++) {
+    const cur = visibleWidgets[i].id;
+    const next = visibleWidgets[i + 1]?.id;
+
+    if (
+      (cur === "net_worth" && next === "recent_activity") ||
+      (cur === "recent_activity" && next === "net_worth")
+    ) {
+      const nwFirst = cur === "net_worth";
+      renderedSections.push(
+        <div key="pair-nw-activity" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div className={cn("min-w-0 space-y-4", nwFirst ? "lg:col-span-8" : "lg:col-span-4")}>
+            {nwFirst ? (
+              heroStatNode
+            ) : (
+              <RecentTransactions onViewAll={() => onNavigate("transactions")} limit={5} />
+            )}
+          </div>
+          <div className={cn("min-w-0", nwFirst ? "lg:col-span-4" : "lg:col-span-8")}>
+            {nwFirst ? (
+              <RecentTransactions onViewAll={() => onNavigate("transactions")} limit={5} />
+            ) : (
+              heroStatNode
+            )}
+          </div>
+        </div>,
+      );
+      i++;
+      continue;
+    }
+
+    switch (cur) {
+      case "overview":
+        renderedSections.push(
+          <OverviewPaceRow
+            key="overview"
+            liquidCash={breakdown.liquidCash}
+            hardAssets={breakdown.hardAssets}
+            mtdIncome={mtdIncome}
+            mtdExpenses={mtdExpenses}
+            mtdNet={mtdNet}
+            dailyAllowance={dailyAllowance}
+            remainingDays={remainingDays}
+            daysInMonth={daysInMonth}
+            spendPercent={spendPercent}
+            status={status}
+            hasNoBaseYet={hasNoBaseYet}
+            monthlyBudgetTarget={monthlyBudgetTarget}
+            onSaveMonthlyBudgetTarget={setMonthlyBudgetTarget}
+            privacyMode={privacyMode}
+          />,
+        );
+        break;
+      case "net_worth":
+        renderedSections.push(<div key="net_worth">{heroStatNode}</div>);
+        break;
+      case "recent_activity":
+        renderedSections.push(
+          <RecentTransactions
+            key="recent_activity"
+            onViewAll={() => onNavigate("transactions")}
+            limit={5}
+          />,
+        );
+        break;
+      case "combined_wealth":
+        if (combinedWealthNode) {
+          renderedSections.push(<div key="combined_wealth">{combinedWealthNode}</div>);
+        }
+        break;
+      case "insights":
+        renderedSections.push(
+          <InsightsStrip key="insights" insights={insights} onNavigate={onNavigate} />,
+        );
+        break;
+      case "commitments_donut":
+        renderedSections.push(
+          <div
+            key="commitments_donut"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
+          >
+            <div className="lg:col-span-7 min-w-0">
+              <UpcomingBillsWidget onViewAll={() => onNavigate("commitments")} />
+            </div>
+            <div className="lg:col-span-5 min-w-0">
+              <Suspense fallback={<Skeleton className="h-[280px] rounded-card" />}>
+                <SpendingDonut />
+              </Suspense>
+            </div>
+          </div>,
+        );
+        break;
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -258,268 +416,34 @@ export function DashboardBentoView({ onNavigate }: Props) {
       {/* Cycle Header */}
       <SectionTitle
         action={
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted ltr-nums">
-            <Calendar size={13} className="text-accent" />
-            <span>{cycle.cycleLabel}</span>
-          </span>
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 text-xs text-muted ltr-nums">
+              <Calendar size={13} className="text-accent" />
+              <span>{cycle.cycleLabel}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowCustomize(true)}
+              aria-label={t("dashboard.customizeTitle")}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[32px] rounded-lg bg-card border border-border hover:border-accent/50 text-[11px] font-semibold text-muted hover:text-ink transition-colors"
+            >
+              <SlidersHorizontal size={12} />
+              <span className="hidden xs:inline">{t("common.customize")}</span>
+            </button>
+          </div>
         }
       >
         {tr("Overview", "نظرة عامة")}
       </SectionTitle>
 
-      {/* ═══════════════════════════════════════════════════════════
-          UNIFIED CASH & CYCLE SUMMARY CARD + SAFE-TO-SPEND CARD
-          ═══════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        {/* Unified Overview Card: Liquid Cash, Savings, Cycle Inflow, Outflow & Net */}
-        <Card className="lg:col-span-8 flex flex-col justify-between gap-4">
-          {/* Liquidity Row */}
-          <div className="grid grid-cols-1 xs:grid-cols-2 gap-4 pb-3.5 border-b border-border">
-            <div className="min-w-0 space-y-1">
-              <span className="text-[13px] font-medium text-muted block">
-                {tr("Liquid Cash", "السيولة النقدية")}
-              </span>
-              <MoneyValue
-                amount={breakdown.liquidCash}
-                currency="EGP"
-                size="lg"
-                privacyMode={privacyMode}
-                className="font-bold text-ink"
-              />
-            </div>
-            <div className="min-w-0 space-y-1 xs:border-s xs:border-border xs:ps-4">
-              <span className="text-[13px] font-medium text-muted block">
-                {tr("Savings", "الادخار")}
-              </span>
-              <MoneyValue
-                amount={breakdown.hardAssets}
-                currency="EGP"
-                size="lg"
-                privacyMode={privacyMode}
-                className="font-bold text-ink"
-              />
-            </div>
-          </div>
+      {renderedSections}
 
-          {/* Cycle Cashflow Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-            <div className="flex items-center justify-between sm:block min-w-0">
-              <span className="text-xs font-medium text-muted block">
-                {tr("Cycle Inflow", "دخل الدورة")}
-              </span>
-              <div className="sm:mt-1">
-                <MoneyValue
-                  amount={mtdIncome}
-                  currency="EGP"
-                  sign="+"
-                  size="md"
-                  privacyMode={privacyMode}
-                  className="font-bold text-up"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between sm:block min-w-0 sm:border-s sm:border-border sm:ps-4">
-              <span className="text-xs font-medium text-muted block">
-                {tr("Cycle Outflow", "مصروفات الدورة")}
-              </span>
-              <div className="sm:mt-1">
-                <MoneyValue
-                  amount={mtdExpenses}
-                  currency="EGP"
-                  sign="-"
-                  size="md"
-                  privacyMode={privacyMode}
-                  className="font-bold text-down"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between sm:block min-w-0 sm:border-s sm:border-border sm:ps-4">
-              <span className="text-xs font-medium text-muted block">
-                {tr("Cycle Net", "صافي الدورة")}
-              </span>
-              <div className="sm:mt-1">
-                <MoneyValue
-                  amount={mtdNet}
-                  currency="EGP"
-                  sign={mtdNet >= 0 ? "+" : "-"}
-                  size="md"
-                  privacyMode={privacyMode}
-                  className={cn("font-bold", mtdNet >= 0 ? "text-up" : "text-down")}
-                />
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        {/* Safe-to-Spend + 6px Progress (accent <=85%, down >85%) */}
-        <Card className="lg:col-span-4 flex flex-col justify-between gap-2.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[13px] font-medium text-muted truncate">
-              {tr("Safe-to-Spend", "الصرف اليومي الآمن")}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setTempBudget(monthlyBudgetTarget > 0 ? String(monthlyBudgetTarget) : "");
-                setIsEditingTarget(!isEditingTarget);
-              }}
-              aria-label={tr("Set spending target", "تحديد سقف الصرف الشهري")}
-              className="min-h-[32px] min-w-[32px] rounded-lg bg-bg border border-border hover:border-accent/50 text-muted hover:text-ink flex items-center justify-center transition-colors flex-shrink-0"
-            >
-              <Edit3 size={13} />
-            </button>
-          </div>
-
-          {isEditingTarget ? (
-            <form onSubmit={handleSaveBudget} className="flex items-center gap-1.5">
-              <input
-                type="number"
-                min="0"
-                step="100"
-                value={tempBudget}
-                onChange={(e) => setTempBudget(e.target.value)}
-                placeholder={tr("Target EGP", "السقف ج.م")}
-                dir="ltr"
-                className="flex-1 min-w-0 bg-bg border border-border rounded-lg px-2.5 min-h-[38px] text-xs text-ink placeholder-muted focus:outline-none focus:border-accent"
-                autoFocus
-              />
-              <button
-                type="submit"
-                aria-label={t("common.save")}
-                className="min-h-[38px] min-w-[38px] rounded-lg bg-accent text-on-accent flex items-center justify-center flex-shrink-0"
-              >
-                <Check size={14} />
-              </button>
-            </form>
-          ) : (
-            <div className="flex items-baseline gap-1.5 flex-wrap">
-              <MoneyValue
-                amount={dailyAllowance}
-                currency="EGP"
-                size="lg"
-                privacyMode={privacyMode}
-                className="font-bold text-ink"
-              />
-              <span className="text-xs text-muted">{tr("/ day", "/ يوم")}</span>
-            </div>
-          )}
-
-          <div className="space-y-1.5">
-            <Progress value={spendPercent} />
-            <div className="flex items-center justify-between gap-2 text-xs text-muted">
-              <span
-                className={cn(
-                  "font-semibold ltr-nums",
-                  spendPercent > 85 || status === "overpace" ? "text-down" : "text-muted",
-                )}
-              >
-                {hasNoBaseYet
-                  ? tr("Set target", "حدد السقف")
-                  : `${spendPercent}% ${tr("used", "مُنفَق")}`}
-              </span>
-              <span className="ltr-nums">
-                {remainingDays}
-                {isRtl ? " يوم" : "d"} / {daysInMonth}
-              </span>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* ═══════════════════════════════════════════════════════════
-          MAIN DESKTOP SPLIT: Hero Chart 2/3 (col-span-8) + List 1/3 (col-span-4)
-          ═══════════════════════════════════════════════════════════ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-8 min-w-0 space-y-4">
-          <HeroStat
-            label={tr("Total Net Worth", "صافي الثروة النقدية")}
-            amount={breakdown.totalNetWorth}
-            currency="EGP"
-            changeAmount={nwDelta30d}
-            changeLabel={tr("30d", "30 يوم")}
-            data={balanceSeries}
-            chartHeight={210}
-            privacyMode={privacyMode}
-            footer={
-              <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-xs text-muted">
-                <span className="inline-flex items-center gap-1.5">
-                  <span>{tr("Reserved for bills:", "محجوز للفواتير:")}</span>
-                  <MoneyValue
-                    amount={safeData.fixedUpcomingBills}
-                    currency="EGP"
-                    size="xs"
-                    privacyMode={privacyMode}
-                    className="font-semibold text-ink"
-                  />
-                </span>
-                {(breakdown.receivables > 0 || breakdown.payables > 0) && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span>{tr("Net IOU:", "صافي الديون:")}</span>
-                    <MoneyValue
-                      amount={netIou}
-                      currency="EGP"
-                      sign={netIou >= 0 ? "+" : "-"}
-                      size="xs"
-                      privacyMode={privacyMode}
-                      className={cn("font-semibold", netIou >= 0 ? "text-up" : "text-down")}
-                    />
-                  </span>
-                )}
-                {stats.projectedSpend > 0 && (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span>{tr("Projected spend:", "الصرف المتوقع:")}</span>
-                    <MoneyValue
-                      amount={Math.round(stats.projectedSpend)}
-                      currency="EGP"
-                      decimals={0}
-                      size="xs"
-                      privacyMode={privacyMode}
-                      className="font-semibold text-ink"
-                    />
-                  </span>
-                )}
-              </div>
-            }
-          />
-
-          {/* Optional Combined Wealth Card (Accounts + Investments & Gold) */}
-          {showInvestmentsCard && (
-            <CombinedWealthCard
-              combinedTotalWealth={combinedTotalWealth}
-              accountsNetWorth={breakdown.totalNetWorth}
-              stocksEgp={portfolioSummary.stocksEgp}
-              goldEgp={portfolioSummary.goldEgp}
-              unrealizedEgp={portfolioSummary.unrealizedEgp}
-              portfolioPnlPct={portfolioPnlPct}
-              privacyMode={privacyMode}
-              onOpenPortfolio={() => onNavigate("investments")}
-              onHide={() => updateSettings({ showInvestmentsOnDashboard: false })}
-            />
-          )}
-        </div>
-
-        {/* Right 1/3 List: Recent Activity as separate ListRow cards with 8px gap */}
-        <div className="lg:col-span-4 min-w-0">
-          <RecentTransactions onViewAll={() => onNavigate("transactions")} limit={5} />
-        </div>
-      </div>
-
-      {/* Actionable Insights Strip */}
-      <InsightsStrip insights={insights} onNavigate={onNavigate} />
-
-      {/* Bottom Row: Upcoming Commitments + Category Breakdown */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-7 min-w-0">
-          <UpcomingBillsWidget onViewAll={() => onNavigate("commitments")} />
-        </div>
-        <div className="lg:col-span-5 min-w-0">
-          <Suspense fallback={<Skeleton className="h-[280px] rounded-card" />}>
-            <SpendingDonut />
-          </Suspense>
-        </div>
-      </div>
+      <DashboardCustomizeSheet
+        isOpen={showCustomize}
+        onClose={() => setShowCustomize(false)}
+        layout={settings.dashboardLayout}
+        onChange={(next) => updateSettings({ dashboardLayout: next })}
+      />
 
       <ConfirmDialog
         isOpen={confirmStartFresh}
