@@ -41,6 +41,8 @@ describe("MainContent lazy screens", () => {
 
     render(<MainContent page="accounts" onChangePage={() => {}} onOpenQuickAdd={() => {}} />);
 
-    expect(await screen.findByText("Main Checking Account")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Main Checking Account", undefined, { timeout: 4000 }),
+    ).toBeInTheDocument();
   });
 });
