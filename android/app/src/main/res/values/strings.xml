@@ -4,4 +4,5 @@
     <string name="title_activity_main">SubWise</string>
     <string name="package_name">com.abdelghany.subwise</string>
     <string name="custom_url_scheme">com.abdelghany.subwise</string>
+    <string name="widget_description">Walleteer net worth &amp; daily safe-to-spend summary</string>
 </resources>

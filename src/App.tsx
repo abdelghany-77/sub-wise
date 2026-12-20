@@ -56,6 +56,7 @@ function AppContent() {
   const processRecurring = useStore((s) => s.processRecurringTransactions);
   const recurring = useStore((s) => s.recurring);
   const accounts = useStore((s) => s.accounts);
+  const privacyMode = useStore((s) => s.privacyMode);
   const notificationsEnabled = useStore((s) => s.settings.notificationsEnabled !== false);
   const pinHash = useStore((s) => s.settings.pinHash);
   const biometricCredentialId = useStore((s) => s.settings.biometricCredentialId);
@@ -168,6 +169,24 @@ function AppContent() {
       currencyByAccount,
     ).catch(() => {});
   }, [recurring, accounts, notificationsEnabled]);
+
+  // Sync Android home-screen balance widget lazily on native platforms
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || !hydrated) return;
+    import("./lib/nativeWidgetBridge")
+      .then(({ syncNativeWidget }) => {
+        const s = useStore.getState();
+        const nw = s.getNetWorthBreakdown().totalNetWorth;
+        const daily = s.getSafeToSpend().dailyAllowance;
+        const fmt = (n: number) => `EGP ${Math.round(n).toLocaleString("en-US")}`;
+        void syncNativeWidget({
+          netWorthFormatted: fmt(nw),
+          safeToSpendFormatted: `${fmt(daily)} / day`,
+          privacyMode: s.privacyMode,
+        });
+      })
+      .catch(() => {});
+  }, [accounts, recurring, privacyMode, hydrated]);
 
   // Re-sync & optional auto-lock on app resume (Capacitor + Web visibilitychange)
   useEffect(() => {
