@@ -71,3 +71,27 @@
 - Added customizable dashboard widget order & visibility (`dashboardLayoutUtils.ts`, `DashboardCustomizeSheet.tsx`, extracted `OverviewPaceRow.tsx`).
 - Updated Playwright E2E suite (`e2e/smoke.spec.ts` onboarding helper + test, `e2e/themes.spec.ts` theme switching). Note: Playwright Chromium CDN install stalled locally; E2E runs in CI.
 - Metrics at Phase 3 end: **18 test files, 76 passed**, static entry JS **325.91 KB / 350 KB**, `check:lines` PASS, `lint` 0 errors.
+
+### Phase 4 — Security, WebCrypto At-Rest Encryption & Encrypted Backups
+- Implemented WebCrypto AES-256-GCM keyring (`src/lib/crypto/keyring.ts`) with `device` and `pin` modes (PBKDF2-SHA256, 310,000 iterations), optional biometric DEK wrap, and transparent Node/`jsdom` cross-realm buffer handling.
+- Implemented `src/lib/crypto/encryptedCodec.ts` (`{ __enc: 1, iv, ct }` with plaintext passthrough) and wired `encryptedCodec` + `skipHydration: true` into both Zustand stores (`walleteer-wealth-data`, `walleteer-investments-portfolio`).
+- Added `src/components/Boot.tsx` gating app mount on keyring unlock, lazily rehydrating investments, rewriting any pre-Phase-4 plaintext IDB records as ciphertext, and removing legacy plaintext copies from `localStorage`/`Preferences` after read-back verification.
+- Added password-encrypted `.wbak` backup/restore (`src/lib/backup/encryptedBackup.ts`, `EncryptedBackupModal.tsx`, `DataSettingsSection.tsx`) and native Android auto-backup to `Documents/Walleteer/` pruned to `keepLast`. Note: direct Google Drive OAuth upload is out of scope; users can share `.wbak` files directly to Google Drive via the native Share sheet.
+- Added encryption & `.wbak` Vitest suites (`src/lib/crypto/__tests__/encryption.test.ts`, `src/lib/backup/__tests__/encryptedBackup.test.ts`).
+
+### Phase 5 — Smart Features
+- **Egyptian Bank & Wallet SMS Parser**: Added `src/lib/sms/` supporting `cib`, `nbe`, `banque_misr`, `vodafone_cash`, `instapay`, and `generic` (EN + AR + Arabic-Indic digits) with **60 synthetic realistic fixtures** (>= 10 per source; add real redacted samples over time), plus lazy `SmsImportSheet.tsx` with dedupe (`settings.importedSmsHashes`) and persisted account mapping (`settings.smsAccountMap`).
+- **Natural-Language Quick Add**: Added `src/lib/quickAdd/parseQuickAdd.ts` (28 tests across AR/EN/mixed inputs like `"قهوة 85 كاش"`) wired into `QuickFillBar.tsx` inside `AddTransactionModal.tsx` and inline quick-add in `CommandPalette.tsx`.
+- **30/90-Day Cash Balance Forecast**: Added `src/lib/forecast.ts` (`forecast.test.ts`), `ForecastCard.tsx`, and lazy Recharts `ForecastChart.tsx` as a customizable dashboard widget with negative-balance alerts and variable-spend toggle.
+- **Zakat Calculator**: Added `src/lib/zakat.ts` (`zakat.test.ts`) using 85g × live 24K gold Nisab with manual override, asset/debt toggles, and 2.5% calculation inside a new `Zakat` tab in `PlanningPanel.tsx`.
+- **Transaction Tags & Monthly PDF Report**: Added optional `tags?: string[]` with `TagChipsInput.tsx`, row/detail badges, tag filter & CSV export, and `TagBreakdownCard.tsx`; added lazy Arabic-ready monthly PDF export (`src/lib/pdf/monthlyReportPdf.ts` dynamically importing `html2canvas` + `jspdf` so entry JS stays under 350 KB).
+
+### Phase 6 — Capacitor 7, Mobile Extras & Sync Architecture
+- Upgraded Capacitor and all official plugins (plus `@capacitor/camera`) to **v7** (`minSdkVersion 23`, `compileSdk/targetSdk 35`, AGP `8.7.2`, Gradle `8.11.1`, Java **21** in `.github/workflows/android-release.yml`). Local Windows machine has no Java/Android SDK installed, so APK builds run in CI.
+- Added encrypted receipt photo attachments (`src/lib/receipts/receiptStorage.ts`, `TransactionReceiptSection.tsx`, `receiptStorage.test.ts`) compressing images to `<= 1280px` JPEG `0.7`, encrypting with AES-256-GCM at `receipt::<txId>`, and auto-deleting with transactions / `startFresh` / `clearAll`.
+- Added Android home-screen balance widget (`BalanceWidgetProvider.java`, `WidgetBridgePlugin.java`, layouts/XML/manifest receiver, `privacyMode` masking, lazy `src/lib/nativeWidgetBridge.ts`) and optional `SmsReaderPlugin.java` (`READ_SMS` intentionally NOT declared in `AndroidManifest.xml` to stay Google Play compliant; paste/clipboard remains the default import flow).
+- Documented deferred multi-device zero-knowledge E2E encrypted sync architecture in `docs/sync-design.md`.
+- **Final verified metrics (all checks green)**:
+  - Static entry JS: **336.94 KB / 350 KB** (down from 1,231.16 KB baseline — **-72.6%**), with `recharts`, `jspdf`, `html2canvas`, `encryptedBackup`, `SmsImportSheet`, `parseQuickAdd`, `ForecastChart`, `monthlyReportPdf`, and `@capacitor/camera` loaded lazily on demand.
+  - Tests: **26 test files, 129 passed** (`vitest run`), plus Playwright E2E smoke & theme specs (`e2e/smoke.spec.ts`, `e2e/themes.spec.ts`).
+  - Code quality: ESLint **0 errors** (36 warnings), Prettier PASS, `check:lines` PASS (max 645 / 650 lines), `typecheck` PASS, **0 `#hex` literals** in `src/components/` (outside `BrandLogo.tsx` & tests), `npx cap sync android` synced 8 Capacitor 7 plugins cleanly.
