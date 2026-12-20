@@ -32,6 +32,7 @@ import { translateCategory, useT } from "../../lib/i18n";
 import { type TxFormData, DEFAULT_TX_FORM, validateTxForm, buildTxPayload } from "./txFormHelpers";
 import { TransferFieldsSection } from "./TransferFieldsSection";
 import { RecurrenceFieldsSection } from "./RecurrenceFieldsSection";
+import { QuickFillBar } from "./QuickFillBar";
 
 interface Props {
   initialType?: TransactionType;
@@ -269,6 +270,23 @@ export function AddTransactionModal({
         size="md"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
+          {!isEditMode && (
+            <QuickFillBar
+              accounts={accounts}
+              customCategories={customCategories}
+              onApply={(parsed) => {
+                setForm((prev) => ({
+                  ...prev,
+                  type: parsed.type,
+                  amount: String(parsed.amount),
+                  category: parsed.category,
+                  accountId: parsed.accountId ?? prev.accountId,
+                  note: parsed.note,
+                }));
+                setErrors({});
+              }}
+            />
+          )}
           {/* 1. Transaction Type Switcher */}
           <div className="grid grid-cols-3 gap-1.5 sm:gap-2 bg-ink/[0.04] p-1 rounded-2xl border border-border">
             <button

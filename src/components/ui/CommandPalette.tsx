@@ -24,8 +24,10 @@ import {
 } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
-import { formatCurrency, formatDate, getAccountBalanceCurrency } from "../../lib/utils";
-import { useT } from "../../lib/i18n";
+import { formatCurrency, formatDate, getAccountBalanceCurrency, todayISO } from "../../lib/utils";
+import { parseQuickAdd } from "../../lib/quickAdd/parseQuickAdd";
+import { useToastStore } from "../../store/useToastStore";
+import { translateCategory, useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
 
 interface CommandPaletteProps {
@@ -68,6 +70,8 @@ export function CommandPalette({
     privacyMode,
     togglePrivacyMode,
     settings,
+    customCategories,
+    addTransaction,
     getAccountById,
   } = useStore(
     useShallow((s) => ({
@@ -80,10 +84,13 @@ export function CommandPalette({
       privacyMode: s.privacyMode,
       togglePrivacyMode: s.togglePrivacyMode,
       settings: s.settings,
+      customCategories: s.customCategories,
+      addTransaction: s.addTransaction,
       getAccountById: s.getAccountById,
     })),
   );
-  const { tr } = useT();
+  const addToast = useToastStore((s) => s.addToast);
+  const { tr, lang } = useT();
 
   // Focus input when opened
   useEffect(() => {
@@ -400,12 +407,51 @@ export function CommandPalette({
     onNavigate,
   ]);
 
-  // Combined searchable items
+  // Combined searchable items (with natural-language quick add suggestion)
   const filteredItems: CommandItem[] = useMemo(() => {
     if (!query.trim()) {
       return [...quickActions, ...navItems];
     }
     const q = query.toLowerCase();
+    const parsedQuick =
+      accounts.length > 0 ? parseQuickAdd(query, { accounts, customCategories }) : null;
+    const quickItem: CommandItem[] = parsedQuick
+      ? [
+          {
+            id: "cmd-quick-add",
+            title: tr(
+              `Add ${parsedQuick.type === "income" ? "income" : "expense"}: ${parsedQuick.note}`,
+              `إضافة ${parsedQuick.type === "income" ? "دخل" : "مصروف"}: ${parsedQuick.note}`,
+            ),
+            subtitle: `${translateCategory(parsedQuick.category, lang)} · ${accounts.find((a) => a.id === (parsedQuick.accountId ?? accounts[0].id))?.name ?? ""}`,
+            amountText: formatCurrency(
+              parsedQuick.amount,
+              getAccountBalanceCurrency(
+                accounts.find((a) => a.id === (parsedQuick.accountId ?? accounts[0].id)),
+              ),
+            ),
+            icon: (
+              <Plus size={16} className={parsedQuick.type === "income" ? "text-up" : "text-down"} />
+            ),
+            category: tr("Quick Add", "إضافة سريعة"),
+            action: () => {
+              const targetAccId = parsedQuick.accountId ?? accounts[0].id;
+              addTransaction({
+                type: parsedQuick.type,
+                amount: parsedQuick.amount,
+                category: parsedQuick.category,
+                note: parsedQuick.note,
+                date: todayISO(),
+                accountId: targetAccId,
+              });
+              addToast({
+                type: "success",
+                message: tr(`Logged "${parsedQuick.note}"`, `تم تسجيل "${parsedQuick.note}"`),
+              });
+            },
+          },
+        ]
+      : [];
     const actions = quickActions.filter(
       (a) =>
         a.title.toLowerCase().includes(q) || (a.subtitle && a.subtitle.toLowerCase().includes(q)),
@@ -414,8 +460,19 @@ export function CommandPalette({
       (n) =>
         n.title.toLowerCase().includes(q) || (n.subtitle && n.subtitle.toLowerCase().includes(q)),
     );
-    return [...matchedEntities, ...actions, ...navs];
-  }, [query, quickActions, navItems, matchedEntities]);
+    return [...quickItem, ...matchedEntities, ...actions, ...navs];
+  }, [
+    query,
+    quickActions,
+    navItems,
+    matchedEntities,
+    accounts,
+    customCategories,
+    addTransaction,
+    addToast,
+    lang,
+    tr,
+  ]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown") {
