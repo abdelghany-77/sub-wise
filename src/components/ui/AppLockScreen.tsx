@@ -2,21 +2,34 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { Delete, Fingerprint, Lock, ShieldCheck } from "lucide-react";
 import { hashPin } from "../../lib/utils";
 import { isBiometricAvailable, verifyBiometric } from "../../lib/biometricAuth";
-import { useT } from "../../lib/i18n";
+import { translate, useT } from "../../lib/i18n";
+import type { AppLanguage } from "../../types";
 import { BrandLogo } from "./BrandLogo";
 
 interface AppLockScreenProps {
-  expectedHash: string;
+  expectedHash?: string | null;
   biometricCredentialId?: string | null;
+  onVerifyPin?: (pin: string) => Promise<boolean>;
+  onVerifyBiometric?: () => Promise<boolean>;
+  onPinVerified?: (pin: string) => void | Promise<void>;
+  langOverride?: AppLanguage;
   onUnlock: () => void;
 }
 
 export function AppLockScreen({
   expectedHash,
   biometricCredentialId,
+  onVerifyPin,
+  onVerifyBiometric,
+  onPinVerified,
+  langOverride,
   onUnlock,
 }: AppLockScreenProps) {
-  const { t } = useT();
+  const { t: storeT } = useT();
+  const t = useCallback(
+    (key: string) => (langOverride ? translate(langOverride, key) : storeT(key)),
+    [langOverride, storeT],
+  );
   const [pin, setPin] = useState("");
   const [error, setError] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -25,21 +38,25 @@ export function AppLockScreen({
   const autoPromptedRef = useRef(false);
 
   const handleBiometricUnlock = useCallback(async () => {
-    if (!biometricCredentialId || bioBusy) return;
+    if ((!biometricCredentialId && !onVerifyBiometric) || bioBusy) return;
     setBioBusy(true);
     setError(false);
     try {
-      const ok = await verifyBiometric(biometricCredentialId);
+      const ok = onVerifyBiometric
+        ? await onVerifyBiometric()
+        : biometricCredentialId
+          ? await verifyBiometric(biometricCredentialId)
+          : false;
       if (ok) {
         onUnlock();
       }
     } finally {
       setBioBusy(false);
     }
-  }, [biometricCredentialId, bioBusy, onUnlock]);
+  }, [biometricCredentialId, onVerifyBiometric, bioBusy, onUnlock]);
 
   useEffect(() => {
-    if (!biometricCredentialId) {
+    if (!biometricCredentialId && !onVerifyBiometric) {
       setBioReady(false);
       return;
     }
@@ -55,14 +72,21 @@ export function AppLockScreen({
     return () => {
       active = false;
     };
-  }, [biometricCredentialId, handleBiometricUnlock]);
+  }, [biometricCredentialId, onVerifyBiometric, handleBiometricUnlock]);
 
   const verifyPin = useCallback(
     async (candidate: string) => {
       setChecking(true);
-      const hashed = await hashPin(candidate);
-      if (hashed === expectedHash) {
+      let ok = false;
+      if (onVerifyPin) {
+        ok = await onVerifyPin(candidate);
+      } else if (expectedHash) {
+        const hashed = await hashPin(candidate);
+        ok = hashed === expectedHash;
+      }
+      if (ok) {
         setError(false);
+        await onPinVerified?.(candidate);
         onUnlock();
       } else {
         setError(true);
@@ -72,7 +96,7 @@ export function AppLockScreen({
         }, 420);
       }
     },
-    [expectedHash, onUnlock],
+    [expectedHash, onVerifyPin, onPinVerified, onUnlock],
   );
 
   const handleDigit = useCallback(

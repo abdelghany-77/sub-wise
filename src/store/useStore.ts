@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { setDateFormatPreference, setNumeralPreference } from "../lib/utils";
 import { createSplitPersistStorage } from "../lib/storage/splitStorage";
+import { encryptedCodec } from "../lib/crypto/encryptedCodec";
 import { migrateWealthState } from "./migrations";
 import type { AppSettings, WealthState } from "./types";
 import { createAccountsSlice } from "./slices/accountsSlice";
@@ -31,7 +32,8 @@ export const useStore = create<WealthState>()(
     {
       name: "walleteer-wealth-data",
       version: 5,
-      storage: createSplitPersistStorage(),
+      storage: createSplitPersistStorage({ codec: encryptedCodec }),
+      skipHydration: true,
       migrate: migrateWealthState,
     },
   ),

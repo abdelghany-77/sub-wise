@@ -10,7 +10,7 @@ import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-600.css";
 import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
 import "./index.css";
-import App from "./App.tsx";
+import { Boot } from "./components/Boot";
 
 // In Native Capacitor, unregister any lingering service worker so WebView directly loads local APK assets
 if (Capacitor.isNativePlatform() && "serviceWorker" in navigator) {
@@ -88,6 +88,6 @@ if (import.meta.env.DEV) {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Boot />
   </StrictMode>,
 );

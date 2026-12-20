@@ -14,6 +14,7 @@ import { useStore } from "../../store/useStore";
 import type { ThemeMode } from "../../store/types";
 import { ACCOUNT_TYPE_COLORS, type AccountType } from "../../types";
 import { cn, hashPin, normalizeDigits } from "../../lib/utils";
+import { setPin as setKeyringPin } from "../../lib/crypto/keyring";
 import { useT } from "../../lib/i18n";
 import { BrandLogo } from "../ui/BrandLogo";
 import { Card } from "../ui/Card";
@@ -99,6 +100,9 @@ export function OnboardingFlow() {
     setSaving(true);
     try {
       const pinHash = !skipPin && pin.length === 4 ? await hashPin(pin) : null;
+      if (pinHash) {
+        await setKeyringPin(pin);
+      }
 
       for (const acc of enabledAccounts) {
         const parsedBal = Number.parseFloat(normalizeDigits(acc.balance));

@@ -1,4 +1,14 @@
-import { createStore, delMany, get, getMany, setMany, type UseStore } from "idb-keyval";
+import {
+  createStore,
+  del,
+  delMany,
+  get,
+  getMany,
+  keys as idbKeys,
+  set,
+  setMany,
+  type UseStore,
+} from "idb-keyval";
 import { Capacitor } from "@capacitor/core";
 import { App as CapApp } from "@capacitor/app";
 import type { PersistStorage, StorageValue } from "zustand/middleware";
@@ -17,10 +27,6 @@ export const identityCodec: StorageCodec = {
 interface MetaRecord {
   version: number;
   keys: string[];
-}
-
-interface StoreHandle {
-  flush: () => Promise<void>;
 }
 
 // In-memory fallback used when indexedDB is unavailable (e.g. Node unit tests without fake-indexeddb)
@@ -74,13 +80,63 @@ async function kvDelMany(keys: string[]): Promise<void> {
   await delMany(keys, store);
 }
 
+export async function rawKvGet<T>(key: string): Promise<T | undefined> {
+  return kvGet<T>(key);
+}
+
+export async function rawKvSet(key: string, value: unknown): Promise<void> {
+  const store = getIdbStore();
+  if (!store) {
+    memoryKv.set(key, value);
+    return;
+  }
+  await set(key, value, store);
+}
+
+export async function rawKvDel(key: string): Promise<void> {
+  const store = getIdbStore();
+  if (!store) {
+    memoryKv.delete(key);
+    return;
+  }
+  await del(key, store);
+}
+
+export async function rawKvKeysByPrefix(prefix: string): Promise<string[]> {
+  const store = getIdbStore();
+  if (!store) {
+    return Array.from(memoryKv.keys()).filter((k) => k.startsWith(prefix));
+  }
+  const all = await idbKeys(store);
+  return all.filter((k): k is string => typeof k === "string" && k.startsWith(prefix));
+}
+
+export async function rawKvDelMany(keys: string[]): Promise<void> {
+  return kvDelMany(keys);
+}
+
+interface StoreHandle {
+  flush: () => Promise<void>;
+  forceRewrite: () => Promise<void>;
+}
+
 const activeHandles = new Set<StoreHandle>();
 let lifecycleRegistered = false;
+const permanentResetCallbacks: Array<() => void> = [];
 let resetCallbacks: Array<() => void> = [];
+
+export function registerResetCallback(cb: () => void): void {
+  permanentResetCallbacks.push(cb);
+}
 
 export async function flushAllStorage(): Promise<void> {
   const flushes = Array.from(activeHandles, (h) => h.flush());
   await Promise.all(flushes);
+}
+
+export async function forceRewriteAllStores(): Promise<void> {
+  const tasks = Array.from(activeHandles, (h) => h.forceRewrite());
+  await Promise.all(tasks);
 }
 
 function registerLifecycleFlush() {
@@ -108,8 +164,8 @@ function registerLifecycleFlush() {
 
 export function __resetSplitStorageForTests(): void {
   for (const cb of resetCallbacks) cb();
+  for (const cb of permanentResetCallbacks) cb();
   resetCallbacks = [];
-  activeHandles.clear();
   memoryKv.clear();
   idbStore = null;
   idbChecked = false;
@@ -139,6 +195,7 @@ export function createSplitPersistStorage<S>(opts: SplitStorageOptions = {}): Pe
     lastVersion: number | null;
     lastKeys: string[];
     pendingValue: StorageValue<S> | null;
+    lastKnownValue: StorageValue<S> | null;
     timer: ReturnType<typeof setTimeout> | null;
     inFlight: Promise<void> | null;
   }
@@ -153,6 +210,7 @@ export function createSplitPersistStorage<S>(opts: SplitStorageOptions = {}): Pe
         lastVersion: null,
         lastKeys: [],
         pendingValue: null,
+        lastKnownValue: null,
         timer: null,
         inFlight: null,
       };
@@ -246,13 +304,31 @@ export function createSplitPersistStorage<S>(opts: SplitStorageOptions = {}): Pe
       const names = Array.from(slots.keys());
       await Promise.all(names.map((n) => flushStore(n)));
     },
+    forceRewrite: async () => {
+      const names = Array.from(slots.keys());
+      await Promise.all(
+        names.map(async (n) => {
+          const slot = getSlot(n);
+          if (!slot.pendingValue && slot.lastKnownValue) {
+            slot.pendingValue = slot.lastKnownValue;
+          }
+          slot.lastWrittenRefs.clear();
+          slot.lastVersion = null;
+          await flushStore(n);
+        }),
+      );
+    },
   };
   activeHandles.add(handle);
   resetCallbacks.push(() => {
     for (const slot of slots.values()) {
       if (slot.timer) clearTimeout(slot.timer);
+      slot.pendingValue = null;
+      slot.lastKnownValue = null;
+      slot.lastWrittenRefs.clear();
+      slot.lastVersion = null;
+      slot.lastKeys = [];
     }
-    slots.clear();
   });
 
   return {
@@ -281,10 +357,12 @@ export function createSplitPersistStorage<S>(opts: SplitStorageOptions = {}): Pe
           slot.lastVersion = meta.version ?? 0;
           slot.lastKeys = [...meta.keys];
 
-          return {
+          const loaded: StorageValue<S> = {
             state: state as S,
             version: meta.version ?? 0,
           };
+          slot.lastKnownValue = loaded;
+          return loaded;
         }
       } catch (err) {
         console.warn("[SplitStorage] IDB read failed, trying legacy fallback:", err);
@@ -311,6 +389,7 @@ export function createSplitPersistStorage<S>(opts: SplitStorageOptions = {}): Pe
     setItem: (name: string, value: StorageValue<S>): void => {
       const slot = getSlot(name);
       slot.pendingValue = value;
+      slot.lastKnownValue = value;
       if (slot.timer) {
         clearTimeout(slot.timer);
       }

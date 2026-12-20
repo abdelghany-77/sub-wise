@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { createSplitPersistStorage } from "../lib/storage/splitStorage";
+import { encryptedCodec } from "../lib/crypto/encryptedCodec";
 import { generateId, todayISO } from "../lib/utils";
 import {
   RISK_PROFILE_PRESETS,
@@ -280,7 +281,8 @@ export const useInvestmentsStore = create<InvestmentsState>()(
     {
       name: "walleteer-investments-portfolio",
       version: 3,
-      storage: createSplitPersistStorage(),
+      storage: createSplitPersistStorage({ codec: encryptedCodec }),
+      skipHydration: true,
       partialize: (state) => ({
         profile: state.profile,
         holdings: state.holdings,

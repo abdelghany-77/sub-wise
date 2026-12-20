@@ -11,6 +11,13 @@ import { initCapacitorApp } from "./lib/capacitorInit";
 import { applyTheme, subscribeSystemTheme } from "./lib/theme";
 import { NotificationService } from "./lib/NotificationService";
 import {
+  inspectKeyring,
+  lockKeyring,
+  setPin as setKeyringPin,
+  unlockWithBiometric,
+  unlockWithPin,
+} from "./lib/crypto/keyring";
+import {
   getAccountBalanceCurrency,
   setDateFormatPreference,
   setNumeralPreference,
@@ -97,11 +104,16 @@ function AppContent() {
     if (!pinHash) setIsLocked(false);
   }, [pinHash]);
 
-  // Sync HTML direction, language, and date format preference
+  // Sync HTML direction, language, and non-sensitive UI hint for Boot lock screen
   useEffect(() => {
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = language;
-  }, [language]);
+    try {
+      localStorage.setItem("walleteer-ui-hint", JSON.stringify({ lang: language, theme }));
+    } catch {
+      // Ignore storage errors
+    }
+  }, [language, theme]);
 
   useEffect(() => {
     if (dateFormat) setDateFormatPreference(dateFormat);
@@ -180,6 +192,7 @@ function AppContent() {
       if (document.visibilityState === "hidden") {
         const s = useStore.getState().settings;
         if (s.pinHash && s.autoLockOnResume) {
+          lockKeyring();
           setIsLocked(true);
         }
       } else if (document.visibilityState === "visible") {
@@ -196,6 +209,7 @@ function AppContent() {
         } else {
           const s = useStore.getState().settings;
           if (s.pinHash && s.autoLockOnResume) {
+            lockKeyring();
             setIsLocked(true);
           }
         }
@@ -260,6 +274,29 @@ function AppContent() {
     };
   }, []);
 
+  const [keyringPinMode, setKeyringPinMode] = useState(false);
+
+  useEffect(() => {
+    if (!isLocked) return;
+    let active = true;
+    inspectKeyring()
+      .then((info) => {
+        if (active) setKeyringPinMode(info.mode === "pin");
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [isLocked]);
+
+  const handleLegacyPinUpgrade = async (pin: string) => {
+    const info = await inspectKeyring().catch(() => null);
+    if (info && info.mode !== "pin") {
+      await setKeyringPin(pin).catch(() => {});
+      setKeyringPinMode(true);
+    }
+  };
+
   if (!hydrated) {
     return (
       <div className="min-h-[100dvh] bg-bg">
@@ -278,6 +315,11 @@ function AppContent() {
           <AppLockScreen
             expectedHash={pinHash}
             biometricCredentialId={biometricCredentialId}
+            onVerifyPin={keyringPinMode ? unlockWithPin : undefined}
+            onVerifyBiometric={
+              keyringPinMode && biometricCredentialId ? unlockWithBiometric : undefined
+            }
+            onPinVerified={handleLegacyPinUpgrade}
             onUnlock={() => setIsLocked(false)}
           />
         )}
@@ -293,7 +335,14 @@ function AppContent() {
         page={page}
         onChangePage={setPage}
         onOpenQuickAdd={() => setShowQuickAdd(true)}
-        onLockApp={pinHash ? () => setIsLocked(true) : undefined}
+        onLockApp={
+          pinHash
+            ? () => {
+                lockKeyring();
+                setIsLocked(true);
+              }
+            : undefined
+        }
       />
       {showQuickAdd && (
         <Suspense fallback={null}>
@@ -304,6 +353,11 @@ function AppContent() {
         <AppLockScreen
           expectedHash={pinHash}
           biometricCredentialId={biometricCredentialId}
+          onVerifyPin={keyringPinMode ? unlockWithPin : undefined}
+          onVerifyBiometric={
+            keyringPinMode && biometricCredentialId ? unlockWithBiometric : undefined
+          }
+          onPinVerified={handleLegacyPinUpgrade}
           onUnlock={() => setIsLocked(false)}
         />
       )}

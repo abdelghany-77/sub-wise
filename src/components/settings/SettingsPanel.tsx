@@ -1,6 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { NotificationService } from "../../lib/NotificationService";
 import { enrollBiometric, isBiometricAvailable } from "../../lib/biometricAuth";
+import {
+  disableBiometricKey,
+  enableBiometricKey,
+  removePin as removeKeyringPin,
+  setPin as setKeyringPin,
+} from "../../lib/crypto/keyring";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
@@ -184,6 +190,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
       return;
     }
     const hashed = await hashPin(pinInput);
+    await setKeyringPin(pinInput);
     updateSettings({ pinHash: hashed });
     setPinInput("");
     setPinConfirm("");
@@ -191,7 +198,8 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     addToast({ type: "success", message: "4-digit App Lock PIN saved." });
   };
 
-  const handleRemovePin = () => {
+  const handleRemovePin = async () => {
+    await removeKeyringPin().catch(() => {});
     updateSettings({
       pinHash: null,
       autoLockOnResume: false,
@@ -202,6 +210,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
 
   const handleToggleBiometric = async () => {
     if (settings.biometricCredentialId) {
+      await disableBiometricKey().catch(() => {});
       updateSettings({ biometricCredentialId: null });
       addToast({ type: "info", message: "Biometric unlock disabled." });
       return;
@@ -210,6 +219,7 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
     try {
       const credId = await enrollBiometric();
       if (credId) {
+        await enableBiometricKey(credId).catch(() => {});
         updateSettings({ biometricCredentialId: credId });
         addToast({
           type: "success",
