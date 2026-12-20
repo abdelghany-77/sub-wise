@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { setDateFormatPreference } from "../lib/utils";
+import { setDateFormatPreference, setNumeralPreference } from "../lib/utils";
 import { createSplitPersistStorage } from "../lib/storage/splitStorage";
 import { migrateWealthState } from "./migrations";
 import type { AppSettings, WealthState } from "./types";
@@ -37,15 +37,20 @@ export const useStore = create<WealthState>()(
   ),
 );
 
-// Initialize date format preference on load and sync with store changes
+// Initialize date format & numeral preferences on load and sync with store changes
 setDateFormatPreference(useStore.getState().settings?.dateFormat || "MMM D, YYYY");
+setNumeralPreference(useStore.getState().settings?.numerals || "latin");
 useStore.persist.onFinishHydration((state) => {
   if (state?.settings?.dateFormat) {
     setDateFormatPreference(state.settings.dateFormat);
   }
+  setNumeralPreference(state?.settings?.numerals || "latin");
 });
 useStore.subscribe((state, prevState) => {
   if (state.settings?.dateFormat !== prevState.settings?.dateFormat) {
     setDateFormatPreference(state.settings.dateFormat);
+  }
+  if (state.settings?.numerals !== prevState.settings?.numerals) {
+    setNumeralPreference(state.settings.numerals || "latin");
   }
 });

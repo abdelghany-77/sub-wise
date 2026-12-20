@@ -1,4 +1,5 @@
-import { cn } from "../../lib/utils";
+import { cn, toLocalizedDigits } from "../../lib/utils";
+import { useStore } from "../../store/useStore";
 
 type MoneySize = "xs" | "sm" | "md" | "lg" | "xl" | "hero";
 
@@ -64,6 +65,7 @@ export function MoneyValue({
   privacyMode = false,
   className,
 }: MoneyValueProps) {
+  const numerals = useStore((s) => s.settings?.numerals ?? "latin");
   const safe = Number.isFinite(amount) ? amount : 0;
   const abs = Math.abs(safe);
 
@@ -111,10 +113,10 @@ export function MoneyValue({
           {currency}
         </span>
       )}
-      <span>{intPart}</span>
+      <span>{toLocalizedDigits(intPart, numerals)}</span>
       {decPart && (
         <span className={cn(softDecimals && "opacity-85 text-[0.84em] font-semibold")}>
-          {decPart}
+          {toLocalizedDigits(decPart, numerals)}
         </span>
       )}
     </span>

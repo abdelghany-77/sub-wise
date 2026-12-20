@@ -13,7 +13,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import type { ThemeMode } from "../../store/types";
 import { ACCOUNT_TYPE_COLORS, type AccountType } from "../../types";
-import { cn, hashPin } from "../../lib/utils";
+import { cn, hashPin, normalizeDigits } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import { BrandLogo } from "../ui/BrandLogo";
 import { Card } from "../ui/Card";
@@ -101,7 +101,7 @@ export function OnboardingFlow() {
       const pinHash = !skipPin && pin.length === 4 ? await hashPin(pin) : null;
 
       for (const acc of enabledAccounts) {
-        const parsedBal = Number.parseFloat(acc.balance);
+        const parsedBal = Number.parseFloat(normalizeDigits(acc.balance));
         const safeBal = Number.isFinite(parsedBal) ? parsedBal : 0;
         addAccount({
           name: acc.name.trim(),

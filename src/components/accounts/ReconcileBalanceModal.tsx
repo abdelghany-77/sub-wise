@@ -2,7 +2,7 @@ import type { FormEvent } from "react";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/FormFields";
-import { formatCurrency, cn } from "../../lib/utils";
+import { formatCurrency, cn, normalizeDigits } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import type { Account } from "../../types";
 import { PRIMARY_BTN, getDisplayCurrency } from "./accountUtils";
@@ -30,7 +30,7 @@ export function ReconcileBalanceModal({
 }: ReconcileBalanceModalProps) {
   const { t, tr } = useT();
 
-  const actualParsed = parseFloat(actualBalanceInput);
+  const actualParsed = parseFloat(normalizeDigits(actualBalanceInput));
   const reconcileDiff = !isNaN(actualParsed) ? actualParsed - reconcileAccount.balance : null;
   const reconcileCurrency = getDisplayCurrency(reconcileAccount);
 
@@ -54,10 +54,7 @@ export function ReconcileBalanceModal({
         <div className="bg-ink/[0.04] px-3 py-2 rounded-xl border border-border flex items-center justify-between gap-2 text-xs font-mono">
           <span className="text-muted font-sans">{tr("Recorded Balance", "الرصيد المسجل")}</span>
           <span
-            className={cn(
-              "font-bold text-ink ltr-nums break-words",
-              privacyMode && "privacy-blur",
-            )}
+            className={cn("font-bold text-ink ltr-nums break-words", privacyMode && "privacy-blur")}
           >
             {reconcileAccount.balance < 0 ? "-" : ""}
             {formatCurrency(reconcileAccount.balance, reconcileCurrency)}
@@ -72,7 +69,7 @@ export function ReconcileBalanceModal({
           inputMode="decimal"
           placeholder="0.00"
           value={actualBalanceInput}
-          onChange={(e) => setActualBalanceInput(e.target.value)}
+          onChange={(e) => setActualBalanceInput(normalizeDigits(e.target.value))}
           className="text-lg font-bold font-mono"
         />
 

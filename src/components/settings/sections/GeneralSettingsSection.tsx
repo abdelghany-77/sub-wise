@@ -97,6 +97,37 @@ export function DisplayLanguageCard({
         </div>
       </div>
 
+      {/* Numerals Switcher */}
+      <div className="space-y-1.5">
+        <label className="block text-xs font-medium text-muted">{tr("Numerals", "الأرقام")}</label>
+        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+          <button
+            type="button"
+            onClick={() => updateSettings({ numerals: "latin" })}
+            className={cn(
+              "py-2 rounded-lg text-xs font-semibold transition-all ltr-nums",
+              (settings.numerals ?? "latin") === "latin"
+                ? "bg-accent text-on-accent shadow-sm"
+                : "text-muted hover:text-ink",
+            )}
+          >
+            {tr("123 (Latin)", "123 (إنجليزية)")}
+          </button>
+          <button
+            type="button"
+            onClick={() => updateSettings({ numerals: "arabic" })}
+            className={cn(
+              "py-2 rounded-lg text-xs font-semibold transition-all",
+              settings.numerals === "arabic"
+                ? "bg-accent text-on-accent shadow-sm"
+                : "text-muted hover:text-ink",
+            )}
+          >
+            {tr("١٢٣ (Arabic)", "١٢٣ (عربية)")}
+          </button>
+        </div>
+      </div>
+
       <Select
         label={tr("Date Format", "تنسيق التاريخ")}
         value={settings.dateFormat}

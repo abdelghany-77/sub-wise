@@ -3,6 +3,15 @@ import { twMerge } from "tailwind-merge";
 import { Filesystem, Directory, Encoding } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 import { Capacitor } from "@capacitor/core";
+import { toLocalizedDigits } from "./numerals";
+
+export {
+  normalizeDigits,
+  toLocalizedDigits,
+  setNumeralPreference,
+  getNumeralPreference,
+  type NumeralPref,
+} from "./numerals";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -14,7 +23,7 @@ export function formatCurrency(amount: number, currency = "EGP"): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(absAmount);
-  return `${currency} ${formatted}`;
+  return `${currency} ${toLocalizedDigits(formatted)}`;
 }
 
 export type DateFormatPref = "MMM D, YYYY" | "MM/DD/YYYY" | "DD/MM/YYYY" | "YYYY-MM-DD";

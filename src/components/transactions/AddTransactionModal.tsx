@@ -26,6 +26,7 @@ import {
   getAccountBalanceCurrency,
   getCurrencySymbol,
   convertTransferAmount,
+  normalizeDigits,
 } from "../../lib/utils";
 import { translateCategory, useT } from "../../lib/i18n";
 import { type TxFormData, DEFAULT_TX_FORM, validateTxForm, buildTxPayload } from "./txFormHelpers";
@@ -156,7 +157,7 @@ export function AddTransactionModal({
   // Auto-calculate destination amount for cross-currency transfers unless user customized it
   useEffect(() => {
     if (!isCrossCurrencyTransfer || toAmountEdited) return;
-    const amt = Number(form.amount);
+    const amt = Number(normalizeDigits(form.amount));
     if (!form.amount || isNaN(amt) || amt <= 0) {
       setForm((prev) => (prev.toAmount ? { ...prev, toAmount: "" } : prev));
       return;
@@ -199,7 +200,7 @@ export function AddTransactionModal({
     (form.type === "expense" || form.type === "transfer") &&
     selectedAccount?.type === "card" &&
     availableBalance !== null &&
-    Number(form.amount) > availableBalance;
+    Number(normalizeDigits(form.amount)) > availableBalance;
 
   const open = () => {
     setForm({
@@ -334,7 +335,7 @@ export function AddTransactionModal({
                 placeholder="0"
                 value={form.amount}
                 onChange={(e) => {
-                  setForm({ ...form, amount: e.target.value });
+                  setForm({ ...form, amount: normalizeDigits(e.target.value) });
                   if (errors.amount) setErrors({ ...errors, amount: undefined });
                 }}
                 className={cn(

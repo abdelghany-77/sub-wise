@@ -1,4 +1,4 @@
-import { todayISO } from "../../lib/utils";
+import { todayISO, normalizeDigits } from "../../lib/utils";
 import type { Account, TransactionType } from "../../types";
 
 export interface TxFormData {
@@ -47,7 +47,9 @@ export function validateTxForm({
   tr,
 }: ValidateTxParams): Partial<Record<string, string>> {
   const e: Partial<Record<string, string>> = {};
-  if (!form.amount || isNaN(Number(form.amount)) || Number(form.amount) <= 0)
+  const amountNum = Number(normalizeDigits(form.amount));
+  const toAmountNum = Number(normalizeDigits(form.toAmount));
+  if (!form.amount || isNaN(amountNum) || amountNum <= 0)
     e.amount = tr("Enter a valid amount", "أدخل مبلغاً صحيحاً");
   if (!form.accountId) e.accountId = tr("Select an account", "اختر حساباً");
   if (form.type !== "transfer" && !form.category) e.category = tr("Select a category", "اختر فئة");
@@ -58,10 +60,7 @@ export function validateTxForm({
       "Source and destination must differ",
       "يجب أن يختلف حساب المصدر عن حساب الوجهة",
     );
-  if (
-    isCrossCurrencyTransfer &&
-    (!form.toAmount || isNaN(Number(form.toAmount)) || Number(form.toAmount) <= 0)
-  ) {
+  if (isCrossCurrencyTransfer && (!form.toAmount || isNaN(toAmountNum) || toAmountNum <= 0)) {
     e.toAmount = tr("Enter a valid destination amount", "أدخل مبلغاً صحيحاً للحساب المستلم");
   }
 
@@ -71,9 +70,9 @@ export function validateTxForm({
     selectedAccount.type !== "card" &&
     availableBalance !== null &&
     form.amount &&
-    !isNaN(Number(form.amount)) &&
-    Number(form.amount) > 0 &&
-    Number(form.amount) > availableBalance
+    !isNaN(amountNum) &&
+    amountNum > 0 &&
+    amountNum > availableBalance
   ) {
     const formattedAvail = `${displayCurrency} ${availableBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     e.amount = tr(
@@ -86,11 +85,12 @@ export function validateTxForm({
 }
 
 export function buildTxPayload(form: TxFormData, isCrossCurrencyTransfer: boolean) {
+  const amountNum = Number(normalizeDigits(form.amount));
+  const toAmountNum = Number(normalizeDigits(form.toAmount));
   return {
     type: form.type,
-    amount: Number(form.amount),
-    toAmount:
-      isCrossCurrencyTransfer && Number(form.toAmount) > 0 ? Number(form.toAmount) : undefined,
+    amount: amountNum,
+    toAmount: isCrossCurrencyTransfer && toAmountNum > 0 ? toAmountNum : undefined,
     category: form.type === "transfer" ? "Transfer" : form.category,
     note: form.note,
     date: form.date,

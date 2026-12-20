@@ -3,10 +3,10 @@ import { Check } from "lucide-react";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/FormFields";
-import { cn } from "../../lib/utils";
-import { translateAccountType, useT } from "../../lib/i18n";
+import { cn, normalizeDigits } from "../../lib/utils";
+import { translateAccountType, translateAssetType, useT } from "../../lib/i18n";
 import type { Account, AccountType } from "../../types";
-import { ACCOUNT_TYPE_LABELS, ASSET_TYPE_LABELS, CARD_THEMES } from "../../types";
+import { ACCOUNT_TYPE_LABELS, CARD_THEMES } from "../../types";
 import { PRIMARY_BTN, type AccountFormData } from "./accountUtils";
 
 interface AccountFormModalProps {
@@ -61,7 +61,7 @@ export function AccountFormModal({
 
         {isEditingVault && editingAccount?.assetType && (
           <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 space-y-0.5">
-            <p className="font-semibold">{ASSET_TYPE_LABELS[editingAccount.assetType]}</p>
+            <p className="font-semibold">{translateAssetType(editingAccount.assetType, lang)}</p>
             <p className="text-[11px] text-amber-200/75 font-mono ltr-nums">
               {tr(
                 `Vault units (${editingAccount.unitBalance?.toFixed(2) ?? "—"}) & rate (${editingAccount.exchangeRateToBase ?? "—"} EGP) are preserved on save.`,
@@ -85,7 +85,7 @@ export function AccountFormModal({
             inputMode="decimal"
             placeholder="0.00"
             value={form.balance}
-            onChange={(e) => setForm({ ...form, balance: e.target.value })}
+            onChange={(e) => setForm({ ...form, balance: normalizeDigits(e.target.value) })}
             required
           />
 

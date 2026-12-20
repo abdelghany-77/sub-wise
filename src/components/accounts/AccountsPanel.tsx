@@ -13,7 +13,7 @@ import { useToastStore } from "../../store/useToastStore";
 import { Card } from "../ui/Card";
 import { Button } from "../ui/Button";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
-import { cn } from "../../lib/utils";
+import { cn, normalizeDigits } from "../../lib/utils";
 import { fetchLiveGoldAndFx } from "../../lib/marketClient";
 import { translateAccountType, useT } from "../../lib/i18n";
 import type { Account, AccountType, ExchangeRates } from "../../types";
@@ -148,7 +148,7 @@ export function AccountsPanel() {
     const parsed: Partial<ExchangeRates> = {};
     for (const f of RATE_FIELDS) {
       const raw = rateDrafts[f.key];
-      const num = parseFloat(raw);
+      const num = parseFloat(normalizeDigits(raw));
       if (!Number.isFinite(num) || num <= 0) {
         setRatesError(
           tr(`Enter a valid positive rate for ${f.key}.`, `أدخل سعراً موجباً صحيحاً لـ ${f.key}.`),
@@ -190,7 +190,7 @@ export function AccountsPanel() {
   const handleReconcileSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!reconcileAccount) return;
-    const actual = parseFloat(actualBalanceInput);
+    const actual = parseFloat(normalizeDigits(actualBalanceInput));
     if (isNaN(actual)) return;
 
     reconcileAccountBalance(reconcileAccount.id, actual, reconcileNote || "Balance Reconciliation");

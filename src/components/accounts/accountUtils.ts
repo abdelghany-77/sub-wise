@@ -7,6 +7,7 @@ import {
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
+import { normalizeDigits } from "../../lib/utils";
 import {
   DEFAULT_ACCOUNT_COLOR,
   type Account,
@@ -154,7 +155,7 @@ export function buildAccountPayload(
   form: AccountFormData,
   editingAccount: Account | null,
 ): Omit<Account, "id" | "createdAt"> {
-  const parsedBalance = parseFloat(form.balance);
+  const parsedBalance = parseFloat(normalizeDigits(form.balance));
   const nextBalance = Number.isFinite(parsedBalance) ? parsedBalance : 0;
 
   const isNonStandardVault =
