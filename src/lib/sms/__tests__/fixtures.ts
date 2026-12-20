@@ -1,0 +1,448 @@
+import type { SmsSource } from "../types";
+
+export interface SmsFixture {
+  source: SmsSource;
+  type: "expense" | "income";
+  amount: number;
+  currency: string;
+  text: string;
+}
+
+/**
+ * NOTE: These 60+ fixtures are synthetic realistic templates modeled after common
+ * Egyptian bank and mobile wallet SMS notifications (English, Arabic, and Arabic-Indic digits).
+ * Real redacted user messages should be appended over time to expand test coverage.
+ */
+export const SMS_FIXTURES: SmsFixture[] = [
+  // ── CIB (10 fixtures) ──
+  {
+    source: "cib",
+    type: "expense",
+    amount: 450,
+    currency: "EGP",
+    text: "CIB: Your credit card ending 4829 was debited with EGP 450.00 at CARREFOUR on 12/12/2026. Avail bal EGP 12,300.00.",
+  },
+  {
+    source: "cib",
+    type: "expense",
+    amount: 1250.5,
+    currency: "EGP",
+    text: "CIB Alert: Purchase of EGP 1,250.50 at STARBUCKS CITYSTARS on card **4829 dated 14/12/2026. Bal: EGP 11,049.50",
+  },
+  {
+    source: "cib",
+    type: "expense",
+    amount: 2000,
+    currency: "EGP",
+    text: "CIB: ATM withdrawal of EGP 2,000.00 from account **9910 on 10/12/2026. Available balance EGP 30,000.00.",
+  },
+  {
+    source: "cib",
+    type: "income",
+    amount: 25000,
+    currency: "EGP",
+    text: "CIB: Your account **9910 has been credited with EGP 25,000.00 salary transfer on 01/12/2026.",
+  },
+  {
+    source: "cib",
+    type: "income",
+    amount: 320,
+    currency: "EGP",
+    text: "CIB: Refund of EGP 320.00 credited to your card ending 4829 from TALABAT on 15/12/2026.",
+  },
+  {
+    source: "cib",
+    type: "expense",
+    amount: 185,
+    currency: "EGP",
+    text: "CIB: تم خصم مبلغ 185.00 جنيه من بطاقتك المنتهية بـ 4829 لدى UBER بتاريخ 16/12/2026. الرصيد المتاح 10,864.50 ج.م.",
+  },
+  {
+    source: "cib",
+    type: "expense",
+    amount: 890,
+    currency: "EGP",
+    text: "البنك التجاري الدولي CIB: عملية شراء بمبلغ ٨٩٠.٠٠ ج.م من بطاقة **4829 لدى أمازون بتاريخ 17/12/2026.",
+  },
+  {
+    source: "cib",
+    type: "income",
+    amount: 4500,
+    currency: "EGP",
+    text: "CIB: تم إيداع مبلغ 4,500.00 ج.م في حسابك رقم **9910 بتاريخ 18/12/2026.",
+  },
+  {
+    source: "cib",
+    type: "expense",
+    amount: 55,
+    currency: "USD",
+    text: "CIB: Your debit card **1122 was debited with USD 55.00 at OPENAI on 19/12/2026. Balance EGP 15,000.",
+  },
+  {
+    source: "cib",
+    type: "expense",
+    amount: 600,
+    currency: "EGP",
+    text: "CIB: Payment of EGP 600.00 at EL EZABY PHARMACY on card XX4829. Remaining limit EGP 9,400.00.",
+  },
+
+  // ── NBE / البنك الأهلي المصري (10 fixtures) ──
+  {
+    source: "nbe",
+    type: "expense",
+    amount: 720,
+    currency: "EGP",
+    text: "NBE: Your card **3312 was charged EGP 720.00 at SEOUDI MARKET on 11/12/2026. Avail bal EGP 8,100.00.",
+  },
+  {
+    source: "nbe",
+    type: "expense",
+    amount: 1500,
+    currency: "EGP",
+    text: "NBE Alert: ATM cash withdrawal EGP 1,500.00 from account **7701 on 09/12/2026. Balance EGP 20,000.00.",
+  },
+  {
+    source: "nbe",
+    type: "income",
+    amount: 18500,
+    currency: "EGP",
+    text: "NBE: Your account **7701 has been credited with EGP 18,500.00 on 02/12/2026. Avail EGP 21,500.00.",
+  },
+  {
+    source: "nbe",
+    type: "expense",
+    amount: 275.25,
+    currency: "EGP",
+    text: "البنك الأهلي المصري: تم خصم مبلغ 275.25 ج.م من بطاقة **3312 لدى طلبات بتاريخ 12/12/2026. الرصيد المتاح 7,824.75 ج.م.",
+  },
+  {
+    source: "nbe",
+    type: "expense",
+    amount: 1000,
+    currency: "EGP",
+    text: "الأهلي المصري: تم سحب نقدي بمبلغ ١٠٠٠ ج.م من حساب **7701 بتاريخ 13/12/2026.",
+  },
+  {
+    source: "nbe",
+    type: "income",
+    amount: 3200,
+    currency: "EGP",
+    text: "البنك الأهلي: تم إضافة مبلغ 3,200.00 جنيه إلى حسابك **7701 بتاريخ 14/12/2026.",
+  },
+  {
+    source: "nbe",
+    type: "expense",
+    amount: 420,
+    currency: "EGP",
+    text: "NBE: Purchase of LE 420.00 at CAREEM on card ending 3312. Available balance LE 7,404.75.",
+  },
+  {
+    source: "nbe",
+    type: "income",
+    amount: 150,
+    currency: "EGP",
+    text: "البنك الأهلي المصري: تم رد مبلغ 150.00 ج.م على بطاقتك **3312 بتاريخ 15/12/2026.",
+  },
+  {
+    source: "nbe",
+    type: "expense",
+    amount: 990,
+    currency: "EGP",
+    text: "NBE: Debit of EGP 990.00 for utility bill payment from acct **7701 on 16/12/2026.",
+  },
+  {
+    source: "nbe",
+    type: "expense",
+    amount: 2100,
+    currency: "EGP",
+    text: "البنك الأهلي المصري: عملية شراء بمبلغ 2,100.00 ج.م لدى نون بتاريخ 18/12/2026. رصيدك 5,000.00 ج.م.",
+  },
+
+  // ── Banque Misr / بنك مصر (10 fixtures) ──
+  {
+    source: "banque_misr",
+    type: "expense",
+    amount: 340,
+    currency: "EGP",
+    text: "Banque Misr: Card **5540 debited EGP 340.00 at CHILLOUT GAS on 10/12/2026. Avail bal EGP 6,400.00.",
+  },
+  {
+    source: "banque_misr",
+    type: "expense",
+    amount: 800,
+    currency: "EGP",
+    text: "BM: ATM withdrawal of EGP 800.00 from account **2233 on 11/12/2026. Balance EGP 14,200.00.",
+  },
+  {
+    source: "banque_misr",
+    type: "income",
+    amount: 15000,
+    currency: "EGP",
+    text: "Banque Misr: Your account **2233 was credited with EGP 15,000.00 salary on 01/12/2026.",
+  },
+  {
+    source: "banque_misr",
+    type: "expense",
+    amount: 515.5,
+    currency: "EGP",
+    text: "بنك مصر: تم خصم مبلغ 515.50 ج.م من بطاقة **5540 لدى سبينيس بتاريخ 12/12/2026. الرصيد المتاح 5,884.50 ج.م.",
+  },
+  {
+    source: "banque_misr",
+    type: "expense",
+    amount: 1200,
+    currency: "EGP",
+    text: "بنك مصر: تم سحب مبلغ ١٢٠٠.٠٠ جنيه من الصراف الآلي لحساب **2233 بتاريخ 13/12/2026.",
+  },
+  {
+    source: "banque_misr",
+    type: "income",
+    amount: 2750,
+    currency: "EGP",
+    text: "بنك مصر: تم إيداع مبلغ 2,750.00 ج.م في حسابك رقم **2233 بتاريخ 14/12/2026.",
+  },
+  {
+    source: "banque_misr",
+    type: "expense",
+    amount: 199,
+    currency: "EGP",
+    text: "BM Online: Purchase of EGP 199.00 at NETFLIX on card ending 5540 on 15/12/2026.",
+  },
+  {
+    source: "banque_misr",
+    type: "expense",
+    amount: 650,
+    currency: "EGP",
+    text: "بنك مصر: عملية شراء بمبلغ 650 ج.م لدى صيدلية سيف من بطاقة **5540 بتاريخ 16/12/2026.",
+  },
+  {
+    source: "banque_misr",
+    type: "income",
+    amount: 420,
+    currency: "EGP",
+    text: "Banque Misr: Refund EGP 420.00 credited to card **5540 from JUMIA on 17/12/2026.",
+  },
+  {
+    source: "banque_misr",
+    type: "expense",
+    amount: 95,
+    currency: "EGP",
+    text: "Banque Misr: Payment of EGP 95.00 at COSTA COFFEE on card **5540.",
+  },
+
+  // ── Vodafone Cash / فودافون كاش (10 fixtures) ──
+  {
+    source: "vodafone_cash",
+    type: "expense",
+    amount: 250,
+    currency: "EGP",
+    text: "Vodafone Cash: You transferred EGP 250.00 to 01012345678 on 12/12/2026. Balance EGP 1,200.00.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "income",
+    amount: 500,
+    currency: "EGP",
+    text: "Vodafone Cash: You received EGP 500.00 from 01098765432 on 13/12/2026. Balance EGP 1,700.00.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "expense",
+    amount: 100,
+    currency: "EGP",
+    text: "فودافون كاش: تم تحويل مبلغ 100.00 جنيه إلى رقم 01011223344. رصيدك الحالي 1,600.00 جنيه.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "income",
+    amount: 750,
+    currency: "EGP",
+    text: "فودافون كاش: تم استلام مبلغ ٧٥٠ ج.م من رقم 01055667788. الرصيد الحالي 2,350 ج.م.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "expense",
+    amount: 300,
+    currency: "EGP",
+    text: "فودافون كاش: تم سحب مبلغ 300.00 ج.م من محفظتك. رصيدك المتاح 2,050.00 ج.م.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "expense",
+    amount: 180,
+    currency: "EGP",
+    text: "فودافون كاش: تم دفع فاتورة كهرباء بمبلغ 180.00 ج.م. الرصيد 1,870.00 ج.م.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "expense",
+    amount: 75,
+    currency: "EGP",
+    text: "VF Cash: Paid EGP 75.00 at FAWRY on 14/12/2026. Current balance EGP 1,795.00.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "income",
+    amount: 1000,
+    currency: "EGP",
+    text: "فودافون كاش: تم إيداع مبلغ 1,000.00 جنيه في محفظة فودافون كاش بتاريخ 15/12/2026.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "expense",
+    amount: 60,
+    currency: "EGP",
+    text: "فودافون كاش: تم شحن رصيد بمبلغ ٦٠ ج.م لرقم 01099887766.",
+  },
+  {
+    source: "vodafone_cash",
+    type: "expense",
+    amount: 420.5,
+    currency: "EGP",
+    text: "Vodafone Cash: Purchase of EGP 420.50 at BREADFAST on 16/12/2026. Balance EGP 2,314.50.",
+  },
+
+  // ── InstaPay / إنستاباي (10 fixtures) ──
+  {
+    source: "instapay",
+    type: "expense",
+    amount: 1500,
+    currency: "EGP",
+    text: "InstaPay: You transferred EGP 1,500.00 to ahmed@instapay on 12/12/2026. Ref 99281726.",
+  },
+  {
+    source: "instapay",
+    type: "income",
+    amount: 2200,
+    currency: "EGP",
+    text: "InstaPay: You received EGP 2,200.00 from sara@instapay on 13/12/2026.",
+  },
+  {
+    source: "instapay",
+    type: "expense",
+    amount: 850,
+    currency: "EGP",
+    text: "إنستاباي: تم تحويل مبلغ 850.00 ج.م إلى محمد علي بتاريخ 14/12/2026.",
+  },
+  {
+    source: "instapay",
+    type: "income",
+    amount: 3500,
+    currency: "EGP",
+    text: "إنستاباي: تم استلام مبلغ ٣٥٠٠ ج.م من عمر حسن عبر انستاباي بتاريخ 15/12/2026.",
+  },
+  {
+    source: "instapay",
+    type: "expense",
+    amount: 400,
+    currency: "EGP",
+    text: "IPN Alert: Outgoing transfer of EGP 400.00 to karim@instapay on 16/12/2026.",
+  },
+  {
+    source: "instapay",
+    type: "income",
+    amount: 625,
+    currency: "EGP",
+    text: "IPN Alert: Incoming transfer of EGP 625.00 from mona@instapay on 16/12/2026.",
+  },
+  {
+    source: "instapay",
+    type: "income",
+    amount: 1200,
+    currency: "EGP",
+    text: "InstaPay: تم تحويل مبلغ 1,200.00 ج.م إلى حسابك بتاريخ 17/12/2026.",
+  },
+  {
+    source: "instapay",
+    type: "expense",
+    amount: 320,
+    currency: "EGP",
+    text: "انستاباي: تم دفع فاتورة الإنترنت بمبلغ 320.00 ج.م بتاريخ 17/12/2026.",
+  },
+  {
+    source: "instapay",
+    type: "expense",
+    amount: 5000,
+    currency: "EGP",
+    text: "InstaPay: Sent EGP 5,000.00 to landlord@instapay for rent on 01/12/2026.",
+  },
+  {
+    source: "instapay",
+    type: "income",
+    amount: 950.75,
+    currency: "EGP",
+    text: "InstaPay: Credited EGP 950.75 from client@instapay on 18/12/2026.",
+  },
+
+  // ── Generic / Other Banks (10 fixtures) ──
+  {
+    source: "generic",
+    type: "expense",
+    amount: 680,
+    currency: "EGP",
+    text: "QNB: Credit card **8811 debited EGP 680.00 at GOURMET on 12/12/2026. Avail EGP 9,000.00.",
+  },
+  {
+    source: "generic",
+    type: "expense",
+    amount: 1100,
+    currency: "EGP",
+    text: "AlexBank: ATM withdrawal of EGP 1,100.00 from account **4402 on 11/12/2026.",
+  },
+  {
+    source: "generic",
+    type: "income",
+    amount: 12000,
+    currency: "EGP",
+    text: "HSBC: Your account **6601 has been credited with EGP 12,000.00 on 03/12/2026.",
+  },
+  {
+    source: "generic",
+    type: "expense",
+    amount: 240,
+    currency: "EGP",
+    text: "ADIB: تم خصم مبلغ 240.00 ج.م من بطاقة **1234 لدى ماكدونالدز بتاريخ 14/12/2026.",
+  },
+  {
+    source: "generic",
+    type: "income",
+    amount: 4000,
+    currency: "EGP",
+    text: "بنك الإسكندرية: تم إيداع مبلغ ٤٠٠٠ ج.م في حسابك رقم **7788 بتاريخ 15/12/2026.",
+  },
+  {
+    source: "generic",
+    type: "expense",
+    amount: 150,
+    currency: "EGP",
+    text: "AAIB: Purchase of LE 150.00 at UBER on card ending 9012 on 16/12/2026.",
+  },
+  {
+    source: "generic",
+    type: "expense",
+    amount: 85,
+    currency: "EUR",
+    text: "QNB: Card **8811 spent EUR 85.00 at ZARA on 16/12/2026.",
+  },
+  {
+    source: "generic",
+    type: "income",
+    amount: 750,
+    currency: "USD",
+    text: "HSBC: Deposited USD 750.00 into account **6601 on 17/12/2026.",
+  },
+  {
+    source: "generic",
+    type: "expense",
+    amount: 550,
+    currency: "EGP",
+    text: "بنك فيصل: عملية شراء بمبلغ 550.00 جنيه لدى كارفور بتاريخ 18/12/2026.",
+  },
+  {
+    source: "generic",
+    type: "expense",
+    amount: 99,
+    currency: "EGP",
+    text: "Orange Cash: Paid EGP 99.00 at SPOTIFY on 19/12/2026. Balance EGP 400.00.",
+  },
+];
