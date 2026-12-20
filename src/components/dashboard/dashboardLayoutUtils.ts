@@ -18,6 +18,10 @@ export const DASHBOARD_WIDGET_LABELS: Record<DashboardWidgetId, { en: string; ar
     en: "Combined Wealth (Investments & Gold)",
     ar: "إجمالي الثروة (الاستثمارات والذهب)",
   },
+  forecast: {
+    en: "30/90-Day Balance Forecast",
+    ar: "توقّع الرصيد (30/90 يوم)",
+  },
   insights: {
     en: "Smart Insights",
     ar: "التنبيهات والنصائح الذكية",

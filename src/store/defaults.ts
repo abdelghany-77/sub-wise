@@ -22,6 +22,7 @@ export const DEFAULT_DASHBOARD_LAYOUT: DashboardWidgetPref[] = [
   { id: "net_worth", visible: true },
   { id: "recent_activity", visible: true },
   { id: "combined_wealth", visible: true },
+  { id: "forecast", visible: true },
   { id: "insights", visible: true },
   { id: "commitments_donut", visible: true },
 ];

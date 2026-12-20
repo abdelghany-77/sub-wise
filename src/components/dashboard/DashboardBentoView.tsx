@@ -8,6 +8,7 @@ import { InsightsStrip } from "./InsightsStrip";
 import { RecentTransactions } from "./RecentTransactions";
 import { UpcomingBillsWidget } from "./UpcomingBillsWidget";
 import { CombinedWealthCard } from "./CombinedWealthCard";
+import { ForecastCard } from "./ForecastCard";
 import { OverviewPaceRow } from "./OverviewPaceRow";
 import { DashboardCustomizeSheet } from "./DashboardCustomizeSheet";
 import { resolveDashboardLayout } from "./dashboardLayoutUtils";
@@ -357,6 +358,9 @@ export function DashboardBentoView({ onNavigate }: Props) {
         if (combinedWealthNode) {
           renderedSections.push(<div key="combined_wealth">{combinedWealthNode}</div>);
         }
+        break;
+      case "forecast":
+        renderedSections.push(<ForecastCard key="forecast" />);
         break;
       case "insights":
         renderedSections.push(

@@ -20,6 +20,7 @@ export type DashboardWidgetId =
   | "net_worth"
   | "combined_wealth"
   | "recent_activity"
+  | "forecast"
   | "insights"
   | "commitments_donut";
 
