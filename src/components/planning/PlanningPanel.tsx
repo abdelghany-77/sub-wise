@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { PieChart, Target } from "lucide-react";
+import { Coins, PieChart, Target } from "lucide-react";
 import { BudgetsPanel } from "../budgets/BudgetsPanel";
 import { SavingsGoalsPanel } from "../goals/SavingsGoalsPanel";
+import { ZakatCalculatorPanel } from "../budgets/ZakatCalculatorPanel";
 import { useStore } from "../../store/useStore";
 import { cn } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 
-type Tab = "budgets" | "goals";
+type Tab = "budgets" | "goals" | "zakat";
 
 interface Props {
   initialTab?: Tab;
@@ -40,14 +41,20 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
       count: goalsCount,
       icon: Target,
     },
+    {
+      id: "zakat",
+      label: tr("Zakat", "الزكاة"),
+      count: 0,
+      icon: Coins,
+    },
   ];
 
   return (
     <div className="space-y-4">
       <div
         role="tablist"
-        aria-label={tr("Budgets and Savings Goals", "الميزانيات وأهداف الادخار")}
-        className="grid grid-cols-2 sm:inline-grid sm:grid-cols-[auto_auto] gap-1 segmented-bar w-full sm:w-auto"
+        aria-label={tr("Budgets, Goals, and Zakat", "الميزانيات والأهداف والزكاة")}
+        className="grid grid-cols-3 sm:inline-grid sm:grid-cols-[auto_auto_auto] gap-1 segmented-bar w-full sm:w-auto"
       >
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -70,7 +77,7 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
                 <span
                   className={cn(
                     "text-[11px] font-mono font-bold ltr-nums",
-                    isActive ? "text-blue-100" : "text-muted",
+                    isActive ? "text-on-accent/80" : "text-muted",
                   )}
                 >
                   {tab.count}
@@ -82,7 +89,13 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
       </div>
 
       <div key={activeTab} className="animate-fade-in">
-        {activeTab === "budgets" ? <BudgetsPanel /> : <SavingsGoalsPanel />}
+        {activeTab === "budgets" ? (
+          <BudgetsPanel />
+        ) : activeTab === "goals" ? (
+          <SavingsGoalsPanel />
+        ) : (
+          <ZakatCalculatorPanel />
+        )}
       </div>
     </div>
   );
