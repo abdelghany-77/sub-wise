@@ -1069,10 +1069,11 @@ export function AssetDecisionModal({
                           />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: "#0B101B",
-                              border: "1px solid rgba(255,255,255,0.12)",
-                              borderRadius: "10px",
+                              backgroundColor: "#141B29",
+                              border: "1px solid #232C3F",
+                              borderRadius: "12px",
                               fontSize: "12px",
+                              color: "#F1F5F9",
                             }}
                             formatter={(val: number) => [formatCurrency(val, cur), "Close"]}
                           />

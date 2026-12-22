@@ -120,19 +120,19 @@ export function EgyptGoldBreakdownCard({
       <div
         dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "rounded-xl bg-amber-500/[0.07] border border-amber-400/25 overflow-hidden text-start",
+          "rounded-card bg-card border border-border overflow-hidden text-start",
           className,
         )}
       >
-        <div className="px-3.5 py-2.5 bg-amber-500/10 border-b border-amber-400/20 flex items-center justify-between gap-2">
+        <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-bold text-amber-200 break-words">
+            <p className="text-sm font-semibold text-ink break-words">
               {isRtl
-                ? `سعر ${product.nameAr} عيار ${product.karat} بالجنيه المصري`
-                : `${product.nameAr} (${product.karat}K) — Live Egypt Sagha`}
+                ? `${product.nameAr} عيار ${product.karat}`
+                : `${product.nameAr} (${product.karat}K)`}
             </p>
-            <p className="text-[10px] text-white/55 mt-0.5">
-              {tr("Live Egypt Sagha · Sabayek Egypt", "أسعار الصاغة المصرية المباشرة · Sabayek Egypt")}
+            <p className="text-xs text-muted mt-0.5">
+              {tr("Egypt Sagha", "الصاغة المصرية")}
               {egyptMarket?.goldDollarEgp
                 ? isRtl
                   ? ` · دولار الذهب ${fmtEgp(egyptMarket.goldDollarEgp)} ج.م`
@@ -145,10 +145,10 @@ export function EgyptGoldBreakdownCard({
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="text-[11px] text-amber-200/90 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.07] flex-shrink-0"
+              className="text-xs text-accent hover:text-ink inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-xl border border-border flex-shrink-0 transition-colors"
             >
               <RefreshCw
-                size={11}
+                size={12}
                 className={cn(isRefreshing && "animate-spin")}
               />
               <span>{tr("Refresh", "تحديث")}</span>
@@ -156,42 +156,42 @@ export function EgyptGoldBreakdownCard({
           )}
         </div>
 
-        <div className="divide-y divide-white/[0.06]">
+        <div className="divide-y divide-border">
           {rows.map((r) => (
             <div
               key={r.label}
-              className="px-3.5 py-2 flex items-center justify-between gap-3 text-xs"
+              className="px-4 py-2.5 flex items-center justify-between gap-3 text-xs"
             >
-              <span className="text-white/65 font-medium">{r.label}</span>
+              <span className="text-muted font-medium">{r.label}</span>
               <div className="text-end min-w-0">
                 <p
                   dir="ltr"
                   className={cn(
-                    "font-mono tabular-nums font-bold break-words",
+                    "tabular-nums font-semibold break-words",
                     r.tone === "highlight"
-                      ? "text-amber-200 text-sm"
+                      ? "text-ink text-sm font-bold"
                       : r.tone === "emerald"
-                        ? "text-emerald-300"
+                        ? "text-up"
                         : r.tone === "amber"
-                          ? "text-amber-300/90"
+                          ? "text-ink"
                           : r.tone === "muted"
-                            ? "text-white/70"
-                            : "text-white",
+                            ? "text-muted"
+                            : "text-ink",
                   )}
                 >
                   {r.value}
                 </p>
                 {r.sub && (
-                  <p className="text-[10px] text-white/45 mt-0.5">{r.sub}</p>
+                  <p className="text-[11px] text-muted mt-0.5">{r.sub}</p>
                 )}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="px-3.5 py-2 bg-white/[0.025] border-t border-white/[0.06] flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/55">
-          <span>{tr("Buy vs Sealed Resale Spread", "تكلفة الشراء مقابل إعادة البيع (بالغلاف)")}</span>
-          <span dir="ltr" className="font-mono tabular-nums text-amber-300/90">
+        <div className="px-4 py-2.5 bg-bg/50 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <span>{tr("Buy vs Sealed Spread", "فرق الشراء مقابل البيع")}</span>
+          <span dir="ltr" className="tabular-nums font-semibold text-down">
             -{fmtEgp(spreadLoss)} {curUnit} ({spreadPct.toFixed(2)}%)
           </span>
         </div>
@@ -218,37 +218,37 @@ export function EgyptGoldBreakdownCard({
           const isOwnedView = Boolean(holdingAvgCostPerGram && holdingAvgCostPerGram > 0);
 
           return (
-            <div className="px-3.5 py-3 bg-[#0C121D]/75 border-t border-amber-400/20 space-y-2 text-xs">
+            <div className="px-4 py-3.5 bg-bg border-t border-border space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-[11px] font-bold text-amber-200">
-                  {tr("Net Profit & Break-Even Calculator", "حاسبة صافي الربح ونقطة التعادل")}
+                <span className="text-xs font-semibold text-ink">
+                  {tr("Net Profit & Break-Even", "صافي الربح ونقطة التعادل")}
                 </span>
-                <span className="text-[10px] text-white/45">
+                <span className="text-[11px] text-muted">
                   {tr("After making charge & cashback", "بعد المصنعية والكاش باك")}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
-                  <span className="text-[10px] text-white/50 block">
-                    {tr("Break-Even (gram buyback)", "نقطة التعادل (للجرام شراء)")}
+                <div className="p-2.5 rounded-xl bg-card border border-border">
+                  <span className="text-[11px] text-muted block">
+                    {tr("Break-Even / g", "نقطة التعادل / جرام")}
                   </span>
-                  <span dir="ltr" className="font-mono font-bold text-amber-300 tabular-nums">
+                  <span dir="ltr" className="font-bold text-ink tabular-nums mt-0.5 block">
                     {fmtEgp(breakEvenGramBuyback)} {curUnit}
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
-                  <span className="text-[10px] text-white/50 block">
+                <div className="p-2.5 rounded-xl bg-card border border-border">
+                  <span className="text-[11px] text-muted block">
                     {isOwnedView
-                      ? tr("Net P/L if sold today (Sealed)", "صافي الربح لو بعت اليوم (بالغلاف)")
-                      : tr("Instant resale diff (Sealed)", "فرق البيع الفوري (بالغلاف)")}
+                      ? tr("Net P/L (Sealed)", "صافي الربح (بالغلاف)")
+                      : tr("Instant diff (Sealed)", "فرق البيع (بالغلاف)")}
                   </span>
                   <span
                     dir="ltr"
                     className={cn(
-                      "font-mono font-bold tabular-nums break-words",
-                      sealedPnl >= 0 ? "text-emerald-400" : "text-rose-400",
+                      "font-bold tabular-nums break-words mt-0.5 block",
+                      sealedPnl >= 0 ? "text-up" : "text-down",
                     )}
                   >
                     {sealedPnl >= 0 ? "+" : "-"}
@@ -257,17 +257,17 @@ export function EgyptGoldBreakdownCard({
                   </span>
                 </div>
 
-                <div className="p-2 rounded-lg bg-white/[0.03] border border-white/[0.06]">
-                  <span className="text-[10px] text-white/50 block">
+                <div className="p-2.5 rounded-xl bg-card border border-border">
+                  <span className="text-[11px] text-muted block">
                     {isOwnedView
-                      ? tr("If sold today (Unsealed)", "لو بعت اليوم (بدون غلاف)")
-                      : tr("Instant resale diff (Unsealed)", "فرق البيع الفوري (بدون غلاف)")}
+                      ? tr("Net P/L (Unsealed)", "صافي الربح (بدون غلاف)")
+                      : tr("Instant diff (Unsealed)", "فرق البيع (بدون غلاف)")}
                   </span>
                   <span
                     dir="ltr"
                     className={cn(
-                      "font-mono font-bold tabular-nums break-words",
-                      unsealedPnl >= 0 ? "text-emerald-400" : "text-rose-400",
+                      "font-bold tabular-nums break-words mt-0.5 block",
+                      unsealedPnl >= 0 ? "text-up" : "text-down",
                     )}
                   >
                     {unsealedPnl >= 0 ? "+" : "-"}
@@ -297,19 +297,19 @@ export function EgyptGoldBreakdownCard({
       <div
         dir={isRtl ? "rtl" : "ltr"}
         className={cn(
-          "rounded-xl bg-amber-500/[0.07] border border-amber-400/25 overflow-hidden text-start",
+          "rounded-card bg-card border border-border overflow-hidden text-start",
           className,
         )}
       >
-        <div className="px-3.5 py-2.5 bg-amber-500/10 border-b border-amber-400/20 flex items-center justify-between gap-2">
+        <div className="px-4 py-3 border-b border-border flex items-center justify-between gap-2">
           <div>
-            <p className="text-xs font-bold text-amber-200">
+            <p className="text-sm font-semibold text-ink">
               {isRtl
-                ? `سعر جرام الذهب ${karatInfo.labelAr} في مصر اليوم`
-                : `Egypt ${karatInfo.labelEn} Gold Gram Price Today`}
+                ? `سعر جرام الذهب ${karatInfo.labelAr}`
+                : `Egypt ${karatInfo.labelEn} Gold Gram Price`}
             </p>
-            <p className="text-[10px] text-white/55 mt-0.5">
-              {tr("Egypt Sagha · Sabayek Egypt", "الصاغة المصرية · Sabayek Egypt")}
+            <p className="text-xs text-muted mt-0.5">
+              {tr("Egypt Sagha", "الصاغة المصرية")}
               {egyptMarket.goldDollarEgp
                 ? isRtl
                   ? ` · دولار الذهب ${fmtEgp(egyptMarket.goldDollarEgp)} ج.م`
@@ -322,10 +322,10 @@ export function EgyptGoldBreakdownCard({
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              className="text-[11px] text-amber-200/90 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/[0.07]"
+              className="text-xs text-accent hover:text-ink inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-xl border border-border transition-colors"
             >
               <RefreshCw
-                size={11}
+                size={12}
                 className={cn(isRefreshing && "animate-spin")}
               />
               <span>{tr("Refresh", "تحديث")}</span>
@@ -333,42 +333,42 @@ export function EgyptGoldBreakdownCard({
           )}
         </div>
 
-        <div className="divide-y divide-white/[0.06] text-xs">
-          <div className="px-3.5 py-2 flex items-center justify-between gap-3">
-            <span className="text-white/65">{tr("Gram Price", "سعر الجرام")}</span>
-            <span dir="ltr" className="font-mono font-bold text-white tabular-nums">
+        <div className="divide-y divide-border text-xs">
+          <div className="px-4 py-2.5 flex items-center justify-between gap-3">
+            <span className="text-muted">{tr("Gram Price", "سعر الجرام")}</span>
+            <span dir="ltr" className="font-semibold text-ink tabular-nums">
               {isRtl
-                ? `${fmtEgp(karatInfo.data.sell)} بيع - ${fmtEgp(karatInfo.data.buy)} شراء`
+                ? `${fmtEgp(karatInfo.data.sell)} بيع · ${fmtEgp(karatInfo.data.buy)} شراء`
                 : `${fmtEgp(karatInfo.data.sell)} sell · ${fmtEgp(karatInfo.data.buy)} buy`}
             </span>
           </div>
           {hasQty && (
             <>
-              <div className="px-3.5 py-2 flex items-center justify-between gap-3">
-                <span className="text-white/65">
-                  {tr(`Total Sell Value (${quantity}g)`, `إجمالي قيمة البيع (${quantity} جرام)`)}
+              <div className="px-4 py-2.5 flex items-center justify-between gap-3">
+                <span className="text-muted">
+                  {tr(`Sell Value (${quantity}g)`, `قيمة البيع (${quantity} جرام)`)}
                 </span>
-                <span dir="ltr" className="font-mono font-bold text-amber-200 tabular-nums">
+                <span dir="ltr" className="font-bold text-ink tabular-nums">
                   {fmtEgp(karatInfo.data.sell * quantity)} {curUnit}
                 </span>
               </div>
-              <div className="px-3.5 py-2 flex items-center justify-between gap-3">
-                <span className="text-white/65">
-                  {tr(`Total Resale Value (${quantity}g)`, `إجمالي قيمة إعادة البيع (${quantity} جرام)`)}
+              <div className="px-4 py-2.5 flex items-center justify-between gap-3">
+                <span className="text-muted">
+                  {tr(`Resale Value (${quantity}g)`, `قيمة إعادة البيع (${quantity} جرام)`)}
                 </span>
-                <span dir="ltr" className="font-mono font-bold text-emerald-300 tabular-nums">
+                <span dir="ltr" className="font-bold text-up tabular-nums">
                   {fmtEgp(karatInfo.data.buy * quantity)} {curUnit}
                 </span>
               </div>
               {holdingAvgCostPerGram && holdingAvgCostPerGram > 0 && (
-                <div className="px-3.5 py-2.5 bg-[#0C121D]/75 flex items-center justify-between gap-3">
+                <div className="px-4 py-3 bg-bg flex items-center justify-between gap-3">
                   <div>
-                    <span className="text-white/75 font-semibold block">
-                      {tr("Net P/L if sold today", "صافي الربح لو بعت اليوم")}
+                    <span className="text-ink font-semibold block">
+                      {tr("Net P/L if sold today", "صافي الربح اليوم")}
                     </span>
-                    <span className="text-[10px] text-white/45">
+                    <span className="text-[11px] text-muted">
                       {tr("Break-even:", "نقطة التعادل:")}{" "}
-                      <span className="font-mono ltr-nums">{fmtEgp(holdingAvgCostPerGram)}</span> {curUnit}/{tr("g", "جرام")}
+                      <span className="tabular-nums ltr-nums">{fmtEgp(holdingAvgCostPerGram)}</span> {curUnit}/{tr("g", "جرام")}
                     </span>
                   </div>
                   {(() => {
@@ -381,8 +381,8 @@ export function EgyptGoldBreakdownCard({
                       <span
                         dir="ltr"
                         className={cn(
-                          "font-mono font-bold tabular-nums",
-                          net >= 0 ? "text-emerald-400" : "text-rose-400",
+                          "font-bold tabular-nums",
+                          net >= 0 ? "text-up" : "text-down",
                         )}
                       >
                         {net >= 0 ? "+" : "-"}

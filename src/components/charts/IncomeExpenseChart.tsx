@@ -23,18 +23,18 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-[#111827] border border-white/10 rounded-xl p-3 shadow-xl">
-      <p className="text-white/50 text-xs mb-2">{label}</p>
+    <div className="bg-card border border-border rounded-xl p-3">
+      <p className="text-muted text-xs mb-1.5">{label}</p>
       {payload.map((p) => (
         <p
           key={p.name}
-          className="text-sm font-mono font-medium tabular-nums flex items-center gap-1.5"
+          className="text-xs font-semibold tabular-nums flex items-center gap-1.5"
           style={{ color: p.color }}
         >
           <span>{p.name}:</span>
           <span className="ltr-nums">
             {p.value < 0 ? "-" : ""}
-            {formatCurrency(p.value)}
+            {formatCurrency(Math.abs(p.value))}
           </span>
         </p>
       ))}
@@ -83,7 +83,6 @@ export function IncomeExpenseChart() {
       }
     }
 
-    // Trim empty leading months if history only started recently (keep at least 3 months for visual balance)
     const firstActiveIdx = months.findIndex((m) => m.income > 0 || m.expense > 0);
     if (firstActiveIdx > 0) {
       const startIdx = Math.min(firstActiveIdx, Math.max(0, months.length - 3));
@@ -94,16 +93,16 @@ export function IncomeExpenseChart() {
 
   if (chartData.every((d) => d.income === 0 && d.expense === 0)) {
     return (
-      <Card padding="sm" className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
+      <Card className="min-h-[320px] flex flex-col justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-ink">
             {tr("Income vs Expenses", "الدخل مقابل المصاريف")}
           </h3>
-          <p className="text-[11px] text-white/40">
-            {tr("Monthly cashflow comparison", "مقارنة التدفق النقدي الشهري")}
+          <p className="text-xs text-muted mt-0.5">
+            {tr("Monthly cashflow", "التدفق النقدي الشهري")}
           </p>
         </div>
-        <div className="flex-1 flex items-center justify-center text-white/30 text-xs">
+        <div className="flex-1 flex items-center justify-center text-muted text-xs">
           {tr("No data for the last 6 months", "لا توجد بيانات لآخر 6 أشهر")}
         </div>
       </Card>
@@ -113,33 +112,28 @@ export function IncomeExpenseChart() {
   const totalRangeNet = chartData.reduce((s, d) => s + d.income - d.expense, 0);
 
   return (
-    <Card padding="sm" className="flex flex-col justify-between p-4 sm:p-5">
+    <Card className="flex flex-col justify-between">
       <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
         <div>
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-ink">
             {tr("Income vs Expenses", "الدخل مقابل المصاريف")}
           </h3>
-          <p className="text-[11px] text-white/40">
+          <p className="text-xs text-muted mt-0.5">
             {tr(
-              `${chartData.length}-month cashflow comparison`,
-              `مقارنة التدفق النقدي لآخر ${chartData.length} أشهر`,
+              `Last ${chartData.length} months`,
+              `آخر ${chartData.length} أشهر`,
             )}
           </p>
         </div>
         <span
           className={cn(
-            "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border inline-flex items-center gap-1",
-            totalRangeNet >= 0
-              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
-              : "bg-rose-500/15 text-rose-300 border-rose-500/25",
+            "text-xs font-bold tabular-nums ltr-nums",
+            totalRangeNet >= 0 ? "text-up" : "text-down",
             privacyMode && "privacy-blur",
           )}
         >
-          <span>{tr("Net", "الصافي")}</span>
-          <span className="ltr-nums">
-            {totalRangeNet >= 0 ? "+" : "-"}
-            {formatCurrency(totalRangeNet)}
-          </span>
+          {totalRangeNet >= 0 ? "+" : "-"}
+          {formatCurrency(Math.abs(totalRangeNet))}
         </span>
       </div>
       <div
@@ -157,17 +151,17 @@ export function IncomeExpenseChart() {
           >
             <CartesianGrid
               strokeDasharray="3 3"
-              stroke="rgba(255,255,255,0.05)"
+              stroke="#232C3F"
               vertical={false}
             />
             <XAxis
               dataKey="label"
-              tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }}
+              tick={{ fill: "#94A3B8", fontSize: 11 }}
               axisLine={false}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 10 }}
+              tick={{ fill: "#94A3B8", fontSize: 10 }}
               axisLine={false}
               tickLine={false}
               tickFormatter={(v: number) =>
@@ -177,24 +171,24 @@ export function IncomeExpenseChart() {
               }
               width={40}
             />
-            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.03)" }} />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(96, 165, 250, 0.08)" }} />
             <Legend
-              wrapperStyle={{ fontSize: 11, color: "rgba(255,255,255,0.55)" }}
+              wrapperStyle={{ fontSize: 11, color: "#94A3B8" }}
             />
             <Bar
               dataKey="income"
               name={tr("Income", "الدخل")}
-              fill="#34d399"
-              radius={[5, 5, 0, 0]}
-              maxBarSize={34}
+              fill="#34D399"
+              radius={[6, 6, 0, 0]}
+              maxBarSize={32}
               isAnimationActive={false}
             />
             <Bar
               dataKey="expense"
               name={tr("Expenses", "المصاريف")}
-              fill="#fb7185"
-              radius={[5, 5, 0, 0]}
-              maxBarSize={34}
+              fill="#FB7185"
+              radius={[6, 6, 0, 0]}
+              maxBarSize={32}
               isAnimationActive={false}
             />
           </BarChart>

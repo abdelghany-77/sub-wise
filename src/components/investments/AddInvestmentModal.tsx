@@ -881,7 +881,7 @@ export function AddInvestmentModal({
 
             {/* Live Search Dropdown Results */}
             {searchResults.length > 0 && (
-              <div className="max-h-56 overflow-y-auto divide-y divide-white/[0.06] rounded-xl bg-[#0B101B] border border-white/[0.1]">
+              <div className="max-h-56 overflow-y-auto divide-y divide-border rounded-xl bg-bg border border-border">
                 {searchResults.map((hit) => (
                   <button
                     key={hit.symbol}

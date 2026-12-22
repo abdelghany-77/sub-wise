@@ -471,7 +471,7 @@ export function TransactionHistory() {
                 {tr("Account", "الحساب")}
               </span>
               <select
-                className="input-base text-xs py-2 [&>option]:bg-[#111827]"
+                className="input-base text-xs py-2 [&>option]:bg-card [&>option]:text-ink"
                 value={filterAccount}
                 onChange={(e) => setFilterAccount(e.target.value)}
               >
@@ -489,7 +489,7 @@ export function TransactionHistory() {
                 {tr("Category", "الفئة")}
               </span>
               <select
-                className="input-base text-xs py-2 [&>option]:bg-[#111827]"
+                className="input-base text-xs py-2 [&>option]:bg-card [&>option]:text-ink"
                 value={filterCategory}
                 onChange={(e) => setFilterCategory(e.target.value)}
               >
@@ -532,7 +532,7 @@ export function TransactionHistory() {
               </span>
               <div className="flex items-center gap-1.5">
                 <select
-                  className="input-base text-xs py-2 [&>option]:bg-[#111827]"
+                  className="input-base text-xs py-2 [&>option]:bg-card [&>option]:text-ink"
                   value={sortField}
                   onChange={(e) => setSortField(e.target.value as SortField)}
                   aria-label={tr("Sort transactions by", "ترتيب المعاملات حسب")}
@@ -780,7 +780,7 @@ export function TransactionHistory() {
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                className="bg-[#111827] border border-white/[0.08] rounded-lg px-2 py-1 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-blue-500/50"
+                className="bg-card border border-border rounded-lg px-2 py-1 text-xs text-ink font-mono focus:outline-none focus:ring-1 focus:ring-accent/50"
                 aria-label={tr("Items per page", "عدد العناصر في الصفحة")}
               >
                 <option value={10}>10</option>

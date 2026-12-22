@@ -1,15 +1,10 @@
 import { useMemo, useState } from "react";
 import {
-  CreditCard,
   Plus,
   CheckCircle2,
   Pencil,
   Trash2,
-  CalendarClock,
   Layers,
-  Wallet,
-  Sparkles,
-  AlertCircle,
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
@@ -48,7 +43,7 @@ const formatDueDate = (dateStr: string, lang: "en" | "ar") => {
   });
 };
 
-function getDueBadge(
+function getDueStatus(
   plan: Installment,
   today: Date,
   tr: (en: string, ar: string) => string,
@@ -56,10 +51,9 @@ function getDueBadge(
 ) {
   if (plan.status === "completed") {
     return {
-      label: tr("✓ Paid Off", "✓ مسدّد بالكامل"),
-      tone: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
+      label: tr("Paid Off", "مسدّد بالكامل"),
+      textClass: "text-up",
       isOverdue: false,
-      urgent: false,
       isPaidThisCycle: true,
     };
   }
@@ -75,48 +69,43 @@ function getDueBadge(
 
   if (days < 0) {
     return {
-      label: tr(`Unpaid · Overdue ${Math.abs(days)}d`, `غير مدفوع · متأخر ${Math.abs(days)} يوم`),
-      tone: "bg-rose-500/20 text-rose-300 border-rose-500/35",
+      label: tr(`Overdue ${Math.abs(days)}d`, `متأخر ${Math.abs(days)} يوم`),
+      textClass: "text-down",
       isOverdue: true,
-      urgent: true,
       isPaidThisCycle: false,
     };
   }
   if (days === 0) {
     return {
-      label: tr("Unpaid · Due today", "غير مدفوع · مستحق اليوم"),
-      tone: "bg-amber-500/20 text-amber-300 border-amber-500/35",
+      label: tr("Due today", "مستحق اليوم"),
+      textClass: "text-down",
       isOverdue: false,
-      urgent: true,
       isPaidThisCycle: false,
     };
   }
   if (isPaidThisCycle && plan.lastPaidDate) {
     return {
       label: tr(
-        `✓ Paid · ${formatDueDate(plan.lastPaidDate, lang)}`,
-        `✓ مدفوع · ${formatDueDate(plan.lastPaidDate, lang)}`,
+        `Paid · ${formatDueDate(plan.lastPaidDate, lang)}`,
+        `مدفوع · ${formatDueDate(plan.lastPaidDate, lang)}`,
       ),
-      tone: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
+      textClass: "text-up",
       isOverdue: false,
-      urgent: false,
       isPaidThisCycle: true,
     };
   }
   if (days <= 7) {
     return {
-      label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} أيام`),
-      tone: "bg-amber-500/15 text-amber-300 border-amber-500/25",
+      label: tr(`Due in ${days}d`, `خلال ${days} أيام`),
+      textClass: "text-accent",
       isOverdue: false,
-      urgent: days <= 2,
       isPaidThisCycle: false,
     };
   }
   return {
-    label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} يوم`),
-    tone: "bg-white/[0.06] text-white/65 border-white/15",
+    label: formatDueDate(plan.nextDueDate, lang),
+    textClass: "text-muted",
     isOverdue: false,
-    urgent: false,
     isPaidThisCycle: false,
   };
 }
@@ -278,67 +267,60 @@ export function InstallmentsPanel() {
     (parseFloat(monthlyAmount) || 0) * Math.max(1, parseInt(totalMonths, 10) || 0);
 
   return (
-    <div className="space-y-3">
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
-        <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-xs text-white/55 font-medium truncate">
+    <div className="space-y-4">
+      {/* Unified Summary Card */}
+      <Card>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-muted">
               {tr("Monthly / mo", "القسط الشهري")}
-            </span>
-            <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
+            </p>
+            <p
+              className={cn(
+                "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-down mt-1 leading-tight",
+                blur,
+              )}
+            >
+              -{formatCurrency(stats.monthlyCommitment, "EGP")}
+            </p>
           </div>
-          <p
-            className={cn(
-              "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-amber-300 leading-snug",
-              blur,
-            )}
-          >
-            {formatCurrency(stats.monthlyCommitment, "EGP")}
-          </p>
-        </Card>
 
-        <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-xs text-white/55 font-medium truncate">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-muted">
               {tr("Remaining", "المتبقي")}
-            </span>
-            <Wallet size={14} className="text-rose-400 flex-shrink-0" />
+            </p>
+            <p
+              className={cn(
+                "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-ink mt-1 leading-tight",
+                blur,
+              )}
+            >
+              {formatCurrency(stats.totalRemaining, "EGP")}
+            </p>
           </div>
-          <p
-            className={cn(
-              "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-rose-300 leading-snug",
-              blur,
-            )}
-          >
-            {formatCurrency(stats.totalRemaining, "EGP")}
-          </p>
-        </Card>
 
-        <Card padding="sm" className="!p-3.5 min-w-0 xs:col-span-2 sm:col-span-1 space-y-1">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-xs text-white/55 font-medium truncate">
+          <div className="min-w-0 col-span-2 sm:col-span-1 pt-3 sm:pt-0 border-t sm:border-t-0 border-border">
+            <p className="text-xs font-medium text-muted">
               {tr("Active Plans", "خطط نشطة")}
-            </span>
-            <Layers size={14} className="text-violet-400 flex-shrink-0" />
+            </p>
+            <p className="text-lg sm:text-xl font-bold text-ink mt-1 leading-tight">
+              <span className="tabular-nums ltr-nums">{stats.activeCount}</span>
+              {stats.completedCount > 0 && (
+                <span className="text-xs font-normal text-muted ms-1.5">
+                  · {tr(`${stats.completedCount} done`, `${stats.completedCount} مكتملة`)}
+                </span>
+              )}
+            </p>
           </div>
-          <p className="text-lg sm:text-xl font-bold text-[#F5F7FA] leading-snug">
-            <span className="tabular-nums ltr-nums">{stats.activeCount}</span>
-            {stats.completedCount > 0 && (
-              <span className="text-xs font-normal text-white/45 ms-1.5">
-                · {tr(`${stats.completedCount} done`, `${stats.completedCount} مكتملة`)}
-              </span>
-            )}
-          </p>
-        </Card>
-      </div>
+        </div>
+      </Card>
 
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           role="group"
           aria-label={tr("Filter installments by status", "تصفية الأقساط حسب الحالة")}
-          className="inline-flex items-center gap-0.5 bg-white/[0.03] p-0.5 rounded-xl border border-white/[0.06]"
+          className="segmented-bar"
         >
           {(
             [
@@ -353,10 +335,8 @@ export function InstallmentsPanel() {
               aria-pressed={statusFilter === key}
               onClick={() => setStatusFilter(key)}
               className={cn(
-                "px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-semibold transition-all",
-                statusFilter === key
-                  ? "bg-violet-600 text-white shadow-sm"
-                  : "text-white/50 hover:text-white hover:bg-white/[0.06]",
+                "segmented-tab px-3",
+                statusFilter === key ? "segmented-tab-active" : "segmented-tab-idle",
               )}
             >
               {label}
@@ -368,7 +348,6 @@ export function InstallmentsPanel() {
           size="sm"
           icon={<Plus size={15} />}
           onClick={openAdd}
-          className="bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/30 min-h-[38px]"
         >
           {tr("Add Installment", "إضافة قسط")}
         </Button>
@@ -376,17 +355,17 @@ export function InstallmentsPanel() {
 
       {/* List */}
       {filtered.length === 0 ? (
-        <Card className="text-center !py-10">
-          <Sparkles size={30} className="mx-auto text-violet-400/40 mb-2" />
-          <h3 className="text-sm font-semibold text-white">
+        <Card className="text-center py-10">
+          <Layers size={30} className="mx-auto text-muted mb-2" />
+          <h3 className="text-sm font-semibold text-ink">
             {installments.length === 0
               ? tr("No installment plans yet", "لا توجد خطط تقسيط بعد")
               : tr("No plans match this filter", "لا توجد خطط مطابقة لهذا الفلتر")}
           </h3>
-          <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-4">
+          <p className="text-xs text-muted max-w-sm mx-auto mt-1 mb-4">
             {tr(
-              "Track ValU, Sympl, credit card, or device installments in one place. Each payment logs automatically and updates your remaining months.",
-              "تابع أقساط فاليو وسيمبل وبطاقات الائتمان والأجهزة في مكان واحد. كل دفعة تُسجَّل تلقائياً وتحدّث الشهور المتبقية.",
+              "Track ValU, Sympl, card, or device installments in one place.",
+              "تابع أقساط فاليو وسيمبل والبطاقات والأجهزة في مكان واحد.",
             )}
           </p>
           {installments.length === 0 && (
@@ -394,14 +373,14 @@ export function InstallmentsPanel() {
               size="sm"
               icon={<Plus size={14} />}
               onClick={openAdd}
-              className="bg-violet-600 hover:bg-violet-500 text-white mx-auto"
+              className="mx-auto"
             >
               {tr("Add first installment", "إضافة أول قسط")}
             </Button>
           )}
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {filtered.map((plan) => {
             const acc = accounts.find((a) => a.id === plan.accountId);
             const currency = getAccountBalanceCurrency(acc);
@@ -412,67 +391,46 @@ export function InstallmentsPanel() {
                 ? Math.min(100, (plan.paidMonths / plan.totalMonths) * 100)
                 : 100;
             const isDone = plan.status === "completed";
-            const due = getDueBadge(plan, today, tr, lang);
+            const due = getDueStatus(plan, today, tr, lang);
 
             return (
               <div
                 key={plan.id}
                 className={cn(
-                  "glass-card rounded-2xl p-3.5 flex flex-col gap-3 border transition-colors",
+                  "rounded-card bg-card border p-4 flex flex-col gap-3 transition-colors animate-fade-in",
                   isDone
-                    ? "border-emerald-500/20 opacity-75"
+                    ? "border-border opacity-75"
                     : due.isOverdue
-                      ? "border-rose-500/35 bg-rose-500/[0.04]"
-                      : due.urgent
-                        ? "border-amber-500/30"
-                        : "border-white/[0.08] hover:border-white/20",
+                      ? "border-down/40"
+                      : "border-border",
                 )}
               >
-                <div className="flex items-start justify-between gap-2.5">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h4 className="text-sm font-semibold text-white truncate">
-                        {plan.name}
-                      </h4>
-                      {plan.provider && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-violet-500/15 text-violet-300 border border-violet-500/25 flex-shrink-0">
-                          {plan.provider}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-[11px] text-white/45 mt-0.5 flex items-center gap-1 truncate">
-                      <CreditCard size={10} className="flex-shrink-0 text-white/35" />
-                      <span className="truncate">{acc?.name ?? tr("No account", "بدون حساب")}</span>
-                      <span>·</span>
-                      <span className="truncate">{translateCategory(plan.category, lang)}</span>
+                    <h4 className="text-sm font-semibold text-ink truncate">
+                      {plan.name}
+                    </h4>
+                    <p className="text-xs text-muted mt-0.5 truncate">
+                      {plan.provider ? `${plan.provider} · ` : ""}
+                      {acc?.name ?? tr("No account", "بدون حساب")}
                     </p>
                   </div>
 
                   <div className="text-end flex-shrink-0">
                     <p
                       className={cn(
-                        "text-sm sm:text-base font-bold font-mono tabular-nums text-white",
+                        "text-base sm:text-lg font-bold tabular-nums ltr-nums text-ink leading-tight",
                         blur,
                       )}
                     >
-                      <span className="ltr-nums">
-                        {formatCurrency(plan.monthlyAmount, currency)}
-                      </span>
-                      <span className="text-[10px] font-normal text-white/40">
-                        {tr("/mo", "/شهر")}
-                      </span>
+                      -{formatCurrency(plan.monthlyAmount, currency)}
                     </p>
-                    <p
-                      className={cn(
-                        "text-[10px] font-mono text-white/45",
-                        blur,
-                      )}
-                    >
+                    <p className={cn("text-xs text-muted mt-0.5", blur)}>
                       {isDone ? (
                         t("common.completed")
                       ) : (
                         <>
-                          <span className="ltr-nums">
+                          <span className="tabular-nums ltr-nums">
                             {formatCurrency(remainingAmount, currency)}
                           </span>{" "}
                           {tr("left", "متبقي")}
@@ -482,24 +440,24 @@ export function InstallmentsPanel() {
                   </div>
                 </div>
 
-                {/* Progress bar */}
+                {/* Clean 6px Progress bar */}
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-white/55 font-mono">
-                      <span className="ltr-nums">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-muted">
+                      <span className="tabular-nums ltr-nums font-semibold text-ink">
                         {plan.paidMonths} / {plan.totalMonths}
                       </span>{" "}
-                      {tr("months paid", "شهر مدفوع")}
+                      {tr("months", "شهر")}
                     </span>
-                    <span className="text-white/45 font-mono ltr-nums">
+                    <span className="text-muted tabular-nums ltr-nums font-medium">
                       {Math.round(pct)}%
                     </span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
+                  <div className="h-[6px] rounded-full bg-border overflow-hidden">
                     <div
                       className={cn(
-                        "h-full rounded-full transition-all duration-500",
-                        isDone ? "bg-emerald-500" : "bg-violet-500",
+                        "h-full rounded-full transition-all duration-300",
+                        isDone ? "bg-up" : "bg-accent",
                       )}
                       style={{ width: `${pct}%` }}
                     />
@@ -507,41 +465,28 @@ export function InstallmentsPanel() {
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] flex-wrap">
-                  <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border whitespace-nowrap",
-                        due.tone,
-                      )}
-                    >
-                      {due.isOverdue && <AlertCircle size={10} />}
-                      {due.label}
-                    </span>
-                    {!isDone && (
-                      <span className="text-[11px] text-white/40 font-mono truncate">
-                        {formatDueDate(plan.nextDueDate, lang)}
-                      </span>
-                    )}
-                  </div>
+                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border flex-wrap">
+                  <span className={cn("text-xs font-semibold truncate", due.textClass)}>
+                    {due.label}
+                  </span>
 
-                  <div className="flex items-center gap-1 flex-shrink-0 ms-auto">
+                  <div className="flex items-center gap-1.5 flex-shrink-0 ms-auto">
                     {!isDone && (
                       <button
                         type="button"
                         onClick={() => payInstallment(plan.id)}
                         className={cn(
-                          "inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg text-xs font-semibold border transition-all active:scale-95",
+                          "inline-flex items-center gap-1.5 px-3 min-h-[38px] rounded-xl text-xs font-semibold border transition-colors active:scale-95",
                           due.isPaidThisCycle
-                            ? "bg-white/[0.05] hover:bg-white/[0.1] text-white/65 hover:text-white border-white/15"
-                            : "bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border-violet-400/35",
+                            ? "bg-bg hover:border-muted/40 text-muted hover:text-ink border-border"
+                            : "bg-accent text-on-accent border-accent hover:opacity-90",
                         )}
                       >
                         <CheckCircle2 size={14} />
                         <span>
                           {due.isPaidThisCycle
-                            ? tr("Pay Next", "دفع القسط التالي")
-                            : tr("Mark Paid", "تسجيل كمدفوع")}
+                            ? tr("Pay Next", "دفع التالي")
+                            : tr("Pay", "دفع")}
                         </span>
                       </button>
                     )}
@@ -549,7 +494,7 @@ export function InstallmentsPanel() {
                       type="button"
                       onClick={() => openEdit(plan)}
                       aria-label={tr(`Edit ${plan.name}`, `تعديل ${plan.name}`)}
-                      className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-white/60 hover:text-white border border-white/10 transition-colors"
+                      className="w-10 h-10 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-xl bg-bg/50 text-muted hover:text-ink border border-border hover:border-muted/40 transition-colors"
                     >
                       <Pencil size={14} />
                     </button>
@@ -557,7 +502,7 @@ export function InstallmentsPanel() {
                       type="button"
                       onClick={() => setDeleteTarget(plan)}
                       aria-label={tr(`Delete ${plan.name}`, `حذف ${plan.name}`)}
-                      className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-white/[0.05] hover:bg-rose-500/20 text-white/40 hover:text-rose-400 border border-white/10 transition-colors"
+                      className="w-10 h-10 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-xl bg-bg/50 text-muted hover:text-down border border-border hover:border-down/40 transition-colors"
                     >
                       <Trash2 size={14} />
                     </button>
@@ -604,17 +549,17 @@ export function InstallmentsPanel() {
                 value={provider}
                 onChange={(e) => setProvider(e.target.value)}
               />
-              <div className="flex flex-wrap gap-1.5 mt-1.5">
+              <div className="flex flex-wrap gap-1.5 mt-2">
                 {QUICK_PROVIDERS.map((p) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => setProvider(p)}
                     className={cn(
-                      "px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors",
+                      "px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors",
                       provider === p
-                        ? "bg-violet-500/25 border-violet-400/40 text-violet-200"
-                        : "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white",
+                        ? "bg-accent text-on-accent border-accent"
+                        : "bg-bg border-border text-muted hover:text-ink",
                     )}
                   >
                     {p}
@@ -663,11 +608,11 @@ export function InstallmentsPanel() {
             </div>
 
             {previewTotal > 0 && (
-              <div className="px-3 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-between text-xs">
-                <span className="text-violet-200/80">
+              <div className="px-3.5 py-2.5 rounded-xl bg-bg border border-border flex items-center justify-between text-xs">
+                <span className="text-muted">
                   {tr("Total Plan Value", "إجمالي قيمة الخطة")}
                 </span>
-                <span className="font-mono font-bold text-violet-200 ltr-nums">
+                <span className="font-bold text-ink tabular-nums ltr-nums">
                   {formatCurrency(
                     previewTotal,
                     getAccountBalanceCurrency(
@@ -718,7 +663,7 @@ export function InstallmentsPanel() {
               />
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
               <Button
                 type="button"
                 variant="ghost"
@@ -729,11 +674,7 @@ export function InstallmentsPanel() {
               >
                 {t("common.cancel")}
               </Button>
-              <Button
-                type="submit"
-                disabled={accounts.length === 0}
-                className="bg-violet-600 hover:bg-violet-500 text-white"
-              >
+              <Button type="submit" disabled={accounts.length === 0}>
                 {editingPlan
                   ? tr("Save Changes", "حفظ التعديلات")
                   : tr("Add Installment", "إضافة القسط")}

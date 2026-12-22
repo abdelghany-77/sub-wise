@@ -70,7 +70,7 @@ export function PlanningPanel({ initialTab = "budgets" }: Props) {
                 <span
                   className={cn(
                     "text-[11px] font-mono font-bold ltr-nums",
-                    isActive ? "text-blue-100" : "text-white/40",
+                    isActive ? "text-on-accent/80" : "text-muted",
                   )}
                 >
                   {tab.count}

@@ -230,32 +230,32 @@ export function DashboardBentoView({ onNavigate }: Props) {
 
   return (
     <div className="space-y-5">
-      {/* Demo Data Banner */}
+      {/* Compact Demo Data Banner */}
       {isDemoData && (
-        <Card className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-ink">{t("demo.title")}</p>
-            <p className="text-xs text-muted mt-0.5">{t("demo.desc")}</p>
-          </div>
-          <div className="flex items-center gap-2 flex-shrink-0">
+        <div className="flex items-center justify-between gap-2 rounded-card bg-card border border-border px-3.5 py-2">
+          <p className="text-xs font-medium text-muted truncate min-w-0">
+            <span className="text-ink font-semibold">{t("demo.title")}</span>
+            <span className="hidden sm:inline"> · {t("demo.desc")}</span>
+          </p>
+          <div className="flex items-center gap-1.5 flex-shrink-0">
             <button
               type="button"
               onClick={() => setConfirmStartFresh(true)}
-              className="min-h-[44px] px-4 rounded-xl bg-accent hover:bg-accent/90 text-on-accent text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              className="min-h-[34px] px-3 rounded-xl bg-accent hover:opacity-90 text-on-accent text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity whitespace-nowrap"
             >
-              <RotateCcw size={14} />
+              <RotateCcw size={13} />
               <span>{t("demo.startFresh")}</span>
             </button>
             <button
               type="button"
               onClick={dismissDemoMode}
               aria-label={t("demo.dismiss")}
-              className="min-h-[44px] min-w-[44px] rounded-xl bg-bg border border-border hover:border-accent/50 text-muted hover:text-ink flex items-center justify-center transition-colors"
+              className="min-h-[34px] min-w-[34px] rounded-xl bg-bg border border-border hover:border-accent/50 text-muted hover:text-ink flex items-center justify-center transition-colors"
             >
-              <X size={15} />
+              <X size={14} />
             </button>
           </div>
-        </Card>
+        </div>
       )}
 
       {/* Cycle Header */}

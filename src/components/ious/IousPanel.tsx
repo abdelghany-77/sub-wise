@@ -1,22 +1,16 @@
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import {
   Users2,
   Plus,
-  ArrowDownLeft,
-  ArrowUpRight,
   CheckCircle2,
   Pencil,
   Trash2,
-  CalendarClock,
-  CreditCard,
-  Scale,
   X,
 } from "lucide-react";
 import { useStore } from "../../store/useStore";
 import { Card } from "../ui/Card";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
-
 import {
   tryAmountInBase,
   formatCurrency,
@@ -37,13 +31,13 @@ const SOON_THRESHOLD_DAYS = 7;
 
 const HIDE_SCROLLBAR = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 const FOCUS_RING =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60";
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
 
-const DUE_TONE_CLASS: Record<DueTone, string> = {
-  overdue: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-  soon: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  normal: "bg-white/[0.05] text-white/50 border-white/[0.08]",
-  settled: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+const DUE_TEXT_CLASS: Record<DueTone, string> = {
+  overdue: "text-down",
+  soon: "text-accent",
+  normal: "text-muted",
+  settled: "text-up",
 };
 
 const personKey = (name?: string) => (name ?? "").trim().toLowerCase();
@@ -66,23 +60,28 @@ function formatLocalDate(dateStr: string, lang: "en" | "ar"): string {
   });
 }
 
-function getDueBadge(
+function getDueStatus(
   iou: Iou,
   tr: (en: string, ar: string) => string,
   lang: "en" | "ar",
-): { label: string; tone: DueTone } | null {
+): { label: string; tone: DueTone } {
   if (iou.status === "settled") {
     return {
       label: iou.settledDate
         ? tr(
-            `Settled ${formatLocalDate(iou.settledDate, lang)}`,
-            `تمت التسوية ${formatLocalDate(iou.settledDate, lang)}`,
+            `Settled · ${formatLocalDate(iou.settledDate, lang)}`,
+            `مسدّد · ${formatLocalDate(iou.settledDate, lang)}`,
           )
-        : tr("Settled", "تمت التسوية"),
+        : tr("Settled", "مسدّد"),
       tone: "settled",
     };
   }
-  if (!iou.dueDate) return null;
+  if (!iou.dueDate) {
+    return {
+      label: tr("Pending", "معلّق"),
+      tone: "normal",
+    };
+  }
   const days = daysUntil(iou.dueDate);
   if (days < 0) {
     return {
@@ -90,7 +89,7 @@ function getDueBadge(
       tone: "overdue",
     };
   }
-  if (days === 0) return { label: tr("Due today", "مستحق اليوم"), tone: "soon" };
+  if (days === 0) return { label: tr("Due today", "مستحق اليوم"), tone: "overdue" };
   if (days <= SOON_THRESHOLD_DAYS)
     return {
       label: tr(`Due in ${days}d`, `خلال ${days} أيام`),
@@ -126,79 +125,6 @@ function compareIous(a: Iou, b: Iou): number {
 
 function roundMoney(n: number): number {
   return Math.round(n * 100) / 100;
-}
-
-function MoneyValue({
-  value,
-  currency = "EGP",
-  className,
-}: {
-  value: number;
-  currency?: string;
-  className?: string;
-}) {
-  return (
-    <span className={cn("ltr-nums inline-flex items-baseline gap-1", className)}>
-      <span className="text-[9px] sm:text-[10px] font-medium text-white/40">
-        {currency}
-      </span>
-      <span>{formatCurrency(value, "").trim()}</span>
-    </span>
-  );
-}
-
-interface KpiProps {
-  label: string;
-  hint?: string;
-  icon: ReactNode;
-  iconClass: string;
-  borderClass?: string;
-  className?: string;
-  title?: string;
-  children: ReactNode;
-}
-
-function Kpi({
-  label,
-  hint,
-  icon,
-  iconClass,
-  borderClass,
-  className,
-  title,
-  children,
-}: KpiProps) {
-  return (
-    <Card
-      padding="sm"
-      className={cn("p-2.5 sm:p-3.5 min-w-0", borderClass, className)}
-      title={title}
-    >
-      <div className="flex items-center justify-between gap-1">
-        <span className="stat-label !tracking-wider text-[10px] sm:text-[11px] truncate">
-          {label}
-          {hint && (
-            <span className="hidden lg:inline normal-case tracking-normal">
-              {" "}
-              · {hint}
-            </span>
-          )}
-        </span>
-        <span
-          className={cn(
-            "w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0",
-            iconClass,
-          )}
-          aria-hidden="true"
-        >
-          {icon}
-        </span>
-      </div>
-      <p className="mt-1.5 text-lg sm:text-xl font-bold tabular-nums ltr-nums break-words leading-snug">
-        {children}
-      </p>
-    </Card>
-  );
 }
 
 export function IousPanel() {
@@ -412,79 +338,64 @@ export function IousPanel() {
 
   const blur = privacyMode && "privacy-blur";
   const netTone =
-    net > 0 ? "text-emerald-400" : net < 0 ? "text-rose-400" : "text-white/70";
-
-  const typeChipClass = (t: TypeFilter, active: boolean) =>
-    cn(
-      "px-2.5 sm:px-3 min-h-[32px] rounded-full text-xs font-semibold border whitespace-nowrap transition-all flex-shrink-0",
-      FOCUS_RING,
-      !active &&
-        "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white hover:bg-white/[0.07]",
-      active && t === "all" && "bg-white/15 border-white/25 text-white",
-      active &&
-        t === "lent" &&
-        "bg-emerald-500/20 border-emerald-500/40 text-emerald-200",
-      active &&
-        t === "borrowed" &&
-        "bg-rose-500/20 border-rose-500/40 text-rose-200",
-    );
+    net > 0 ? "text-up" : net < 0 ? "text-down" : "text-ink";
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
-        <Kpi
-          label={tr("Lent", "أقرضت")}
-          hint={tr("others owe you", "لك عند الآخرين")}
-          icon={<ArrowUpRight size={14} />}
-          iconClass="bg-emerald-500/20 text-emerald-400"
-          borderClass="border-emerald-500/20"
-          title={tr("Pending money others owe you", "المبالغ المعلقة التي لك عند الآخرين")}
-        >
-          <span className={cn("text-emerald-400 ltr-nums", blur)}>
-            {totalLent > 0 && "+"}
-            <MoneyValue value={totalLent} />
-          </span>
-        </Kpi>
-        <Kpi
-          label={tr("Borrowed", "اقترضت")}
-          hint={tr("you owe", "عليك للآخرين")}
-          icon={<ArrowDownLeft size={14} />}
-          iconClass="bg-rose-500/20 text-rose-400"
-          borderClass="border-rose-500/20"
-          title={tr("Pending money you owe others", "المبالغ المعلقة التي عليك للآخرين")}
-        >
-          <span className={cn("text-rose-400 ltr-nums", blur)}>
-            {totalBorrowed > 0 && "-"}
-            <MoneyValue value={totalBorrowed} />
-          </span>
-        </Kpi>
-        <Kpi
-          label={tr("Net", "الصافي")}
-          icon={<Scale size={14} />}
-          iconClass="bg-blue-500/20 text-blue-400"
-          className="col-span-2 sm:col-span-1"
-          title={tr(
-            "Net position = lent − borrowed (pending only)",
-            "صافي المركز = لك − عليك (المعلق فقط)",
-          )}
-        >
-          <span className={cn("ltr-nums", netTone, blur)}>
-            {net > 0 && "+"}
-            {net < 0 && "-"}
-            <MoneyValue value={net} />
-          </span>
-        </Kpi>
-      </div>
+    <div className="space-y-4">
+      {/* Unified Summary Card */}
+      <Card>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-muted">
+              {tr("Lent", "لك عند الآخرين")}
+            </p>
+            <p
+              className={cn(
+                "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-up mt-1 leading-tight",
+                blur,
+              )}
+            >
+              +{formatCurrency(totalLent, "EGP")}
+            </p>
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-muted">
+              {tr("Borrowed", "عليك للآخرين")}
+            </p>
+            <p
+              className={cn(
+                "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-down mt-1 leading-tight",
+                blur,
+              )}
+            >
+              -{formatCurrency(totalBorrowed, "EGP")}
+            </p>
+          </div>
+          <div className="min-w-0 col-span-2 sm:col-span-1 pt-3 sm:pt-0 border-t sm:border-t-0 border-border">
+            <p className="text-xs font-medium text-muted">
+              {tr("Net Position", "الصافي")}
+            </p>
+            <p
+              className={cn(
+                "text-lg sm:text-xl font-bold tabular-nums ltr-nums mt-1 leading-tight",
+                netTone,
+                blur,
+              )}
+            >
+              {net > 0 ? "+" : net < 0 ? "-" : ""}
+              {formatCurrency(Math.abs(net), "EGP")}
+            </p>
+          </div>
+        </div>
+      </Card>
 
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
+      {/* Toolbar */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label={tr("Filter by type", "تصفية حسب النوع")}
-            className={cn(
-              "flex items-center gap-1.5 overflow-x-auto flex-1 min-w-0 py-0.5",
-              HIDE_SCROLLBAR,
-            )}
+            className="segmented-bar"
           >
             {(["all", "lent", "borrowed"] as const).map((tp) => (
               <button
@@ -492,7 +403,10 @@ export function IousPanel() {
                 type="button"
                 aria-pressed={filterType === tp}
                 onClick={() => setFilterType(tp)}
-                className={typeChipClass(tp, filterType === tp)}
+                className={cn(
+                  "segmented-tab px-3",
+                  filterType === tp ? "segmented-tab-active" : "segmented-tab-idle",
+                )}
               >
                 <span>
                   {tp === "all"
@@ -501,7 +415,12 @@ export function IousPanel() {
                       ? tr("Lent", "أقرضت")
                       : tr("Borrowed", "اقترضت")}
                 </span>
-                <span className="ms-1.5 font-mono text-[10px] opacity-70 ltr-nums">
+                <span
+                  className={cn(
+                    "font-mono text-[11px] tabular-nums ltr-nums",
+                    filterType === tp ? "text-on-accent/80" : "text-muted",
+                  )}
+                >
                   {typeCounts[tp]}
                 </span>
               </button>
@@ -512,7 +431,7 @@ export function IousPanel() {
             size="sm"
             onClick={openAdd}
             icon={<Plus size={15} />}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-900/30 flex-shrink-0 min-h-[38px] focus:ring-indigo-400/50"
+            className="ms-auto flex-shrink-0"
           >
             {tr("Add IOU", "إضافة دين")}
           </Button>
@@ -520,134 +439,106 @@ export function IousPanel() {
 
         <div
           className={cn(
-            "flex items-center gap-2 overflow-x-auto py-0.5",
+            "flex items-center gap-1.5 overflow-x-auto py-0.5",
             HIDE_SCROLLBAR,
           )}
         >
-          <div
-            role="group"
-            aria-label={tr("Filter by status", "تصفية حسب الحالة")}
-            className="flex items-center gap-1 bg-white/[0.04] p-0.5 rounded-xl border border-white/[0.06] flex-shrink-0"
-          >
-            {(["all", "pending", "settled"] as const).map((s) => (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={statusFilter === s}
-                onClick={() => setStatusFilter(s)}
-                className={cn(
-                  "px-2.5 min-h-[28px] rounded-lg text-xs font-medium transition-all",
-                  FOCUS_RING,
-                  statusFilter === s
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-white/50 hover:text-white",
-                )}
-              >
-                {s === "pending"
-                  ? tr("Unpaid", "معلّق")
-                  : s === "settled"
-                    ? tr("Paid / Settled", "مسدّد")
-                    : tr("All", "الكل")}
-              </button>
-            ))}
-          </div>
+          {(["all", "pending", "settled"] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={statusFilter === s}
+              onClick={() => setStatusFilter(s)}
+              className={cn(
+                statusFilter === s ? "chip-active" : "chip-idle",
+                "flex-shrink-0",
+              )}
+            >
+              {s === "pending"
+                ? tr("Unpaid", "معلّق")
+                : s === "settled"
+                  ? tr("Settled", "مسدّد")
+                  : tr("All", "الكل")}
+            </button>
+          ))}
 
           {people.length > 0 && (
             <>
-              <span
-                className="h-5 w-px bg-white/10 flex-shrink-0"
-                aria-hidden="true"
-              />
-              <div
-                role="group"
-                aria-label={tr(
-                  "Filter by person (net position)",
-                  "تصفية حسب الشخص (صافي الرصيد)",
-                )}
-                className="flex items-center gap-1.5"
-              >
-                {people.map((p) => {
-                  const selected = activePersonFilter === p.key;
-                  const personNet = roundMoney(p.net);
-                  return (
-                    <button
-                      key={p.key}
-                      type="button"
-                      aria-pressed={selected}
-                      title={`${p.name}: ${
-                        personNet >= 0
-                          ? tr("owes you", "مدين لك بـ")
-                          : tr("you owe", "أنت مدين بـ")
-                      } ${formatCurrency(personNet)}`}
-                      onClick={() => setPersonFilter(selected ? null : p.key)}
+              <span className="h-4 w-px bg-border flex-shrink-0 mx-1" aria-hidden="true" />
+              {people.map((p) => {
+                const selected = activePersonFilter === p.key;
+                const personNet = roundMoney(p.net);
+                return (
+                  <button
+                    key={p.key}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setPersonFilter(selected ? null : p.key)}
+                    className={cn(
+                      selected ? "chip-active" : "chip-idle",
+                      "flex-shrink-0",
+                    )}
+                  >
+                    <span className="max-w-[7rem] truncate">{p.name}</span>
+                    <span
                       className={cn(
-                        "flex items-center gap-1.5 px-2.5 min-h-[28px] rounded-full border text-xs transition-all flex-shrink-0",
-                        FOCUS_RING,
+                        "text-[11px] font-mono tabular-nums ltr-nums",
                         selected
-                          ? "bg-indigo-500/20 border-indigo-400/40 text-white"
-                          : "bg-white/[0.03] border-white/[0.08] text-white/60 hover:text-white hover:bg-white/[0.07]",
+                          ? "text-on-accent/90"
+                          : personNet > 0
+                            ? "text-up"
+                            : personNet < 0
+                              ? "text-down"
+                              : "text-muted",
+                        blur,
                       )}
                     >
-                      <span className="max-w-[7rem] truncate font-medium">
-                        {p.name}
-                      </span>
-                      <span
-                        className={cn(
-                          "font-mono text-[10px] tabular-nums ltr-nums",
-                          personNet > 0 && "text-emerald-400",
-                          personNet < 0 && "text-rose-400",
-                          personNet === 0 && "text-white/40",
-                          blur,
-                        )}
-                      >
-                        {personNet > 0 && "+"}
-                        {personNet < 0 && "-"}
-                        {formatCurrency(personNet, "").trim()}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                      {personNet > 0 ? "+" : personNet < 0 ? "-" : ""}
+                      {formatCurrency(Math.abs(personNet), "").trim()}
+                    </span>
+                  </button>
+                );
+              })}
             </>
           )}
         </div>
       </div>
 
       {filteredIous.length === 0 ? (
-        <Card padding="sm" className="text-center py-8 sm:py-10">
+        <Card className="text-center py-10">
           <Users2
             size={30}
-            className="mx-auto text-white/20 mb-2"
+            className="mx-auto text-muted mb-2"
             aria-hidden="true"
           />
           {ious.length === 0 ? (
             <>
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-ink">
                 {tr("No IOUs yet", "لا توجد ديون أو سلف بعد")}
               </h3>
-              <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-3">
+              <p className="text-xs text-muted max-w-sm mx-auto mt-1 mb-4">
                 {tr(
-                  "Record money you lent or borrowed and settle it in one tap when it is paid back.",
-                  "سجّل المبالغ التي أقرضتها أو اقترضتها وسوّها بضغطة واحدة عند السداد.",
+                  "Record money you lent or borrowed and settle it in one tap.",
+                  "سجّل المبالغ التي أقرضتها أو اقترضتها وسوّها بضغطة واحدة.",
                 )}
               </p>
               <Button
                 size="sm"
                 onClick={openAdd}
                 icon={<Plus size={14} />}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white mx-auto"
+                className="mx-auto"
               >
                 {tr("Record first IOU", "سجّل أول دين")}
               </Button>
             </>
           ) : (
             <>
-              <h3 className="text-sm font-semibold text-white">
+              <h3 className="text-sm font-semibold text-ink">
                 {pendingCount === 0 && !isFiltered
                   ? tr("All settled up", "كل الديون مسدّدة")
                   : tr("No IOUs match these filters", "لا توجد ديون مطابقة للفلاتر")}
               </h3>
-              <p className="text-xs text-white/40 max-w-sm mx-auto mt-1 mb-3">
+              <p className="text-xs text-muted max-w-sm mx-auto mt-1 mb-4">
                 {pendingCount === 0 && !isFiltered
                   ? tr("Nothing is pending right now.", "لا توجد مبالغ معلّقة حالياً.")
                   : tr(
@@ -658,7 +549,7 @@ export function IousPanel() {
               {isFiltered && (
                 <Button
                   size="sm"
-                  variant="ghost"
+                  variant="secondary"
                   onClick={resetFilters}
                   icon={<X size={14} />}
                   className="mx-auto"
@@ -670,28 +561,29 @@ export function IousPanel() {
           )}
         </Card>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
           {filteredIous.map((iou) => {
             const account = accounts.find((a) => a.id === iou.accountId);
             const cur = getAccountBalanceCurrency(account);
             const isSettled = iou.status === "settled";
             const isLent = iou.type === "lent";
-            const due = getDueBadge(iou, tr, lang);
+            const due = getDueStatus(iou, tr, lang);
             const initial =
               iou.personName.trim().charAt(0).toUpperCase() || "?";
             const hasPartial =
               !isSettled &&
               iou.originalAmount !== undefined &&
               iou.originalAmount > iou.amount;
-            const settledPct = hasPartial && iou.originalAmount
-              ? Math.min(
-                  100,
-                  Math.round(
-                    ((iou.originalAmount - iou.amount) / iou.originalAmount) *
-                      100,
-                  ),
-                )
-              : 0;
+            const settledPct =
+              hasPartial && iou.originalAmount
+                ? Math.min(
+                    100,
+                    Math.round(
+                      ((iou.originalAmount - iou.amount) / iou.originalAmount) *
+                        100,
+                    ),
+                  )
+                : 0;
 
             return (
               <article
@@ -701,86 +593,54 @@ export function IousPanel() {
                   `أُنشئ في ${formatDate(iou.createdAt)}`,
                 )}
                 className={cn(
-                  "glass-card p-3.5 sm:p-4 flex flex-col gap-3 transition-colors duration-150 animate-fade-in",
-                  "hover:border-white/[0.14]",
+                  "rounded-card bg-card border p-4 flex flex-col gap-3 transition-colors animate-fade-in",
                   isSettled
-                    ? "opacity-70 hover:opacity-100 border-emerald-500/20"
-                    : due?.tone === "overdue"
-                      ? "border-rose-500/30"
-                      : isLent
-                        ? "border-white/[0.08]"
-                        : "border-rose-500/20",
+                    ? "opacity-75 border-border"
+                    : due.tone === "overdue"
+                      ? "border-down/40"
+                      : "border-border",
                 )}
               >
-                <div className="flex items-start gap-2.5">
-                  <div
-                    aria-hidden="true"
-                    className={cn(
-                      "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-sm font-bold border",
-                      isLent
-                        ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-                        : "bg-rose-500/15 text-rose-300 border-rose-500/30",
-                    )}
-                  >
-                    {initial}
-                  </div>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-sm font-bold border",
+                        isLent
+                          ? "bg-up/10 text-up border-up/25"
+                          : "bg-down/10 text-down border-down/25",
+                      )}
+                    >
+                      {initial}
+                    </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center flex-wrap gap-1.5 min-w-0">
-                      <h4 className="text-sm font-semibold text-white truncate max-w-full">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="text-sm font-semibold text-ink truncate">
                         {iou.personName}
                       </h4>
-                      <span
-                        className={cn(
-                          "px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wide border flex-shrink-0",
-                          isLent
-                            ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
-                            : "bg-rose-500/10 text-rose-300 border-rose-500/25",
-                        )}
-                      >
+                      <p className="text-xs text-muted truncate mt-0.5">
                         {isLent ? tr("Lent", "أقرضت") : tr("Borrowed", "اقترضت")}
-                      </span>
-                      <span
-                        className={cn(
-                          "px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wide border flex-shrink-0",
-                          isSettled
-                            ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/35"
-                            : "bg-amber-500/20 text-amber-300 border-amber-400/35",
-                        )}
-                      >
-                        {isSettled
-                          ? tr("✓ Paid / Settled", "✓ مسدّد")
-                          : tr("● Unpaid", "● معلّق")}
-                      </span>
+                        {" · "}
+                        {iou.note || account?.name || tr("Account", "حساب")}
+                      </p>
                     </div>
-                    <p
-                      className={cn(
-                        "text-xs truncate mt-0.5",
-                        iou.note ? "text-white/50" : "text-white/25 italic",
-                      )}
-                      title={iou.note}
-                    >
-                      {iou.note || tr("No note", "بدون ملاحظة")}
-                    </p>
                   </div>
 
                   <div className="text-end flex-shrink-0">
                     <p
                       className={cn(
-                        "text-sm sm:text-[15px] font-bold font-mono tabular-nums ltr-nums",
-                        isLent ? "text-emerald-400" : "text-rose-400",
+                        "text-base sm:text-lg font-bold tabular-nums ltr-nums leading-tight",
+                        isLent ? "text-up" : "text-down",
                         blur,
                       )}
                     >
                       {isLent ? "+" : "-"}
-                      <MoneyValue value={iou.amount} currency={cur} />
+                      {formatCurrency(iou.amount, cur)}
                     </p>
                     {hasPartial && iou.originalAmount && (
-                      <p className={cn("text-[10px] font-mono text-white/40", blur)}>
-                        {tr("of", "من")}{" "}
-                        <span className="ltr-nums">
-                          {formatCurrency(iou.originalAmount, cur)}
-                        </span>
+                      <p className={cn("text-xs text-muted tabular-nums ltr-nums mt-0.5", blur)}>
+                        {tr("of", "من")} {formatCurrency(iou.originalAmount, cur)}
                       </p>
                     )}
                   </div>
@@ -788,57 +648,24 @@ export function IousPanel() {
 
                 {hasPartial && (
                   <div className="space-y-1">
-                    <div className="h-1 rounded-full bg-white/[0.08] overflow-hidden">
+                    <div className="h-[6px] rounded-full bg-border overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-emerald-400 transition-all"
+                        className="h-full rounded-full bg-up transition-all"
                         style={{ width: `${settledPct}%` }}
                       />
                     </div>
-                    <p className="text-[10px] text-emerald-300/80 font-mono">
-                      <span className="ltr-nums">{settledPct}%</span>{" "}
-                      {tr("partially settled", "مسدّد جزئياً")}
+                    <p className="text-xs text-up tabular-nums">
+                      {settledPct}% {tr("settled", "مسدّد")}
                     </p>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.06] flex-wrap">
-                  <div className="flex items-center gap-1.5 min-w-0 text-[11px] text-white/40">
-                    {due && (
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full border text-[10px] font-semibold whitespace-nowrap flex-shrink-0",
-                          DUE_TONE_CLASS[due.tone],
-                        )}
-                      >
-                        {due.tone !== "settled" && (
-                          <CalendarClock size={10} aria-hidden="true" />
-                        )}
-                        {due.tone === "settled" && (
-                          <CheckCircle2 size={10} aria-hidden="true" />
-                        )}
-                        {due.label}
-                      </span>
-                    )}
-                    <span
-                      className="flex items-center gap-1 min-w-0"
-                      title={
-                        account
-                          ? undefined
-                          : tr("This account no longer exists", "هذا الحساب لم يعد موجوداً")
-                      }
-                    >
-                      <CreditCard
-                        size={11}
-                        className="flex-shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">
-                        {account?.name || tr("Unknown account", "حساب غير معروف")}
-                      </span>
-                    </span>
-                  </div>
+                <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-border flex-wrap">
+                  <span className={cn("text-xs font-semibold truncate", DUE_TEXT_CLASS[due.tone])}>
+                    {due.label}
+                  </span>
 
-                  <div className="flex items-center gap-1 flex-shrink-0 ms-auto">
+                  <div className="flex items-center gap-1.5 flex-shrink-0 ms-auto">
                     {!isSettled && (
                       <>
                         <button
@@ -849,11 +676,11 @@ export function IousPanel() {
                             `تسوية الدين مع ${iou.personName}`,
                           )}
                           className={cn(
-                            "px-2.5 min-h-[36px] rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 active:bg-indigo-500/35 text-indigo-200 border border-indigo-400/35 text-xs font-semibold flex items-center gap-1 transition-all",
-                            "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60",
+                            "px-3 min-h-[38px] rounded-xl bg-accent text-on-accent border border-accent hover:opacity-90 text-xs font-semibold flex items-center gap-1.5 transition-opacity",
+                            FOCUS_RING,
                           )}
                         >
-                          <CheckCircle2 size={13} aria-hidden="true" />
+                          <CheckCircle2 size={14} aria-hidden="true" />
                           <span>{tr("Settle", "تسوية")}</span>
                         </button>
                         <button
@@ -865,7 +692,7 @@ export function IousPanel() {
                           )}
                           title={tr("Edit IOU", "تعديل الدين")}
                           className={cn(
-                            "w-9 h-9 flex items-center justify-center rounded-lg text-white/45 hover:bg-white/10 hover:text-white transition-colors",
+                            "w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-bg/50 border border-border text-muted hover:text-ink hover:border-muted/40 transition-colors",
                             FOCUS_RING,
                           )}
                         >
@@ -882,11 +709,11 @@ export function IousPanel() {
                       )}
                       title={tr("Delete record", "حذف السجل")}
                       className={cn(
-                        "w-9 h-9 flex items-center justify-center rounded-lg text-white/40 hover:bg-rose-500/15 hover:text-rose-400 active:bg-rose-500/25 transition-colors",
-                        "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60",
+                        "w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-bg/50 border border-border text-muted hover:text-down hover:border-down/40 transition-colors",
+                        FOCUS_RING,
                       )}
                     >
-                      <Trash2 size={15} aria-hidden="true" />
+                      <Trash2 size={14} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -923,7 +750,6 @@ export function IousPanel() {
               type="submit"
               form="iou-form"
               disabled={accounts.length === 0}
-              className="bg-indigo-600 hover:bg-indigo-500 text-white"
             >
               {editingIou
                 ? tr("Save Changes", "حفظ التعديلات")
@@ -936,18 +762,18 @@ export function IousPanel() {
           <div
             role="group"
             aria-label={tr("IOU type", "نوع الدين")}
-            className="grid grid-cols-2 gap-2 bg-white/[0.05] p-1 rounded-xl"
+            className="grid grid-cols-2 gap-1 segmented-bar w-full"
           >
             <button
               type="button"
               aria-pressed={type === "lent"}
               onClick={() => setType("lent")}
               className={cn(
-                "py-2.5 rounded-lg text-xs font-semibold transition-all",
+                "segmented-tab",
                 FOCUS_RING,
                 type === "lent"
-                  ? "bg-emerald-600 text-white shadow-md"
-                  : "text-white/50 hover:text-white",
+                  ? "bg-up text-on-accent"
+                  : "segmented-tab-idle",
               )}
             >
               {tr("I Lent Money", "أقرضت مالاً")}
@@ -957,11 +783,11 @@ export function IousPanel() {
               aria-pressed={type === "borrowed"}
               onClick={() => setType("borrowed")}
               className={cn(
-                "py-2.5 rounded-lg text-xs font-semibold transition-all",
+                "segmented-tab",
                 FOCUS_RING,
                 type === "borrowed"
-                  ? "bg-rose-600 text-white shadow-md"
-                  : "text-white/50 hover:text-white",
+                  ? "bg-down text-on-accent"
+                  : "segmented-tab-idle",
               )}
             >
               {tr("I Borrowed Money", "اقترضت مالاً")}
@@ -1026,7 +852,7 @@ export function IousPanel() {
               {tr("Linked Account", "الحساب المرتبط")}
             </label>
             {accounts.length === 0 ? (
-              <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+              <p className="text-xs text-down bg-down/10 border border-down/30 rounded-xl px-3 py-2">
                 {tr(
                   "Add an account first to record an IOU.",
                   "أضف حساباً أولاً لتتمكن من تسجيل دين.",
@@ -1037,11 +863,11 @@ export function IousPanel() {
                 id="iou-account"
                 value={formAccountId}
                 onChange={(e) => setAccountId(e.target.value)}
-                className="input-base"
+                className="input-base [&>option]:bg-card [&>option]:text-ink"
                 required
               >
                 {accounts.map((acc) => (
-                  <option key={acc.id} value={acc.id} className="bg-[#111827]">
+                  <option key={acc.id} value={acc.id}>
                     {acc.name} ({getAccountBalanceCurrency(acc)})
                   </option>
                 ))}
@@ -1064,14 +890,14 @@ export function IousPanel() {
           </div>
 
           {!editingIou && (
-            <label className="flex items-start gap-2 cursor-pointer pt-1">
+            <label className="flex items-start gap-2.5 cursor-pointer pt-1">
               <input
                 type="checkbox"
                 checked={deductFromAccount}
                 onChange={(e) => setDeductFromAccount(e.target.checked)}
-                className="mt-0.5 rounded border-white/20 bg-white/10 text-indigo-600 focus:ring-indigo-500"
+                className="mt-0.5 rounded border-border bg-bg text-accent focus:ring-accent"
               />
-              <span className="text-xs text-white/70">
+              <span className="text-xs text-muted">
                 {type === "lent"
                   ? tr(
                       "Deduct money from account now (keeps account balance accurate)",
@@ -1098,9 +924,9 @@ export function IousPanel() {
               {t("common.cancel")}
             </Button>
             <Button
+              variant="income"
               onClick={handleSettleSubmit}
               disabled={!resolvedSettleAccountId || !settleAmountValid}
-              className="bg-emerald-600 hover:bg-emerald-500 text-white"
             >
               {settlingIou &&
               settleAmountValid &&
@@ -1122,17 +948,17 @@ export function IousPanel() {
             <div className="space-y-4">
               <div
                 className={cn(
-                  "flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5",
+                  "flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 bg-bg",
                   settlingIou.type === "lent"
-                    ? "bg-emerald-500/10 border-emerald-500/25"
-                    : "bg-rose-500/10 border-rose-500/25",
+                    ? "border-up/35"
+                    : "border-down/35",
                 )}
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-white truncate">
+                  <p className="text-sm font-semibold text-ink truncate">
                     {settlingIou.personName}
                   </p>
-                  <p className="text-xs text-white/50">
+                  <p className="text-xs text-muted">
                     {settlingIou.type === "lent"
                       ? tr("Pays you back", "يسدّد لك")
                       : tr("You pay back", "تسدّد له")}
@@ -1140,13 +966,12 @@ export function IousPanel() {
                 </div>
                 <span
                   className={cn(
-                    "font-mono font-bold tabular-nums ltr-nums text-sm flex-shrink-0",
-                    settlingIou.type === "lent"
-                      ? "text-emerald-400"
-                      : "text-rose-400",
+                    "font-bold tabular-nums ltr-nums text-sm flex-shrink-0",
+                    settlingIou.type === "lent" ? "text-up" : "text-down",
                     blur,
                   )}
                 >
+                  {settlingIou.type === "lent" ? "+" : "-"}
                   {formatCurrency(settlingIou.amount, settleCur)}
                 </span>
               </div>
@@ -1162,7 +987,7 @@ export function IousPanel() {
                   <button
                     type="button"
                     onClick={() => setSettleAmountInput(String(settlingIou.amount))}
-                    className="text-[11px] font-semibold text-blue-400 hover:text-blue-300"
+                    className="text-xs font-semibold text-accent hover:underline"
                   >
                     {tr("Full amount", "المبلغ بالكامل")}
                   </button>
@@ -1180,7 +1005,7 @@ export function IousPanel() {
                   className="input-base font-mono font-bold"
                 />
                 {!settleAmountValid && (
-                  <p className="text-[11px] text-rose-400 mt-1">
+                  <p className="text-xs text-down mt-1">
                     {tr("Enter an amount between 0.01 and", "أدخل مبلغاً بين 0.01 و")}{" "}
                     <span className="ltr-nums">
                       {formatCurrency(settlingIou.amount, settleCur)}
@@ -1189,15 +1014,11 @@ export function IousPanel() {
                   </p>
                 )}
                 {settleAmountValid && remainingAfter > 0 && (
-                  <p className="text-[11px] text-amber-300/90 mt-1">
-                    {tr(
-                      "Partial payment — remaining balance will be",
-                      "دفعة جزئية — الرصيد المتبقي سيكون",
-                    )}{" "}
-                    <strong className={cn("font-mono ltr-nums", blur)}>
+                  <p className="text-xs text-muted mt-1">
+                    {tr("Remaining after payment:", "الرصيد المتبقي:")}{" "}
+                    <strong className={cn("text-ink tabular-nums ltr-nums", blur)}>
                       {formatCurrency(remainingAfter, settleCur)}
                     </strong>
-                    .
                   </p>
                 )}
               </div>
@@ -1212,18 +1033,18 @@ export function IousPanel() {
                   id="iou-settle-account"
                   value={resolvedSettleAccountId}
                   onChange={(e) => setSettleAccountId(e.target.value)}
-                  className="input-base"
+                  className="input-base [&>option]:bg-card [&>option]:text-ink"
                 >
                   {accounts.map((acc) => (
-                    <option key={acc.id} value={acc.id} className="bg-[#111827]">
+                    <option key={acc.id} value={acc.id}>
                       {acc.name} ({getAccountBalanceCurrency(acc)})
                     </option>
                   ))}
                 </select>
-                <p className="text-[11px] text-white/40 mt-1.5">
+                <p className="text-xs text-muted mt-1.5">
                   {tr(
-                    "A transaction is logged and the account balance updates automatically.",
-                    "سيتم تسجيل معاملة وتحديث رصيد الحساب تلقائياً.",
+                    "Logs a transaction and updates account balance automatically.",
+                    "يُسجّل معاملة ويحدّث رصيد الحساب تلقائياً.",
                   )}
                 </p>
               </div>
@@ -1268,15 +1089,15 @@ export function IousPanel() {
         }
       >
         {deletingIou && (
-          <p className="text-sm text-white/60">
+          <p className="text-sm text-muted">
             {deletingIou.status === "pending"
               ? tr(
-                  `Remove the ${deletingIou.type === "lent" ? "lent" : "borrowed"} record for ${deletingIou.personName}. You can also reverse the transaction that was logged when it was created, restoring your account balance.`,
-                  `حذف سجل ${deletingIou.type === "lent" ? "الإقراض" : "الاقتراض"} مع ${deletingIou.personName}. يمكنك أيضاً عكس المعاملة المسجلة عند الإنشاء لاستعادة رصيد حسابك.`,
+                  `Remove the ${deletingIou.type === "lent" ? "lent" : "borrowed"} record for ${deletingIou.personName}. You can also undo the balance change.`,
+                  `حذف سجل ${deletingIou.type === "lent" ? "الإقراض" : "الاقتراض"} مع ${deletingIou.personName}. يمكنك أيضاً عكس تأثير الرصيد.`,
                 )
               : tr(
-                  `Remove the settled record for ${deletingIou.personName}. Its transactions stay in your history so your balances remain correct.`,
-                  `حذف السجل المسدّد مع ${deletingIou.personName}. تبقى المعاملات في السجل للحفاظ على دقة أرصدتك.`,
+                  `Remove the settled record for ${deletingIou.personName}. Past transactions stay in your history.`,
+                  `حذف السجل المسدّد مع ${deletingIou.personName}. تبقى المعاملات السابقة في السجل.`,
                 )}
           </p>
         )}

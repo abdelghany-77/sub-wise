@@ -95,7 +95,7 @@ export function CommitmentsPanel({ initialTab = "subscriptions" }: Props) {
                 <span
                   className={cn(
                     "text-[11px] font-mono font-bold flex-shrink-0 ltr-nums",
-                    isActive ? "text-blue-100" : "text-white/40",
+                    isActive ? "text-on-accent/80" : "text-muted",
                   )}
                 >
                   {tab.count}

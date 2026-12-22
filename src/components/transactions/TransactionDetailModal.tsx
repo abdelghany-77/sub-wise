@@ -261,26 +261,16 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-md animate-fade-in pointer-events-none" />
+      <div className="absolute inset-0 bg-bg/80 animate-fade-in pointer-events-none" />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label={tr(`Transaction details: ${title}`, `تفاصيل المعاملة: ${title}`)}
-        className="relative z-10 w-full sm:max-w-md max-h-[92dvh] flex flex-col overflow-hidden bg-[#0F1521] border border-white/[0.1] shadow-2xl shadow-black/60 rounded-t-3xl sm:rounded-3xl animate-slide-up"
+        className="relative z-10 w-full sm:max-w-md max-h-[92dvh] flex flex-col overflow-hidden bg-card border border-border rounded-t-card sm:rounded-card animate-slide-up"
       >
         {/* Hero */}
-        <div className="relative px-5 pt-5 pb-5 flex-shrink-0 overflow-hidden">
-          <div
-            className={cn(
-              "absolute inset-0 bg-gradient-to-b pointer-events-none",
-              meta.heroGradient,
-            )}
-          />
-          <div
-            className="absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full blur-3xl opacity-25 pointer-events-none"
-            style={{ backgroundColor: meta.hex }}
-          />
+        <div className="relative px-5 pt-5 pb-5 flex-shrink-0 border-b border-border">
 
           <div className="relative flex items-start justify-between">
             <span

@@ -457,19 +457,19 @@ export function CommandPalette({
     <div className="fixed inset-0 z-[100] flex items-start justify-center p-3 sm:p-6 md:p-20 pt-[calc(1rem+env(safe-area-inset-top))]">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity animate-fade-in"
+        className="fixed inset-0 bg-bg/80 transition-opacity animate-fade-in"
         onClick={onClose}
       />
 
       {/* Palette Modal */}
-      <div className="relative w-full max-w-xl bg-[#111827] border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden z-10 animate-slide-up flex flex-col max-h-[82dvh]">
+      <div className="relative w-full max-w-xl bg-card border border-border rounded-card overflow-hidden z-10 animate-slide-up flex flex-col max-h-[82dvh]">
         {/* Search input header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.08] bg-white/[0.02]">
-          <Search size={18} className="text-white/40 flex-shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-bg/40">
+          <Search size={18} className="text-muted flex-shrink-0" />
           <input
             ref={inputRef}
             type="text"
-            className="w-full bg-transparent text-sm text-white placeholder-white/40 focus:outline-none min-h-[32px]"
+            className="w-full bg-transparent text-sm text-ink placeholder-muted focus:outline-none min-h-[32px]"
             placeholder={tr(
               "Search transactions, accounts, bills, IOUs, installments...",
               "ابحث في المعاملات، الحسابات، الفواتير، الديون، والأقساط...",

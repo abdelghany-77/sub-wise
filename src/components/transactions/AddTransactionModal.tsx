@@ -407,7 +407,7 @@ export function AddTransactionModal({
           </div>
 
           {/* 2. Massive Centered Amount Input */}
-          <div className="bg-gradient-to-b from-white/[0.03] to-white/[0.01] rounded-3xl p-4 sm:p-5 border border-white/[0.08] text-center relative overflow-hidden">
+          <div className="bg-bg rounded-card p-4 sm:p-5 border border-border text-center relative overflow-hidden">
             <div className="text-[10px] uppercase font-bold tracking-widest text-white/40 mb-1">
               {tr(`Amount (${displayCurrency})`, `المبلغ (${displayCurrency})`)}
             </div>
@@ -610,11 +610,11 @@ export function AddTransactionModal({
                   className="bg-transparent text-[11px] text-blue-400 font-semibold focus:outline-none cursor-pointer max-w-[160px] truncate"
                   aria-label={tr("All categories", "كل الفئات")}
                 >
-                  <option value="" disabled className="bg-[#111827]">
+                  <option value="" disabled className="bg-card text-muted">
                     {tr("More Categories...", "فئات أخرى...")}
                   </option>
                   {allCategories.map((c) => (
-                    <option key={c} value={c} className="bg-[#111827] text-white">
+                    <option key={c} value={c} className="bg-card text-ink">
                       {translateCategory(c, lang)}
                     </option>
                   ))}
@@ -715,10 +715,10 @@ export function AddTransactionModal({
                     }
                     className="input-base text-xs py-2"
                   >
-                    <option value="daily" className="bg-[#111827]">{tr("Daily", "يومياً")}</option>
-                    <option value="weekly" className="bg-[#111827]">{tr("Weekly", "أسبوعياً")}</option>
-                    <option value="monthly" className="bg-[#111827]">{tr("Monthly", "شهرياً")}</option>
-                    <option value="yearly" className="bg-[#111827]">{tr("Yearly", "سنوياً")}</option>
+                    <option value="daily" className="bg-card text-ink">{tr("Daily", "يومياً")}</option>
+                    <option value="weekly" className="bg-card text-ink">{tr("Weekly", "أسبوعياً")}</option>
+                    <option value="monthly" className="bg-card text-ink">{tr("Monthly", "شهرياً")}</option>
+                    <option value="yearly" className="bg-card text-ink">{tr("Yearly", "سنوياً")}</option>
                   </select>
                 </div>
 

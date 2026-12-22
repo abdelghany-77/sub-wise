@@ -22,7 +22,7 @@ export function ConfirmDialog({
 }: Props) {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} size="sm" compact>
-      <p className="text-white/60 text-sm leading-relaxed mb-6">{message}</p>
+      <p className="text-muted text-sm leading-relaxed mb-6">{message}</p>
       <div className="flex gap-3">
         <Button
           variant="ghost"

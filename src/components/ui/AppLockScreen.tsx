@@ -114,32 +114,30 @@ export function AppLockScreen({
   return (
     <div
       dir="ltr"
-      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-[#080B11] px-6 py-8 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] select-none"
+      className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-bg px-6 py-8 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] select-none"
     >
       <div className="w-full max-w-xs flex flex-col items-center">
         <div className="relative mb-5">
-          <BrandLogo className="w-16 h-16 rounded-2xl border border-border" />
+          <BrandLogo className="w-16 h-16 rounded-card border border-border" />
           <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-card border border-border flex items-center justify-center">
             {checking && !error ? (
-              <ShieldCheck size={14} className="text-emerald-400" />
+              <ShieldCheck size={14} className="text-up" />
             ) : (
-              <Lock size={13} className="text-blue-400" />
+              <Lock size={13} className="text-accent" />
             )}
           </span>
         </div>
 
-        <h1 className="text-xl font-bold text-white tracking-tight text-center">
+        <h1 className="text-xl font-bold text-ink tracking-tight text-center">
           {t("pin.title")}
         </h1>
-        <p className="text-xs text-white/45 mt-1 text-center">
+        <p className="text-xs text-muted mt-1 text-center">
           {bioReady ? t("pin.bioSubtitle") : t("pin.subtitle")}
         </p>
 
         {/* 4 PIN Dots */}
         <div
-          className={`flex items-center justify-center gap-4 my-7 transition-transform ${
-            error ? "animate-pulse" : ""
-          }`}
+          className="flex items-center justify-center gap-4 my-7"
           aria-label="PIN progress"
         >
           {[0, 1, 2, 3].map((idx) => {
@@ -147,12 +145,12 @@ export function AppLockScreen({
             return (
               <span
                 key={idx}
-                className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
+                className={`w-3.5 h-3.5 rounded-full transition-colors duration-150 ${
                   error
-                    ? "bg-rose-500 scale-110 ring-4 ring-rose-500/20"
+                    ? "bg-down"
                     : filled
-                      ? "bg-blue-400 scale-110 ring-4 ring-blue-500/20"
-                      : "bg-white/15 border border-white/20"
+                      ? "bg-accent"
+                      : "bg-card border border-border"
                 }`}
               />
             );
@@ -161,7 +159,7 @@ export function AppLockScreen({
 
         <div className="h-5 mb-4 text-center">
           {error && (
-            <p className="text-xs font-medium text-rose-400">{t("pin.wrong")}</p>
+            <p className="text-xs font-medium text-down">{t("pin.wrong")}</p>
           )}
         </div>
 
@@ -177,7 +175,7 @@ export function AppLockScreen({
                   onClick={handleBiometricUnlock}
                   disabled={bioBusy}
                   aria-label="Unlock with Biometrics"
-                  className="h-14 rounded-2xl bg-blue-500/15 hover:bg-blue-500/25 active:scale-95 border border-blue-500/30 flex items-center justify-center text-blue-300 transition-all disabled:opacity-50"
+                  className="h-14 rounded-card bg-accent/15 hover:bg-accent/25 active:scale-95 border border-accent/40 flex items-center justify-center text-accent transition-all disabled:opacity-50"
                 >
                   <Fingerprint size={22} />
                 </button>
@@ -190,7 +188,7 @@ export function AppLockScreen({
                   type="button"
                   onClick={handleBackspace}
                   aria-label="Delete digit"
-                  className="h-14 rounded-2xl bg-white/[0.04] hover:bg-white/[0.09] active:scale-95 border border-white/[0.06] flex items-center justify-center text-white/60 hover:text-white transition-all"
+                  className="h-14 rounded-card bg-card hover:border-accent/50 active:scale-95 border border-border flex items-center justify-center text-muted hover:text-ink transition-all"
                 >
                   <Delete size={20} />
                 </button>
@@ -201,7 +199,7 @@ export function AppLockScreen({
                 key={k}
                 type="button"
                 onClick={() => handleDigit(k)}
-                className="h-14 rounded-2xl bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 active:bg-blue-600/30 border border-white/[0.08] text-xl font-semibold text-white tabular-nums transition-all"
+                className="h-14 rounded-card bg-card hover:border-accent/50 active:scale-95 active:bg-accent active:text-on-accent border border-border text-xl font-semibold text-ink tabular-nums transition-all"
               >
                 {k}
               </button>

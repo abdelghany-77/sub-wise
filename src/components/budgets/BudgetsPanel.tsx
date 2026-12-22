@@ -15,6 +15,7 @@ import { Card } from "../ui/Card";
 import { Modal } from "../ui/Modal";
 import { Button } from "../ui/Button";
 import { Input, Select } from "../ui/FormFields";
+import { Progress } from "../ui/Progress";
 import {
   tryAmountInBase,
   resolveExchangeRate,
@@ -29,88 +30,6 @@ import { useT, translateCategory } from "../../lib/i18n";
 const CURRENCIES = ["EGP", "USD", "EUR", "GBP", "SAR", "AED"];
 
 type SortKey = "risk" | "limit" | "name";
-
-type Tone = "ok" | "warn" | "over";
-
-const TONES: Record<
-  Tone,
-  { stroke: string; text: string; bar: string; badge: string }
-> = {
-  ok: {
-    stroke: "stroke-emerald-400",
-    text: "text-emerald-400",
-    bar: "bg-emerald-500",
-    badge: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
-  },
-  warn: {
-    stroke: "stroke-amber-400",
-    text: "text-amber-400",
-    bar: "bg-amber-500",
-    badge: "bg-amber-500/15 text-amber-400 border-amber-500/25",
-  },
-  over: {
-    stroke: "stroke-rose-400",
-    text: "text-rose-400",
-    bar: "bg-rose-500",
-    badge: "bg-rose-500/15 text-rose-400 border-rose-500/25",
-  },
-};
-
-const getTone = (pct: number): Tone =>
-  pct >= 100 ? "over" : pct >= 80 ? "warn" : "ok";
-
-const RING_RADIUS = 16;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-function BudgetRing({
-  pct,
-  tone,
-  label: ariaLabel,
-}: {
-  pct: number;
-  tone: Tone;
-  label: string;
-}) {
-  const clamped = Math.min(Math.max(pct, 0), 100);
-  const label = pct > 999 ? "999+" : `${Math.round(pct)}`;
-  return (
-    <div
-      className="relative w-11 h-11 flex-shrink-0"
-      role="img"
-      aria-label={ariaLabel}
-    >
-      <svg viewBox="0 0 40 40" className="w-full h-full -rotate-90">
-        <circle
-          cx="20"
-          cy="20"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="4"
-          className="stroke-white/[0.08]"
-        />
-        <circle
-          cx="20"
-          cy="20"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeDasharray={RING_CIRCUMFERENCE}
-          strokeDashoffset={RING_CIRCUMFERENCE * (1 - clamped / 100)}
-          className={cn("transition-all duration-500", TONES[tone].stroke)}
-        />
-      </svg>
-      <span
-        className={cn(
-          "absolute inset-0 flex items-center justify-center text-[10px] font-bold font-mono ltr-nums",
-          TONES[tone].text,
-        )}
-      >
-        {label}%
-      </span>
-    </div>
-  );
-}
 
 export function BudgetsPanel() {
   const {
@@ -278,10 +197,10 @@ export function BudgetsPanel() {
   const blur = privacyMode && "privacy-blur";
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-white/50 min-w-0 truncate">
-          <span className="text-blue-300 font-medium font-mono ltr-nums">
+        <p className="text-xs text-muted min-w-0 truncate">
+          <span className="text-ink font-semibold ltr-nums">
             {cycle.cycleLabel}
           </span>{" "}
           ·{" "}
@@ -292,7 +211,7 @@ export function BudgetsPanel() {
         </p>
         <Button
           size="sm"
-          icon={<Plus size={16} />}
+          icon={<Plus size={15} />}
           onClick={openAdd}
           className="flex-shrink-0"
         >
@@ -301,20 +220,20 @@ export function BudgetsPanel() {
         </Button>
       </div>
 
-      {/* Overall Monthly Spending Target (Safe-to-Spend baseline) */}
-      <Card padding="sm" className="!p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      {/* Overall Monthly Spending Ceiling */}
+      <Card padding="sm" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-accent/10 border border-accent/25 text-accent flex items-center justify-center flex-shrink-0">
             <Target size={15} />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-white">
+            <p className="text-sm font-semibold text-ink">
               {tr("Monthly Spending Ceiling (EGP)", "سقف الإنفاق الشهري (ج.م)")}
             </p>
-            <p className="text-[11px] text-white/45">
+            <p className="text-xs text-muted truncate">
               {tr(
-                "Used by Safe-to-Spend daily allowance (0 = auto from income)",
-                "يُستخدم لحساب الحد اليومي الآمن للإنفاق (0 = تلقائي من الدخل)",
+                "0 = auto from income",
+                "0 = تلقائي من الدخل",
               )}
             </p>
           </div>
@@ -340,22 +259,22 @@ export function BudgetsPanel() {
             value={targetInput}
             onChange={(e) => setTargetInput(e.target.value)}
             aria-label={tr("Monthly spending ceiling in EGP", "سقف الإنفاق الشهري بالجنيه")}
-            className="input-base text-xs py-1.5 px-2.5 w-32 font-mono font-bold ltr-nums"
+            className="input-base text-xs py-2 px-3 w-32 font-mono font-bold ltr-nums"
           />
-          <Button type="submit" size="sm" variant="ghost" className="border-blue-500/30 text-blue-300">
-            {targetSaved ? <Check size={14} className="text-emerald-400" /> : tr("Set", "حفظ")}
+          <Button type="submit" size="sm" variant="secondary">
+            {targetSaved ? <Check size={14} className="text-up" /> : tr("Set", "حفظ")}
           </Button>
         </form>
       </Card>
 
       {budgets.length > 0 && (
-        <Card padding="sm" className="space-y-2.5 !p-3 sm:!p-3.5">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-2.5">
+        <Card className="space-y-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40">{tr("Total Budget", "إجمالي الميزانية")}</p>
+              <p className="text-xs text-muted">{tr("Total Budget", "إجمالي الميزانية")}</p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold text-white font-mono tabular-nums ltr-nums break-words leading-snug",
+                  "text-base sm:text-lg font-bold text-ink tabular-nums ltr-nums mt-0.5 leading-snug",
                   blur,
                 )}
               >
@@ -363,10 +282,10 @@ export function BudgetsPanel() {
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40">{tr("Spent", "المصروف")}</p>
+              <p className="text-xs text-muted">{tr("Spent", "المصروف")}</p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold text-white font-mono tabular-nums ltr-nums break-words leading-snug",
+                  "text-base sm:text-lg font-bold text-ink tabular-nums ltr-nums mt-0.5 leading-snug",
                   blur,
                 )}
               >
@@ -374,68 +293,54 @@ export function BudgetsPanel() {
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40">
+              <p className="text-xs text-muted">
                 {totalLeft < 0 ? tr("Over by", "تجاوز بمقدار") : tr("Remaining", "المتبقي")}
               </p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold font-mono tabular-nums ltr-nums break-words leading-snug",
-                  totalLeft < 0 ? "text-rose-400" : "text-emerald-400",
+                  "text-base sm:text-lg font-bold tabular-nums ltr-nums mt-0.5 leading-snug",
+                  totalLeft < 0 ? "text-down" : "text-up",
                   blur,
                 )}
               >
-                {formatCurrency(totalLeft, primaryCurrency)}
+                {totalLeft < 0 ? "-" : "+"}
+                {formatCurrency(Math.abs(totalLeft), primaryCurrency)}
               </p>
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] text-white/40">{tr("Over Budget", "تجاوزت الحد")}</p>
+              <p className="text-xs text-muted">{tr("Over Budget", "تجاوزت الحد")}</p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold font-mono flex items-center gap-1.5",
-                  overBudgetCount > 0 ? "text-rose-400" : "text-white",
+                  "text-base sm:text-lg font-bold flex items-center gap-1.5 mt-0.5 leading-snug",
+                  overBudgetCount > 0 ? "text-down" : "text-ink",
                 )}
               >
                 {overBudgetCount > 0 && <AlertTriangle size={14} />}
-                <span className="ltr-nums">{overBudgetCount}</span>
-                <span className="text-[11px] font-normal text-white/30">
+                <span className="tabular-nums ltr-nums">{overBudgetCount}</span>
+                <span className="text-xs font-normal text-muted">
                   {tr(`of ${rows.length}`, `من ${rows.length}`)}
                 </span>
               </p>
             </div>
           </div>
 
-          <div
-            className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden"
-            role="progressbar"
-            aria-valuenow={Math.round(Math.min(totalPct, 100))}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={tr("Overall budget used", "إجمالي المستهلك من الميزانية")}
-          >
-            <div
-              className={cn(
-                "h-full rounded-full transition-all duration-500",
-                TONES[getTone(totalPct)].bar,
-              )}
-              style={{ width: `${Math.min(totalPct, 100)}%` }}
-            />
-          </div>
+          <Progress value={totalPct} />
 
           {(totalDeductedFromNetWorth > 0 || hasMixedCurrencies) && (
-            <div className="flex flex-col gap-1 text-[11px] text-white/40">
+            <div className="flex flex-col gap-1 text-xs text-muted">
               {totalDeductedFromNetWorth > 0 && (
-                <p className="flex items-center gap-1.5 text-blue-300">
-                  <Coins size={12} className="text-blue-400 flex-shrink-0" />
+                <p className="flex items-center gap-1.5 text-accent">
+                  <Coins size={12} className="flex-shrink-0" />
                   <span>
-                    <strong className={cn("ltr-nums", blur || undefined)}>
+                    <strong className={cn("tabular-nums ltr-nums", blur || undefined)}>
                       {formatCurrency(
                         totalDeductedFromNetWorth,
                         primaryCurrency,
                       )}
                     </strong>{" "}
                     {tr(
-                      "committed and auto-deducted from Net Worth",
-                      "مخصص ويُخصم تلقائياً من صافي الثروة",
+                      "auto-deducted from Net Worth",
+                      "يُخصم تلقائياً من صافي الثروة",
                     )}
                   </span>
                 </p>
@@ -454,20 +359,18 @@ export function BudgetsPanel() {
       )}
 
       {budgets.length === 0 ? (
-        <Card className="text-center py-10 sm:py-12">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-blue-500/10 flex items-center justify-center mb-3">
-            <Wallet size={22} className="text-blue-400" />
-          </div>
-          <p className="text-sm font-medium text-white/80">
+        <Card className="text-center py-10">
+          <Wallet size={30} className="mx-auto text-muted mb-2" />
+          <p className="text-sm font-semibold text-ink">
             {tr("No budgets yet", "لا توجد ميزانيات بعد")}
           </p>
-          <p className="text-xs text-white/40 mt-1 mb-4 max-w-xs mx-auto">
+          <p className="text-xs text-muted mt-1 mb-4 max-w-xs mx-auto">
             {tr(
               "Set a limit for a spending category to track how much you have left this cycle.",
               "حدد سقفاً لكل فئة إنفاق لمتابعة المتبقي لك خلال الدورة الحالية.",
             )}
           </p>
-          <Button icon={<Plus size={16} />} onClick={openAdd}>
+          <Button icon={<Plus size={15} />} onClick={openAdd} className="mx-auto">
             {tr("Create your first budget", "أنشئ أول ميزانية")}
           </Button>
         </Card>
@@ -478,19 +381,14 @@ export function BudgetsPanel() {
             role="group"
             aria-label={tr("Sort budgets", "ترتيب الميزانيات")}
           >
-            <span className="text-white/30 me-1">{tr("Sort", "ترتيب")}</span>
+            <span className="text-muted me-1">{tr("Sort", "ترتيب")}</span>
             {sortOptions.map((o) => (
               <button
                 key={o.key}
                 type="button"
                 aria-pressed={sortBy === o.key}
                 onClick={() => setSortBy(o.key)}
-                className={cn(
-                  "px-2.5 py-1 rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40",
-                  sortBy === o.key
-                    ? "bg-blue-500/20 border-blue-500/30 text-blue-300"
-                    : "bg-white/[0.03] border-white/[0.08] text-white/50 hover:text-white/80 hover:bg-white/[0.06]",
-                )}
+                className={sortBy === o.key ? "chip-active" : "chip-idle"}
               >
                 {o.label}
               </button>
@@ -499,43 +397,30 @@ export function BudgetsPanel() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5">
             {rows.map(({ budget: b, spent, pct, remaining, missingRate }) => {
-              const tone = getTone(pct);
+              const isDanger = !missingRate && pct > 85;
               const isOver = !missingRate && spent > b.limit;
               const customColor = customCategories.find(
                 (c) => c.name === b.category,
               )?.color;
               const catColor =
-                customColor ?? CATEGORY_COLORS[b.category] ?? "#94a3b8";
-              const perDay =
-                !missingRate && !isOver && remaining > 0
-                  ? remaining / Math.max(1, cycle.remainingDays)
-                  : 0;
+                customColor ?? CATEGORY_COLORS[b.category] ?? "#60A5FA";
               const displayCat = translateCategory(b.category, lang);
 
               return (
                 <div
                   key={b.id}
                   className={cn(
-                    "glass-card-hover group p-3 rounded-xl flex items-center gap-3",
-                    isOver && "!border-rose-500/30",
+                    "rounded-card bg-card border p-4 flex flex-col gap-3 transition-colors",
+                    isOver ? "border-down/40" : "border-border",
                   )}
                 >
-                  <BudgetRing
-                    pct={pct}
-                    tone={tone}
-                    label={tr(
-                      `${displayCat} budget, ${Math.round(pct)}% used`,
-                      `ميزانية ${displayCat}، مستخدم ${Math.round(pct)}%`,
-                    )}
-                  />
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       <span
-                        className="w-2 h-2 rounded-full flex-shrink-0"
+                        className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                         style={{ backgroundColor: catColor }}
                       />
-                      <p className="text-sm font-semibold text-white truncate">
+                      <p className="text-sm font-semibold text-ink truncate">
                         {displayCat}
                       </p>
                       {b.deductFromNetWorth && (
@@ -544,99 +429,71 @@ export function BudgetsPanel() {
                             "Auto-deducts from Net Worth",
                             "يُخصم تلقائياً من صافي الثروة",
                           )}
-                          className="flex-shrink-0 text-blue-400"
+                          className="flex-shrink-0 text-accent"
                         >
-                          <Coins
-                            size={12}
-                            aria-label={tr(
-                              "Auto-deducts from Net Worth",
-                              "يُخصم تلقائياً من صافي الثروة",
-                            )}
-                          />
+                          <Coins size={12} />
                         </span>
                       )}
                     </div>
-                    <p
-                      className={cn(
-                        "text-sm font-bold font-mono mt-0.5 break-words leading-snug",
-                        missingRate
-                          ? "text-amber-300"
-                          : isOver
-                            ? "text-rose-400"
-                            : "text-white/90",
-                        blur,
-                      )}
-                    >
-                      {missingRate ? (
-                        tr(`Missing ${b.currency} rate`, `سعر صرف ${b.currency} غير محدد`)
-                      ) : isOver ? (
-                        <>
-                          <span className="ltr-nums">
-                            {formatCurrency(-remaining, b.currency)}
-                          </span>{" "}
-                          {tr("over", "زيادة")}
-                        </>
-                      ) : (
-                        <>
-                          <span className="ltr-nums">
-                            {formatCurrency(remaining, b.currency)}
-                          </span>{" "}
-                          {tr("left", "متبقي")}
-                        </>
-                      )}
+
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      <span
+                        className={cn(
+                          "text-xs font-bold tabular-nums ltr-nums me-1",
+                          isDanger ? "text-down" : "text-muted",
+                        )}
+                      >
+                        {Math.round(pct)}%
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={tr(`Edit ${displayCat} budget`, `تعديل ميزانية ${displayCat}`)}
+                        onClick={() => openEdit(b)}
+                        className="h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-bg transition-colors"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={tr(`Delete ${displayCat} budget`, `حذف ميزانية ${displayCat}`)}
+                        onClick={() => setConfirmDelete(b.id)}
+                        className="h-9 w-9 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-down hover:bg-bg transition-colors"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                    <p className={cn("text-sm tabular-nums ltr-nums", blur)}>
+                      <span className="font-bold text-ink">
+                        {formatCurrency(spent, b.currency)}
+                      </span>
+                      <span className="text-xs text-muted">
+                        {" / "}
+                        {formatCurrency(b.limit, b.currency)}
+                      </span>
                     </p>
                     <p
                       className={cn(
-                        "text-[11px] text-white/40 font-mono break-words leading-snug",
+                        "text-xs font-semibold tabular-nums ltr-nums",
+                        missingRate
+                          ? "text-down"
+                          : isOver
+                            ? "text-down"
+                            : "text-up",
                         blur,
                       )}
                     >
-                      {missingRate ? (
-                        <>
-                          {tr("Limit", "الحد")}{" "}
-                          <span className="ltr-nums">
-                            {formatCurrency(b.limit, b.currency)}
-                          </span>{" "}
-                          · {tr("Set rate in Accounts", "حدد السعر في الحسابات")}
-                        </>
-                      ) : (
-                        <>
-                          <span className="ltr-nums">
-                            {formatCurrency(spent, b.currency)} /{" "}
-                            {formatCurrency(b.limit, b.currency)}
-                          </span>
-                          {perDay > 0 && (
-                            <>
-                              {" · "}
-                              <span className="ltr-nums">
-                                {formatCurrency(perDay, b.currency)}
-                              </span>
-                              {tr("/day", "/يوم")}
-                            </>
-                          )}
-                        </>
-                      )}
+                      {missingRate
+                        ? tr(`Missing ${b.currency} rate`, `سعر ${b.currency} غير محدد`)
+                        : isOver
+                          ? `-${formatCurrency(-remaining, b.currency)} ${tr("over", "زيادة")}`
+                          : `+${formatCurrency(remaining, b.currency)} ${tr("left", "متبقي")}`}
                     </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-center flex-shrink-0 gap-0.5">
-                    <button
-                      type="button"
-                      aria-label={tr(`Edit ${displayCat} budget`, `تعديل ميزانية ${displayCat}`)}
-                      onClick={() => openEdit(b)}
-                      className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-white/50 transition-all"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={tr(`Delete ${displayCat} budget`, `حذف ميزانية ${displayCat}`)}
-                      onClick={() => setConfirmDelete(b.id)}
-                      className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-white/40 sm:text-white/30 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-white/50 transition-all"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
+                  <Progress value={pct} />
                 </div>
               );
             })}
@@ -706,27 +563,27 @@ export function BudgetsPanel() {
             options={CURRENCIES.map((c) => ({ value: c, label: c }))}
           />
 
-          <div className="pt-2 border-t border-white/[0.08]">
-            <label className="flex items-start gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.08] cursor-pointer transition-colors">
+          <div className="pt-2 border-t border-border">
+            <label className="flex items-start gap-3 p-3 rounded-xl bg-bg border border-border cursor-pointer transition-colors hover:border-muted/40">
               <input
                 type="checkbox"
                 checked={form.deductFromNetWorth}
                 onChange={(e) =>
                   setForm({ ...form, deductFromNetWorth: e.target.checked })
                 }
-                className="mt-1 w-4 h-4 rounded border-white/20 bg-white/10 text-blue-500 focus:ring-blue-500/50"
+                className="mt-0.5 w-4 h-4 rounded border-border bg-card text-accent focus:ring-accent/50"
               />
               <div className="flex-1 text-xs">
-                <span className="font-semibold text-white block">
+                <span className="font-semibold text-ink block">
                   {tr(
-                    "Committed Monthly Spend (Auto-deduct from Net Worth)",
-                    "إنفاق شهري ملتزم (خصم تلقائي من صافي الثروة)",
+                    "Auto-deduct from Net Worth",
+                    "خصم تلقائي من صافي الثروة",
                   )}
                 </span>
-                <span className="text-white/50 block mt-0.5 leading-relaxed">
+                <span className="text-muted block mt-0.5 leading-relaxed">
                   {tr(
-                    "Will this budget be spent each month? Check to automatically subtract this allocation from your Net Worth calculation.",
-                    "هل سيتم إنفاق هذه الميزانية شهرياً؟ فعّل الخيار لخصمها تلقائياً من حساب صافي الثروة.",
+                    "Subtract remaining committed spend from Net Worth.",
+                    "خصم المبلغ المتبقي المخصص تلقائياً من صافي الثروة.",
                   )}
                 </span>
               </div>

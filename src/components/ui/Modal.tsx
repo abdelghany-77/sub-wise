@@ -122,7 +122,7 @@ export function Modal({
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in"
+        className="absolute inset-0 bg-bg/80 animate-fade-in"
         onClick={onClose}
       />
 
@@ -132,10 +132,10 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative z-10 w-full bg-[#111827] border-white/10 shadow-2xl animate-slide-up flex flex-col",
+          "relative z-10 w-full bg-card border-border animate-slide-up flex flex-col",
           isCompactMobile
-            ? "h-auto max-h-[88dvh] rounded-t-3xl border-t sm:border sm:rounded-2xl sm:max-h-[90vh]"
-            : "h-[100dvh] border-0 rounded-none sm:h-auto sm:border sm:rounded-2xl sm:max-h-[92vh]",
+            ? "h-auto max-h-[88dvh] rounded-t-card border-t sm:border sm:rounded-card sm:max-h-[90vh]"
+            : "h-[100dvh] border-0 rounded-none sm:h-auto sm:border sm:rounded-card sm:max-h-[92vh]",
           size === "sm" && "sm:max-w-md",
           size === "md" && "sm:max-w-2xl",
           size === "lg" && "sm:max-w-4xl",
@@ -143,27 +143,27 @@ export function Modal({
       >
         {isCompactMobile && (
           <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 flex-shrink-0">
-            <span className="w-10 h-1 rounded-full bg-white/15" />
+            <span className="w-10 h-1 rounded-full bg-border" />
           </div>
         )}
 
         {/* Header */}
         <div
           className={cn(
-            "flex items-center justify-between gap-2 px-5 sm:px-6 pb-3.5 sm:py-4 border-b border-white/[0.07] flex-shrink-0",
+            "flex items-center justify-between gap-2 px-5 sm:px-6 pb-3.5 sm:py-4 border-b border-border flex-shrink-0",
             isCompactMobile
               ? "pt-3"
               : "pt-[calc(0.85rem+env(safe-area-inset-top))]",
           )}
         >
-          <h2 className="text-base sm:text-lg font-semibold text-white truncate">
+          <h2 className="text-base sm:text-lg font-semibold text-ink truncate">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-h-[40px] min-w-[40px] -mr-2 flex items-center justify-center rounded-xl text-white/45 hover:text-white hover:bg-white/10 transition-all flex-shrink-0"
+            className="min-h-[44px] min-w-[44px] -me-2 flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-bg transition-colors flex-shrink-0"
           >
             <X size={18} />
           </button>
@@ -181,7 +181,7 @@ export function Modal({
 
         {/* Footer — always visible */}
         {footer && (
-          <div className="px-5 sm:px-6 py-3.5 border-t border-white/[0.07] flex-shrink-0 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4">
+          <div className="px-5 sm:px-6 py-3.5 border-t border-border flex-shrink-0 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4">
             {footer}
           </div>
         )}
