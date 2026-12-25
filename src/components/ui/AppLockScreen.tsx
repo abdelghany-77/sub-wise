@@ -158,21 +158,14 @@ export function AppLockScreen({
         </p>
 
         {/* 4 PIN Dots */}
-        <div
-          className="flex items-center justify-center gap-4 my-7"
-          aria-label="PIN progress"
-        >
+        <div className="flex items-center justify-center gap-4 my-7" aria-label="PIN progress">
           {[0, 1, 2, 3].map((idx) => {
             const filled = idx < pin.length;
             return (
               <span
                 key={idx}
                 className={`w-3.5 h-3.5 rounded-full transition-colors duration-150 ${
-                  error
-                    ? "bg-down"
-                    : filled
-                      ? "bg-accent"
-                      : "bg-card border border-border"
+                  error ? "bg-down" : filled ? "bg-accent" : "bg-card border border-border"
                 }`}
               />
             );

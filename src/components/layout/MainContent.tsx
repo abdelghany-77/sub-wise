@@ -193,7 +193,7 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
       </header>
 
       {/* Main Page Content */}
-      <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-5 pb-28 md:pb-10">
+      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-7 py-3 sm:py-4 space-y-4 pb-24 md:pb-6">
         <Suspense fallback={<PageSkeleton />}>
           <div key={page} className="animate-page-in">
             {page === "dashboard" && <DashboardBentoView onNavigate={onChangePage} />}

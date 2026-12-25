@@ -1,34 +1,21 @@
-import { useState, useMemo, Suspense, lazy, type ReactNode } from "react";
+import { useState, useMemo } from "react";
 import { Calendar, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
 import { useStore } from "../../store/useStore";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useDashboardInsights } from "../../hooks/useDashboardInsights";
-import { InsightsStrip } from "./InsightsStrip";
-import { RecentTransactions } from "./RecentTransactions";
-import { UpcomingBillsWidget } from "./UpcomingBillsWidget";
-import { CombinedWealthCard } from "./CombinedWealthCard";
-import { ForecastCard } from "./ForecastCard";
-import { OverviewPaceRow } from "./OverviewPaceRow";
+import { DashboardKpiRibbon } from "./DashboardKpiRibbon";
+import { DashboardAnalyticsHub } from "./DashboardAnalyticsHub";
+import { DashboardActionFeed } from "./DashboardActionFeed";
 import { DashboardCustomizeSheet } from "./DashboardCustomizeSheet";
 import { resolveDashboardLayout } from "./dashboardLayoutUtils";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
-import { HeroStat, type HeroStatPoint } from "../ui/HeroStat";
-import { SectionTitle } from "../ui/SectionTitle";
-import { MoneyValue } from "../ui/MoneyValue";
-import { Skeleton } from "../ui/Skeleton";
-
-const SpendingDonut = lazy(() =>
-  import("../charts/SpendingDonut").then((m) => ({
-    default: m.SpendingDonut,
-  })),
-);
+import type { HeroStatPoint } from "../ui/HeroStat";
 import {
   getFinancialCycle,
   tryAccountBalanceInBase,
   tryAmountInBase,
   todayISO,
-  cn,
 } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import type { Page } from "../layout/Sidebar";
@@ -69,11 +56,16 @@ export function DashboardBentoView({ onNavigate }: Props) {
       setMonthlyBudgetTarget: s.setMonthlyBudgetTarget,
     })),
   );
-  const invHoldings = useInvestmentsStore((s) => s.holdings);
-  const invQuotes = useInvestmentsStore((s) => s.quotes);
-  const invGoldFx = useInvestmentsStore((s) => s.goldFx);
-  const invProfile = useInvestmentsStore((s) => s.profile);
-  const getLiveAssetPriceAndCandles = useInvestmentsStore((s) => s.getLiveAssetPriceAndCandles);
+  const { invHoldings, invQuotes, invGoldFx, invPremiumPct, getLiveAssetPriceAndCandles } =
+    useInvestmentsStore(
+      useShallow((s) => ({
+        invHoldings: s.holdings,
+        invQuotes: s.quotes,
+        invGoldFx: s.goldFx,
+        invPremiumPct: s.profile.goldLocalPremiumPct,
+        getLiveAssetPriceAndCandles: s.getLiveAssetPriceAndCandles,
+      })),
+    );
   const { t, tr } = useT();
   const [confirmStartFresh, setConfirmStartFresh] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
@@ -83,7 +75,6 @@ export function DashboardBentoView({ onNavigate }: Props) {
   const safeData = getSafeToSpend();
   const { dailyAllowance, remainingDays, daysInMonth, currentDay, status } = safeData;
 
-  // Compute balance trend series for the main HeroStat area chart (visual display only)
   const balanceSeries = useMemo<HeroStatPoint[]>(() => {
     if (transactions.length === 0) return [];
     const accMap = new Map(accounts.map((a) => [a.id, a]));
@@ -132,14 +123,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
 
   const portfolioSummary = useMemo(() => {
     if (invHoldings.length === 0) {
-      return {
-        totalEgp: 0,
-        stocksEgp: 0,
-        goldEgp: 0,
-        otherEgp: 0,
-        unrealizedEgp: 0,
-        costEgp: 0,
-      };
+      return { totalEgp: 0, stocksEgp: 0, goldEgp: 0, unrealizedEgp: 0, costEgp: 0 };
     }
     const usdToEgp = invGoldFx?.usdEgp || exchangeRates.USD || 50;
     const toEgp = (amount: number, currency: string): number => {
@@ -156,38 +140,43 @@ export function DashboardBentoView({ onNavigate }: Props) {
     let costEgp = 0;
 
     for (const h of invHoldings) {
+      const isFixed = h.assetClass === "fixed_income";
       const live = getLiveAssetPriceAndCandles(h);
-      const valEgp = toEgp(h.quantity * live.price, h.currency);
-      const cEgp = toEgp(h.quantity * h.avgCost, h.currency);
+      const valNative = isFixed ? (h.fixedIncome?.principal ?? h.avgCost) : h.quantity * live.price;
+      const cNative = isFixed ? (h.fixedIncome?.principal ?? h.avgCost) : h.quantity * h.avgCost;
+      const valEgp = toEgp(valNative, h.currency);
+      const cEgp = toEgp(cNative, h.currency);
       costEgp += cEgp;
-      if (h.assetClass === "egx_stock" || h.assetClass === "global_stock") {
-        stocksEgp += valEgp;
-      } else if (h.assetClass === "gold") {
-        goldEgp += valEgp;
-      } else {
-        otherEgp += valEgp;
-      }
+      if (h.assetClass === "egx_stock" || h.assetClass === "global_stock") stocksEgp += valEgp;
+      else if (h.assetClass === "gold") goldEgp += valEgp;
+      else otherEgp += valEgp;
     }
     const totalEgp = stocksEgp + goldEgp + otherEgp;
-    return {
-      totalEgp,
-      stocksEgp,
-      goldEgp,
-      otherEgp,
-      costEgp,
-      unrealizedEgp: totalEgp - costEgp,
-    };
+    return { totalEgp, stocksEgp, goldEgp, costEgp, unrealizedEgp: totalEgp - costEgp };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     invHoldings,
     invQuotes,
     invGoldFx,
-    invProfile.goldLocalPremiumPct,
+    invPremiumPct,
     exchangeRates,
     getLiveAssetPriceAndCandles,
   ]);
 
+  const visibleSet = useMemo(
+    () =>
+      new Set(
+        resolveDashboardLayout(settings.dashboardLayout)
+          .filter((w) => w.visible)
+          .map((w) => w.id),
+      ),
+    [settings.dashboardLayout],
+  );
+
   const showInvestmentsCard =
-    settings.showInvestmentsOnDashboard !== false && invHoldings.length > 0;
+    visibleSet.has("combined_wealth") &&
+    settings.showInvestmentsOnDashboard !== false &&
+    invHoldings.length > 0;
   const combinedTotalWealth = breakdown.totalNetWorth + portfolioSummary.totalEgp;
   const portfolioPnlPct =
     portfolioSummary.costEgp > 0
@@ -214,232 +203,134 @@ export function DashboardBentoView({ onNavigate }: Props) {
       ? Math.min(100, Math.round((safeData.monthToDateExpenses / safeData.monthlyBase) * 100))
       : 0;
 
-  const nwDelta30d = stats.netWorthChange30d;
-  const visibleWidgets = useMemo(
-    () => resolveDashboardLayout(settings.dashboardLayout).filter((w) => w.visible),
-    [settings.dashboardLayout],
-  );
-
-  const heroStatNode = (
-    <HeroStat
-      label={tr("Total Net Worth", "صافي الثروة النقدية")}
-      amount={breakdown.totalNetWorth}
-      currency="EGP"
-      changeAmount={nwDelta30d}
-      changeLabel={tr("30d", "30 يوم")}
-      data={balanceSeries}
-      chartHeight={210}
-      privacyMode={privacyMode}
-      footer={
-        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 text-xs text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <span>{tr("Reserved for bills:", "محجوز للفواتير:")}</span>
-            <MoneyValue
-              amount={safeData.fixedUpcomingBills}
-              currency="EGP"
-              size="xs"
-              privacyMode={privacyMode}
-              className="font-semibold text-ink"
-            />
-          </span>
-          {(breakdown.receivables > 0 || breakdown.payables > 0) && (
-            <span className="inline-flex items-center gap-1.5">
-              <span>{tr("Net IOU:", "صافي الديون:")}</span>
-              <MoneyValue
-                amount={netIou}
-                currency="EGP"
-                sign={netIou >= 0 ? "+" : "-"}
-                size="xs"
-                privacyMode={privacyMode}
-                className={cn("font-semibold", netIou >= 0 ? "text-up" : "text-down")}
-              />
-            </span>
-          )}
-          {stats.projectedSpend > 0 && (
-            <span className="inline-flex items-center gap-1.5">
-              <span>{tr("Projected spend:", "الصرف المتوقع:")}</span>
-              <MoneyValue
-                amount={Math.round(stats.projectedSpend)}
-                currency="EGP"
-                decimals={0}
-                size="xs"
-                privacyMode={privacyMode}
-                className="font-semibold text-ink"
-              />
-            </span>
-          )}
-        </div>
-      }
-    />
-  );
-
-  const combinedWealthNode = showInvestmentsCard ? (
-    <CombinedWealthCard
-      combinedTotalWealth={combinedTotalWealth}
-      accountsNetWorth={breakdown.totalNetWorth}
-      stocksEgp={portfolioSummary.stocksEgp}
-      goldEgp={portfolioSummary.goldEgp}
-      unrealizedEgp={portfolioSummary.unrealizedEgp}
-      portfolioPnlPct={portfolioPnlPct}
-      privacyMode={privacyMode}
-      onOpenPortfolio={() => onNavigate("investments")}
-      onHide={() => updateSettings({ showInvestmentsOnDashboard: false })}
-    />
-  ) : null;
-
-  const renderedSections: ReactNode[] = [];
-  for (let i = 0; i < visibleWidgets.length; i++) {
-    const cur = visibleWidgets[i].id;
-    const next = visibleWidgets[i + 1]?.id;
-
-    if (
-      (cur === "net_worth" && next === "recent_activity") ||
-      (cur === "recent_activity" && next === "net_worth")
-    ) {
-      const nwFirst = cur === "net_worth";
-      renderedSections.push(
-        <div key="pair-nw-activity" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className={cn("min-w-0 space-y-4", nwFirst ? "lg:col-span-8" : "lg:col-span-4")}>
-            {nwFirst ? (
-              heroStatNode
-            ) : (
-              <RecentTransactions onViewAll={() => onNavigate("transactions")} limit={5} />
-            )}
-          </div>
-          <div className={cn("min-w-0", nwFirst ? "lg:col-span-4" : "lg:col-span-8")}>
-            {nwFirst ? (
-              <RecentTransactions onViewAll={() => onNavigate("transactions")} limit={5} />
-            ) : (
-              heroStatNode
-            )}
-          </div>
-        </div>,
-      );
-      i++;
-      continue;
-    }
-
-    switch (cur) {
-      case "overview":
-        renderedSections.push(
-          <OverviewPaceRow
-            key="overview"
-            liquidCash={breakdown.liquidCash}
-            hardAssets={breakdown.hardAssets}
-            mtdIncome={mtdIncome}
-            mtdExpenses={mtdExpenses}
-            mtdNet={mtdNet}
-            dailyAllowance={dailyAllowance}
-            remainingDays={remainingDays}
-            daysInMonth={daysInMonth}
-            spendPercent={spendPercent}
-            status={status}
-            hasNoBaseYet={hasNoBaseYet}
-            monthlyBudgetTarget={monthlyBudgetTarget}
-            onSaveMonthlyBudgetTarget={setMonthlyBudgetTarget}
-            privacyMode={privacyMode}
-          />,
-        );
-        break;
-      case "net_worth":
-        renderedSections.push(<div key="net_worth">{heroStatNode}</div>);
-        break;
-      case "recent_activity":
-        renderedSections.push(
-          <RecentTransactions
-            key="recent_activity"
-            onViewAll={() => onNavigate("transactions")}
-            limit={5}
-          />,
-        );
-        break;
-      case "combined_wealth":
-        if (combinedWealthNode) {
-          renderedSections.push(<div key="combined_wealth">{combinedWealthNode}</div>);
-        }
-        break;
-      case "forecast":
-        renderedSections.push(<ForecastCard key="forecast" />);
-        break;
-      case "insights":
-        renderedSections.push(
-          <InsightsStrip key="insights" insights={insights} onNavigate={onNavigate} />,
-        );
-        break;
-      case "commitments_donut":
-        renderedSections.push(
-          <div
-            key="commitments_donut"
-            className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch"
-          >
-            <div className="lg:col-span-7 min-w-0">
-              <UpcomingBillsWidget onViewAll={() => onNavigate("commitments")} />
-            </div>
-            <div className="lg:col-span-5 min-w-0">
-              <Suspense fallback={<Skeleton className="h-[280px] rounded-card" />}>
-                <SpendingDonut />
-              </Suspense>
-            </div>
-          </div>,
-        );
-        break;
-    }
-  }
+  const hasAnalytics =
+    visibleSet.has("net_worth") ||
+    visibleSet.has("forecast") ||
+    visibleSet.has("commitments_donut");
+  const hasFeed =
+    visibleSet.has("recent_activity") ||
+    visibleSet.has("commitments_donut") ||
+    visibleSet.has("insights");
 
   return (
-    <div className="space-y-5">
-      {/* Compact Demo Data Banner */}
-      {isDemoData && (
-        <div className="flex items-center justify-between gap-2 rounded-card bg-card border border-border px-3.5 py-2">
-          <p className="text-xs font-medium text-muted truncate min-w-0">
-            <span className="text-ink font-semibold">{t("demo.title")}</span>
-            <span className="hidden sm:inline"> · {t("demo.desc")}</span>
-          </p>
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            <button
-              type="button"
-              onClick={() => setConfirmStartFresh(true)}
-              className="min-h-[34px] px-3 rounded-xl bg-accent hover:opacity-90 text-on-accent text-xs font-semibold inline-flex items-center gap-1.5 transition-opacity whitespace-nowrap"
+    <div className="space-y-3.5">
+      {/* Ultra-compact Single-Line Command Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+          <h2 className="text-sm font-bold text-ink tracking-tight">
+            {tr("Financial Command Center", "نظرة عامة تنفيذية")}
+          </h2>
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-card border border-border text-[11px] text-muted ltr-nums">
+            <Calendar size={11} className="text-accent" />
+            <span>{cycle.cycleLabel}</span>
+          </span>
+
+          {isDemoData && (
+            <span className="inline-flex items-center gap-1.5 ps-2.5 pe-1 py-0.5 rounded-lg bg-accent/10 border border-accent/30 text-[11px] text-ink font-medium">
+              <span>{t("demo.title")}</span>
+              <button
+                type="button"
+                onClick={() => setConfirmStartFresh(true)}
+                className="px-2 py-0.5 rounded-md bg-accent text-on-accent text-[10px] font-semibold inline-flex items-center gap-1 hover:opacity-90 transition-opacity"
+              >
+                <RotateCcw size={10} />
+                <span>{t("demo.startFresh")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={dismissDemoMode}
+                aria-label={t("demo.dismiss")}
+                className="w-5 h-5 rounded-md hover:bg-card text-muted hover:text-ink flex items-center justify-center transition-colors"
+              >
+                <X size={11} />
+              </button>
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowCustomize(true)}
+          aria-label={t("dashboard.customizeTitle")}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-lg bg-card border border-border hover:border-accent/50 text-[11px] font-semibold text-muted hover:text-ink transition-colors ms-auto"
+        >
+          <SlidersHorizontal size={12} />
+          <span className="hidden xs:inline">{t("common.customize")}</span>
+        </button>
+      </div>
+
+      {/* Row 1: 4-Tile Executive KPI Strip */}
+      <DashboardKpiRibbon
+        showWealthTile={visibleSet.has("net_worth") || visibleSet.has("combined_wealth")}
+        showOverviewTiles={visibleSet.has("overview")}
+        showCombinedWealth={showInvestmentsCard}
+        totalNetWorth={breakdown.totalNetWorth}
+        combinedTotalWealth={combinedTotalWealth}
+        portfolioTotalEgp={portfolioSummary.totalEgp}
+        portfolioPnlPct={portfolioPnlPct}
+        nwDelta30d={stats.netWorthChange30d}
+        liquidCash={breakdown.liquidCash}
+        hardAssets={breakdown.hardAssets}
+        netIou={netIou}
+        mtdIncome={mtdIncome}
+        mtdExpenses={mtdExpenses}
+        mtdNet={mtdNet}
+        dailyAllowance={dailyAllowance}
+        remainingDays={remainingDays}
+        daysInMonth={daysInMonth}
+        spendPercent={spendPercent}
+        status={status}
+        hasNoBaseYet={hasNoBaseYet}
+        monthlyBudgetTarget={monthlyBudgetTarget}
+        onSaveMonthlyBudgetTarget={setMonthlyBudgetTarget}
+        onOpenPortfolio={() => onNavigate("investments")}
+        onHideCombinedWealth={() => updateSettings({ showInvestmentsOnDashboard: false })}
+        privacyMode={privacyMode}
+      />
+
+      {/* Row 2: Zero-Scroll Tabbed Workspace Grid */}
+      {(hasAnalytics || hasFeed) && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+          {hasAnalytics && (
+            <div
+              className={hasFeed ? "lg:col-span-7 xl:col-span-8 min-w-0" : "lg:col-span-12 min-w-0"}
             >
-              <RotateCcw size={13} />
-              <span>{t("demo.startFresh")}</span>
-            </button>
-            <button
-              type="button"
-              onClick={dismissDemoMode}
-              aria-label={t("demo.dismiss")}
-              className="min-h-[34px] min-w-[34px] rounded-xl bg-bg border border-border hover:border-accent/50 text-muted hover:text-ink flex items-center justify-center transition-colors"
+              <DashboardAnalyticsHub
+                showNetWorth={visibleSet.has("net_worth")}
+                showForecast={visibleSet.has("forecast")}
+                showSpending={visibleSet.has("commitments_donut")}
+                balanceSeries={balanceSeries}
+                fixedUpcomingBills={safeData.fixedUpcomingBills}
+                projectedSpend={stats.projectedSpend}
+                showCombinedBreakdown={showInvestmentsCard}
+                stocksEgp={portfolioSummary.stocksEgp}
+                goldEgp={portfolioSummary.goldEgp}
+                accountsNetWorth={breakdown.totalNetWorth}
+                unrealizedEgp={portfolioSummary.unrealizedEgp}
+                portfolioPnlPct={portfolioPnlPct}
+                privacyMode={privacyMode}
+                onOpenPortfolio={() => onNavigate("investments")}
+              />
+            </div>
+          )}
+
+          {hasFeed && (
+            <div
+              className={
+                hasAnalytics ? "lg:col-span-5 xl:col-span-4 min-w-0" : "lg:col-span-12 min-w-0"
+              }
             >
-              <X size={14} />
-            </button>
-          </div>
+              <DashboardActionFeed
+                showActivity={visibleSet.has("recent_activity")}
+                showBills={visibleSet.has("commitments_donut")}
+                showInsights={visibleSet.has("insights")}
+                insights={insights}
+                onNavigate={onNavigate}
+              />
+            </div>
+          )}
         </div>
       )}
-
-      {/* Cycle Header */}
-      <SectionTitle
-        action={
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 text-xs text-muted ltr-nums">
-              <Calendar size={13} className="text-accent" />
-              <span>{cycle.cycleLabel}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowCustomize(true)}
-              aria-label={t("dashboard.customizeTitle")}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[32px] rounded-lg bg-card border border-border hover:border-accent/50 text-[11px] font-semibold text-muted hover:text-ink transition-colors"
-            >
-              <SlidersHorizontal size={12} />
-              <span className="hidden xs:inline">{t("common.customize")}</span>
-            </button>
-          </div>
-        }
-      >
-        {tr("Overview", "نظرة عامة")}
-      </SectionTitle>
-
-      {renderedSections}
 
       <DashboardCustomizeSheet
         isOpen={showCustomize}

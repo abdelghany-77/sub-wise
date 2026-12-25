@@ -115,9 +115,7 @@ export function BalanceTrendChart() {
     return (
       <Card className="min-h-[320px] flex flex-col justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-ink">
-            {tr("Balance Trend", "تطور الرصيد")}
-          </h3>
+          <h3 className="text-sm font-semibold text-ink">{tr("Balance Trend", "تطور الرصيد")}</h3>
           <p className="text-xs text-muted mt-0.5">
             {tr("Total balance (EGP)", "إجمالي الرصيد (ج.م)")}
           </p>
@@ -140,9 +138,7 @@ export function BalanceTrendChart() {
     <Card className="flex flex-col justify-between">
       <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
         <div>
-          <h3 className="text-sm font-semibold text-ink">
-            {tr("Balance Trend", "تطور الرصيد")}
-          </h3>
+          <h3 className="text-sm font-semibold text-ink">{tr("Balance Trend", "تطور الرصيد")}</h3>
           <p className="text-xs text-muted mt-0.5">
             {tr("Total across accounts (EGP)", "إجمالي الرصيد عبر الحسابات (ج.م)")}
           </p>

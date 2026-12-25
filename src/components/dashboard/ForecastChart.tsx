@@ -15,15 +15,16 @@ import type { ForecastPoint } from "../../lib/forecast";
 interface ForecastChartProps {
   points: ForecastPoint[];
   privacyMode: boolean;
+  height?: number;
 }
 
-export function ForecastChart({ points, privacyMode }: ForecastChartProps) {
+export function ForecastChart({ points, privacyMode, height = 210 }: ForecastChartProps) {
   const colors = useThemeColors();
   const hasNegative = points.some((p) => p.balance < 0);
   const strokeColor = hasNegative ? colors.down : colors.accent;
 
   return (
-    <div className={privacyMode ? "privacy-blur h-[210px] w-full" : "h-[210px] w-full"} dir="ltr">
+    <div className={privacyMode ? "privacy-blur w-full" : "w-full"} style={{ height }} dir="ltr">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
           <defs>

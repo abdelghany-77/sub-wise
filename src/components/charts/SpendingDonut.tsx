@@ -56,7 +56,12 @@ function CustomLabel({ cx, cy, midAngle, innerRadius, outerRadius, percent }: La
   );
 }
 
-export function SpendingDonut() {
+interface SpendingDonutProps {
+  embedded?: boolean;
+  chartHeight?: number;
+}
+
+export function SpendingDonut({ embedded = false, chartHeight = 156 }: SpendingDonutProps = {}) {
   const { transactions, accounts, exchangeRates, customCategories, privacyMode, settings } =
     useStore(
       useShallow((s) => ({
@@ -102,23 +107,65 @@ export function SpendingDonut() {
   const total = data.reduce((s, d) => s + d.value, 0);
 
   if (data.length === 0) {
+    const emptyBody = (
+      <div className="flex flex-col items-center justify-center text-muted text-xs min-h-[180px] gap-1.5">
+        <p className="ltr-nums text-[11px]">{cycle.cycleLabel}</p>
+        <p>{tr("No expense data yet for this cycle", "لا توجد مصروفات مسجّلة في هذه الدورة بعد")}</p>
+      </div>
+    );
+    if (embedded) return emptyBody;
     return (
       <div className="space-y-3 h-full flex flex-col">
         <SectionTitle>{tr("Category Breakdown", "توزيع المصروفات")}</SectionTitle>
-        <Card className="flex-1 min-h-[240px] flex flex-col justify-between">
-          <p className="text-xs text-muted ltr-nums">{cycle.cycleLabel}</p>
-          <div className="flex-1 flex items-center justify-center text-muted text-xs">
-            {tr("No expense data yet for this cycle", "لا توجد مصروفات مسجّلة في هذه الدورة بعد")}
-          </div>
-        </Card>
+        <Card className="flex-1 min-h-[240px] flex flex-col justify-center">{emptyBody}</Card>
       </div>
     );
   }
 
-  return (
-    <div className="space-y-3 h-full flex flex-col">
-      <SectionTitle>{tr("Category Breakdown", "توزيع المصروفات")}</SectionTitle>
-      <Card className="flex-1 min-h-[260px] flex flex-col justify-between gap-3">
+  const content = (
+    <div
+      className={cn(
+        "flex flex-col gap-3",
+        embedded ? "sm:flex-row sm:items-center sm:gap-5" : "h-full justify-between",
+      )}
+    >
+      <div
+        dir="ltr"
+        className={cn(
+          "relative flex items-center justify-center flex-shrink-0",
+          embedded ? "w-full sm:w-[190px]" : "w-full flex-1",
+          privacyMode && "privacy-blur pointer-events-none",
+        )}
+        style={{ height: chartHeight }}
+      >
+        <ResponsiveContainer width="100%" height={chartHeight}>
+          <PieChart>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              innerRadius={embedded ? 46 : 42}
+              outerRadius={embedded ? 74 : 72}
+              paddingAngle={2}
+              dataKey="value"
+              labelLine={false}
+              label={CustomLabel}
+              isAnimationActive={false}
+            >
+              {data.map((entry) => (
+                <Cell
+                  key={entry.name}
+                  fill={colorLookup[entry.name] ?? "var(--accent)"}
+                  stroke="transparent"
+                />
+              ))}
+            </Pie>
+            <Tooltip content={<CustomTooltip lang={lang} />} />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+
+      <div className="flex-1 min-w-0 space-y-2.5">
         <div className="flex items-baseline justify-between gap-2 flex-wrap">
           <span className="text-xs text-muted ltr-nums">{cycle.cycleLabel}</span>
           <span
@@ -132,55 +179,48 @@ export function SpendingDonut() {
         </div>
 
         <div
-          dir="ltr"
           className={cn(
-            "w-full flex-1 min-h-[156px] relative flex items-center justify-center",
-            privacyMode && "privacy-blur pointer-events-none",
+            "grid gap-x-3 gap-y-2",
+            embedded ? "grid-cols-1" : "grid-cols-2 pt-3 border-t border-border",
           )}
         >
-          <ResponsiveContainer width="100%" height={156}>
-            <PieChart>
-              <Pie
-                data={data}
-                cx="50%"
-                cy="50%"
-                innerRadius={42}
-                outerRadius={72}
-                paddingAngle={2}
-                dataKey="value"
-                labelLine={false}
-                label={CustomLabel}
-                isAnimationActive={false}
-              >
-                {data.map((entry) => (
-                  <Cell
-                    key={entry.name}
-                    fill={colorLookup[entry.name] ?? "var(--accent)"}
-                    stroke="transparent"
+          {(embedded ? data : data.slice(0, 4)).map((entry) => {
+            const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
+            return (
+              <div key={entry.name} className="flex items-center justify-between gap-2 min-w-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                    style={{
+                      backgroundColor: colorLookup[entry.name] ?? "var(--accent)",
+                    }}
                   />
-                ))}
-              </Pie>
-              <Tooltip content={<CustomTooltip lang={lang} />} />
-            </PieChart>
-          </ResponsiveContainer>
+                  <span className="text-xs text-ink truncate">
+                    {translateCategory(entry.name, lang)}
+                  </span>
+                </div>
+                {embedded && (
+                  <span className="text-xs font-semibold text-muted ltr-nums tabular-nums flex-shrink-0">
+                    {pct}% ·{" "}
+                    <span className={cn("text-ink", privacyMode && "privacy-blur")}>
+                      {formatCurrency(entry.value)}
+                    </span>
+                  </span>
+                )}
+              </div>
+            );
+          })}
         </div>
+      </div>
+    </div>
+  );
 
-        <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 pt-3 border-t border-border">
-          {data.slice(0, 4).map((entry) => (
-            <div key={entry.name} className="flex items-center gap-2 min-w-0">
-              <span
-                className="w-2.5 h-2.5 rounded-full flex-shrink-0"
-                style={{
-                  backgroundColor: colorLookup[entry.name] ?? "var(--accent)",
-                }}
-              />
-              <span className="text-xs text-muted truncate">
-                {translateCategory(entry.name, lang)}
-              </span>
-            </div>
-          ))}
-        </div>
-      </Card>
+  if (embedded) return content;
+
+  return (
+    <div className="space-y-3 h-full flex flex-col">
+      <SectionTitle>{tr("Category Breakdown", "توزيع المصروفات")}</SectionTitle>
+      <Card className="flex-1 min-h-[260px] flex flex-col justify-between gap-3">{content}</Card>
     </div>
   );
 }
