@@ -30,11 +30,11 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-card border border-border rounded-xl p-2.5 shadow-xl">
+    <div className="bg-card border border-border rounded-xl p-2.5 shadow-lg">
       <p className="text-muted text-[11px] mb-0.5 ltr-nums">{label}</p>
-      <p className="text-ink font-bold font-mono text-xs tabular-nums ltr-nums">
+      <p className="text-ink font-bold text-xs tabular-nums ltr-nums">
         {payload[0].value < 0 ? "-" : ""}
-        {formatCurrency(payload[0].value)}
+        {formatCurrency(Math.abs(payload[0].value))}
       </p>
     </div>
   );
@@ -57,14 +57,11 @@ export function BalanceTrendChart() {
 
     const accMap = new Map(accounts.map((a) => [a.id, a]));
 
-    // Current total balance across ALL accounts expressed in base currency (EGP)
     const currentTotalBase = accounts.reduce(
       (sum, acc) => sum + (tryAccountBalanceInBase(acc, exchangeRates) ?? 0),
       0,
     );
 
-    // Aggregate net base-currency balance change per calendar day
-    // Transfers between own accounts do not change total portfolio balance (except minor FX spread)
     const dailyChange = new Map<string, number>();
     const dateSet = new Set<string>();
 
@@ -94,7 +91,6 @@ export function BalanceTrendChart() {
     let running = currentTotalBase;
     const history: Array<{ date: string; balance: number }> = [];
 
-    // Walk backwards from today's balance
     const lastTxDate = uniqueDates[uniqueDates.length - 1];
     if (lastTxDate !== todayStr) {
       history.unshift({
@@ -117,14 +113,16 @@ export function BalanceTrendChart() {
 
   if (chartData.length < 2) {
     return (
-      <Card className="min-h-[320px] flex flex-col justify-between p-4 sm:p-5">
+      <Card className="min-h-[320px] flex flex-col justify-between">
         <div>
-          <h3 className="text-sm font-semibold text-ink">{tr("Balance Trend", "تطور الرصيد")}</h3>
-          <p className="text-[11px] text-muted">
-            {tr("Total portfolio progression (EGP)", "تطور إجمالي الأرصدة (ج.م)")}
+          <h3 className="text-sm font-semibold text-ink">
+            {tr("Balance Trend", "تطور الرصيد")}
+          </h3>
+          <p className="text-xs text-muted mt-0.5">
+            {tr("Total balance (EGP)", "إجمالي الرصيد (ج.م)")}
           </p>
         </div>
-        <div className="flex-1 flex items-center justify-center text-muted/60 text-xs text-center">
+        <div className="flex-1 flex items-center justify-center text-muted text-xs text-center">
           {tr(
             "Need at least 2 transaction days to display trend",
             "يلزم وجود يومين من المعاملات على الأقل لعرض الاتجاه",
@@ -139,27 +137,25 @@ export function BalanceTrendChart() {
   const periodDelta = lastBal - firstBal;
 
   return (
-    <Card className="flex flex-col justify-between p-4 sm:p-5">
+    <Card className="flex flex-col justify-between">
       <div className="flex items-start justify-between gap-2 mb-3 flex-wrap">
         <div>
           <h3 className="text-sm font-semibold text-ink">
-            {tr("Portfolio Balance Trend", "تطور رصيد المحفظة")}
+            {tr("Balance Trend", "تطور الرصيد")}
           </h3>
-          <p className="text-[11px] text-muted">
-            {tr("Total balance across accounts (EGP)", "إجمالي الرصيد عبر الحسابات (ج.م)")}
+          <p className="text-xs text-muted mt-0.5">
+            {tr("Total across accounts (EGP)", "إجمالي الرصيد عبر الحسابات (ج.م)")}
           </p>
         </div>
         <span
           className={cn(
-            "px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ltr-nums",
-            periodDelta >= 0
-              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
-              : "bg-rose-500/15 text-rose-300 border-rose-500/25",
+            "text-xs font-bold tabular-nums ltr-nums",
+            periodDelta >= 0 ? "text-up" : "text-down",
             privacyMode && "privacy-blur",
           )}
         >
           {periodDelta >= 0 ? "+" : "-"}
-          {formatCurrency(periodDelta)}
+          {formatCurrency(Math.abs(periodDelta))}
         </span>
       </div>
 

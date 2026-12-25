@@ -510,14 +510,14 @@ export function CommandPalette({
     <div className="fixed inset-0 z-[100] flex items-start justify-center p-3 sm:p-6 md:p-20 pt-[calc(1rem+env(safe-area-inset-top))]">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/70 backdrop-blur-sm transition-opacity animate-fade-in"
+        className="fixed inset-0 bg-bg/80 transition-opacity animate-fade-in"
         onClick={onClose}
       />
 
       {/* Palette Modal */}
-      <div className="relative w-full max-w-xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden z-10 animate-slide-up flex flex-col max-h-[82dvh]">
+      <div className="relative w-full max-w-xl bg-card border border-border rounded-card shadow-2xl overflow-hidden z-10 animate-slide-up flex flex-col max-h-[82dvh]">
         {/* Search input header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-ink/[0.04]">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-bg/40">
           <Search size={18} className="text-muted flex-shrink-0" />
           <input
             ref={inputRef}

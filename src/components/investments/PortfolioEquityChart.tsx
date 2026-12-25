@@ -30,6 +30,7 @@ interface PortfolioEquityChartProps {
   egx30Candles?: CandlePoint[];
   onRequestEgx30?: () => void;
   privacyMode?: boolean;
+  embedded?: boolean;
 }
 
 const RANGES: EquityRange[] = ["1M", "3M", "6M", "1Y"];
@@ -42,6 +43,7 @@ export function PortfolioEquityChart({
   egx30Candles = [],
   onRequestEgx30,
   privacyMode = false,
+  embedded = false,
 }: PortfolioEquityChartProps) {
   const { tr } = useT();
   const themeColors = useThemeColors();
@@ -80,56 +82,44 @@ export function PortfolioEquityChart({
     }
   };
 
-  return (
-    <Card className="p-4 sm:p-5 space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
+  const inner = (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 flex-wrap min-w-0">
+          {!embedded && (
             <h3 className="text-sm font-semibold text-ink">
-              {tr("Portfolio Performance", "أداء المحفظة الإجمالي")}
+              {tr("Portfolio Performance", "أداء المحفظة")}
             </h3>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 text-xs font-mono font-bold tabular-nums ltr-nums",
-                isPositive ? "text-emerald-400" : "text-rose-400",
-              )}
-            >
-              {isPositive ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
-              {isPositive ? "+" : ""}
-              {deltaPct.toFixed(2)}%
-            </span>
-            <span
-              className={cn(
-                "text-xs font-mono text-muted tabular-nums ltr-nums",
-                privacyMode && "privacy-blur",
-              )}
-            >
-              ({isPositive ? "+" : "-"}
-              {formatCurrency(Math.abs(deltaVal), displayCurrency)} · {range})
-            </span>
-          </div>
-          <p className="text-[11px] text-muted mt-0.5">
-            {mode === "value"
-              ? tr(
-                  "Combined historical value of your Stocks, Gold & portfolio assets",
-                  "القيمة التاريخية المجمّعة للأسهم والذهب وباقي أصول المحفظة",
-                )
-              : tr(
-                  "Normalized % return vs Egypt Gold 24K & EGX30",
-                  "مقارنة نسبة العائد مقابل ذهب عيار 24 ومؤشر البورصة EGX30",
-                )}
-          </p>
+          )}
+          <span
+            className={cn(
+              "inline-flex items-center gap-1 text-xs font-semibold tabular-nums ltr-nums",
+              isPositive ? "text-up" : "text-down",
+            )}
+          >
+            {isPositive ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
+            {isPositive ? "+" : ""}
+            {deltaPct.toFixed(2)}%
+          </span>
+          <span
+            className={cn(
+              "text-xs text-muted tabular-nums ltr-nums",
+              privacyMode && "privacy-blur",
+            )}
+          >
+            {isPositive ? "+" : "-"}
+            {formatCurrency(Math.abs(deltaVal), displayCurrency)} · {range}
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Mode toggle: Value vs Benchmark % */}
-          <div className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border">
+          <div className="inline-flex p-0.5 rounded-xl bg-bg border border-border">
             <button
               type="button"
               onClick={() => setMode("value")}
               className={cn(
-                "px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap",
-                mode === "value" ? "bg-ink/[0.08] text-ink" : "text-muted hover:text-ink",
+                "px-2.5 py-1 min-h-[30px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap",
+                mode === "value" ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
               )}
             >
               {tr("Value", "القيمة")}
@@ -138,27 +128,23 @@ export function PortfolioEquityChart({
               type="button"
               onClick={handleCompareClick}
               className={cn(
-                "px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap",
-                mode === "compare" ? "bg-ink/[0.08] text-ink" : "text-muted hover:text-ink",
+                "px-2.5 py-1 min-h-[30px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap",
+                mode === "compare" ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
               )}
             >
-              {tr("vs Gold / EGX30", "مقابل الذهب / EGX30")}
+              {tr("Compare", "مقارنة")}
             </button>
           </div>
 
-          {/* Time Range Selector */}
-          <div
-            className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border"
-            dir="ltr"
-          >
+          <div className="inline-flex p-0.5 rounded-xl bg-bg border border-border" dir="ltr">
             {RANGES.map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRange(r)}
                 className={cn(
-                  "px-2 py-1 rounded-md text-[11px] font-mono font-semibold transition-colors whitespace-nowrap",
-                  range === r ? "bg-blue-600 text-white" : "text-muted hover:text-ink",
+                  "px-2 py-1 min-h-[30px] rounded-lg text-xs font-semibold transition-colors whitespace-nowrap tabular-nums",
+                  range === r ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
                 )}
               >
                 {r}
@@ -168,13 +154,12 @@ export function PortfolioEquityChart({
         </div>
       </div>
 
-      {/* Benchmark legend toggles in Compare mode */}
       {mode === "compare" && (
-        <div className="flex flex-wrap items-center gap-3 text-[11px]">
-          <span className="inline-flex items-center gap-1.5 text-ink/85 font-medium">
-            <span className="w-2.5 h-0.5 rounded-full bg-blue-400 inline-block" />
-            <span>{tr("Your Portfolio", "محفظتك")}</span>
-            <span className="font-mono ltr-nums">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-ink font-medium">
+            <span className="w-2.5 h-0.5 rounded-full bg-accent inline-block" />
+            <span>{tr("Portfolio", "محفظتك")}</span>
+            <span className="tabular-nums ltr-nums text-muted">
               ({deltaPct >= 0 ? "+" : ""}
               {deltaPct.toFixed(1)}%)
             </span>
@@ -185,12 +170,12 @@ export function PortfolioEquityChart({
               onClick={() => setShowGold((v) => !v)}
               className={cn(
                 "inline-flex items-center gap-1.5 transition-opacity",
-                showGold ? "text-amber-300" : "text-muted/60 line-through",
+                showGold ? "text-ink" : "text-muted/50 line-through",
               )}
             >
               <span className="w-2.5 h-0.5 rounded-full bg-amber-400 inline-block" />
               <span>{tr("Gold 24K", "ذهب 24")}</span>
-              <span className="font-mono ltr-nums">
+              <span className="tabular-nums ltr-nums text-muted">
                 (
                 {last.goldPct !== null
                   ? `${last.goldPct >= 0 ? "+" : ""}${last.goldPct.toFixed(1)}%`
@@ -205,12 +190,12 @@ export function PortfolioEquityChart({
               onClick={() => setShowEgx30((v) => !v)}
               className={cn(
                 "inline-flex items-center gap-1.5 transition-opacity",
-                showEgx30 ? "text-emerald-300" : "text-muted/60 line-through",
+                showEgx30 ? "text-ink" : "text-muted/50 line-through",
               )}
             >
-              <span className="w-2.5 h-0.5 rounded-full bg-emerald-400 inline-block" />
+              <span className="w-2.5 h-0.5 rounded-full bg-up inline-block" />
               <span>EGX30</span>
-              <span className="font-mono ltr-nums">
+              <span className="tabular-nums ltr-nums text-muted">
                 (
                 {last.egx30Pct !== null
                   ? `${last.egx30Pct >= 0 ? "+" : ""}${last.egx30Pct.toFixed(1)}%`
@@ -222,8 +207,8 @@ export function PortfolioEquityChart({
         </div>
       )}
 
-      <div className="h-[205px] w-full" dir="ltr">
-        <ResponsiveContainer width="100%" height={205}>
+      <div className="h-[195px] w-full" dir="ltr">
+        <ResponsiveContainer width="100%" height={195}>
           {mode === "value" ? (
             <AreaChart data={series} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
               <defs>
@@ -250,7 +235,7 @@ export function PortfolioEquityChart({
                 tick={{ fill: themeColors.muted, fontSize: 10 }}
                 tickLine={false}
                 axisLine={false}
-                width={58}
+                width={54}
                 domain={["auto", "auto"]}
                 tickFormatter={(v: number) =>
                   privacyMode
@@ -321,7 +306,7 @@ export function PortfolioEquityChart({
                 formatter={(val: number, name: string) => [
                   `${val >= 0 ? "+" : ""}${Number(val).toFixed(2)}%`,
                   name === "portfolioPct"
-                    ? tr("Your Portfolio", "محفظتك")
+                    ? tr("Portfolio", "محفظتك")
                     : name === "goldPct"
                       ? tr("Gold 24K", "ذهب 24")
                       : "EGX30",
@@ -361,6 +346,9 @@ export function PortfolioEquityChart({
           )}
         </ResponsiveContainer>
       </div>
-    </Card>
+    </div>
   );
+
+  if (embedded) return inner;
+  return <Card className="p-4 sm:p-5">{inner}</Card>;
 }

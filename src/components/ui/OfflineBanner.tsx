@@ -23,9 +23,9 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="fixed bottom-24 md:bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 max-w-[calc(100vw-2rem)] rounded-full border border-amber-400/20 bg-card/95 px-4 py-2 text-xs text-amber-600 dark:text-amber-200 shadow-xl shadow-black/30 backdrop-blur-md"
+      className="fixed bottom-24 md:bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-card px-4 py-2.5 text-xs font-medium text-ink shadow-lg"
     >
-      <CloudOff size={14} aria-hidden="true" className="flex-shrink-0" />
+      <CloudOff size={14} aria-hidden="true" className="flex-shrink-0 text-accent" />
       <span className="truncate">{t("offline.message")}</span>
     </div>
   );

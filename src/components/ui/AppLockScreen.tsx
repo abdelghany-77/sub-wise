@@ -142,12 +142,12 @@ export function AppLockScreen({
     >
       <div className="w-full max-w-xs flex flex-col items-center">
         <div className="relative mb-5">
-          <BrandLogo className="w-16 h-16 rounded-2xl border border-border" />
+          <BrandLogo className="w-16 h-16 rounded-card border border-border" />
           <span className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-card border border-border flex items-center justify-center">
             {checking && !error ? (
-              <ShieldCheck size={14} className="text-emerald-400" />
+              <ShieldCheck size={14} className="text-up" />
             ) : (
-              <Lock size={13} className="text-blue-400" />
+              <Lock size={13} className="text-accent" />
             )}
           </span>
         </div>
@@ -159,9 +159,7 @@ export function AppLockScreen({
 
         {/* 4 PIN Dots */}
         <div
-          className={`flex items-center justify-center gap-4 my-7 transition-transform ${
-            error ? "animate-pulse" : ""
-          }`}
+          className="flex items-center justify-center gap-4 my-7"
           aria-label="PIN progress"
         >
           {[0, 1, 2, 3].map((idx) => {
@@ -169,12 +167,12 @@ export function AppLockScreen({
             return (
               <span
                 key={idx}
-                className={`w-3.5 h-3.5 rounded-full transition-all duration-150 ${
+                className={`w-3.5 h-3.5 rounded-full transition-colors duration-150 ${
                   error
-                    ? "bg-rose-500 scale-110 ring-4 ring-rose-500/20"
+                    ? "bg-down"
                     : filled
-                      ? "bg-blue-400 scale-110 ring-4 ring-blue-500/20"
-                      : "bg-ink/[0.08] border border-border"
+                      ? "bg-accent"
+                      : "bg-card border border-border"
                 }`}
               />
             );
@@ -182,7 +180,7 @@ export function AppLockScreen({
         </div>
 
         <div className="h-5 mb-4 text-center">
-          {error && <p className="text-xs font-medium text-rose-400">{t("pin.wrong")}</p>}
+          {error && <p className="text-xs font-medium text-down">{t("pin.wrong")}</p>}
         </div>
 
         {/* Mobile-Ergonomic Numeric Keypad */}
@@ -197,7 +195,7 @@ export function AppLockScreen({
                   onClick={handleBiometricUnlock}
                   disabled={bioBusy}
                   aria-label="Unlock with Biometrics"
-                  className="h-14 rounded-2xl bg-blue-500/15 hover:bg-blue-500/25 active:scale-95 border border-blue-500/30 flex items-center justify-center text-blue-300 transition-all disabled:opacity-50"
+                  className="h-14 rounded-card bg-accent/15 hover:bg-accent/25 active:scale-95 border border-accent/40 flex items-center justify-center text-accent transition-all disabled:opacity-50"
                 >
                   <Fingerprint size={22} />
                 </button>
@@ -210,7 +208,7 @@ export function AppLockScreen({
                   type="button"
                   onClick={handleBackspace}
                   aria-label="Delete digit"
-                  className="h-14 rounded-2xl bg-ink/[0.04] hover:bg-ink/[0.06] active:scale-95 border border-border flex items-center justify-center text-muted hover:text-ink transition-all"
+                  className="h-14 rounded-card bg-card hover:border-accent/50 active:scale-95 border border-border flex items-center justify-center text-muted hover:text-ink transition-all"
                 >
                   <Delete size={20} />
                 </button>
@@ -221,7 +219,7 @@ export function AppLockScreen({
                 key={k}
                 type="button"
                 onClick={() => handleDigit(k)}
-                className="h-14 rounded-2xl bg-ink/[0.04] hover:bg-ink/[0.06] active:scale-95 active:bg-blue-600/30 border border-border text-xl font-semibold text-ink tabular-nums transition-all"
+                className="h-14 rounded-card bg-card hover:border-accent/50 active:scale-95 active:bg-accent active:text-on-accent border border-border text-xl font-semibold text-ink tabular-nums transition-all"
               >
                 {k}
               </button>
