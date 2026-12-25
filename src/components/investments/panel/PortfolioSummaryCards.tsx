@@ -1,4 +1,4 @@
-import { Clock, Plus, RefreshCw } from "lucide-react";
+import { ChevronDown, ChevronUp, Clock, Plus, RefreshCw } from "lucide-react";
 import { Card } from "../../ui/Card";
 import { Button } from "../../ui/Button";
 import { MoneyValue } from "../../ui/MoneyValue";
@@ -22,10 +22,14 @@ interface PortfolioSummaryCardsProps {
   blur: string | false;
   isRtl: boolean;
   tr: TranslateFn;
+  showChartToggle?: boolean;
+  chartOpen?: boolean;
+  onToggleChart?: () => void;
   onSelectRiskProfile: (rk: RiskProfile) => void;
   onChangeCurrency: (c: "EGP" | "USD") => void;
   onRefresh: () => void;
   onAddAsset: () => void;
+  embeddedChart?: React.ReactNode;
 }
 
 export function PortfolioSummaryCards({
@@ -43,54 +47,75 @@ export function PortfolioSummaryCards({
   blur,
   isRtl,
   tr,
+  showChartToggle = false,
+  chartOpen = true,
+  onToggleChart,
   onSelectRiskProfile,
   onChangeCurrency,
   onRefresh,
   onAddAsset,
+  embeddedChart,
 }: PortfolioSummaryCardsProps) {
-  return (
-    <>
-      {/* Clean Top Control Bar + EGX Market Session Status */}
-      <div className="glass-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          {/* Live EGX Session Indicator (Quiet unboxed metadata) */}
-          <div className="flex items-center gap-2 text-xs min-w-0 flex-wrap">
-            <Clock
-              size={13}
-              className={
-                egxMarketStatus.isOpen
-                  ? "text-emerald-400 flex-shrink-0"
-                  : "text-muted flex-shrink-0"
-              }
-            />
-            <span
-              className={cn(
-                "font-semibold whitespace-nowrap",
-                egxMarketStatus.isOpen ? "text-emerald-400" : "text-muted",
-              )}
-            >
-              {isRtl ? egxMarketStatus.labelAr : egxMarketStatus.label}
-            </span>
-            <span className="text-muted/60" aria-hidden="true">
-              ·
-            </span>
-            <span className="text-[11px] text-muted">
-              {isRtl ? egxMarketStatus.detailAr : egxMarketStatus.detail}
-            </span>
-          </div>
+  const passiveSub =
+    totals.monthlyPassiveDisplay > 0
+      ? tr(
+          `${formatCurrency(totals.monthlyPassiveDisplay, dispCur)}/mo passive`,
+          `${formatCurrency(totals.monthlyPassiveDisplay, dispCur)}/شهر عائد`,
+        )
+      : totals.totalRealized !== 0 || totals.totalDividends > 0
+        ? tr(
+            `Realized ${totals.totalRealized >= 0 ? "+" : ""}${Math.round(totals.totalRealized).toLocaleString()} · Div ${Math.round(totals.totalDividends).toLocaleString()}`,
+            `محقق ${totals.totalRealized >= 0 ? "+" : ""}${Math.round(totals.totalRealized).toLocaleString()} · توزيعات ${Math.round(totals.totalDividends).toLocaleString()}`,
+          )
+        : tr("Unrealized + realized + yield", "غير محقق + محقق + توزيعات");
 
+  return (
+    <Card padding="sm" className="!p-4 space-y-3.5">
+      {/* Top Bar: Session Status + Live Ticker + Controls */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-border">
+        <div className="flex flex-wrap items-center gap-2 min-w-0 text-xs">
+          <span
+            className={cn(
+              "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-semibold whitespace-nowrap",
+              egxMarketStatus.isOpen
+                ? "bg-up/12 border-up/30 text-up"
+                : "bg-bg border-border text-muted",
+            )}
+          >
+            <Clock size={12} />
+            <span>{isRtl ? egxMarketStatus.labelAr : egxMarketStatus.label}</span>
+          </span>
           {goldFx && Number.isFinite(goldFx.usdEgp) && Number.isFinite(goldFx.gold21kEgp) && (
-            <span className="hidden xl:inline text-[11px] font-mono text-muted tabular-nums ltr-nums">
-              · 21K {Math.round(goldFx.gold21kEgp).toLocaleString()} EGP · USD{" "}
-              {goldFx.usdEgp.toFixed(2)}
+            <span className="hidden xl:inline-flex items-center gap-2 text-[11px] text-muted ltr-nums tabular-nums">
+              <span>
+                USD/EGP <strong className="text-ink">{goldFx.usdEgp.toFixed(2)}</strong>
+              </span>
+              <span>·</span>
+              <span>
+                21K{" "}
+                <strong className="text-ink">
+                  {Math.round(goldFx.gold21kEgp).toLocaleString()}
+                </strong>
+              </span>
+              {goldFx.egyptMarket?.goldDollarEgp ? (
+                <>
+                  <span>·</span>
+                  <span>
+                    {tr("Gold USD", "دولار الذهب")}{" "}
+                    <strong className="text-ink">
+                      {goldFx.egyptMarket.goldDollarEgp.toFixed(2)}
+                    </strong>
+                  </span>
+                </>
+              ) : null}
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap ms-auto">
-          {/* Compact Risk Switcher */}
+        <div className="flex items-center gap-1.5 flex-wrap ms-auto">
+          {/* Risk Switcher */}
           <div
-            className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border"
+            className="inline-flex p-0.5 rounded-lg bg-bg border border-border"
             role="group"
             aria-label={tr("Risk profile", "مستوى المخاطرة")}
           >
@@ -100,9 +125,9 @@ export function PortfolioSummaryCards({
                 type="button"
                 onClick={() => onSelectRiskProfile(rk)}
                 className={cn(
-                  "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap",
+                  "px-2.5 py-1 min-h-[30px] rounded-md text-[11px] font-semibold transition-colors whitespace-nowrap",
                   profile.riskProfile === rk
-                    ? "bg-blue-600 text-white"
+                    ? "bg-accent text-on-accent"
                     : "text-muted hover:text-ink",
                 )}
               >
@@ -112,18 +137,15 @@ export function PortfolioSummaryCards({
           </div>
 
           {/* Currency Switch */}
-          <div
-            className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border"
-            dir="ltr"
-          >
+          <div className="inline-flex p-0.5 rounded-lg bg-bg border border-border" dir="ltr">
             {(["EGP", "USD"] as const).map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => onChangeCurrency(c)}
                 className={cn(
-                  "px-2.5 py-1 min-h-[32px] rounded-md text-[11px] font-mono font-semibold transition-colors",
-                  dispCur === c ? "bg-ink/[0.08] text-ink" : "text-muted hover:text-ink",
+                  "px-2 py-1 min-h-[30px] rounded-md text-[11px] font-semibold transition-colors",
+                  dispCur === c ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
                 )}
               >
                 {c}
@@ -137,213 +159,205 @@ export function PortfolioSummaryCards({
             variant="ghost"
             onClick={onRefresh}
             disabled={isRefreshing}
-            className="min-h-[36px]"
+            className="min-h-[32px] px-2.5 text-xs"
           >
-            <RefreshCw size={13} className={cn(isRefreshing && "animate-spin")} />
+            <RefreshCw size={12} className={cn(isRefreshing && "animate-spin")} />
             <span className="hidden xs:inline">
-              {isRefreshing ? tr("Syncing...", "جاري التحديث...") : tr("Refresh", "تحديث")}
+              {isRefreshing ? tr("Syncing", "تحديث...") : tr("Refresh", "تحديث")}
             </span>
           </Button>
           <Button
             type="button"
             size="sm"
             onClick={onAddAsset}
-            icon={<Plus size={15} />}
-            className="min-h-[36px]"
+            icon={<Plus size={14} />}
+            className="min-h-[32px] px-3 text-xs"
           >
             {tr("Add Asset", "إضافة أصل")}
           </Button>
         </div>
       </div>
 
-      {/* Combined Executive KPI Strip (Stocks + Gold + Other unified at top) */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 xl:grid-cols-4 gap-3">
-        <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-muted">
-            {tr("Combined Portfolio", "إجمالي المحفظة")}
+      {/* 4-Column Executive Portfolio KPIs */}
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+        <div className="min-w-0 space-y-1">
+          <p className="text-[11px] font-semibold text-muted">
+            {tr("Portfolio Value", "إجمالي المحفظة")}
           </p>
-          <div className="min-w-0">
-            <MoneyValue
-              amount={totals.totalValue}
-              currency={dispCur}
-              size="xl"
-              privacyMode={privacyMode}
-              className="font-extrabold text-ink"
-            />
-          </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-muted flex-wrap">
-            <span>{tr(`${holdingsCount} assets`, `${holdingsCount} أصل`)}</span>
-            <span aria-hidden="true">·</span>
-            <span>{tr(`${watchlistCount} watched`, `${watchlistCount} للمراقبة`)}</span>
-          </div>
-          {/* Clean proportional Stocks vs Gold split bar */}
-          {totals.totalValue > 0 && (
-            <div className="pt-1 space-y-1.5">
-              <div className="h-1.5 rounded-full bg-ink/[0.04] overflow-hidden flex">
-                {groupTotals.stocks.pctOfTotal > 0 && (
-                  <div
-                    className="h-full bg-blue-500"
-                    style={{ width: `${groupTotals.stocks.pctOfTotal}%` }}
-                    title={`${tr("Stocks", "الأسهم")} ${groupTotals.stocks.pctOfTotal.toFixed(0)}%`}
-                  />
-                )}
-                {groupTotals.gold.pctOfTotal > 0 && (
-                  <div
-                    className="h-full bg-amber-400"
-                    style={{ width: `${groupTotals.gold.pctOfTotal}%` }}
-                    title={`${tr("Gold", "الذهب")} ${groupTotals.gold.pctOfTotal.toFixed(0)}%`}
-                  />
-                )}
-                {groupTotals.other.pctOfTotal > 0 && (
-                  <div
-                    className="h-full bg-emerald-400"
-                    style={{ width: `${groupTotals.other.pctOfTotal}%` }}
-                    title={`${tr("CDs & Crypto", "الشهادات والكريبتو")} ${groupTotals.other.pctOfTotal.toFixed(0)}%`}
-                  />
-                )}
-              </div>
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted">
-                {groupTotals.stocks.count > 0 && (
-                  <span className="text-blue-300/85">
-                    {tr("Stocks", "أسهم")}{" "}
-                    <span className="font-mono ltr-nums">
-                      {groupTotals.stocks.pctOfTotal.toFixed(0)}%
-                    </span>
-                  </span>
-                )}
-                {groupTotals.gold.count > 0 && (
-                  <span className="text-amber-300/85">
-                    {tr("Gold", "ذهب")}{" "}
-                    <span className="font-mono ltr-nums">
-                      {groupTotals.gold.pctOfTotal.toFixed(0)}%
-                    </span>
-                  </span>
-                )}
-                {groupTotals.other.count > 0 && (
-                  <span className="text-emerald-300/85">
-                    {tr("Other", "أخرى")}{" "}
-                    <span className="font-mono ltr-nums">
-                      {groupTotals.other.pctOfTotal.toFixed(0)}%
-                    </span>
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
-        </Card>
+          <MoneyValue
+            amount={totals.totalValue}
+            currency={dispCur}
+            size="lg"
+            decimals={0}
+            privacyMode={privacyMode}
+            className="font-extrabold text-ink"
+          />
+          <p className="text-[11px] text-muted">
+            {tr(
+              `${totals.activeCount || holdingsCount} active`,
+              `${totals.activeCount || holdingsCount} نشط`,
+            )}
+            {totals.closedCount > 0 &&
+              ` · ${tr(`${totals.closedCount} closed`, `${totals.closedCount} مغلق`)}`}
+            {` · ${tr(`${watchlistCount} watch`, `${watchlistCount} مراقبة`)}`}
+          </p>
+        </div>
 
-        <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-muted">
+        <div className="min-w-0 space-y-1">
+          <p className="text-[11px] font-semibold text-muted">
             {totals.anyEgxFeesApplied
-              ? tr("Net Unrealized P/L", "صافي الربح/الخسارة")
-              : tr("Unrealized P/L", "الربح/الخسارة")}
+              ? tr("Unrealized P/L (Net)", "الربح غير المحقق (صافي)")
+              : tr("Unrealized P/L", "الربح/الخسارة غير المحققة")}
           </p>
-          <div className="min-w-0">
-            <MoneyValue
-              amount={totals.totalUnrealized}
-              currency={dispCur}
-              showPlus
-              size="xl"
-              privacyMode={privacyMode}
-              className={cn(
-                "font-extrabold",
-                totals.totalUnrealized >= 0 ? "text-emerald-400" : "text-rose-400",
-              )}
-            />
-          </div>
+          <MoneyValue
+            amount={totals.totalUnrealized}
+            currency={dispCur}
+            showPlus
+            decimals={0}
+            size="lg"
+            privacyMode={privacyMode}
+            className={cn("font-extrabold", totals.totalUnrealized >= 0 ? "text-up" : "text-down")}
+          />
           <p className="text-[11px] text-muted flex items-center gap-1.5 flex-wrap">
             <span
               className={cn(
-                "font-mono font-semibold ltr-nums",
-                totals.totalUnrealizedPct >= 0 ? "text-emerald-400/90" : "text-rose-400/90",
+                "font-semibold ltr-nums",
+                totals.totalUnrealizedPct >= 0 ? "text-up" : "text-down",
               )}
             >
               {totals.totalUnrealizedPct >= 0 ? "+" : ""}
               {totals.totalUnrealizedPct.toFixed(2)}%
             </span>
-            {totals.anyEgxFeesApplied && (
-              <span className="text-muted">· {tr("incl. EGX fees", "بعد عمولة البورصة")}</span>
-            )}
+            {totals.anyEgxFeesApplied && <span>· {tr("EGX fees incl.", "بعد العمولة")}</span>}
           </p>
-        </Card>
+        </div>
 
-        <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-muted">{tr("Today's Move", "تغيّر اليوم")}</p>
-          <div className="min-w-0">
-            <MoneyValue
-              amount={totals.totalTodayChange}
-              currency={dispCur}
-              showPlus
-              size="xl"
-              privacyMode={privacyMode}
-              className={cn(
-                "font-extrabold",
-                totals.totalTodayChange >= 0 ? "text-emerald-400" : "text-rose-400",
-              )}
-            />
-          </div>
+        <div className="min-w-0 space-y-1">
+          <p className="text-[11px] font-semibold text-muted">{tr("Today's Move", "تغيّر اليوم")}</p>
+          <MoneyValue
+            amount={totals.totalTodayChange}
+            currency={dispCur}
+            showPlus
+            decimals={0}
+            size="lg"
+            privacyMode={privacyMode}
+            className={cn("font-extrabold", totals.totalTodayChange >= 0 ? "text-up" : "text-down")}
+          />
           <p className="text-[11px] text-muted">
             {lastRefreshAt
               ? tr(
-                  `Updated ${new Date(lastRefreshAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-                  `آخر تحديث ${new Date(lastRefreshAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+                  `Synced ${new Date(lastRefreshAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+                  `تحديث ${new Date(lastRefreshAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
                 )
-              : tr("Tap Refresh for live quotes", "اضغط تحديث لجلب الأسعار")}
+              : tr("Tap Refresh for live quotes", "اضغط تحديث للأسعار المباشرة")}
           </p>
-        </Card>
+        </div>
 
-        <Card padding="sm" className="!p-4 min-w-0 space-y-2">
-          <p className="text-xs font-medium text-muted">
-            {groupTotals.gold.count > 0 && totals.monthlyPassiveDisplay <= 0
-              ? tr("Gold Holdings", "محفظة الذهب")
-              : tr("Est. Monthly Yield", "العائد الشهري المتوقع")}
+        <div className="min-w-0 space-y-1">
+          <p className="text-[11px] font-semibold text-muted">
+            {tr("Total Return", "العائد الكلي")}
           </p>
-          {groupTotals.gold.count > 0 && totals.monthlyPassiveDisplay <= 0 ? (
-            <>
-              <div className="min-w-0">
-                <MoneyValue
-                  amount={groupTotals.gold.value}
-                  currency={dispCur}
-                  size="xl"
-                  privacyMode={privacyMode}
-                  className="font-extrabold text-amber-300"
-                />
-              </div>
-              <p className={cn("text-[11px] text-muted", blur)}>
-                {groupTotals.gold.totalGrams > 0
-                  ? tr(
-                      `${groupTotals.gold.totalGrams.toLocaleString()}g total`,
-                      `إجمالي ${groupTotals.gold.totalGrams.toLocaleString()} جرام`,
-                    )
-                  : tr(
-                      `${groupTotals.gold.count} gold assets`,
-                      `${groupTotals.gold.count} أصل ذهب`,
-                    )}
-              </p>
-            </>
-          ) : (
-            <>
-              <div className="min-w-0">
-                <MoneyValue
-                  amount={totals.monthlyPassiveDisplay}
-                  currency={dispCur}
-                  size="xl"
-                  privacyMode={privacyMode}
-                  className="font-extrabold text-sky-300"
-                />
-              </div>
-              <p className={cn("text-[11px] text-muted", blur)}>
-                {totals.totalDividends > 0
-                  ? tr(
-                      `Dividends: ${formatCurrency(totals.totalDividends, dispCur)}`,
-                      `التوزيعات: ${formatCurrency(totals.totalDividends, dispCur)}`,
-                    )
-                  : tr("From bank CDs & fixed income", "من الشهادات والدخل الثابت")}
-              </p>
-            </>
-          )}
-        </Card>
+          <MoneyValue
+            amount={totals.totalReturn}
+            currency={dispCur}
+            showPlus
+            decimals={0}
+            size="lg"
+            privacyMode={privacyMode}
+            className={cn("font-extrabold", totals.totalReturn >= 0 ? "text-up" : "text-down")}
+          />
+          <p className={cn("text-[11px] text-muted truncate", blur)} title={passiveSub}>
+            <span
+              className={cn(
+                "font-semibold ltr-nums me-1",
+                totals.totalReturnPct >= 0 ? "text-up" : "text-down",
+              )}
+            >
+              {totals.totalReturnPct >= 0 ? "+" : ""}
+              {totals.totalReturnPct.toFixed(1)}%
+            </span>
+            · {passiveSub}
+          </p>
+        </div>
       </div>
-    </>
+
+      {/* Allocation Bar + Chart Collapse Toggle */}
+      {totals.totalValue > 0 && (
+        <div className="pt-2.5 border-t border-border space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
+              {groupTotals.stocks.count > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-accent" />
+                  <span>{tr("Stocks", "أسهم")}</span>
+                  <strong className="text-ink ltr-nums">
+                    {groupTotals.stocks.pctOfTotal.toFixed(0)}%
+                  </strong>
+                </span>
+              )}
+              {groupTotals.gold.count > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <span>{tr("Gold", "ذهب")}</span>
+                  <strong className="text-ink ltr-nums">
+                    {groupTotals.gold.pctOfTotal.toFixed(0)}%
+                  </strong>
+                  {groupTotals.gold.totalGrams > 0 && (
+                    <span className="ltr-nums">({groupTotals.gold.totalGrams}g)</span>
+                  )}
+                </span>
+              )}
+              {groupTotals.other.count > 0 && (
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-up" />
+                  <span>{tr("CDs & Crypto", "شهادات وكريبتو")}</span>
+                  <strong className="text-ink ltr-nums">
+                    {groupTotals.other.pctOfTotal.toFixed(0)}%
+                  </strong>
+                </span>
+              )}
+            </div>
+
+            {showChartToggle && onToggleChart && (
+              <button
+                type="button"
+                onClick={onToggleChart}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent hover:underline"
+              >
+                <span>
+                  {chartOpen
+                    ? tr("Hide Chart", "إخفاء الرسم")
+                    : tr("Show Performance", "عرض الأداء")}
+                </span>
+                {chartOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </button>
+            )}
+          </div>
+
+          <div className="h-1.5 rounded-full bg-bg overflow-hidden flex">
+            {groupTotals.stocks.pctOfTotal > 0 && (
+              <div
+                className="h-full bg-accent"
+                style={{ width: `${groupTotals.stocks.pctOfTotal}%` }}
+              />
+            )}
+            {groupTotals.gold.pctOfTotal > 0 && (
+              <div
+                className="h-full bg-amber-500"
+                style={{ width: `${groupTotals.gold.pctOfTotal}%` }}
+              />
+            )}
+            {groupTotals.other.pctOfTotal > 0 && (
+              <div className="h-full bg-up" style={{ width: `${groupTotals.other.pctOfTotal}%` }} />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Optional Embedded Equity Curve */}
+      {chartOpen && embeddedChart && (
+        <div className="pt-3 border-t border-border">{embeddedChart}</div>
+      )}
+    </Card>
   );
 }

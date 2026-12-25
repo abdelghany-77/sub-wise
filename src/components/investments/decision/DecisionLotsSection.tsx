@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { Button } from "../../ui/Button";
 import { Input, Select } from "../../ui/FormFields";
 import { cn, formatCurrency, formatDate } from "../../../lib/utils";
@@ -25,6 +25,7 @@ interface DecisionLotsSectionProps {
   onChangeTradeDate: (v: string) => void;
   onChangeTradeNote: (v: string) => void;
   onSubmitTrade: (e: React.FormEvent) => void;
+  onDeleteLot?: (lotId: string) => void;
 }
 
 export function DecisionLotsSection({
@@ -47,6 +48,7 @@ export function DecisionLotsSection({
   onChangeTradeDate,
   onChangeTradeNote,
   onSubmitTrade,
+  onDeleteLot,
 }: DecisionLotsSectionProps) {
   return (
     <div className="space-y-2.5 pt-2 border-t border-border">
@@ -155,15 +157,27 @@ export function DecisionLotsSection({
                 {lot.note ? ` · ${lot.note}` : ""}
               </span>
             </div>
-            <div
-              className={cn(
-                "font-mono text-end tabular-nums ltr-nums text-ink/85 whitespace-nowrap",
-                blur,
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <div
+                className={cn(
+                  "font-semibold text-end tabular-nums ltr-nums text-ink whitespace-nowrap",
+                  blur,
+                )}
+              >
+                {lot.type === "dividend"
+                  ? `+${formatCurrency(lot.price * Math.max(1, lot.quantity), cur)}`
+                  : `${lot.quantity} @ ${formatCurrency(lot.price, cur)}`}
+              </div>
+              {onDeleteLot && holding.lots.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => onDeleteLot(lot.id)}
+                  aria-label={tr("Delete trade lot", "حذف العملية")}
+                  className="p-1 rounded-md text-muted hover:text-down hover:bg-down/10 transition-colors"
+                >
+                  <Trash2 size={13} />
+                </button>
               )}
-            >
-              {lot.type === "dividend"
-                ? `+${formatCurrency(lot.price * Math.max(1, lot.quantity), cur)}`
-                : `${lot.quantity} @ ${formatCurrency(lot.price, cur)}`}
             </div>
           </div>
         ))}

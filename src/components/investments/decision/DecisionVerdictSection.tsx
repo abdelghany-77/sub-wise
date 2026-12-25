@@ -1,4 +1,4 @@
-import { VERDICT_META } from "../../../lib/taVerdictMeta";
+import { getLocalizedVerdictLabel, VERDICT_META } from "../../../lib/taVerdictMeta";
 import { cn, formatCurrency } from "../../../lib/utils";
 import type { AssetDecisionAnalysis, InvestmentHolding } from "../../../types/investments";
 import type { EgxNetMetrics } from "../../../lib/egxFees";
@@ -17,6 +17,7 @@ interface DecisionVerdictSectionProps {
   unrealizedPnlNative: number;
   unrealizedPnlPct: number;
   blur: string | false;
+  isRtl?: boolean;
   tr: TranslateFn;
 }
 
@@ -33,12 +34,13 @@ export function DecisionVerdictSection({
   unrealizedPnlNative,
   unrealizedPnlPct,
   blur,
+  isRtl = false,
   tr,
 }: DecisionVerdictSectionProps) {
   return (
     <>
       {/* 1. DECISION VERDICT CARD */}
-      <div className="p-4 rounded-2xl bg-ink/[0.04] border border-border space-y-3">
+      <div className="p-4 rounded-2xl bg-bg border border-border space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span
@@ -47,7 +49,7 @@ export function DecisionVerdictSection({
                 VERDICT_META[analysis.verdict].badgeClass,
               )}
             >
-              {analysis.verdictLabel}
+              {getLocalizedVerdictLabel(analysis.verdict, Boolean(holding), isRtl)}
             </span>
             <span className="text-xs text-muted font-mono tabular-nums ltr-nums">
               {tr("Score", "التقييم")} {analysis.score >= 0 ? "+" : ""}
@@ -76,27 +78,27 @@ export function DecisionVerdictSection({
 
         {/* Actionable Price Ladder */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 pt-1">
-          <div className="p-2.5 rounded-xl bg-emerald-500/[0.07] border border-emerald-500/20 min-w-0">
-            <span className="text-[10px] text-emerald-300/80 block">
+          <div className="p-2.5 rounded-xl bg-up/10 border border-up/25 min-w-0">
+            <span className="text-[10px] text-up block">
               {tr("Buy / DCA Zone", "منطقة الشراء / التجميع")}
             </span>
-            <span className="text-xs sm:text-sm font-bold font-mono text-emerald-300 tabular-nums ltr-nums break-words">
+            <span className="text-xs sm:text-sm font-bold text-up tabular-nums ltr-nums break-words">
               {analysis.buyZone[0]} – {analysis.buyZone[1]}
             </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-amber-500/[0.07] border border-amber-500/20 min-w-0">
-            <span className="text-[10px] text-amber-300/80 block">
+          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 min-w-0">
+            <span className="text-[10px] text-amber-700 dark:text-amber-300 block">
               {tr("Take-Profit Targets", "أهداف جني الأرباح")}
             </span>
-            <span className="text-xs sm:text-sm font-bold font-mono text-amber-300 tabular-nums ltr-nums break-words">
+            <span className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 tabular-nums ltr-nums break-words">
               T1 {analysis.target1} · T2 {analysis.target2}
             </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-rose-500/[0.07] border border-rose-500/20 min-w-0">
-            <span className="text-[10px] text-rose-300/80 block">
+          <div className="p-2.5 rounded-xl bg-down/10 border border-down/25 min-w-0">
+            <span className="text-[10px] text-down block">
               {tr("Protective Stop-Loss", "وقف الخسارة الوقائي")}
             </span>
-            <span className="text-xs sm:text-sm font-bold font-mono text-rose-300 tabular-nums ltr-nums break-words">
+            <span className="text-xs sm:text-sm font-bold text-down tabular-nums ltr-nums break-words">
               {formatCurrency(analysis.stopLoss, cur)}
             </span>
           </div>

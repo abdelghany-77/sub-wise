@@ -1,4 +1,5 @@
-import { VERDICT_META } from "../../../lib/taVerdictMeta";
+import { getLocalizedVerdictLabel, VERDICT_META } from "../../../lib/taVerdictMeta";
+import { analyzeFixedIncome, localizeFixedIncomeAnalysis } from "../../../lib/taFixedIncome";
 import type { BatchAnalysisJob } from "../../../lib/taWorkerClient";
 import { calculateEgxNetMetrics, DEFAULT_EGX_FEE_RATE_PCT } from "../../../lib/egxFees";
 import {
@@ -46,6 +47,9 @@ export interface PrelimHolding {
   costDisplay: number;
   pnlDisplay: number;
   todayChangeDisplay: number;
+  accruedInterestDisplay: number;
+  syncCdAnalysis: FixedIncomeAnalysis | null;
+  isClosed: boolean;
 }
 
 export interface PrelimWatchlistItem {
@@ -63,6 +67,15 @@ export type GetLiveAssetFn = (params: {
   avgCost?: number;
   fixedIncome?: FixedIncomeDetails;
 }) => LiveAssetData;
+
+function safeConvert(
+  convertFn: (amount: number, currency: string) => number,
+  amount: number,
+  currency: string,
+): number {
+  const val = convertFn(amount, currency);
+  return Number.isFinite(val) ? val : 0;
+}
 
 export function buildPrelimSnapshot(params: {
   holdings: InvestmentHolding[];
@@ -94,32 +107,64 @@ export function buildPrelimSnapshot(params: {
     });
     const isFixed = h.assetClass === "fixed_income";
     const isEgx = h.assetClass === "egx_stock";
-    const egxNet = isEgx
-      ? calculateEgxNetMetrics({
-          quantity: h.quantity,
-          avgCost: h.avgCost,
-          livePrice: live.price,
-          feeRatePct: egxFeeRate,
-          includeFees: includeEgxFees,
-        })
-      : null;
+    const isClosed = !isFixed && h.quantity <= 0;
 
-    const valueNative = isFixed ? (h.fixedIncome?.principal ?? h.avgCost) : h.quantity * live.price;
-    const costNative = isFixed ? (h.fixedIncome?.principal ?? h.avgCost) : h.quantity * h.avgCost;
+    // Deterministic synchronous CD analysis avoids worker flicker and accurately values at-maturity compounding
+    const syncCdAnalysis =
+      isFixed && h.fixedIncome ? analyzeFixedIncome(h.fixedIncome, profile.inflationRatePct) : null;
+    const isAtMaturityCd = isFixed && h.fixedIncome?.payoutFrequency === "maturity";
+
+    const egxNet =
+      isEgx && !isClosed
+        ? calculateEgxNetMetrics({
+            quantity: h.quantity,
+            avgCost: h.avgCost,
+            livePrice: live.price,
+            feeRatePct: egxFeeRate,
+            includeFees: includeEgxFees,
+          })
+        : null;
+
+    const principal = h.fixedIncome?.principal ?? h.avgCost;
+    const valueNative = isFixed
+      ? isAtMaturityCd && syncCdAnalysis
+        ? principal + syncCdAnalysis.accruedInterestToDate
+        : principal
+      : isClosed
+        ? 0
+        : h.quantity * live.price;
+    const costNative = isFixed ? principal : isClosed ? 0 : h.quantity * h.avgCost;
     const pnlNative = egxNet?.feesApplied ? egxNet.netPnl : valueNative - costNative;
     const pnlPct = egxNet?.feesApplied
       ? egxNet.netPnlPct
       : costNative > 0
         ? (pnlNative / costNative) * 100
         : 0;
-    const valueDisplay = convertToDisplayCurrency(valueNative, h.currency);
-    const costDisplay = convertToDisplayCurrency(costNative, h.currency);
-    const pnlDisplay = convertToDisplayCurrency(pnlNative, h.currency);
+
+    const valueDisplay = safeConvert(convertToDisplayCurrency, valueNative, h.currency);
+    const costDisplay = safeConvert(convertToDisplayCurrency, costNative, h.currency);
+    const pnlDisplay = safeConvert(convertToDisplayCurrency, pnlNative, h.currency);
     const prevValueNative =
-      !isFixed && live.changePercent !== 0
+      !isFixed && !isClosed && live.changePercent !== 0
         ? valueNative / (1 + live.changePercent / 100)
         : valueNative;
-    const todayChangeDisplay = convertToDisplayCurrency(valueNative - prevValueNative, h.currency);
+    const todayChangeDisplay = safeConvert(
+      convertToDisplayCurrency,
+      valueNative - prevValueNative,
+      h.currency,
+    );
+
+    // For periodic payout CDs track unlogged accrued interest separately so logged coupons aren't double-counted.
+    // For at-maturity CDs accrued interest is already reflected in valueNative/pnlNative (unrealized).
+    const unloggedAccruedNative =
+      isFixed && !isAtMaturityCd && syncCdAnalysis
+        ? Math.max(0, syncCdAnalysis.accruedInterestToDate - h.dividendsReceived)
+        : 0;
+    const accruedInterestDisplay = safeConvert(
+      convertToDisplayCurrency,
+      unloggedAccruedNative,
+      h.currency,
+    );
 
     return {
       holding: h,
@@ -134,6 +179,9 @@ export function buildPrelimSnapshot(params: {
       costDisplay,
       pnlDisplay,
       todayChangeDisplay,
+      accruedInterestDisplay,
+      syncCdAnalysis,
+      isClosed,
     };
   });
 
@@ -141,32 +189,24 @@ export function buildPrelimSnapshot(params: {
   const analysisJobs: BatchAnalysisJob[] = [];
 
   for (const p of prelimHoldings) {
+    if (p.isClosed || p.holding.assetClass === "fixed_income") continue;
     const weightPct = holdingTotalValue > 0 ? (p.valueDisplay / holdingTotalValue) * 100 : 0;
-    if (p.holding.assetClass === "fixed_income" && p.holding.fixedIncome) {
-      analysisJobs.push({
-        key: `h:${p.holding.id}`,
-        kind: "fixed",
-        fixedIncome: p.holding.fixedIncome,
-        inflationRatePct: profile.inflationRatePct,
-      });
-    } else {
-      analysisJobs.push({
-        key: `h:${p.holding.id}`,
-        kind: "market",
-        input: {
-          candles: p.live.candles,
-          currentPrice: p.live.price,
-          fiftyTwoWeekHigh: p.live.fiftyTwoWeekHigh,
-          fiftyTwoWeekLow: p.live.fiftyTwoWeekLow,
-          riskProfile: profile.riskProfile,
-          isOwned: true,
-          avgCost: p.holding.avgCost,
-          portfolioWeightPct: weightPct,
-          maxSingleAssetPct: profile.maxSingleAssetPct,
-          targetExitPrice: p.holding.targetExitPrice,
-        },
-      });
-    }
+    analysisJobs.push({
+      key: `h:${p.holding.id}`,
+      kind: "market",
+      input: {
+        candles: p.live.candles,
+        currentPrice: p.live.price,
+        fiftyTwoWeekHigh: p.live.fiftyTwoWeekHigh,
+        fiftyTwoWeekLow: p.live.fiftyTwoWeekLow,
+        riskProfile: profile.riskProfile,
+        isOwned: true,
+        avgCost: p.holding.avgCost,
+        portfolioWeightPct: weightPct,
+        maxSingleAssetPct: profile.maxSingleAssetPct,
+        targetExitPrice: p.holding.targetExitPrice,
+      },
+    });
   }
 
   const prelimWatchlist: PrelimWatchlistItem[] = watchlist.map((item) => {
@@ -202,45 +242,56 @@ export function evaluateHoldingsAndTotals(params: {
   holdings: InvestmentHolding[];
   analysisMap: Record<string, AssetDecisionAnalysis | FixedIncomeAnalysis | undefined>;
   convertToDisplayCurrency: (amount: number, currency: string) => number;
+  isRtl?: boolean;
+  inflationRatePct?: number;
 }): {
   evaluatedHoldings: EvaluatedHolding[];
   totals: PortfolioTotals;
   groupTotals: GroupTotals;
 } {
-  const { prelimHoldings, holdingTotalValue, holdings, analysisMap, convertToDisplayCurrency } =
-    params;
+  const {
+    prelimHoldings,
+    holdingTotalValue,
+    holdings,
+    analysisMap,
+    convertToDisplayCurrency,
+    isRtl = false,
+    inflationRatePct = 18,
+  } = params;
+
   const totalValue = holdingTotalValue;
   const totalCost = prelimHoldings.reduce((s, x) => s + x.costDisplay, 0);
   const totalUnrealized = prelimHoldings.reduce((s, x) => s + x.pnlDisplay, 0);
   const totalUnrealizedPct = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0;
   const totalTodayChange = prelimHoldings.reduce((s, x) => s + x.todayChangeDisplay, 0);
+  const totalAccruedInterest = prelimHoldings.reduce((s, x) => s + x.accruedInterestDisplay, 0);
   const totalRealized = holdings.reduce(
-    (s, h) => s + convertToDisplayCurrency(h.realizedPnl, h.currency),
+    (s, h) => s + safeConvert(convertToDisplayCurrency, h.realizedPnl, h.currency),
     0,
   );
   const totalDividends = holdings.reduce(
-    (s, h) => s + convertToDisplayCurrency(h.dividendsReceived, h.currency),
+    (s, h) => s + safeConvert(convertToDisplayCurrency, h.dividendsReceived, h.currency),
     0,
   );
+  const totalReturn = totalUnrealized + totalRealized + totalDividends + totalAccruedInterest;
+  const totalReturnPct = totalCost > 0 ? (totalReturn / totalCost) * 100 : 0;
 
   let monthlyPassiveDisplay = 0;
 
   const evaluatedHoldings: EvaluatedHolding[] = prelimHoldings.map((p) => {
-    const weightPct = totalValue > 0 ? (p.valueDisplay / totalValue) * 100 : 0;
+    const weightPct = !p.isClosed && totalValue > 0 ? (p.valueDisplay / totalValue) * 100 : 0;
     const computed = analysisMap[`h:${p.holding.id}`];
     let marketAnalysis: AssetDecisionAnalysis | null = null;
     let cdAnalysis: FixedIncomeAnalysis | null = null;
 
-    if (p.holding.assetClass === "fixed_income" && p.holding.fixedIncome) {
-      cdAnalysis =
-        computed && "monthlyIncome" in computed ? (computed as FixedIncomeAnalysis) : null;
-      if (cdAnalysis) {
-        monthlyPassiveDisplay += convertToDisplayCurrency(
-          cdAnalysis.monthlyIncome,
-          p.holding.currency,
-        );
-      }
-    } else {
+    if (p.holding.assetClass === "fixed_income" && p.syncCdAnalysis) {
+      cdAnalysis = localizeFixedIncomeAnalysis(p.syncCdAnalysis, isRtl, inflationRatePct);
+      monthlyPassiveDisplay += safeConvert(
+        convertToDisplayCurrency,
+        p.syncCdAnalysis.monthlyIncome,
+        p.holding.currency,
+      );
+    } else if (!p.isClosed) {
       marketAnalysis =
         computed && "verdict" in computed ? (computed as AssetDecisionAnalysis) : null;
     }
@@ -261,12 +312,15 @@ export function evaluateHoldingsAndTotals(params: {
       costDisplay: p.costDisplay,
       pnlDisplay: p.pnlDisplay,
       todayChangeDisplay: p.todayChangeDisplay,
+      accruedInterestDisplay: p.accruedInterestDisplay,
+      isClosed: p.isClosed,
       weightPct,
       marketAnalysis,
       cdAnalysis,
     };
   });
 
+  const activeHoldings = evaluatedHoldings.filter((e) => !e.isClosed);
   const summarize = (items: EvaluatedHolding[]): GroupSubtotal => {
     const value = items.reduce((s, e) => s + e.valueDisplay, 0);
     const cost = items.reduce((s, e) => s + e.costDisplay, 0);
@@ -276,11 +330,11 @@ export function evaluateHoldingsAndTotals(params: {
     return { count: items.length, value, cost, pnl, pnlPct, pctOfTotal };
   };
 
-  const stocksItems = evaluatedHoldings.filter(
+  const stocksItems = activeHoldings.filter(
     (e) => e.holding.assetClass === "egx_stock" || e.holding.assetClass === "global_stock",
   );
-  const goldItems = evaluatedHoldings.filter((e) => e.holding.assetClass === "gold");
-  const otherItems = evaluatedHoldings.filter(
+  const goldItems = activeHoldings.filter((e) => e.holding.assetClass === "gold");
+  const otherItems = activeHoldings.filter(
     (e) => e.holding.assetClass === "fixed_income" || e.holding.assetClass === "crypto",
   );
   const totalGoldGrams = goldItems
@@ -297,8 +351,13 @@ export function evaluateHoldingsAndTotals(params: {
       totalTodayChange,
       totalRealized,
       totalDividends,
+      totalAccruedInterest,
+      totalReturn,
+      totalReturnPct,
       monthlyPassiveDisplay,
-      anyEgxFeesApplied: evaluatedHoldings.some((e) => e.feesApplied),
+      anyEgxFeesApplied: activeHoldings.some((e) => e.feesApplied),
+      activeCount: activeHoldings.length,
+      closedCount: evaluatedHoldings.length - activeHoldings.length,
     },
     groupTotals: {
       stocks: summarize(stocksItems),
@@ -333,15 +392,56 @@ export function evaluateWatchlistItems(
   });
 }
 
+function localizedMarketReason(verdict: string, isOwned: boolean, tr: TranslateFn): string {
+  if (verdict === "strong_buy") {
+    return isOwned
+      ? tr(
+          "High-conviction accumulation zone — momentum and value align.",
+          "منطقة تجميع قوية — الزخم والسعر في صالحك.",
+        )
+      : tr(
+          "Attractive entry setup — price sits in the buy zone.",
+          "فرصة دخول جذابة — السعر داخل منطقة الشراء.",
+        );
+  }
+  if (verdict === "accumulate") {
+    return isOwned
+      ? tr("Constructive setup for gradual DCA.", "إعداد إيجابي للتعزيز التدريجي.")
+      : tr("Reasonable starter entry near support.", "نقطة دخول جزئية مناسبة قرب الدعم.");
+  }
+  if (verdict === "take_profit") {
+    return isOwned
+      ? tr(
+          "Extended above targets — consider locking partial profit.",
+          "السعر ممتد فوق الأهداف — فكّر في جني أرباح جزئي.",
+        )
+      : tr(
+          "Overextended short-term — wait for a pullback.",
+          "متضخم قصير الأجل — انتظر تراجع السعر.",
+        );
+  }
+  if (verdict === "sell") {
+    return isOwned
+      ? tr(
+          "Multiple caution flags active — review exposure or stop-loss.",
+          "عدة إشارات تحذيرية — راجع الوزن أو وقف الخسارة.",
+        )
+      : tr("Unfavorable entry — risk outweighs reward.", "دخول غير مناسب حالياً — المخاطرة مرتفعة.");
+  }
+  return tr("Hold position and monitor trend.", "احتفظ بالمركز وتابع الاتجاه.");
+}
+
 export function buildRadarAlerts(
   evaluatedHoldings: EvaluatedHolding[],
   evaluatedWatchlist: EvaluatedWatchlist[],
   maxSingleAssetPct: number,
   tr: TranslateFn,
+  isRtl = false,
 ): RadarAlert[] {
   const alerts: RadarAlert[] = [];
 
   for (const eh of evaluatedHoldings) {
+    if (eh.isClosed) continue;
     if (eh.marketAnalysis) {
       const v = eh.marketAnalysis.verdict;
       if (v === "strong_buy" || v === "take_profit" || v === "sell") {
@@ -351,9 +451,9 @@ export function buildRadarAlerts(
           targetId: eh.holding.id,
           symbol: eh.holding.symbol,
           name: eh.holding.name,
-          badge: eh.marketAnalysis.verdictLabel,
+          badge: getLocalizedVerdictLabel(v, true, isRtl, true),
           badgeClass: VERDICT_META[v].badgeClass,
-          reason: eh.marketAnalysis.actionSummary,
+          reason: localizedMarketReason(v, true, tr),
         });
       } else if (eh.weightPct > maxSingleAssetPct) {
         alerts.push({
@@ -362,9 +462,12 @@ export function buildRadarAlerts(
           targetId: eh.holding.id,
           symbol: eh.holding.symbol,
           name: eh.holding.name,
-          badge: "Overweight",
-          badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-          reason: `Represents ${eh.weightPct.toFixed(1)}% of portfolio (above ${maxSingleAssetPct}% cap).`,
+          badge: tr("Overweight", "تركّز مرتفع"),
+          badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+          reason: tr(
+            `Represents ${eh.weightPct.toFixed(1)}% of portfolio (above ${maxSingleAssetPct}% cap).`,
+            `يمثّل ${eh.weightPct.toFixed(1)}% من المحفظة (أعلى من حد ${maxSingleAssetPct}%).`,
+          ),
         });
       }
     } else if (eh.cdAnalysis && (eh.cdAnalysis.isMatured || eh.cdAnalysis.isMaturingSoon)) {
@@ -374,8 +477,13 @@ export function buildRadarAlerts(
         targetId: eh.holding.id,
         symbol: eh.holding.symbol,
         name: eh.holding.name,
-        badge: eh.cdAnalysis.isMatured ? "Matured" : `${eh.cdAnalysis.daysRemaining}d to Maturity`,
-        badgeClass: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+        badge: eh.cdAnalysis.isMatured
+          ? tr("Matured", "مستحقة")
+          : tr(
+              `${eh.cdAnalysis.daysRemaining}d to Maturity`,
+              `${eh.cdAnalysis.daysRemaining} يوم للاستحقاق`,
+            ),
+        badgeClass: "bg-up/15 text-up border-up/30",
         reason: eh.cdAnalysis.actionSummary,
       });
     }
@@ -393,13 +501,19 @@ export function buildRadarAlerts(
         targetId: ew.item.id,
         symbol: ew.item.symbol,
         name: ew.item.name,
-        badge: ew.hitTargetEntry ? "Target Entry Hit" : (ew.analysis?.verdictLabel ?? "Analyzing"),
+        badge: ew.hitTargetEntry
+          ? tr("Target Entry Hit", "وصل لسعر الشراء")
+          : ew.analysis
+            ? getLocalizedVerdictLabel(ew.analysis.verdict, false, isRtl, true)
+            : tr("Analyzing", "قيد التحليل"),
         badgeClass: ew.analysis
           ? VERDICT_META[ew.analysis.verdict].badgeClass
-          : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-        reason:
-          ew.analysis?.actionSummary ??
-          tr("Reached your target entry price.", "وصل إلى سعر الشراء المستهدف."),
+          : "bg-up/15 text-up border-up/30",
+        reason: ew.hitTargetEntry
+          ? tr("Reached your target entry price.", "وصل إلى سعر الشراء المستهدف.")
+          : ew.analysis
+            ? localizedMarketReason(ew.analysis.verdict, false, tr)
+            : tr("Tracking live price.", "متابعة السعر المباشر."),
       });
     }
   }
@@ -419,8 +533,9 @@ export function buildAllocationRows(
     "fixed_income",
     "crypto",
   ];
+  const active = evaluatedHoldings.filter((e) => !e.isClosed);
   return classes.map((cls) => {
-    const currentVal = evaluatedHoldings
+    const currentVal = active
       .filter((e) => e.holding.assetClass === cls)
       .reduce((s, e) => s + e.valueDisplay, 0);
     const actualPct = totalValue > 0 ? (currentVal / totalValue) * 100 : 0;

@@ -64,6 +64,7 @@ export interface InvestmentsState {
       note?: string;
     },
   ) => void;
+  deleteTradeLot: (holdingId: string, lotId: string) => void;
 
   // Watchlist CRUD
   addToWatchlist: (input: Omit<WatchlistItem, "id" | "createdAt">) => string;

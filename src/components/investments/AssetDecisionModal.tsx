@@ -5,7 +5,8 @@ import { useShallow } from "zustand/react/shallow";
 import { useInvestmentsStore } from "../../store/useInvestmentsStore";
 import { useStore } from "../../store/useStore";
 import { useToastStore } from "../../store/useToastStore";
-import { useFixedIncomeAnalysis, useMarketAnalysis } from "../../lib/taWorkerClient";
+import { useMarketAnalysis } from "../../lib/taWorkerClient";
+import { analyzeFixedIncome, localizeFixedIncomeAnalysis } from "../../lib/taFixedIncome";
 import { todayISO } from "../../lib/utils";
 import { useT } from "../../lib/i18n";
 import type { InvestmentHolding, WatchlistItem } from "../../types/investments";
@@ -47,6 +48,7 @@ export function AssetDecisionModal({
     refreshSingleSymbol,
     refreshAllMarketData,
     recordTrade,
+    deleteTradeLot,
     updateHolding,
     deleteHolding,
     removeFromWatchlist,
@@ -61,6 +63,7 @@ export function AssetDecisionModal({
       refreshSingleSymbol: s.refreshSingleSymbol,
       refreshAllMarketData: s.refreshAllMarketData,
       recordTrade: s.recordTrade,
+      deleteTradeLot: s.deleteTradeLot,
       updateHolding: s.updateHolding,
       deleteHolding: s.deleteHolding,
       removeFromWatchlist: s.removeFromWatchlist,
@@ -70,7 +73,7 @@ export function AssetDecisionModal({
   );
   const privacyMode = useStore((s) => s.privacyMode);
   const addToast = useToastStore((s) => s.addToast);
-  const { tr, lang } = useT();
+  const { tr, lang, isRtl } = useT();
 
   const [chartRange, setChartRange] = useState<ChartRange>("6M");
   const [refreshing, setRefreshing] = useState(false);
@@ -178,11 +181,12 @@ export function AssetDecisionModal({
   ]);
   const { data: analysis } = useMarketAnalysis(marketInput);
 
-  // Fixed Income Analysis (offloaded to Web Worker)
-  const { data: cdAnalysis } = useFixedIncomeAnalysis(
-    holding?.fixedIncome,
-    profile.inflationRatePct,
-  );
+  // Synchronous localized Fixed Income Analysis (zero flicker)
+  const cdAnalysis = useMemo(() => {
+    if (!holding?.fixedIncome) return null;
+    const raw = analyzeFixedIncome(holding.fixedIncome, profile.inflationRatePct);
+    return localizeFixedIncomeAnalysis(raw, isRtl, profile.inflationRatePct);
+  }, [holding?.fixedIncome, profile.inflationRatePct, isRtl]);
 
   // Chart data slice by range
   const chartData = useMemo(() => sliceChartData(live?.candles, chartRange), [live, chartRange]);
@@ -283,6 +287,16 @@ export function AssetDecisionModal({
       addToast({
         type: "error",
         message: tr("Enter a valid quantity.", "أدخل كمية صحيحة."),
+      });
+      return;
+    }
+    if (tradeType === "sell" && q > holding.quantity + 1e-6) {
+      addToast({
+        type: "error",
+        message: tr(
+          `Cannot sell more than owned (${holding.quantity.toLocaleString()}).`,
+          `لا يمكن بيع كمية أكبر من المملوك (${holding.quantity.toLocaleString()}).`,
+        ),
       });
       return;
     }
@@ -461,6 +475,7 @@ export function AssetDecisionModal({
                   unrealizedPnlNative={unrealizedPnlNative}
                   unrealizedPnlPct={unrealizedPnlPct}
                   blur={blur}
+                  isRtl={isRtl}
                   tr={tr}
                 />
 
@@ -541,6 +556,16 @@ export function AssetDecisionModal({
               onChangeTradeDate={setTradeDate}
               onChangeTradeNote={setTradeNote}
               onSubmitTrade={handleRecordTradeSubmit}
+              onDeleteLot={(lotId) => {
+                deleteTradeLot(holding.id, lotId);
+                addToast({
+                  type: "info",
+                  message: tr(
+                    "Trade lot removed and position recalculated.",
+                    "تم حذف العملية وإعادة حساب متوسط التكلفة.",
+                  ),
+                });
+              }}
             />
           )}
         </div>

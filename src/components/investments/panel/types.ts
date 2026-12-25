@@ -9,8 +9,9 @@ import type {
 } from "../../../types/investments";
 import type { ASSET_CLASS_META } from "../../../types/investments";
 
-export type SubTab = "holdings" | "watchlist" | "analytics";
+export type SubTab = "holdings" | "gold" | "watchlist" | "analytics";
 export type HoldingGroupFilter = "all" | "stocks" | "gold" | "other";
+export type HoldingSortKey = "value" | "pnl_pct" | "today_pct" | "weight";
 
 export type TranslateFn = (en: string, ar: string) => string;
 
@@ -30,6 +31,8 @@ export interface EvaluatedHolding {
   costDisplay: number;
   pnlDisplay: number;
   todayChangeDisplay: number;
+  accruedInterestDisplay: number;
+  isClosed: boolean;
   weightPct: number;
   marketAnalysis: AssetDecisionAnalysis | null;
   cdAnalysis: FixedIncomeAnalysis | null;
@@ -72,8 +75,13 @@ export interface PortfolioTotals {
   totalTodayChange: number;
   totalRealized: number;
   totalDividends: number;
+  totalAccruedInterest: number;
+  totalReturn: number;
+  totalReturnPct: number;
   monthlyPassiveDisplay: number;
   anyEgxFeesApplied: boolean;
+  activeCount: number;
+  closedCount: number;
 }
 
 export interface RadarAlert {

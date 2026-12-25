@@ -380,10 +380,7 @@ export function EgyptGoldBreakdownCard({
                     return (
                       <span
                         dir="ltr"
-                        className={cn(
-                          "font-bold tabular-nums",
-                          net >= 0 ? "text-up" : "text-down",
-                        )}
+                        className={cn("font-bold tabular-nums", net >= 0 ? "text-up" : "text-down")}
                       >
                         {net >= 0 ? "+" : "-"}
                         {fmtEgp(Math.abs(net))} {curUnit} ({pct >= 0 ? "+" : ""}

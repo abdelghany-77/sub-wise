@@ -95,3 +95,59 @@ export function analyzeFixedIncome(
     cautions,
   };
 }
+
+export function localizeFixedIncomeAnalysis(
+  cd: FixedIncomeAnalysis,
+  isRtl: boolean,
+  inflationRatePct = 18,
+): FixedIncomeAnalysis {
+  if (!isRtl) return cd;
+
+  const verdictLabel = cd.isMatured
+    ? "مستحقة — جاهزة لإعادة الاستثمار"
+    : cd.isMaturingSoon
+      ? `تستحق خلال ${cd.daysRemaining} يوم — خطط للتجديد`
+      : "احتفظ حتى الاستحقاق";
+
+  const actionSummary = cd.isMatured
+    ? "وصلت هذه الشهادة لتاريخ الاستحقاق. قرر التجديد بأسعار الفائدة الحالية أو إعادة التوزيع في أصول ذات عائد أفضل."
+    : cd.isMaturingSoon
+      ? "تاريخ الاستحقاق خلال 30 يوماً. قارن عوائد الشهادات الجديدة والذهب والأسهم قبل التجديد التلقائي."
+      : "استمر في تحقيق العائد الثابت؛ كسر الشهادة مبكراً يُفقدك جزءاً كبيراً من الفوائد المستحقة.";
+
+  const highlights = [
+    `تُحقق عائداً شهرياً مكافئاً ~${cd.monthlyIncome.toLocaleString()} (${cd.annualYieldPct}% سنوياً).`,
+    `إجمالي العائد المتوقع عند الاستحقاق: ${cd.totalInterestAtMaturity.toLocaleString()}.`,
+  ];
+  const cautions: string[] = [];
+
+  if (cd.realYieldPct >= 0) {
+    highlights.push(
+      `يتفوق على معدل التضخم المرجعي (${inflationRatePct}%) بعائد حقيقي +${cd.realYieldPct}%.`,
+    );
+  } else {
+    cautions.push(
+      `العائد أقل من التضخم المرجعي (${inflationRatePct}%) بـ ${cd.realYieldPct}% — يُنصح بالموازنة مع الذهب أو الأسهم عند التجديد.`,
+    );
+  }
+
+  if (cd.isMatured) {
+    cautions.push("أصل المبلغ متاح الآن — تجنب ترك السيولة بدون عائد.");
+  } else if (cd.isMaturingSoon) {
+    cautions.push(`راجع إعدادات التجديد التلقائي قبل ${cd.maturityDate}.`);
+  } else if (cd.daysElapsed < 180) {
+    cautions.push("معظم الشهادات البنكية المصرية لا يمكن استردادها خلال أول 6 أشهر.");
+  }
+
+  if (cautions.length === 0) {
+    cautions.push("تابع قرارات الفائدة للبنك المركزي قبل موعد الاستحقاق.");
+  }
+
+  return {
+    ...cd,
+    verdictLabel,
+    actionSummary,
+    highlights,
+    cautions,
+  };
+}

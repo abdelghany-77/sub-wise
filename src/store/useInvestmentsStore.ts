@@ -188,6 +188,62 @@ export const useInvestmentsStore = create<InvestmentsState>()(
           }),
         })),
 
+      deleteTradeLot: (holdingId, lotId) =>
+        set((state) => ({
+          holdings: state.holdings.map((h) => {
+            if (h.id !== holdingId) return h;
+            const remaining = (Array.isArray(h.lots) ? h.lots : []).filter((l) => l.id !== lotId);
+            // Replay remaining lots chronologically (oldest -> newest) for exact weighted avg cost & realized P/L
+            const chronological = [...remaining].sort((a, b) => a.date.localeCompare(b.date));
+            if (h.assetClass === "fixed_income") {
+              const divs = chronological
+                .filter((l) => l.type === "dividend")
+                .reduce((sum, l) => sum + l.price * Math.max(1, l.quantity), 0);
+              return {
+                ...h,
+                dividendsReceived: Number(divs.toFixed(2)),
+                lots: remaining,
+              };
+            }
+
+            let qty = 0;
+            let avgCost = 0;
+            let realizedPnl = 0;
+            let dividendsReceived = 0;
+
+            const recomputedById = new Map<string, InvestmentTradeLot>();
+            for (const lot of chronological) {
+              const fee = lot.fee ?? 0;
+              if (lot.type === "buy") {
+                const totalOld = qty * avgCost;
+                const added = lot.quantity * lot.price + fee;
+                const nextQty = qty + lot.quantity;
+                avgCost = nextQty > 0 ? (totalOld + added) / nextQty : avgCost;
+                qty = nextQty;
+                recomputedById.set(lot.id, lot);
+              } else if (lot.type === "sell") {
+                const sellQty = Math.min(qty, Math.max(0, lot.quantity));
+                const pnl = (lot.price - avgCost) * sellQty - fee;
+                qty = Math.max(0, qty - sellQty);
+                realizedPnl += pnl;
+                recomputedById.set(lot.id, { ...lot, realizedPnl: Number(pnl.toFixed(2)) });
+              } else {
+                dividendsReceived += lot.price * Math.max(1, lot.quantity);
+                recomputedById.set(lot.id, lot);
+              }
+            }
+
+            return {
+              ...h,
+              quantity: Number(qty.toFixed(6)),
+              avgCost: Number(avgCost.toFixed(4)),
+              realizedPnl: Number(realizedPnl.toFixed(2)),
+              dividendsReceived: Number(dividendsReceived.toFixed(2)),
+              lots: remaining.map((l) => recomputedById.get(l.id) ?? l),
+            };
+          }),
+        })),
+
       addToWatchlist: (input) => {
         const id = generateId();
         const sym = input.symbol.trim().toUpperCase();

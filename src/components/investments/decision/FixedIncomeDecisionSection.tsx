@@ -20,33 +20,33 @@ export function FixedIncomeDecisionSection({
 }: FixedIncomeDecisionSectionProps) {
   return (
     <div className="space-y-4">
-      <div className="p-4 rounded-2xl bg-emerald-500/[0.07] border border-emerald-500/25 space-y-2">
+      <div className="p-4 rounded-2xl bg-up/10 border border-up/25 space-y-2">
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-up">
             <Landmark size={15} />
             {cdAnalysis.verdictLabel}
           </span>
-          <span className="text-xs font-mono text-muted ltr-nums">
+          <span className="text-xs text-muted ltr-nums">
             {fixedIncome.institution} · {fixedIncome.annualYieldPct}% {tr("/ yr", "سنوياً")}
           </span>
         </div>
-        <p className="text-xs text-ink/85 leading-relaxed">{cdAnalysis.actionSummary}</p>
+        <p className="text-xs text-ink leading-relaxed">{cdAnalysis.actionSummary}</p>
         <div className="pt-2">
           <div className="flex justify-between gap-2 flex-wrap text-[11px] text-muted mb-1">
             <span>
               {tr("Maturity Progress", "تقدم الاستحقاق")}{" "}
               <span className="ltr-nums">({cdAnalysis.progressPct}%)</span>
             </span>
-            <span className="font-mono ltr-nums">
+            <span className="ltr-nums">
               {tr(
                 `${cdAnalysis.daysRemaining}d left · Matures ${formatDate(cdAnalysis.maturityDate)}`,
                 `متبقي ${cdAnalysis.daysRemaining} يوم · الاستحقاق ${formatDate(cdAnalysis.maturityDate)}`,
               )}
             </span>
           </div>
-          <div className="h-2 rounded-full bg-ink/[0.08] overflow-hidden">
+          <div className="h-2 rounded-full bg-border overflow-hidden">
             <div
-              className="h-full bg-emerald-500 rounded-full"
+              className="h-full bg-up rounded-full"
               style={{ width: `${cdAnalysis.progressPct}%` }}
             />
           </div>
@@ -54,51 +54,51 @@ export function FixedIncomeDecisionSection({
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div className="p-3 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+        <div className="p-3 rounded-xl bg-bg border border-border min-w-0">
           <p className="text-[11px] text-muted">{tr("Principal", "أصل المبلغ")}</p>
           <p
             className={cn(
-              "text-sm font-bold font-mono text-ink mt-0.5 tabular-nums ltr-nums break-words",
+              "text-sm font-bold text-ink mt-0.5 tabular-nums ltr-nums break-words",
               blur,
             )}
           >
             {formatCurrency(cdAnalysis.principal, cur)}
           </p>
         </div>
-        <div className="p-3 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+        <div className="p-3 rounded-xl bg-bg border border-border min-w-0">
           <p className="text-[11px] text-muted">
             {tr("Est. Monthly Income", "العائد الشهري المتوقع")}
           </p>
           <p
             className={cn(
-              "text-sm font-bold font-mono text-emerald-400 mt-0.5 tabular-nums ltr-nums break-words",
+              "text-sm font-bold text-up mt-0.5 tabular-nums ltr-nums break-words",
               blur,
             )}
           >
             +{formatCurrency(cdAnalysis.monthlyIncome, cur)}
           </p>
         </div>
-        <div className="p-3 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+        <div className="p-3 rounded-xl bg-bg border border-border min-w-0">
           <p className="text-[11px] text-muted">
             {tr("Accrued to Date", "العائد المتراكم حتى اليوم")}
           </p>
           <p
             className={cn(
-              "text-sm font-bold font-mono text-sky-300 mt-0.5 tabular-nums ltr-nums break-words",
+              "text-sm font-bold text-accent mt-0.5 tabular-nums ltr-nums break-words",
               blur,
             )}
           >
             {formatCurrency(cdAnalysis.accruedInterestToDate, cur)}
           </p>
         </div>
-        <div className="p-3 rounded-xl bg-ink/[0.04] border border-border min-w-0">
+        <div className="p-3 rounded-xl bg-bg border border-border min-w-0">
           <p className="text-[11px] text-muted">
             {tr("Real Yield vs Inflation", "العائد الحقيقي مقابل التضخم")}
           </p>
           <p
             className={cn(
-              "text-sm font-bold font-mono mt-0.5 tabular-nums ltr-nums",
-              cdAnalysis.realYieldPct >= 0 ? "text-emerald-400" : "text-amber-300",
+              "text-sm font-bold mt-0.5 tabular-nums ltr-nums",
+              cdAnalysis.realYieldPct >= 0 ? "text-up" : "text-down",
             )}
           >
             {cdAnalysis.realYieldPct >= 0 ? "+" : ""}
@@ -108,8 +108,8 @@ export function FixedIncomeDecisionSection({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="p-3.5 rounded-xl bg-ink/[0.04] border border-border">
-          <h4 className="text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
+        <div className="p-3.5 rounded-xl bg-bg border border-border">
+          <h4 className="text-xs font-semibold text-up mb-2 flex items-center gap-1.5">
             <CheckCircle2 size={14} /> {tr("Strengths", "نقاط القوة")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted">
@@ -118,8 +118,8 @@ export function FixedIncomeDecisionSection({
             ))}
           </ul>
         </div>
-        <div className="p-3.5 rounded-xl bg-ink/[0.04] border border-border">
-          <h4 className="text-xs font-semibold text-amber-300 mb-2 flex items-center gap-1.5">
+        <div className="p-3.5 rounded-xl bg-bg border border-border">
+          <h4 className="text-xs font-semibold text-amber-700 dark:text-amber-300 mb-2 flex items-center gap-1.5">
             <AlertTriangle size={14} /> {tr("Watchouts", "نقاط تستدعي الانتباه")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted">

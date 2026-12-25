@@ -402,12 +402,18 @@ export const createMarketActions: StateCreator<
     const target = profile.displayCurrency;
     if (from === target) return amount;
 
+    const usdRate = goldFx?.usdEgp || 50.0;
     const rateMap: Record<string, number> = {
-      USD: goldFx?.usdEgp || 50.0,
-      EUR: goldFx?.eurEgp || 54.0,
-      GBP: goldFx?.gbpEgp || 64.0,
-      SAR: goldFx?.sarEgp || 13.3,
-      AED: goldFx?.aedEgp || 13.6,
+      USD: usdRate,
+      EUR: goldFx?.eurEgp || usdRate * 1.08,
+      GBP: goldFx?.gbpEgp || usdRate * 1.27,
+      SAR: goldFx?.sarEgp || usdRate / 3.75,
+      AED: goldFx?.aedEgp || usdRate / 3.67,
+      KWD: usdRate * 3.25,
+      QAR: usdRate / 3.64,
+      CHF: usdRate * 1.12,
+      CAD: usdRate * 0.72,
+      AUD: usdRate * 0.65,
     };
 
     let inEgp: number;

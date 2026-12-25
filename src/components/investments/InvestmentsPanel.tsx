@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Coins, Eye, LineChart, Search, Wallet } from "lucide-react";
 import { ConfirmDialog } from "../ui/ConfirmDialog";
 import { AddInvestmentModal } from "./AddInvestmentModal";
 import { AssetDecisionModal } from "./AssetDecisionModal";
@@ -17,6 +17,7 @@ import { OnboardingEmptyState } from "./panel/OnboardingEmptyState";
 import { PortfolioSummaryCards } from "./panel/PortfolioSummaryCards";
 import { RadarAlertsStrip } from "./panel/RadarAlertsStrip";
 import { HoldingsTab } from "./panel/HoldingsTab";
+import { GoldDeskTab } from "./panel/GoldDeskTab";
 import { WatchlistTab } from "./panel/WatchlistTab";
 import { AnalyticsTab } from "./panel/AnalyticsTab";
 import {
@@ -26,7 +27,24 @@ import {
   evaluateHoldingsAndTotals,
   evaluateWatchlistItems,
 } from "./panel/portfolioCalculations";
-import { getRiskLabel, type HoldingGroupFilter, type SubTab } from "./panel/types";
+import {
+  getRiskLabel,
+  type EvaluatedHolding,
+  type HoldingGroupFilter,
+  type HoldingSortKey,
+  type SubTab,
+} from "./panel/types";
+
+function sortHoldings(list: EvaluatedHolding[], key: HoldingSortKey): EvaluatedHolding[] {
+  const copy = [...list];
+  copy.sort((a, b) => {
+    if (key === "pnl_pct") return b.pnlPct - a.pnlPct;
+    if (key === "today_pct") return b.changePercent - a.changePercent;
+    if (key === "weight") return b.weightPct - a.weightPct;
+    return b.valueDisplay - a.valueDisplay;
+  });
+  return copy;
+}
 
 export function InvestmentsPanel() {
   const {
@@ -69,7 +87,9 @@ export function InvestmentsPanel() {
   const { tr, isRtl } = useT();
 
   const [tab, setTab] = useState<SubTab>("holdings");
+  const [chartOpen, setChartOpen] = useState(false);
   const [groupFilter, setGroupFilter] = useState<HoldingGroupFilter>("all");
+  const [sortKey, setSortKey] = useState<HoldingSortKey>("value");
   const [searchText, setSearchText] = useState("");
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [addModalMode, setAddModalMode] = useState<"holding" | "watchlist">("holding");
@@ -81,7 +101,6 @@ export function InvestmentsPanel() {
   const dispCur = profile.displayCurrency;
   const egxMarketStatus = useMemo(() => getEgxMarketStatus(), [lastRefreshAt]);
 
-  // Auto-refresh ONLY the user's own added holdings & watchlist on mount (if stale > 3m or any symbol lacks a live quote) & every 5m
   useEffect(() => {
     if (holdings.length === 0 && watchlist.length === 0) return;
     const isStale =
@@ -95,20 +114,11 @@ export function InvestmentsPanel() {
       ) {
         return !quotes[item.symbol];
       }
-      if (item.assetClass === "gold" || item.currency !== "EGP") {
-        return !goldFx;
-      }
+      if (item.assetClass === "gold" || item.currency !== "EGP") return !goldFx;
       return false;
     });
-    if (isStale || hasMissingQuote) {
-      void refreshAllMarketData(false);
-    }
-    const timer = setInterval(
-      () => {
-        void refreshAllMarketData(false);
-      },
-      5 * 60 * 1000,
-    );
+    if (isStale || hasMissingQuote) void refreshAllMarketData(false);
+    const timer = setInterval(() => void refreshAllMarketData(false), 5 * 60 * 1000);
     return () => clearInterval(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [holdings.length, watchlist.length]);
@@ -142,7 +152,6 @@ export function InvestmentsPanel() {
     }
   };
 
-  // Prepare raw holding & watchlist snapshots and dispatch batch TA to Web Worker
   const { prelimHoldings, holdingTotalValue, prelimWatchlist, analysisJobs } = useMemo(
     () =>
       buildPrelimSnapshot({
@@ -152,6 +161,7 @@ export function InvestmentsPanel() {
         getLiveAssetPriceAndCandles,
         convertToDisplayCurrency,
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [
       holdings,
       watchlist,
@@ -165,7 +175,6 @@ export function InvestmentsPanel() {
 
   const { data: analysisMap } = useBatchAnalysis(analysisJobs);
 
-  // Evaluate all user holdings (attaching async worker TA results)
   const { evaluatedHoldings, totals, groupTotals } = useMemo(
     () =>
       evaluateHoldingsAndTotals({
@@ -174,35 +183,45 @@ export function InvestmentsPanel() {
         holdings,
         analysisMap,
         convertToDisplayCurrency,
+        isRtl,
+        inflationRatePct: profile.inflationRatePct,
       }),
-    [prelimHoldings, holdingTotalValue, holdings, analysisMap, convertToDisplayCurrency],
+    [
+      prelimHoldings,
+      holdingTotalValue,
+      holdings,
+      analysisMap,
+      convertToDisplayCurrency,
+      isRtl,
+      profile.inflationRatePct,
+    ],
   );
 
-  // Evaluate user's watchlist items (attaching async worker TA results)
+  const activeHoldings = useMemo(
+    () => evaluatedHoldings.filter((e) => !e.isClosed),
+    [evaluatedHoldings],
+  );
+  const closedHoldings = useMemo(
+    () => evaluatedHoldings.filter((e) => e.isClosed),
+    [evaluatedHoldings],
+  );
   const evaluatedWatchlist = useMemo(
     () => evaluateWatchlistItems(prelimWatchlist, analysisMap),
     [prelimWatchlist, analysisMap],
   );
-
-  // Actionable Radar — surfaces ONLY urgent triggers on the user's own added stocks/assets
   const radarAlerts = useMemo(
-    () => buildRadarAlerts(evaluatedHoldings, evaluatedWatchlist, profile.maxSingleAssetPct, tr),
-    [evaluatedHoldings, evaluatedWatchlist, profile.maxSingleAssetPct, tr],
+    () =>
+      buildRadarAlerts(activeHoldings, evaluatedWatchlist, profile.maxSingleAssetPct, tr, isRtl),
+    [activeHoldings, evaluatedWatchlist, profile.maxSingleAssetPct, tr, isRtl],
   );
 
   const filteredHoldings = useMemo(() => {
     const q = searchText.trim().toLowerCase();
-    return evaluatedHoldings.filter((eh) => {
+    return activeHoldings.filter((eh) => {
       const cls = eh.holding.assetClass;
-      if (groupFilter === "stocks" && cls !== "egx_stock" && cls !== "global_stock") {
-        return false;
-      }
-      if (groupFilter === "gold" && cls !== "gold") {
-        return false;
-      }
-      if (groupFilter === "other" && cls !== "fixed_income" && cls !== "crypto") {
-        return false;
-      }
+      if (groupFilter === "stocks" && cls !== "egx_stock" && cls !== "global_stock") return false;
+      if (groupFilter === "gold" && cls !== "gold") return false;
+      if (groupFilter === "other" && cls !== "fixed_income" && cls !== "crypto") return false;
       if (
         q &&
         !eh.holding.symbol.toLowerCase().includes(q) &&
@@ -212,22 +231,38 @@ export function InvestmentsPanel() {
       }
       return true;
     });
-  }, [evaluatedHoldings, groupFilter, searchText]);
+  }, [activeHoldings, groupFilter, searchText]);
 
-  const separatedSections = useMemo(() => {
-    const stocks = filteredHoldings.filter(
-      (e) => e.holding.assetClass === "egx_stock" || e.holding.assetClass === "global_stock",
-    );
-    const gold = filteredHoldings.filter((e) => e.holding.assetClass === "gold");
-    const other = filteredHoldings.filter(
-      (e) => e.holding.assetClass === "fixed_income" || e.holding.assetClass === "crypto",
-    );
-    return { stocks, gold, other };
-  }, [filteredHoldings]);
+  const separatedSections = useMemo(
+    () => ({
+      stocks: sortHoldings(
+        filteredHoldings.filter(
+          (e) => e.holding.assetClass === "egx_stock" || e.holding.assetClass === "global_stock",
+        ),
+        sortKey,
+      ),
+      gold: sortHoldings(
+        filteredHoldings.filter((e) => e.holding.assetClass === "gold"),
+        sortKey,
+      ),
+      other: sortHoldings(
+        filteredHoldings.filter(
+          (e) => e.holding.assetClass === "fixed_income" || e.holding.assetClass === "crypto",
+        ),
+        sortKey,
+      ),
+    }),
+    [filteredHoldings, sortKey],
+  );
+
+  const goldHoldings = useMemo(
+    () => activeHoldings.filter((e) => e.holding.assetClass === "gold"),
+    [activeHoldings],
+  );
 
   const equityChartInputs = useMemo(
     () =>
-      evaluatedHoldings.map((eh) => ({
+      activeHoldings.map((eh) => ({
         id: eh.holding.id,
         assetClass: eh.holding.assetClass,
         quantity: eh.holding.quantity,
@@ -235,13 +270,12 @@ export function InvestmentsPanel() {
         currentPrice: eh.livePrice,
         candles: eh.candles,
       })),
-    [evaluatedHoldings],
+    [activeHoldings],
   );
 
-  // Allocation & Rebalancing breakdown
   const allocationRows = useMemo(
-    () => buildAllocationRows(evaluatedHoldings, totals.totalValue, profile.targetAllocation),
-    [evaluatedHoldings, totals.totalValue, profile.targetAllocation],
+    () => buildAllocationRows(activeHoldings, totals.totalValue, profile.targetAllocation),
+    [activeHoldings, totals.totalValue, profile.targetAllocation],
   );
 
   const selectedHolding = selectedHoldingId
@@ -252,7 +286,6 @@ export function InvestmentsPanel() {
     : null;
 
   const isEmpty = holdings.length === 0 && watchlist.length === 0;
-
   const openAddModal = (mode: "holding" | "watchlist") => {
     setAddModalMode(mode);
     setAddModalOpen(true);
@@ -268,6 +301,21 @@ export function InvestmentsPanel() {
       ),
     });
   };
+
+  const tabs: Array<{ id: SubTab; label: string; icon: typeof Wallet }> = [
+    {
+      id: "holdings",
+      label: tr(`Holdings (${totals.activeCount})`, `محفظتي (${totals.activeCount})`),
+      icon: Wallet,
+    },
+    { id: "gold", label: tr("Gold Desk", "سوق الذهب"), icon: Coins },
+    {
+      id: "watchlist",
+      label: tr(`Watchlist (${watchlist.length})`, `المراقبة (${watchlist.length})`),
+      icon: Eye,
+    },
+    { id: "analytics", label: tr("Analytics", "التحليلات"), icon: LineChart },
+  ];
 
   return (
     <div className="space-y-4">
@@ -296,75 +344,62 @@ export function InvestmentsPanel() {
             blur={blur}
             isRtl={isRtl}
             tr={tr}
+            showChartToggle={equityChartInputs.length > 0}
+            chartOpen={chartOpen}
+            onToggleChart={() => setChartOpen((v) => !v)}
             onSelectRiskProfile={handleSelectRiskProfile}
             onChangeCurrency={(c) => updateProfile({ displayCurrency: c })}
             onRefresh={handleManualRefresh}
             onAddAsset={() => openAddModal(tab === "watchlist" ? "watchlist" : "holding")}
+            embeddedChart={
+              equityChartInputs.length > 0 ? (
+                <PortfolioEquityChart
+                  holdings={equityChartInputs}
+                  displayCurrency={dispCur}
+                  convertToDisplayCurrency={convertToDisplayCurrency}
+                  goldCandles24k={goldFx?.candles24kEgp}
+                  egx30Candles={egx30Candles}
+                  onRequestEgx30={() => void fetchEgx30Benchmark()}
+                  privacyMode={privacyMode}
+                  embedded
+                />
+              ) : undefined
+            }
           />
 
-          {/* Combined Portfolio Equity Curve (1M/3M/6M/1Y + Gold/EGX30 benchmark compare) */}
-          {equityChartInputs.length > 0 && (
-            <PortfolioEquityChart
-              holdings={equityChartInputs}
-              displayCurrency={dispCur}
-              convertToDisplayCurrency={convertToDisplayCurrency}
-              goldCandles24k={goldFx?.candles24kEgp}
-              egx30Candles={egx30Candles}
-              onRequestEgx30={() => void fetchEgx30Benchmark()}
-              privacyMode={privacyMode}
-            />
-          )}
-
-          {/* Your Action Radar (STRICTLY triggers on the user's own added assets) */}
           <RadarAlertsStrip
             alerts={radarAlerts}
             isRtl={isRtl}
             tr={tr}
             onSelectAlert={(alert) => {
-              if (alert.kind === "holding") {
-                setSelectedHoldingId(alert.targetId);
-              } else {
-                setSelectedWatchId(alert.targetId);
-              }
+              if (alert.kind === "holding") setSelectedHoldingId(alert.targetId);
+              else setSelectedWatchId(alert.targetId);
             }}
           />
 
-          {/* Main Sub-Tab Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border pb-2">
-            <div className="flex items-center gap-1 p-1 rounded-xl bg-ink/[0.04] border border-border overflow-x-auto max-w-full">
-              {(
-                [
-                  {
-                    id: "holdings",
-                    label: tr(`My Holdings (${holdings.length})`, `محفظتي (${holdings.length})`),
-                  },
-                  {
-                    id: "watchlist",
-                    label: tr(
-                      `Watchlist (${watchlist.length})`,
-                      `قائمة المراقبة (${watchlist.length})`,
-                    ),
-                  },
-                  { id: "analytics", label: tr("Analytics & Profile", "التحليلات والإعدادات") },
-                ] as Array<{ id: SubTab; label: string }>
-              ).map((tabItem) => (
-                <button
-                  key={tabItem.id}
-                  type="button"
-                  onClick={() => setTab(tabItem.id)}
-                  className={cn(
-                    "px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-semibold whitespace-nowrap transition-colors",
-                    tab === tabItem.id
-                      ? "bg-blue-600 text-white shadow-sm"
-                      : "text-muted hover:text-ink",
-                  )}
-                >
-                  {tabItem.label}
-                </button>
-              ))}
+          {/* 4-Tab Segmented Bar + Search */}
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border pb-2.5">
+            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-card border border-border overflow-x-auto max-w-full">
+              {tabs.map((tabItem) => {
+                const Icon = tabItem.icon;
+                return (
+                  <button
+                    key={tabItem.id}
+                    type="button"
+                    onClick={() => setTab(tabItem.id)}
+                    className={cn(
+                      "px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition-colors inline-flex items-center gap-1.5",
+                      tab === tabItem.id ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
+                    )}
+                  >
+                    <Icon size={13} />
+                    <span>{tabItem.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {tab === "holdings" && holdings.length > 0 && (
+            {tab === "holdings" && totals.activeCount > 0 && (
               <div className="relative w-full sm:w-56">
                 <Search
                   size={14}
@@ -374,8 +409,8 @@ export function InvestmentsPanel() {
                   type="text"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
-                  placeholder={tr("Filter my holdings...", "ابحث في محفظتي...")}
-                  className="input-base ps-8 py-1.5 min-h-[38px] text-xs"
+                  placeholder={tr("Filter holdings...", "ابحث في محفظتي...")}
+                  className="input-base ps-8 py-1.5 min-h-[36px] text-xs"
                 />
               </div>
             )}
@@ -385,9 +420,12 @@ export function InvestmentsPanel() {
             <HoldingsTab
               holdingsCount={holdings.length}
               filteredHoldings={filteredHoldings}
+              closedHoldings={closedHoldings}
               separatedSections={separatedSections}
               groupFilter={groupFilter}
               onChangeGroupFilter={setGroupFilter}
+              sortKey={sortKey}
+              onChangeSortKey={setSortKey}
               groupTotals={groupTotals}
               totals={totals}
               profile={profile}
@@ -401,9 +439,24 @@ export function InvestmentsPanel() {
             />
           )}
 
+          {tab === "gold" && (
+            <GoldDeskTab
+              goldFx={goldFx}
+              goldHoldings={goldHoldings}
+              dispCur={dispCur}
+              isRefreshing={isRefreshing}
+              privacyMode={privacyMode}
+              isRtl={isRtl}
+              tr={tr}
+              onRefresh={handleManualRefresh}
+              onAddGold={() => openAddModal("holding")}
+            />
+          )}
+
           {tab === "watchlist" && (
             <WatchlistTab
               evaluatedWatchlist={evaluatedWatchlist}
+              isRtl={isRtl}
               tr={tr}
               onSelectWatch={setSelectedWatchId}
               onAddWatchlist={() => openAddModal("watchlist")}
@@ -425,17 +478,15 @@ export function InvestmentsPanel() {
             />
           )}
 
-          {/* Subtle Informational Disclaimer */}
-          <p className="text-[11px] text-muted/60 text-center pt-1">
+          <p className="text-[11px] text-muted text-center pt-1">
             {tr(
-              "Technical buy/sell zones and signals are calculated locally from historical price indicators (RSI, MACD, SMA, Bollinger, ATR, Volume) calibrated to your risk profile — for personal decision support only, not financial advice.",
-              "تُحسب مناطق الشراء والبيع والإشارات الفنية محلياً من المؤشرات التاريخية (RSI, MACD, SMA, Bollinger, ATR) للمساعدة الشخصية فقط ولا تُعد توصية استثمارية.",
+              "Technical signals are computed locally from historical indicators (RSI, MACD, SMA, Bollinger, ATR) for personal decision support only, not financial advice.",
+              "تُحسب الإشارات الفنية محلياً من المؤشرات التاريخية (RSI, MACD, SMA, Bollinger, ATR) للمساعدة الشخصية فقط ولا تُعد توصية استثمارية.",
             )}
           </p>
         </>
       )}
 
-      {/* Modals */}
       <AddInvestmentModal
         isOpen={addModalOpen}
         onClose={() => setAddModalOpen(false)}
@@ -456,7 +507,7 @@ export function InvestmentsPanel() {
         isOpen={confirmReset}
         title={tr("Clear Investment Portfolio?", "مسح محفظة الاستثمارات؟")}
         message={tr(
-          "This will remove all holdings and watchlist items from your Investment Profile. Your daily expense accounts and budgets will NOT be affected.",
+          "This removes all holdings and watchlist items from your Investment Profile. Your daily accounts and budgets will NOT be affected.",
           "سيتم مسح جميع الأصول وقائمة المراقبة من ملف الاستثمار. لن تتأثر حساباتك وميزانياتك اليومية.",
         )}
         confirmLabel={tr("Clear Portfolio", "مسح المحفظة")}
