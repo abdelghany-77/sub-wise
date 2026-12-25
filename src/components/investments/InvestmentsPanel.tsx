@@ -480,7 +480,7 @@ export function InvestmentsPanel() {
 
           <p className="text-[11px] text-muted text-center pt-1">
             {tr(
-              "Technical signals are computed locally from historical indicators (RSI, MACD, SMA, Bollinger, ATR) for personal decision support only, not financial advice.",
+              "",
               "تُحسب الإشارات الفنية محلياً من المؤشرات التاريخية (RSI, MACD, SMA, Bollinger, ATR) للمساعدة الشخصية فقط ولا تُعد توصية استثمارية.",
             )}
           </p>
