@@ -1,0 +1,1192 @@
+{
+  "_AddTransactionModal-CMP9MU7E.js": {
+    "file": "assets/AddTransactionModal-CMP9MU7E.js",
+    "name": "AddTransactionModal",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_Button-WNDdC4zX.js",
+      "_check-wXs6BAcM.js",
+      "_repeat-BqnzCKaX.js",
+      "_parseQuickAdd-DIog6_Bj.js",
+      "_sparkles-tCtB-TS5.js",
+      "_arrow-up-right-CwGKFoo0.js"
+    ]
+  },
+  "_AreaChart-CDl7qQyp.js": {
+    "file": "assets/AreaChart-CDl7qQyp.js",
+    "name": "AreaChart",
+    "imports": [
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "_react-vendor-Eyq9hHMT.js",
+      "index.html",
+      "_YAxis-CeExkGeE.js"
+    ]
+  },
+  "_Button-WNDdC4zX.js": {
+    "file": "assets/Button-WNDdC4zX.js",
+    "name": "Button",
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "_Card-DDh4Zh86.js": {
+    "file": "assets/Card-DDh4Zh86.js",
+    "name": "Card",
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "_ConfirmDialog-D_dNN8ZX.js": {
+    "file": "assets/ConfirmDialog-D_dNN8ZX.js",
+    "name": "ConfirmDialog",
+    "imports": [
+      "index.html",
+      "_Button-WNDdC4zX.js"
+    ]
+  },
+  "_EmptyState-CnnVKQD9.js": {
+    "file": "assets/EmptyState-CnnVKQD9.js",
+    "name": "EmptyState",
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "_FormFields-XMTTb0Or.js": {
+    "file": "assets/FormFields-XMTTb0Or.js",
+    "name": "FormFields",
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "_MoneyValue-CKzUD-Tx.js": {
+    "file": "assets/MoneyValue-CKzUD-Tx.js",
+    "name": "MoneyValue",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_PieChart-Asbu6adc.js": {
+    "file": "assets/PieChart-Asbu6adc.js",
+    "name": "PieChart",
+    "imports": [
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "_react-vendor-Eyq9hHMT.js",
+      "index.html"
+    ]
+  },
+  "_TransactionDetailModal-CO-g0S9L.js": {
+    "file": "assets/TransactionDetailModal-CO-g0S9L.js",
+    "name": "TransactionDetailModal",
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_AddTransactionModal-CMP9MU7E.js",
+      "_Card-DDh4Zh86.js",
+      "_scale-mbExxLWm.js",
+      "_users-lOrU09Zs.js",
+      "_repeat-BqnzCKaX.js",
+      "_sparkles-tCtB-TS5.js",
+      "_zap-BPzWPkRC.js",
+      "_wallet-CKXTsxvk.js",
+      "_copy-DORMQtg5.js",
+      "_users-round-BT9gTHjK.js",
+      "_check-wXs6BAcM.js",
+      "_pencil-Dbzxg5sy.js"
+    ],
+    "dynamicImports": [
+      "node_modules/@capacitor/camera/dist/esm/index.js"
+    ]
+  },
+  "_TransactionsHubPanel-7cnbmvlW.js": {
+    "file": "assets/TransactionsHubPanel-7cnbmvlW.js",
+    "name": "TransactionsHubPanel",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_AddTransactionModal-CMP9MU7E.js",
+      "_TransactionDetailModal-CO-g0S9L.js",
+      "_EmptyState-CnnVKQD9.js",
+      "_MoneyValue-CKzUD-Tx.js",
+      "_sliders-horizontal-CQL0OlGe.js",
+      "_download-BBrlOhZ-.js",
+      "_pencil-Dbzxg5sy.js",
+      "_Card-DDh4Zh86.js",
+      "_repeat-BqnzCKaX.js",
+      "_zap-BPzWPkRC.js",
+      "_arrow-up-right-CwGKFoo0.js",
+      "_scale-mbExxLWm.js",
+      "_trending-down-Cnc_o6E2.js",
+      "_users-lOrU09Zs.js"
+    ],
+    "dynamicImports": [
+      "_AddTransactionModal-CMP9MU7E.js",
+      "src/components/charts/IncomeExpenseChart.tsx",
+      "src/components/charts/BalanceTrendChart.tsx",
+      "src/lib/pdf/monthlyReportPdf.ts",
+      "src/components/transactions/SmsImportSheet.tsx"
+    ]
+  },
+  "_YAxis-CeExkGeE.js": {
+    "file": "assets/YAxis-CeExkGeE.js",
+    "name": "YAxis",
+    "imports": [
+      "_react-vendor-Eyq9hHMT.js",
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "index.html"
+    ]
+  },
+  "_arrow-up-right-CwGKFoo0.js": {
+    "file": "assets/arrow-up-right-CwGKFoo0.js",
+    "name": "arrow-up-right",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_check-wXs6BAcM.js": {
+    "file": "assets/check-wXs6BAcM.js",
+    "name": "check",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_circle-alert-DxfxZAKY.js": {
+    "file": "assets/circle-alert-DxfxZAKY.js",
+    "name": "circle-alert",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_clock-TD4w7XK4.js": {
+    "file": "assets/clock-TD4w7XK4.js",
+    "name": "clock",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_coins-DksQ-HVj.js": {
+    "file": "assets/coins-DksQ-HVj.js",
+    "name": "coins",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_copy-DORMQtg5.js": {
+    "file": "assets/copy-DORMQtg5.js",
+    "name": "copy",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_download-BBrlOhZ-.js": {
+    "file": "assets/download-BBrlOhZ-.js",
+    "name": "download",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_encryptedBackup-CZQZ5M_9.js": {
+    "file": "assets/encryptedBackup-CZQZ5M_9.js",
+    "name": "encryptedBackup",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_generateCategoricalChart-BSCeXo6B.js": {
+    "file": "assets/generateCategoricalChart-BSCeXo6B.js",
+    "name": "generateCategoricalChart",
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "_jspdf.es.min-DyNrtksC.js": {
+    "file": "assets/jspdf.es.min-DyNrtksC.js",
+    "name": "jspdf.es.min",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ],
+    "dynamicImports": [
+      "node_modules/html2canvas/dist/html2canvas.esm.js",
+      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/canvg/lib/index.es.js"
+    ]
+  },
+  "_landmark-lYAGxZuX.js": {
+    "file": "assets/landmark-lYAGxZuX.js",
+    "name": "landmark",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_layers-D-AvvBK3.js": {
+    "file": "assets/layers-D-AvvBK3.js",
+    "name": "layers",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_marketClient-BZQNMLvC.js": {
+    "file": "assets/marketClient-BZQNMLvC.js",
+    "name": "marketClient",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_parseQuickAdd-DIog6_Bj.js": {
+    "file": "assets/parseQuickAdd-DIog6_Bj.js",
+    "name": "parseQuickAdd",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_pen-line-BMytF2S0.js": {
+    "file": "assets/pen-line-BMytF2S0.js",
+    "name": "pen-line",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_pencil-Dbzxg5sy.js": {
+    "file": "assets/pencil-Dbzxg5sy.js",
+    "name": "pencil",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_piggy-bank-rs7m3StY.js": {
+    "file": "assets/piggy-bank-rs7m3StY.js",
+    "name": "piggy-bank",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_react-vendor-Eyq9hHMT.js": {
+    "file": "assets/react-vendor-Eyq9hHMT.js",
+    "name": "react-vendor"
+  },
+  "_repeat-BqnzCKaX.js": {
+    "file": "assets/repeat-BqnzCKaX.js",
+    "name": "repeat",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_scale-mbExxLWm.js": {
+    "file": "assets/scale-mbExxLWm.js",
+    "name": "scale",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_settingsShared-B0lHePA_.js": {
+    "file": "assets/settingsShared-B0lHePA_.js",
+    "name": "settingsShared",
+    "imports": [
+      "index.html",
+      "_sliders-vertical-CvUnsC5I.js"
+    ]
+  },
+  "_shield-CFWQfKTJ.js": {
+    "file": "assets/shield-CFWQfKTJ.js",
+    "name": "shield",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_shield-alert-DnwLJR-C.js": {
+    "file": "assets/shield-alert-DnwLJR-C.js",
+    "name": "shield-alert",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_sliders-horizontal-CQL0OlGe.js": {
+    "file": "assets/sliders-horizontal-CQL0OlGe.js",
+    "name": "sliders-horizontal",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_sliders-vertical-CvUnsC5I.js": {
+    "file": "assets/sliders-vertical-CvUnsC5I.js",
+    "name": "sliders-vertical",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_sparkles-tCtB-TS5.js": {
+    "file": "assets/sparkles-tCtB-TS5.js",
+    "name": "sparkles",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_taFixedIncome-Bc1Q9U6h.js": {
+    "file": "assets/taFixedIncome-Bc1Q9U6h.js",
+    "name": "taFixedIncome",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_target-BcO4do0E.js": {
+    "file": "assets/target-BcO4do0E.js",
+    "name": "target",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_trending-down-Cnc_o6E2.js": {
+    "file": "assets/trending-down-Cnc_o6E2.js",
+    "name": "trending-down",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_useInvestmentsStore-Ddtbylym.js": {
+    "file": "assets/useInvestmentsStore-Ddtbylym.js",
+    "name": "useInvestmentsStore",
+    "isDynamicEntry": true,
+    "imports": [
+      "_react-vendor-Eyq9hHMT.js",
+      "index.html",
+      "_marketClient-BZQNMLvC.js"
+    ],
+    "dynamicImports": [
+      "_marketClient-BZQNMLvC.js",
+      "_marketClient-BZQNMLvC.js",
+      "src/lib/technicalAnalysis.ts",
+      "_marketClient-BZQNMLvC.js"
+    ]
+  },
+  "_useThemeColors-B52De-Iu.js": {
+    "file": "assets/useThemeColors-B52De-Iu.js",
+    "name": "useThemeColors",
+    "imports": [
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "_users-lOrU09Zs.js": {
+    "file": "assets/users-lOrU09Zs.js",
+    "name": "users",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_users-round-BT9gTHjK.js": {
+    "file": "assets/users-round-BT9gTHjK.js",
+    "name": "users-round",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_wallet-CKXTsxvk.js": {
+    "file": "assets/wallet-CKXTsxvk.js",
+    "name": "wallet",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "_zap-BPzWPkRC.js": {
+    "file": "assets/zap-BPzWPkRC.js",
+    "name": "zap",
+    "imports": [
+      "index.html"
+    ]
+  },
+  "index.html": {
+    "file": "assets/index-CoSEaVeF.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "imports": [
+      "_react-vendor-Eyq9hHMT.js"
+    ],
+    "dynamicImports": [
+      "node_modules/@capacitor/filesystem/dist/esm/web.js",
+      "node_modules/@capacitor/share/dist/esm/web.js",
+      "node_modules/@capacitor/app/dist/esm/web.js",
+      "node_modules/@capacitor/preferences/dist/esm/web.js",
+      "node_modules/@capacitor/local-notifications/dist/esm/web.js",
+      "node_modules/@capacitor/haptics/dist/esm/web.js",
+      "src/components/dashboard/DashboardBentoView.tsx",
+      "src/components/accounts/AccountsPanel.tsx",
+      "_TransactionsHubPanel-7cnbmvlW.js",
+      "src/components/commitments/CommitmentsPanel.tsx",
+      "src/components/planning/PlanningPanel.tsx",
+      "src/components/investments/InvestmentsPanel.tsx",
+      "src/components/settings/SettingsPanel.tsx",
+      "src/components/ui/CommandPalette.tsx",
+      "_useInvestmentsStore-Ddtbylym.js",
+      "_AddTransactionModal-CMP9MU7E.js",
+      "src/lib/nativeWidgetBridge.ts",
+      "_useInvestmentsStore-Ddtbylym.js",
+      "_encryptedBackup-CZQZ5M_9.js",
+      "_useInvestmentsStore-Ddtbylym.js",
+      "_useInvestmentsStore-Ddtbylym.js"
+    ],
+    "css": [
+      "assets/index-CVoJ5SG5.css"
+    ],
+    "assets": [
+      "assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2",
+      "assets/inter-cyrillic-ext-400-normal-DQukG94-.woff",
+      "assets/inter-cyrillic-400-normal-obahsSVq.woff2",
+      "assets/inter-cyrillic-400-normal-HOLc17fK.woff",
+      "assets/inter-greek-ext-400-normal-DGGRlc-M.woff2",
+      "assets/inter-greek-ext-400-normal-KugGGMne.woff",
+      "assets/inter-greek-400-normal-B4URO6DV.woff2",
+      "assets/inter-greek-400-normal-q2sYcFCs.woff",
+      "assets/inter-vietnamese-400-normal-DMkecbls.woff2",
+      "assets/inter-vietnamese-400-normal-Bbgyi5SW.woff",
+      "assets/inter-latin-ext-400-normal-C1nco2VV.woff2",
+      "assets/inter-latin-ext-400-normal-77YHD8bZ.woff",
+      "assets/inter-latin-400-normal-C38fXH4l.woff2",
+      "assets/inter-latin-400-normal-CyCys3Eg.woff",
+      "assets/inter-cyrillic-ext-500-normal-B0yAr1jD.woff2",
+      "assets/inter-cyrillic-ext-500-normal-BmqWE9Dz.woff",
+      "assets/inter-cyrillic-500-normal-BasfLYem.woff2",
+      "assets/inter-cyrillic-500-normal-CxZf_p3X.woff",
+      "assets/inter-greek-ext-500-normal-C4iEst2y.woff2",
+      "assets/inter-greek-ext-500-normal-2j5mBUwD.woff",
+      "assets/inter-greek-500-normal-BIZE56-Y.woff2",
+      "assets/inter-greek-500-normal-Xzm54t5V.woff",
+      "assets/inter-vietnamese-500-normal-DOriooB6.woff2",
+      "assets/inter-vietnamese-500-normal-mJboJaSs.woff",
+      "assets/inter-latin-ext-500-normal-CV4jyFjo.woff2",
+      "assets/inter-latin-ext-500-normal-BxGbmqWO.woff",
+      "assets/inter-latin-500-normal-Cerq10X2.woff2",
+      "assets/inter-latin-500-normal-BL9OpVg8.woff",
+      "assets/inter-cyrillic-ext-600-normal-Dfes3d0z.woff2",
+      "assets/inter-cyrillic-ext-600-normal-Bcila6Z-.woff",
+      "assets/inter-cyrillic-600-normal-CWCymEST.woff2",
+      "assets/inter-cyrillic-600-normal-4D_pXhcN.woff",
+      "assets/inter-greek-ext-600-normal-DRtmH8MT.woff2",
+      "assets/inter-greek-ext-600-normal-B8X0CLgF.woff",
+      "assets/inter-greek-600-normal-plRanbMR.woff2",
+      "assets/inter-greek-600-normal-BZpKdvQh.woff",
+      "assets/inter-vietnamese-600-normal-Cc8MFFhd.woff2",
+      "assets/inter-vietnamese-600-normal-BuLX-rYi.woff",
+      "assets/inter-latin-ext-600-normal-D2bJ5OIk.woff2",
+      "assets/inter-latin-ext-600-normal-CIVaiw4L.woff",
+      "assets/inter-latin-600-normal-LgqL8muc.woff2",
+      "assets/inter-latin-600-normal-CiBQ2DWP.woff",
+      "assets/inter-cyrillic-ext-700-normal-BjwYoWNd.woff2",
+      "assets/inter-cyrillic-ext-700-normal-LO58E6JB.woff",
+      "assets/inter-cyrillic-700-normal-CjBOestx.woff2",
+      "assets/inter-cyrillic-700-normal-DrXBdSj3.woff",
+      "assets/inter-greek-ext-700-normal-qfdV9bQt.woff2",
+      "assets/inter-greek-ext-700-normal-BoQ6DsYi.woff",
+      "assets/inter-greek-700-normal-C3JjAnD8.woff2",
+      "assets/inter-greek-700-normal-BUv2fZ6O.woff",
+      "assets/inter-vietnamese-700-normal-DlLaEgI2.woff2",
+      "assets/inter-vietnamese-700-normal-BZaoP0fm.woff",
+      "assets/inter-latin-ext-700-normal-Ca8adRJv.woff2",
+      "assets/inter-latin-ext-700-normal-TidjK2hL.woff",
+      "assets/inter-latin-700-normal-Yt3aPRUw.woff2",
+      "assets/inter-latin-700-normal-BLAVimhd.woff",
+      "assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2",
+      "assets/ibm-plex-sans-arabic-arabic-400-normal-EA1o-u_Q.woff",
+      "assets/ibm-plex-sans-arabic-arabic-500-normal-C4MQITzh.woff2",
+      "assets/ibm-plex-sans-arabic-arabic-500-normal-DPXcppbm.woff",
+      "assets/ibm-plex-sans-arabic-arabic-600-normal-0pRdybE_.woff2",
+      "assets/ibm-plex-sans-arabic-arabic-600-normal-MJZ0liF5.woff",
+      "assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2",
+      "assets/ibm-plex-sans-arabic-arabic-700-normal-9rXc6cUL.woff"
+    ]
+  },
+  "node_modules/@capacitor/app/dist/esm/web.js": {
+    "file": "assets/web-w44RAgC3.js",
+    "name": "web",
+    "src": "node_modules/@capacitor/app/dist/esm/web.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "node_modules/@capacitor/camera/dist/esm/index.js": {
+    "file": "assets/index-DdOQEHfr.js",
+    "name": "index",
+    "src": "node_modules/@capacitor/camera/dist/esm/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "node_modules/@capacitor/filesystem/dist/esm/web.js": {
+    "file": "assets/web-C8lT2vds.js",
+    "name": "web",
+    "src": "node_modules/@capacitor/filesystem/dist/esm/web.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "node_modules/@capacitor/haptics/dist/esm/web.js": {
+    "file": "assets/web-Dk-Rjt1H.js",
+    "name": "web",
+    "src": "node_modules/@capacitor/haptics/dist/esm/web.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "node_modules/@capacitor/local-notifications/dist/esm/web.js": {
+    "file": "assets/web-B9HMWVWl.js",
+    "name": "web",
+    "src": "node_modules/@capacitor/local-notifications/dist/esm/web.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "node_modules/@capacitor/preferences/dist/esm/web.js": {
+    "file": "assets/web-5s_2gu9l.js",
+    "name": "web",
+    "src": "node_modules/@capacitor/preferences/dist/esm/web.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "node_modules/@capacitor/share/dist/esm/web.js": {
+    "file": "assets/web-DWz2CRyQ.js",
+    "name": "web",
+    "src": "node_modules/@capacitor/share/dist/esm/web.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff": {
+    "file": "assets/ibm-plex-sans-arabic-arabic-400-normal-EA1o-u_Q.woff",
+    "src": "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff"
+  },
+  "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2": {
+    "file": "assets/ibm-plex-sans-arabic-arabic-400-normal-CyU-ddYS.woff2",
+    "src": "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-400-normal.woff2"
+  },
+  "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff": {
+    "file": "assets/ibm-plex-sans-arabic-arabic-500-normal-DPXcppbm.woff",
+    "src": "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff"
+  },
+  "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2": {
+    "file": "assets/ibm-plex-sans-arabic-arabic-500-normal-C4MQITzh.woff2",
+    "src": "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-500-normal.woff2"
+  },
+  "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff": {
+    "file": "assets/ibm-plex-sans-arabic-arabic-600-normal-MJZ0liF5.woff",
+    "src": "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff"
+  },
+  "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2": {
+    "file": "assets/ibm-plex-sans-arabic-arabic-600-normal-0pRdybE_.woff2",
+    "src": "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-600-normal.woff2"
+  },
+  "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff": {
+    "file": "assets/ibm-plex-sans-arabic-arabic-700-normal-9rXc6cUL.woff",
+    "src": "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff"
+  },
+  "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2": {
+    "file": "assets/ibm-plex-sans-arabic-arabic-700-normal-DrtBj6UE.woff2",
+    "src": "node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff": {
+    "file": "assets/inter-cyrillic-400-normal-HOLc17fK.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff2": {
+    "file": "assets/inter-cyrillic-400-normal-obahsSVq.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-500-normal.woff": {
+    "file": "assets/inter-cyrillic-500-normal-CxZf_p3X.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-500-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-500-normal.woff2": {
+    "file": "assets/inter-cyrillic-500-normal-BasfLYem.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-500-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-600-normal.woff": {
+    "file": "assets/inter-cyrillic-600-normal-4D_pXhcN.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-600-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-600-normal.woff2": {
+    "file": "assets/inter-cyrillic-600-normal-CWCymEST.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-600-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-700-normal.woff": {
+    "file": "assets/inter-cyrillic-700-normal-DrXBdSj3.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-700-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-700-normal.woff2": {
+    "file": "assets/inter-cyrillic-700-normal-CjBOestx.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-700-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-ext-400-normal.woff": {
+    "file": "assets/inter-cyrillic-ext-400-normal-DQukG94-.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-ext-400-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-ext-400-normal.woff2": {
+    "file": "assets/inter-cyrillic-ext-400-normal-BQZuk6qB.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-ext-400-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-ext-500-normal.woff": {
+    "file": "assets/inter-cyrillic-ext-500-normal-BmqWE9Dz.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-ext-500-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-ext-500-normal.woff2": {
+    "file": "assets/inter-cyrillic-ext-500-normal-B0yAr1jD.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-ext-500-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-ext-600-normal.woff": {
+    "file": "assets/inter-cyrillic-ext-600-normal-Bcila6Z-.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-ext-600-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-ext-600-normal.woff2": {
+    "file": "assets/inter-cyrillic-ext-600-normal-Dfes3d0z.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-ext-600-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-ext-700-normal.woff": {
+    "file": "assets/inter-cyrillic-ext-700-normal-LO58E6JB.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-ext-700-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-cyrillic-ext-700-normal.woff2": {
+    "file": "assets/inter-cyrillic-ext-700-normal-BjwYoWNd.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-cyrillic-ext-700-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-400-normal.woff": {
+    "file": "assets/inter-greek-400-normal-q2sYcFCs.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-400-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-400-normal.woff2": {
+    "file": "assets/inter-greek-400-normal-B4URO6DV.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-400-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-500-normal.woff": {
+    "file": "assets/inter-greek-500-normal-Xzm54t5V.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-500-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-500-normal.woff2": {
+    "file": "assets/inter-greek-500-normal-BIZE56-Y.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-500-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-600-normal.woff": {
+    "file": "assets/inter-greek-600-normal-BZpKdvQh.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-600-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-600-normal.woff2": {
+    "file": "assets/inter-greek-600-normal-plRanbMR.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-600-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-700-normal.woff": {
+    "file": "assets/inter-greek-700-normal-BUv2fZ6O.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-700-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-700-normal.woff2": {
+    "file": "assets/inter-greek-700-normal-C3JjAnD8.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-700-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-ext-400-normal.woff": {
+    "file": "assets/inter-greek-ext-400-normal-KugGGMne.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-ext-400-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-ext-400-normal.woff2": {
+    "file": "assets/inter-greek-ext-400-normal-DGGRlc-M.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-ext-400-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-ext-500-normal.woff": {
+    "file": "assets/inter-greek-ext-500-normal-2j5mBUwD.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-ext-500-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-ext-500-normal.woff2": {
+    "file": "assets/inter-greek-ext-500-normal-C4iEst2y.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-ext-500-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-ext-600-normal.woff": {
+    "file": "assets/inter-greek-ext-600-normal-B8X0CLgF.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-ext-600-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-ext-600-normal.woff2": {
+    "file": "assets/inter-greek-ext-600-normal-DRtmH8MT.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-ext-600-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-ext-700-normal.woff": {
+    "file": "assets/inter-greek-ext-700-normal-BoQ6DsYi.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-ext-700-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-greek-ext-700-normal.woff2": {
+    "file": "assets/inter-greek-ext-700-normal-qfdV9bQt.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-greek-ext-700-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff": {
+    "file": "assets/inter-latin-400-normal-CyCys3Eg.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2": {
+    "file": "assets/inter-latin-400-normal-C38fXH4l.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff": {
+    "file": "assets/inter-latin-500-normal-BL9OpVg8.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2": {
+    "file": "assets/inter-latin-500-normal-Cerq10X2.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-600-normal.woff": {
+    "file": "assets/inter-latin-600-normal-CiBQ2DWP.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-600-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2": {
+    "file": "assets/inter-latin-600-normal-LgqL8muc.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-700-normal.woff": {
+    "file": "assets/inter-latin-700-normal-BLAVimhd.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-700-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2": {
+    "file": "assets/inter-latin-700-normal-Yt3aPRUw.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-ext-400-normal.woff": {
+    "file": "assets/inter-latin-ext-400-normal-77YHD8bZ.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-ext-400-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-ext-400-normal.woff2": {
+    "file": "assets/inter-latin-ext-400-normal-C1nco2VV.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-ext-400-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-ext-500-normal.woff": {
+    "file": "assets/inter-latin-ext-500-normal-BxGbmqWO.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-ext-500-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-ext-500-normal.woff2": {
+    "file": "assets/inter-latin-ext-500-normal-CV4jyFjo.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-ext-500-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-ext-600-normal.woff": {
+    "file": "assets/inter-latin-ext-600-normal-CIVaiw4L.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-ext-600-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-ext-600-normal.woff2": {
+    "file": "assets/inter-latin-ext-600-normal-D2bJ5OIk.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-ext-600-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-ext-700-normal.woff": {
+    "file": "assets/inter-latin-ext-700-normal-TidjK2hL.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-ext-700-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-latin-ext-700-normal.woff2": {
+    "file": "assets/inter-latin-ext-700-normal-Ca8adRJv.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-latin-ext-700-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-vietnamese-400-normal.woff": {
+    "file": "assets/inter-vietnamese-400-normal-Bbgyi5SW.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-vietnamese-400-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-vietnamese-400-normal.woff2": {
+    "file": "assets/inter-vietnamese-400-normal-DMkecbls.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-vietnamese-400-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-vietnamese-500-normal.woff": {
+    "file": "assets/inter-vietnamese-500-normal-mJboJaSs.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-vietnamese-500-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-vietnamese-500-normal.woff2": {
+    "file": "assets/inter-vietnamese-500-normal-DOriooB6.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-vietnamese-500-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-vietnamese-600-normal.woff": {
+    "file": "assets/inter-vietnamese-600-normal-BuLX-rYi.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-vietnamese-600-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-vietnamese-600-normal.woff2": {
+    "file": "assets/inter-vietnamese-600-normal-Cc8MFFhd.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-vietnamese-600-normal.woff2"
+  },
+  "node_modules/@fontsource/inter/files/inter-vietnamese-700-normal.woff": {
+    "file": "assets/inter-vietnamese-700-normal-BZaoP0fm.woff",
+    "src": "node_modules/@fontsource/inter/files/inter-vietnamese-700-normal.woff"
+  },
+  "node_modules/@fontsource/inter/files/inter-vietnamese-700-normal.woff2": {
+    "file": "assets/inter-vietnamese-700-normal-DlLaEgI2.woff2",
+    "src": "node_modules/@fontsource/inter/files/inter-vietnamese-700-normal.woff2"
+  },
+  "node_modules/canvg/lib/index.es.js": {
+    "file": "assets/index.es-CVcxPdST.js",
+    "name": "index.es",
+    "src": "node_modules/canvg/lib/index.es.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_react-vendor-Eyq9hHMT.js",
+      "_jspdf.es.min-DyNrtksC.js",
+      "index.html"
+    ]
+  },
+  "node_modules/dompurify/dist/purify.es.mjs": {
+    "file": "assets/purify.es-C5D72I_B.js",
+    "name": "purify.es",
+    "src": "node_modules/dompurify/dist/purify.es.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/html2canvas/dist/html2canvas.esm.js": {
+    "file": "assets/html2canvas.esm-DXEQVQnt.js",
+    "name": "html2canvas.esm",
+    "src": "node_modules/html2canvas/dist/html2canvas.esm.js",
+    "isDynamicEntry": true
+  },
+  "src/components/accounts/AccountsPanel.tsx": {
+    "file": "assets/AccountsPanel-ChaPbJ77.js",
+    "name": "AccountsPanel",
+    "src": "src/components/accounts/AccountsPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_Card-DDh4Zh86.js",
+      "_Button-WNDdC4zX.js",
+      "_ConfirmDialog-D_dNN8ZX.js",
+      "_marketClient-BZQNMLvC.js",
+      "_piggy-bank-rs7m3StY.js",
+      "_wallet-CKXTsxvk.js",
+      "_landmark-lYAGxZuX.js",
+      "_MoneyValue-CKzUD-Tx.js",
+      "_scale-mbExxLWm.js",
+      "_arrow-up-right-CwGKFoo0.js",
+      "_FormFields-XMTTb0Or.js",
+      "_check-wXs6BAcM.js",
+      "_clock-TD4w7XK4.js",
+      "_sliders-horizontal-CQL0OlGe.js"
+    ]
+  },
+  "src/components/charts/BalanceTrendChart.tsx": {
+    "file": "assets/BalanceTrendChart-DCRx-wA5.js",
+    "name": "BalanceTrendChart",
+    "src": "src/components/charts/BalanceTrendChart.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_Card-DDh4Zh86.js",
+      "_useThemeColors-B52De-Iu.js",
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "_AreaChart-CDl7qQyp.js",
+      "_YAxis-CeExkGeE.js"
+    ]
+  },
+  "src/components/charts/IncomeExpenseChart.tsx": {
+    "file": "assets/IncomeExpenseChart-B0xE3Fpa.js",
+    "name": "IncomeExpenseChart",
+    "src": "src/components/charts/IncomeExpenseChart.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_Card-DDh4Zh86.js",
+      "_useThemeColors-B52De-Iu.js",
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "_YAxis-CeExkGeE.js"
+    ]
+  },
+  "src/components/charts/SpendingDonut.tsx": {
+    "file": "assets/SpendingDonut-DornjQID.js",
+    "name": "SpendingDonut",
+    "src": "src/components/charts/SpendingDonut.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_Card-DDh4Zh86.js",
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "_PieChart-Asbu6adc.js"
+    ]
+  },
+  "src/components/commitments/CommitmentsPanel.tsx": {
+    "file": "assets/CommitmentsPanel-CKGzhu3o.js",
+    "name": "CommitmentsPanel",
+    "src": "src/components/commitments/CommitmentsPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_Card-DDh4Zh86.js",
+      "_Button-WNDdC4zX.js",
+      "_ConfirmDialog-D_dNN8ZX.js",
+      "_circle-alert-DxfxZAKY.js",
+      "_repeat-BqnzCKaX.js",
+      "_pencil-Dbzxg5sy.js",
+      "_FormFields-XMTTb0Or.js",
+      "_trending-down-Cnc_o6E2.js",
+      "_scale-mbExxLWm.js",
+      "_wallet-CKXTsxvk.js",
+      "_layers-D-AvvBK3.js",
+      "_sparkles-tCtB-TS5.js",
+      "_arrow-up-right-CwGKFoo0.js",
+      "_users-round-BT9gTHjK.js"
+    ]
+  },
+  "src/components/dashboard/DashboardBentoView.tsx": {
+    "file": "assets/DashboardBentoView-CwBds2_3.js",
+    "name": "DashboardBentoView",
+    "src": "src/components/dashboard/DashboardBentoView.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_useInvestmentsStore-Ddtbylym.js",
+      "_Card-DDh4Zh86.js",
+      "_MoneyValue-CKzUD-Tx.js",
+      "_arrow-up-right-CwGKFoo0.js",
+      "_trending-down-Cnc_o6E2.js",
+      "_pen-line-BMytF2S0.js",
+      "_check-wXs6BAcM.js",
+      "_users-lOrU09Zs.js",
+      "_zap-BPzWPkRC.js",
+      "_TransactionDetailModal-CO-g0S9L.js",
+      "_shield-alert-DnwLJR-C.js",
+      "_repeat-BqnzCKaX.js",
+      "_layers-D-AvvBK3.js",
+      "_target-BcO4do0E.js",
+      "_circle-alert-DxfxZAKY.js",
+      "_sparkles-tCtB-TS5.js",
+      "_Button-WNDdC4zX.js",
+      "_settingsShared-B0lHePA_.js",
+      "_ConfirmDialog-D_dNN8ZX.js",
+      "_sliders-horizontal-CQL0OlGe.js",
+      "_marketClient-BZQNMLvC.js",
+      "_AddTransactionModal-CMP9MU7E.js",
+      "_parseQuickAdd-DIog6_Bj.js",
+      "_scale-mbExxLWm.js",
+      "_wallet-CKXTsxvk.js",
+      "_copy-DORMQtg5.js",
+      "_users-round-BT9gTHjK.js",
+      "_pencil-Dbzxg5sy.js",
+      "_sliders-vertical-CvUnsC5I.js"
+    ],
+    "dynamicImports": [
+      "src/components/ui/HeroStatChart.tsx",
+      "src/components/dashboard/ForecastChart.tsx",
+      "src/components/charts/SpendingDonut.tsx"
+    ]
+  },
+  "src/components/dashboard/ForecastChart.tsx": {
+    "file": "assets/ForecastChart-YlmOi2mv.js",
+    "name": "ForecastChart",
+    "src": "src/components/dashboard/ForecastChart.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_useThemeColors-B52De-Iu.js",
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "_AreaChart-CDl7qQyp.js",
+      "_YAxis-CeExkGeE.js",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "src/components/investments/InvestmentsPanel.tsx": {
+    "file": "assets/InvestmentsPanel-B1nbc0B7.js",
+    "name": "InvestmentsPanel",
+    "src": "src/components/investments/InvestmentsPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_ConfirmDialog-D_dNN8ZX.js",
+      "_Button-WNDdC4zX.js",
+      "_useInvestmentsStore-Ddtbylym.js",
+      "_marketClient-BZQNMLvC.js",
+      "_landmark-lYAGxZuX.js",
+      "_coins-DksQ-HVj.js",
+      "_shield-CFWQfKTJ.js",
+      "_FormFields-XMTTb0Or.js",
+      "_circle-alert-DxfxZAKY.js",
+      "_check-wXs6BAcM.js",
+      "_taFixedIncome-Bc1Q9U6h.js",
+      "_trending-down-Cnc_o6E2.js",
+      "_pen-line-BMytF2S0.js",
+      "_Card-DDh4Zh86.js",
+      "_useThemeColors-B52De-Iu.js",
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "_AreaChart-CDl7qQyp.js",
+      "_YAxis-CeExkGeE.js",
+      "_shield-alert-DnwLJR-C.js",
+      "_MoneyValue-CKzUD-Tx.js",
+      "_clock-TD4w7XK4.js",
+      "_zap-BPzWPkRC.js",
+      "_scale-mbExxLWm.js",
+      "_PieChart-Asbu6adc.js",
+      "_sliders-vertical-CvUnsC5I.js",
+      "_wallet-CKXTsxvk.js"
+    ],
+    "dynamicImports": [
+      "src/lib/technicalAnalysis.ts"
+    ]
+  },
+  "src/components/planning/PlanningPanel.tsx": {
+    "file": "assets/PlanningPanel-v-7afx5O.js",
+    "name": "PlanningPanel",
+    "src": "src/components/planning/PlanningPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_ConfirmDialog-D_dNN8ZX.js",
+      "_Card-DDh4Zh86.js",
+      "_Button-WNDdC4zX.js",
+      "_EmptyState-CnnVKQD9.js",
+      "_coins-DksQ-HVj.js",
+      "_pencil-Dbzxg5sy.js",
+      "_FormFields-XMTTb0Or.js",
+      "_target-BcO4do0E.js",
+      "_check-wXs6BAcM.js",
+      "_wallet-CKXTsxvk.js",
+      "_useThemeColors-B52De-Iu.js",
+      "_landmark-lYAGxZuX.js",
+      "_piggy-bank-rs7m3StY.js",
+      "_useInvestmentsStore-Ddtbylym.js",
+      "_MoneyValue-CKzUD-Tx.js",
+      "_settingsShared-B0lHePA_.js",
+      "_marketClient-BZQNMLvC.js",
+      "_sliders-vertical-CvUnsC5I.js"
+    ]
+  },
+  "src/components/settings/SettingsPanel.tsx": {
+    "file": "assets/SettingsPanel-CtfY2zT-.js",
+    "name": "SettingsPanel",
+    "src": "src/components/settings/SettingsPanel.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_useInvestmentsStore-Ddtbylym.js",
+      "_ConfirmDialog-D_dNN8ZX.js",
+      "_encryptedBackup-CZQZ5M_9.js",
+      "_settingsShared-B0lHePA_.js",
+      "_Card-DDh4Zh86.js",
+      "_FormFields-XMTTb0Or.js",
+      "_Button-WNDdC4zX.js",
+      "_shield-CFWQfKTJ.js",
+      "_copy-DORMQtg5.js",
+      "_sparkles-tCtB-TS5.js",
+      "_shield-alert-DnwLJR-C.js",
+      "_download-BBrlOhZ-.js",
+      "_clock-TD4w7XK4.js",
+      "_marketClient-BZQNMLvC.js",
+      "_sliders-vertical-CvUnsC5I.js"
+    ]
+  },
+  "src/components/transactions/SmsImportSheet.tsx": {
+    "file": "assets/SmsImportSheet-DK-bCQ1C.js",
+    "name": "SmsImportSheet",
+    "src": "src/components/transactions/SmsImportSheet.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_Button-WNDdC4zX.js",
+      "_TransactionsHubPanel-7cnbmvlW.js",
+      "_check-wXs6BAcM.js",
+      "_AddTransactionModal-CMP9MU7E.js",
+      "_repeat-BqnzCKaX.js",
+      "_parseQuickAdd-DIog6_Bj.js",
+      "_sparkles-tCtB-TS5.js",
+      "_arrow-up-right-CwGKFoo0.js",
+      "_TransactionDetailModal-CO-g0S9L.js",
+      "_Card-DDh4Zh86.js",
+      "_scale-mbExxLWm.js",
+      "_users-lOrU09Zs.js",
+      "_zap-BPzWPkRC.js",
+      "_wallet-CKXTsxvk.js",
+      "_copy-DORMQtg5.js",
+      "_users-round-BT9gTHjK.js",
+      "_pencil-Dbzxg5sy.js",
+      "_EmptyState-CnnVKQD9.js",
+      "_MoneyValue-CKzUD-Tx.js",
+      "_sliders-horizontal-CQL0OlGe.js",
+      "_download-BBrlOhZ-.js",
+      "_trending-down-Cnc_o6E2.js"
+    ]
+  },
+  "src/components/ui/CommandPalette.tsx": {
+    "file": "assets/CommandPalette-Bl0E_Hnr.js",
+    "name": "CommandPalette",
+    "src": "src/components/ui/CommandPalette.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js",
+      "_parseQuickAdd-DIog6_Bj.js",
+      "_target-BcO4do0E.js",
+      "_users-lOrU09Zs.js",
+      "_arrow-up-right-CwGKFoo0.js",
+      "_layers-D-AvvBK3.js",
+      "_coins-DksQ-HVj.js"
+    ]
+  },
+  "src/components/ui/HeroStatChart.tsx": {
+    "file": "assets/HeroStatChart-B-3tUrNF.js",
+    "name": "HeroStatChart",
+    "src": "src/components/ui/HeroStatChart.tsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_generateCategoricalChart-BSCeXo6B.js",
+      "_AreaChart-CDl7qQyp.js",
+      "_YAxis-CeExkGeE.js",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "src/lib/nativeWidgetBridge.ts": {
+    "file": "assets/nativeWidgetBridge-B4gZ7vCz.js",
+    "name": "nativeWidgetBridge",
+    "src": "src/lib/nativeWidgetBridge.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  },
+  "src/lib/pdf/monthlyReportPdf.ts": {
+    "file": "assets/monthlyReportPdf-sGaqPewX.js",
+    "name": "monthlyReportPdf",
+    "src": "src/lib/pdf/monthlyReportPdf.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ],
+    "dynamicImports": [
+      "node_modules/html2canvas/dist/html2canvas.esm.js",
+      "_jspdf.es.min-DyNrtksC.js"
+    ]
+  },
+  "src/lib/technicalAnalysis.ts": {
+    "file": "assets/technicalAnalysis-CATD_-R9.js",
+    "name": "technicalAnalysis",
+    "src": "src/lib/technicalAnalysis.ts",
+    "isDynamicEntry": true,
+    "imports": [
+      "_taFixedIncome-Bc1Q9U6h.js",
+      "index.html",
+      "_react-vendor-Eyq9hHMT.js"
+    ]
+  }
+}
