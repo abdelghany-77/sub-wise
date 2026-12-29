@@ -61,7 +61,7 @@ export function DashboardCustomizeSheet({
             return (
               <div
                 key={item.id}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-ink/[0.04] border border-border"
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-surface border border-border"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <div className="flex flex-col gap-0.5 flex-shrink-0">
@@ -70,7 +70,7 @@ export function DashboardCustomizeSheet({
                       disabled={idx === 0}
                       onClick={() => handleMove(item.id, -1)}
                       aria-label={tr(`Move ${label} up`, `نقل ${label} لأعلى`)}
-                      className="p-1 rounded-md text-muted hover:text-ink hover:bg-ink/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                      className="p-1 rounded-md text-muted hover:text-ink hover:bg-card-elevated disabled:opacity-30 disabled:pointer-events-none transition-colors"
                     >
                       <ArrowUp size={13} />
                     </button>
@@ -79,7 +79,7 @@ export function DashboardCustomizeSheet({
                       disabled={idx === resolved.length - 1}
                       onClick={() => handleMove(item.id, 1)}
                       aria-label={tr(`Move ${label} down`, `نقل ${label} لأسفل`)}
-                      className="p-1 rounded-md text-muted hover:text-ink hover:bg-ink/[0.08] disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                      className="p-1 rounded-md text-muted hover:text-ink hover:bg-card-elevated disabled:opacity-30 disabled:pointer-events-none transition-colors"
                     >
                       <ArrowDown size={13} />
                     </button>

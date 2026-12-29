@@ -70,7 +70,7 @@ export function TransactionsHubPanel({ initialTab = "history" }: Props) {
         <button
           type="button"
           onClick={() => setShowSmsImport(true)}
-          className="inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-xl bg-card border border-border hover:border-accent/50 text-xs font-semibold text-ink transition-colors"
+          className="inline-flex items-center gap-1.5 px-3.5 min-h-[40px] rounded-xl bg-surface border border-border hover:bg-card-elevated hover:border-border-strong text-xs font-semibold text-ink transition-colors"
         >
           <MessageSquareText size={14} className="text-accent" />
           <span>{tr("Import SMS", "استيراد رسائل البنوك")}</span>

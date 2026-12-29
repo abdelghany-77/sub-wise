@@ -275,7 +275,7 @@ export function AddTransactionModal({
         }
         size="md"
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3">
           {!isEditMode && (
             <QuickFillBar
               accounts={accounts}
@@ -294,15 +294,15 @@ export function AddTransactionModal({
             />
           )}
           {/* 1. Transaction Type Switcher */}
-          <div className="grid grid-cols-3 gap-1.5 sm:gap-2 bg-ink/[0.04] p-1 rounded-2xl border border-border">
+          <div className="grid grid-cols-3 gap-1.5 bg-surface p-1 rounded-xl border border-border">
             <button
               type="button"
               onClick={() => setForm({ ...form, type: "expense", category: EXPENSE_CATEGORIES[0] })}
               className={cn(
-                "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
+                "flex items-center justify-center gap-1.5 py-2 min-h-[40px] rounded-lg text-xs font-bold transition-colors",
                 form.type === "expense"
-                  ? "bg-rose-600 text-white shadow-lg shadow-rose-900/40"
-                  : "text-muted hover:text-ink",
+                  ? "bg-down/15 text-down border border-down/35"
+                  : "text-muted hover:text-ink border border-transparent",
               )}
             >
               <ArrowUpRight size={15} />
@@ -313,10 +313,10 @@ export function AddTransactionModal({
               type="button"
               onClick={() => setForm({ ...form, type: "income", category: INCOME_CATEGORIES[0] })}
               className={cn(
-                "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
+                "flex items-center justify-center gap-1.5 py-2 min-h-[40px] rounded-lg text-xs font-bold transition-colors",
                 form.type === "income"
-                  ? "bg-emerald-600 text-white shadow-lg shadow-emerald-900/40"
-                  : "text-muted hover:text-ink",
+                  ? "bg-up/15 text-up border border-up/35"
+                  : "text-muted hover:text-ink border border-transparent",
               )}
             >
               <ArrowDownLeft size={15} />
@@ -330,10 +330,10 @@ export function AddTransactionModal({
                 setForm({ ...form, type: "transfer", category: "Transfer" });
               }}
               className={cn(
-                "flex items-center justify-center gap-1.5 py-2.5 min-h-[42px] rounded-xl text-xs font-bold transition-all",
+                "flex items-center justify-center gap-1.5 py-2 min-h-[40px] rounded-lg text-xs font-bold transition-colors",
                 form.type === "transfer"
-                  ? "bg-sky-600 text-white shadow-lg shadow-sky-900/40"
-                  : "text-muted hover:text-ink",
+                  ? "bg-info/15 text-info border border-info/35"
+                  : "text-muted hover:text-ink border border-transparent",
               )}
             >
               <ArrowLeftRight size={15} />
@@ -341,9 +341,9 @@ export function AddTransactionModal({
             </button>
           </div>
 
-          {/* 2. Massive Centered Amount Input */}
-          <div className="bg-gradient-to-b from-ink/[0.04] to-ink/[0.01] rounded-3xl p-4 sm:p-5 border border-border text-center relative overflow-hidden">
-            <div className="text-[10px] uppercase font-bold tracking-widest text-muted mb-1">
+          {/* 2. Centered Amount Input */}
+          <div className="bg-surface rounded-card p-3.5 sm:p-4 border border-border text-center relative overflow-hidden">
+            <div className="text-[10.5px] uppercase font-bold tracking-widest text-muted mb-1">
               {tr(`Amount (${displayCurrency})`, `المبلغ (${displayCurrency})`)}
             </div>
 
@@ -363,21 +363,21 @@ export function AddTransactionModal({
                   if (errors.amount) setErrors({ ...errors, amount: undefined });
                 }}
                 className={cn(
-                  "text-3xl sm:text-5xl font-black font-mono tracking-tight tabular-nums bg-transparent text-ink text-center focus:outline-none w-full max-w-[240px] placeholder-muted",
+                  "text-3xl sm:text-5xl font-black font-mono tracking-tight tabular-nums bg-transparent text-center focus:outline-none w-full max-w-[240px] placeholder-muted/50",
                   form.type === "income"
-                    ? "text-emerald-400"
+                    ? "text-up"
                     : form.type === "expense"
-                      ? "text-rose-400"
-                      : "text-sky-400",
+                      ? "text-down"
+                      : "text-info",
                 )}
               />
             </div>
 
             {errors.amount && (
-              <p className="text-xs text-rose-400 font-medium mt-1.5">{errors.amount}</p>
+              <p className="text-xs text-down font-medium mt-1.5">{errors.amount}</p>
             )}
             {!errors.amount && isCreditCardOverBalance && (
-              <p className="text-[11px] text-amber-300 font-medium mt-1.5 inline-flex items-center gap-1">
+              <p className="text-[11px] text-warn font-medium mt-1.5 inline-flex items-center gap-1">
                 <AlertTriangle size={12} />
                 {tr(
                   "Exceeds current credit card balance — balance will go negative.",
@@ -420,10 +420,10 @@ export function AddTransactionModal({
                       setForm({ ...form, accountId: acc.id });
                     }}
                     className={cn(
-                      "px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0 border",
+                      "px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-colors flex-shrink-0 border",
                       isSelected
-                        ? "bg-blue-600 text-white border-blue-400 shadow-md shadow-blue-900/40"
-                        : "bg-ink/[0.04] text-muted hover:text-ink border-border",
+                        ? "bg-accent text-on-accent border-accent"
+                        : "bg-surface text-muted hover:text-ink border-border hover:border-border-strong",
                     )}
                   >
                     <span className="w-2 h-2 rounded-full" style={{ backgroundColor: acc.color }} />
@@ -433,7 +433,7 @@ export function AddTransactionModal({
                 );
               })}
             </div>
-            {errors.accountId && <p className="text-xs text-rose-400 mt-1">{errors.accountId}</p>}
+            {errors.accountId && <p className="text-xs text-down mt-1">{errors.accountId}</p>}
           </div>
 
           {/* Destination Account for Transfers */}
@@ -465,13 +465,13 @@ export function AddTransactionModal({
             <div>
               <div className="flex items-center justify-between mb-1.5 gap-2">
                 <span className="text-[11px] font-semibold text-muted uppercase tracking-wider flex items-center gap-1">
-                  <Sparkles size={11} className="text-blue-400" />
+                  <Sparkles size={11} className="text-accent" />
                   <span>{tr("Top Categories", "أكثر الفئات استخداماً")}</span>
                 </span>
                 <select
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="bg-transparent text-[11px] text-blue-400 font-semibold focus:outline-none cursor-pointer max-w-[160px] truncate"
+                  className="bg-transparent text-[11px] text-accent font-semibold focus:outline-none cursor-pointer max-w-[160px] truncate"
                   aria-label={tr("All categories", "كل الفئات")}
                 >
                   <option value="" disabled className="bg-card text-ink">
@@ -495,10 +495,10 @@ export function AddTransactionModal({
                       type="button"
                       onClick={() => setForm({ ...form, category: cat })}
                       className={cn(
-                        "px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold transition-all border inline-flex items-center gap-1.5",
+                        "px-3 py-1.5 min-h-[34px] rounded-xl text-xs font-semibold transition-colors border inline-flex items-center gap-1.5",
                         isSelected
-                          ? "bg-ink/[0.08] text-ink shadow-sm ring-1 ring-ink/25 font-bold"
-                          : "bg-ink/[0.04] text-muted hover:text-ink border-border",
+                          ? "bg-card-elevated text-ink font-bold"
+                          : "bg-surface text-muted hover:text-ink border-border hover:border-border-strong",
                       )}
                       style={{ borderColor: isSelected ? catColor : undefined }}
                     >
@@ -511,7 +511,7 @@ export function AddTransactionModal({
                   );
                 })}
               </div>
-              {errors.category && <p className="text-xs text-rose-400 mt-1">{errors.category}</p>}
+              {errors.category && <p className="text-xs text-down mt-1">{errors.category}</p>}
             </div>
           )}
 
@@ -525,7 +525,7 @@ export function AddTransactionModal({
                 type="date"
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="w-full min-h-[40px] bg-ink/[0.04] border border-border rounded-xl px-3 py-2 text-xs text-ink focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="input-base text-xs py-2 min-h-[42px]"
               />
             </div>
 
@@ -541,7 +541,7 @@ export function AddTransactionModal({
                 )}
                 value={form.note}
                 onChange={(e) => setForm({ ...form, note: e.target.value })}
-                className="w-full min-h-[40px] bg-ink/[0.04] border border-border rounded-xl px-3 py-2 text-xs text-ink placeholder-muted focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="input-base text-xs py-2 min-h-[42px]"
               />
             </div>
           </div>
@@ -578,7 +578,7 @@ export function AddTransactionModal({
               variant={
                 form.type === "income" ? "income" : form.type === "expense" ? "expense" : "primary"
               }
-              className="flex-1 font-bold text-sm py-2.5 min-h-[44px] shadow-lg"
+              className="flex-1 font-bold text-sm py-2.5 min-h-[44px]"
             >
               {isEditMode
                 ? form.type === "expense"

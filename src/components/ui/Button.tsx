@@ -21,16 +21,16 @@ export function Button({
   ...props
 }: Props) {
   const base =
-    "inline-flex items-center justify-center gap-2 font-semibold rounded-xl min-h-[44px] transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
+    "inline-flex items-center justify-center gap-2 font-semibold rounded-xl min-h-[44px] transition-colors duration-150 active:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-1 focus-visible:ring-offset-bg cursor-pointer";
 
   const variants = {
-    primary: "bg-accent hover:bg-accent/90 active:bg-accent/80 text-on-accent border border-accent",
-    secondary:
-      "bg-transparent hover:bg-accent/10 active:bg-accent/15 text-accent border border-accent",
-    ghost: "bg-card hover:border-accent/50 text-ink border border-border",
-    danger: "bg-down/15 hover:bg-down/25 text-down border border-down/30",
-    income: "bg-up/15 hover:bg-up/25 text-up border border-up/30",
-    expense: "bg-down/15 hover:bg-down/25 text-down border border-down/30",
+    primary: "bg-accent hover:bg-accent/90 text-on-accent border border-accent",
+    secondary: "bg-accent/10 hover:bg-accent/15 text-accent border border-accent/35",
+    ghost:
+      "bg-surface hover:bg-card-elevated hover:border-border-strong text-ink border border-border",
+    danger: "bg-down/12 hover:bg-down/20 text-down border border-down/30",
+    income: "bg-up/12 hover:bg-up/20 text-up border border-up/30",
+    expense: "bg-down/12 hover:bg-down/20 text-down border border-down/30",
   };
 
   const sizes = {

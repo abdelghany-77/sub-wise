@@ -28,7 +28,7 @@ export function OnboardingEmptyState({
     <div className="max-w-3xl mx-auto space-y-4 py-2">
       <Card className="p-5 sm:p-7 space-y-5">
         <div className="space-y-1.5">
-          <p className="text-xs font-medium text-blue-400">
+          <p className="text-xs font-semibold text-accent">
             {tr("Standalone Personal Investment Profile", "ملف استثمار شخصي مستقل")}
           </p>
           <h2 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">
@@ -60,15 +60,15 @@ export function OnboardingEmptyState({
                   type="button"
                   onClick={() => applyRiskProfilePreset(rk)}
                   className={cn(
-                    "p-3.5 rounded-xl border text-start transition-all min-h-[82px]",
+                    "p-3.5 rounded-xl border text-start transition-colors min-h-[82px]",
                     active
-                      ? "bg-blue-500/15 border-blue-500/45 text-ink"
-                      : "bg-ink/[0.04] border-border text-muted hover:bg-ink/[0.06]",
+                      ? "bg-accent/12 border-accent/40 text-ink"
+                      : "bg-surface border-border text-muted hover:border-border-strong",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-sm font-bold text-ink">{getRiskLabel(rk, tr)}</span>
-                    <span className="text-[11px] font-mono text-blue-300 ltr-nums">
+                    <span className="text-[11px] font-mono text-accent ltr-nums">
                       {tr(`Cap ${preset.maxSingleAssetPct}%`, `حد ${preset.maxSingleAssetPct}%`)}
                     </span>
                   </div>
@@ -89,10 +89,7 @@ export function OnboardingEmptyState({
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border">
           <div className="flex items-center gap-2 text-xs text-muted">
             <span>{tr("Portfolio display currency:", "عملة عرض المحفظة:")}</span>
-            <div
-              className="inline-flex p-0.5 rounded-lg bg-ink/[0.04] border border-border"
-              dir="ltr"
-            >
+            <div className="inline-flex p-0.5 rounded-lg bg-surface border border-border" dir="ltr">
               {(["EGP", "USD"] as const).map((c) => (
                 <button
                   key={c}
@@ -101,7 +98,7 @@ export function OnboardingEmptyState({
                   className={cn(
                     "px-3 py-1 rounded-md text-xs font-mono font-semibold transition-colors",
                     profile.displayCurrency === c
-                      ? "bg-blue-600 text-white"
+                      ? "bg-accent text-on-accent"
                       : "text-muted hover:text-ink",
                   )}
                 >

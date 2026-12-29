@@ -51,19 +51,19 @@ export function CategoryBreakdownSection({
           </h3>
           <p className="text-[11px] text-muted">{periodLabel}</p>
         </div>
-        <div className="flex bg-ink/[0.04] border border-border rounded-xl p-0.5 gap-0.5">
+        <div className="flex segmented-bar gap-0.5">
           {(["spending", "income"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => onTabChange(tab)}
               className={cn(
-                "px-3 py-1 rounded-lg text-xs font-semibold transition-all",
+                "px-3 py-1 rounded-lg text-xs font-semibold transition-colors",
                 breakdownTab === tab
                   ? tab === "spending"
-                    ? "bg-rose-500/85 text-white shadow-sm"
-                    : "bg-emerald-500/85 text-white shadow-sm"
-                  : "text-muted hover:text-ink",
+                    ? "bg-down/15 text-down border border-down/30"
+                    : "bg-up/15 text-up border border-up/30"
+                  : "text-muted hover:text-ink border border-transparent",
               )}
             >
               {tab === "spending" ? tr("Spending", "المصاريف") : tr("Income", "الدخل")}

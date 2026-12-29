@@ -42,9 +42,9 @@ export function ExchangeRatesModal({
       size="md"
     >
       <form onSubmit={onSubmit} className="space-y-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-ink/[0.04] border border-border text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-surface border border-border text-xs">
           <div className="flex items-center gap-2 text-muted min-w-0">
-            <Clock size={13} className="text-blue-400 flex-shrink-0" />
+            <Clock size={13} className="text-accent flex-shrink-0" />
             <span className="truncate">
               {tr("Last updated:", "آخر تحديث:")}{" "}
               <strong className="text-ink font-mono ltr-nums">
@@ -55,11 +55,10 @@ export function ExchangeRatesModal({
           <Button
             type="button"
             size="sm"
-            variant="ghost"
+            variant="secondary"
             onClick={onFetchLiveRates}
             disabled={fetchingLiveRates}
             icon={<RefreshCw size={13} className={cn(fetchingLiveRates && "animate-spin")} />}
-            className="border border-blue-500/30 text-blue-300 hover:bg-blue-500/15"
           >
             {fetchingLiveRates
               ? tr("Fetching...", "جارٍ التحديث...")
@@ -68,7 +67,7 @@ export function ExchangeRatesModal({
         </div>
 
         {ratesError && (
-          <p className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2">
+          <p className="text-xs text-down bg-down/12 border border-down/30 rounded-xl px-3 py-2">
             {ratesError}
           </p>
         )}

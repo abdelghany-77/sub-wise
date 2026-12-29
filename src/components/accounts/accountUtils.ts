@@ -94,7 +94,7 @@ export const RATE_FIELDS: {
   },
 ];
 
-export const PRIMARY_BTN = "bg-blue-600 hover:bg-blue-500 text-white";
+export const PRIMARY_BTN = "bg-accent hover:bg-accent/90 text-on-accent border border-accent";
 
 export const ICON_BTN =
   "p-2.5 sm:p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 transition-colors";
@@ -123,19 +123,13 @@ export function getAccountTypeIcon(type: AccountType): LucideIcon {
 export function getAccountTypeBadgeClass(type: AccountType): string {
   switch (type) {
     case "debit_card":
-      return "bg-cyan-500/30 text-cyan-200 border-cyan-400/40 shadow-sm shadow-cyan-950/40";
-    case "card":
-      return "bg-amber-500/25 text-amber-200 border-amber-400/35";
-    case "bank":
-      return "bg-purple-500/25 text-purple-200 border-purple-400/35";
     case "wallet":
-      return "bg-sky-500/25 text-sky-200 border-sky-400/35";
+    case "bank":
+    case "card":
     case "cash":
-      return "bg-emerald-500/25 text-emerald-200 border-emerald-400/35";
     case "savings":
-      return "bg-emerald-500/25 text-emerald-200 border-emerald-400/35";
     case "investment":
-      return "bg-pink-500/25 text-pink-200 border-pink-400/35";
+      return "bg-black/30 text-white/90 border-white/20";
     default:
       return "bg-black/25 text-white/80 border-white/15";
   }

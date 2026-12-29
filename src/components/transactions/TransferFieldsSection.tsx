@@ -49,10 +49,10 @@ export function TransferFieldsSection({
                   type="button"
                   onClick={() => onSelectDestination(acc.id)}
                   className={cn(
-                    "px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-all flex-shrink-0 border",
+                    "px-3 py-2 min-h-[38px] rounded-xl text-xs font-semibold whitespace-nowrap flex items-center gap-1.5 transition-colors flex-shrink-0 border",
                     isSelected
-                      ? "bg-sky-600 text-white border-sky-400 shadow-md shadow-sky-900/40"
-                      : "bg-ink/[0.04] text-muted hover:text-ink border-border",
+                      ? "bg-info/15 text-info border-info/40"
+                      : "bg-surface text-muted hover:text-ink border-border hover:border-border-strong",
                   )}
                 >
                   <span className="w-2 h-2 rounded-full" style={{ backgroundColor: acc.color }} />
@@ -62,15 +62,15 @@ export function TransferFieldsSection({
               );
             })}
         </div>
-        {toAccountError && <p className="text-xs text-rose-400 mt-1">{toAccountError}</p>}
+        {toAccountError && <p className="text-xs text-down mt-1">{toAccountError}</p>}
       </div>
 
       {isCrossCurrencyTransfer && (
-        <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/25 space-y-1.5">
+        <div className="p-3 rounded-2xl bg-info/10 border border-info/25 space-y-1.5">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="transfer-dest-amount"
-              className="text-[11px] font-semibold text-sky-300 uppercase tracking-wider"
+              className="text-[11px] font-semibold text-info uppercase tracking-wider"
             >
               {tr(`Destination Receives (${destCurrency})`, `المبلغ المستلم (${destCurrency})`)}
             </label>
@@ -79,7 +79,7 @@ export function TransferFieldsSection({
             </span>
           </div>
           <div dir="ltr" className="flex items-center gap-2">
-            <span className="text-sm font-bold text-sky-300 font-mono">
+            <span className="text-sm font-bold text-info font-mono">
               {getCurrencySymbol(destCurrency)}
             </span>
             <input
@@ -93,7 +93,7 @@ export function TransferFieldsSection({
               className="input-base py-1.5 font-mono font-bold text-sm"
             />
           </div>
-          {toAmountError && <p className="text-xs text-rose-400">{toAmountError}</p>}
+          {toAmountError && <p className="text-xs text-down">{toAmountError}</p>}
         </div>
       )}
     </div>

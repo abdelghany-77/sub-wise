@@ -47,9 +47,9 @@ const SIZE_MAP: Record<MoneySize, { normal: string; long: string; extraLong: str
     extraLong: "text-[18px] sm:text-[22px]",
   },
   hero: {
-    normal: "text-[34px]",
-    long: "text-[28px] sm:text-[34px]",
-    extraLong: "text-[24px] sm:text-[30px]",
+    normal: "text-[28px] sm:text-[34px] tracking-[-0.03em]",
+    long: "text-[24px] sm:text-[30px] tracking-[-0.03em]",
+    extraLong: "text-[22px] sm:text-[26px] tracking-[-0.03em]",
   },
 };
 
@@ -106,7 +106,7 @@ export function MoneyValue({
         <span
           className={cn(
             compactCurrency
-              ? "text-[0.62em] font-semibold opacity-80 me-[0.28em] tracking-normal"
+              ? "text-[0.62em] font-semibold opacity-70 me-[0.28em] tracking-normal"
               : "me-[0.28em]",
           )}
         >

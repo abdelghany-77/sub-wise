@@ -36,8 +36,8 @@ export function ReportStatsGrid({
   const blur = privacyMode && "privacy-blur";
 
   return (
-    <div className="grid grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-3">
-      <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0 border-blue-500/20">
+    <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+      <Card padding="sm" className="!p-3.5 min-w-0 border-accent/30">
         <div className="flex items-center justify-between gap-1.5 flex-wrap">
           <span className="text-[11px] font-medium text-muted">
             {tr("Net Cash Flow", "صافي التدفق النقدي")}
@@ -46,8 +46,8 @@ export function ReportStatsGrid({
             className={cn(
               "px-2 py-0.5 rounded-full text-[10px] font-bold font-mono border",
               savingsRate >= 0
-                ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/25"
-                : "bg-rose-500/15 text-rose-300 border-rose-500/25",
+                ? "bg-up/12 text-up border-up/25"
+                : "bg-down/12 text-down border-down/25",
             )}
           >
             {savingsRate >= 0
@@ -58,24 +58,24 @@ export function ReportStatsGrid({
         <p
           className={cn(
             "mt-1.5 text-sm sm:text-xl font-black font-mono tabular-nums ltr-nums break-words leading-snug",
-            net >= 0 ? "text-emerald-400" : "text-rose-400",
+            net >= 0 ? "text-up" : "text-down",
             blur,
           )}
         >
           {net >= 0 ? "+" : "-"}
           {formatCurrency(net, defCur)}
         </p>
-        <p className="text-[11px] text-muted/60 mt-0.5 truncate">
+        <p className="text-[11px] text-muted mt-0.5 truncate">
           {tr(`${txCount} income & expense entries`, `${txCount} عملية دخل ومصروف`)}
         </p>
       </Card>
 
-      <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
+      <Card padding="sm" className="!p-3.5 min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-muted">
             {tr("Total Inflow", "إجمالي الدخل")}
           </span>
-          <TrendingUp size={15} className="text-emerald-400 flex-shrink-0" />
+          <TrendingUp size={15} className="text-up flex-shrink-0" />
         </div>
         <p
           className={cn(
@@ -88,11 +88,7 @@ export function ReportStatsGrid({
         <p
           className={cn(
             "text-[11px] mt-0.5 break-words leading-snug",
-            incomeChange === 0
-              ? "text-muted/60"
-              : incomeChange > 0
-                ? "text-emerald-400"
-                : "text-rose-400",
+            incomeChange === 0 ? "text-muted" : incomeChange > 0 ? "text-up" : "text-down",
           )}
         >
           {incomeChange !== 0 ? (
@@ -109,12 +105,12 @@ export function ReportStatsGrid({
         </p>
       </Card>
 
-      <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
+      <Card padding="sm" className="!p-3.5 min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-muted">
             {tr("Total Outflow", "إجمالي المصاريف")}
           </span>
-          <TrendingDown size={15} className="text-rose-400 flex-shrink-0" />
+          <TrendingDown size={15} className="text-down flex-shrink-0" />
         </div>
         <p
           className={cn(
@@ -131,24 +127,19 @@ export function ReportStatsGrid({
         </p>
       </Card>
 
-      <Card padding="sm" className="!p-3 sm:!p-3.5 min-w-0">
+      <Card padding="sm" className="!p-3.5 min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium text-muted">
             {tr("Top Spend Area", "أعلى فئة إنفاق")}
           </span>
-          <Tag size={14} className="text-amber-400 flex-shrink-0" />
+          <Tag size={14} className="text-warn flex-shrink-0" />
         </div>
         <p className="mt-1.5 text-sm sm:text-base font-bold text-ink truncate">
           {topCategoryName
             ? translateCategory(topCategoryName, lang)
             : tr("None yet", "لا يوجد بعد")}
         </p>
-        <p
-          className={cn(
-            "text-[11px] text-amber-300/80 font-mono mt-0.5 break-words leading-snug",
-            blur,
-          )}
-        >
+        <p className={cn("text-[11px] text-warn font-mono mt-0.5 break-words leading-snug", blur)}>
           {topCategoryName ? (
             <>
               <span className="ltr-nums">{topCatShare}%</span> ·{" "}

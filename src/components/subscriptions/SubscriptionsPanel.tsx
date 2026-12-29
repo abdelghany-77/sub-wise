@@ -284,7 +284,7 @@ export function SubscriptionsPanel() {
         <div
           role="group"
           aria-label={tr("Filter by type", "تصفية حسب النوع")}
-          className="inline-flex items-center gap-0.5 bg-ink/[0.04] p-0.5 rounded-xl border border-border"
+          className="inline-flex items-center gap-0.5 segmented-bar"
         >
           {(
             [
@@ -301,15 +301,15 @@ export function SubscriptionsPanel() {
               className={cn(
                 CHIP_BASE,
                 filterType === key
-                  ? "bg-blue-600 text-white shadow-sm"
-                  : "text-muted hover:text-ink hover:bg-ink/[0.06]",
+                  ? "bg-accent text-on-accent"
+                  : "text-muted hover:text-ink hover:bg-card/60",
               )}
             >
               {label}
               <span
                 className={cn(
                   "font-mono text-[10px] ltr-nums",
-                  filterType === key ? "text-white/80" : "text-muted/60",
+                  filterType === key ? "text-on-accent/80" : "text-muted",
                 )}
               >
                 {typeCounts[key]}
@@ -321,7 +321,7 @@ export function SubscriptionsPanel() {
         <div
           role="group"
           aria-label={tr("Filter by status", "تصفية حسب الحالة")}
-          className="inline-flex items-center gap-0.5 bg-ink/[0.04] p-0.5 rounded-xl border border-border"
+          className="inline-flex items-center gap-0.5 segmented-bar"
         >
           {(
             [
@@ -339,8 +339,8 @@ export function SubscriptionsPanel() {
               className={cn(
                 CHIP_BASE,
                 statusFilter === key
-                  ? "bg-ink/[0.08] text-ink"
-                  : "text-muted hover:text-ink hover:bg-ink/[0.06]",
+                  ? "bg-card text-ink border border-border"
+                  : "text-muted hover:text-ink border border-transparent",
               )}
             >
               {label}
@@ -359,12 +359,7 @@ export function SubscriptionsPanel() {
           </button>
         )}
 
-        <Button
-          onClick={openAddModal}
-          size="sm"
-          icon={<Plus size={15} />}
-          className="ms-auto bg-blue-600 hover:bg-blue-500 text-white border border-blue-400/20 shadow-lg shadow-blue-600/20"
-        >
+        <Button onClick={openAddModal} size="sm" icon={<Plus size={15} />} className="ms-auto">
           {tr("Add bill", "إضافة فاتورة")}
         </Button>
       </div>
@@ -390,12 +385,7 @@ export function SubscriptionsPanel() {
                 )}
           </p>
           {recurring.length === 0 ? (
-            <Button
-              onClick={openAddModal}
-              size="sm"
-              icon={<Plus size={14} />}
-              className="bg-blue-600 hover:bg-blue-500 text-white mx-auto"
-            >
+            <Button onClick={openAddModal} size="sm" icon={<Plus size={14} />} className="mx-auto">
               {tr("Add first bill", "إضافة أول فاتورة")}
             </Button>
           ) : (

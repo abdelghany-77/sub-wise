@@ -2,7 +2,6 @@ import type { FormEvent } from "react";
 import { Shield, Lock, Fingerprint } from "lucide-react";
 import { Card } from "../../ui/Card";
 import { Button } from "../../ui/Button";
-import { cn } from "../../../lib/utils";
 import type { AppSettings } from "../../../store/useStore";
 import { useT } from "../../../lib/i18n";
 import { SectionHeader, Switch } from "./settingsShared";
@@ -61,7 +60,7 @@ export function SecuritySettingsSection({
           "إخفاء الأرصدة وحماية التطبيق برمز PIN وبصمة الجهاز",
         )}
       />
-      <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-ink/[0.04] border border-border">
+      <div className="flex items-center justify-between gap-4 p-3 rounded-xl bg-surface border border-border">
         <div className="min-w-0">
           <p id={privacyLabelId} className="text-sm font-medium text-ink">
             {tr("Blur sensitive amounts", "إخفاء الأرقام المالية")}
@@ -80,16 +79,16 @@ export function SecuritySettingsSection({
       </div>
 
       {/* 4-Digit PIN Setup */}
-      <div className="p-3 rounded-xl bg-ink/[0.04] border border-border space-y-2.5">
+      <div className="p-3 rounded-xl bg-surface border border-border space-y-2.5">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <Lock size={14} className="text-violet-400 flex-shrink-0" />
+            <Lock size={14} className="text-accent flex-shrink-0" />
             <span className="text-xs font-semibold text-ink">
               {tr("4-Digit App PIN", "رمز قفل من 4 أرقام")}
             </span>
           </div>
           {settings.pinHash && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-up/12 text-up border border-up/25">
               {tr("Active", "مفعّل")}
             </span>
           )}
@@ -109,7 +108,7 @@ export function SecuritySettingsSection({
                 setPinInput(e.target.value.replace(/\D/g, "").slice(0, 4));
                 setPinError("");
               }}
-              className="input-base text-xs py-2 font-mono tracking-widest text-center"
+              className="input-base text-xs py-2 font-mono tracking-widest text-center bg-card"
             />
             <input
               type="password"
@@ -121,10 +120,10 @@ export function SecuritySettingsSection({
                 setPinConfirm(e.target.value.replace(/\D/g, "").slice(0, 4));
                 setPinError("");
               }}
-              className="input-base text-xs py-2 font-mono tracking-widest text-center"
+              className="input-base text-xs py-2 font-mono tracking-widest text-center bg-card"
             />
           </div>
-          {pinError && <p className="text-[11px] text-rose-400">{pinError}</p>}
+          {pinError && <p className="text-[11px] text-down">{pinError}</p>}
           <div className="flex items-center gap-2">
             <Button type="submit" size="sm" className="flex-1">
               {settings.pinHash
@@ -132,13 +131,7 @@ export function SecuritySettingsSection({
                 : tr("Enable PIN Lock", "تفعيل قفل الرمز")}
             </Button>
             {settings.pinHash && (
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                onClick={onRemovePin}
-                className="text-rose-300 hover:bg-rose-500/10"
-              >
+              <Button type="button" size="sm" variant="danger" onClick={onRemovePin}>
                 {tr("Remove", "إزالة")}
               </Button>
             )}
@@ -166,9 +159,9 @@ export function SecuritySettingsSection({
               <div className="min-w-0">
                 <span
                   id={biometricLabelId}
-                  className="text-xs font-medium text-ink/85 flex items-center gap-1.5"
+                  className="text-xs font-medium text-ink flex items-center gap-1.5"
                 >
-                  <Fingerprint size={13} className="text-blue-400" />
+                  <Fingerprint size={13} className="text-accent" />
                   {tr(
                     "Biometric Unlock (Fingerprint / FaceID)",
                     "الفتح بالبصمة (Fingerprint / FaceID)",
@@ -195,13 +188,10 @@ export function SecuritySettingsSection({
                 <Button
                   type="button"
                   size="sm"
-                  variant={settings.biometricCredentialId ? "ghost" : "primary"}
+                  variant={settings.biometricCredentialId ? "danger" : "primary"}
                   disabled={enrollingBio}
                   onClick={onToggleBiometric}
-                  className={cn(
-                    "flex-shrink-0 text-xs",
-                    settings.biometricCredentialId && "text-rose-300 hover:bg-rose-500/10",
-                  )}
+                  className="flex-shrink-0 text-xs"
                 >
                   {enrollingBio
                     ? tr("Verifying...", "جارٍ التحقق...")

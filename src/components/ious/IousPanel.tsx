@@ -211,12 +211,12 @@ export function IousPanel() {
 
   const typeChipClass = (tp: TypeFilter, active: boolean) =>
     cn(
-      "px-2.5 sm:px-3 min-h-[32px] rounded-full text-xs font-semibold border whitespace-nowrap transition-all flex-shrink-0",
+      "px-2.5 sm:px-3 min-h-[32px] rounded-full text-xs font-semibold border whitespace-nowrap transition-colors flex-shrink-0",
       FOCUS_RING,
-      !active && "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
-      active && tp === "all" && "bg-ink/[0.08] border-border text-ink",
-      active && tp === "lent" && "bg-emerald-500/20 border-emerald-500/40 text-emerald-200",
-      active && tp === "borrowed" && "bg-rose-500/20 border-rose-500/40 text-rose-200",
+      !active && "bg-surface border-border text-muted hover:text-ink hover:border-border-strong",
+      active && tp === "all" && "bg-accent/15 border-accent/40 text-accent",
+      active && tp === "lent" && "bg-up/15 border-up/35 text-up",
+      active && tp === "borrowed" && "bg-down/15 border-down/35 text-down",
     );
 
   return (
@@ -259,7 +259,7 @@ export function IousPanel() {
             size="sm"
             onClick={openAdd}
             icon={<Plus size={15} />}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white shadow-indigo-900/30 flex-shrink-0 min-h-[38px] focus:ring-indigo-400/50"
+            className="flex-shrink-0 min-h-[38px]"
           >
             {tr("Add IOU", "إضافة دين")}
           </Button>
@@ -269,7 +269,7 @@ export function IousPanel() {
           <div
             role="group"
             aria-label={tr("Filter by status", "تصفية حسب الحالة")}
-            className="flex items-center gap-1 bg-ink/[0.04] p-0.5 rounded-xl border border-border flex-shrink-0"
+            className="flex items-center gap-1 segmented-bar p-0.5 flex-shrink-0"
           >
             {(["all", "pending", "settled"] as const).map((s) => (
               <button
@@ -278,11 +278,11 @@ export function IousPanel() {
                 aria-pressed={statusFilter === s}
                 onClick={() => setStatusFilter(s)}
                 className={cn(
-                  "px-2.5 min-h-[28px] rounded-lg text-xs font-medium transition-all",
+                  "px-2.5 min-h-[28px] rounded-lg text-xs font-semibold transition-colors",
                   FOCUS_RING,
                   statusFilter === s
-                    ? "bg-indigo-600 text-white shadow-sm"
-                    : "text-muted hover:text-ink",
+                    ? "bg-accent text-on-accent"
+                    : "text-muted hover:text-ink hover:bg-card/60",
                 )}
               >
                 {s === "pending"
@@ -315,19 +315,19 @@ export function IousPanel() {
                       } ${formatCurrency(personNet)}`}
                       onClick={() => setPersonFilter(selected ? null : p.key)}
                       className={cn(
-                        "flex items-center gap-1.5 px-2.5 min-h-[28px] rounded-full border text-xs transition-all flex-shrink-0",
+                        "flex items-center gap-1.5 px-2.5 min-h-[28px] rounded-full border text-xs transition-colors flex-shrink-0",
                         FOCUS_RING,
                         selected
-                          ? "bg-indigo-500/20 border-indigo-400/40 text-ink"
-                          : "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
+                          ? "bg-accent/15 border-accent/40 text-accent"
+                          : "bg-surface border-border text-muted hover:text-ink hover:border-border-strong",
                       )}
                     >
                       <span className="max-w-[7rem] truncate font-medium">{p.name}</span>
                       <span
                         className={cn(
                           "font-mono text-[10px] tabular-nums ltr-nums",
-                          personNet > 0 && "text-emerald-400",
-                          personNet < 0 && "text-rose-400",
+                          personNet > 0 && "text-up",
+                          personNet < 0 && "text-down",
                           personNet === 0 && "text-muted",
                           blur,
                         )}
@@ -359,12 +359,7 @@ export function IousPanel() {
                   "سجّل المبالغ التي أقرضتها أو اقترضتها وسوّها بضغطة واحدة عند السداد.",
                 )}
               </p>
-              <Button
-                size="sm"
-                onClick={openAdd}
-                icon={<Plus size={14} />}
-                className="bg-indigo-600 hover:bg-indigo-500 text-white mx-auto"
-              >
+              <Button size="sm" onClick={openAdd} icon={<Plus size={14} />} className="mx-auto">
                 {tr("Record first IOU", "سجّل أول دين")}
               </Button>
             </>

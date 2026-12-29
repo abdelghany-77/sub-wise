@@ -9,14 +9,13 @@ export const MS_PER_DAY = 864e5;
 export const SOON_THRESHOLD_DAYS = 7;
 
 export const HIDE_SCROLLBAR = "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
-export const FOCUS_RING =
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60";
+export const FOCUS_RING = "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
 
 export const DUE_TONE_CLASS: Record<DueTone, string> = {
-  overdue: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-  soon: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-  normal: "bg-ink/[0.04] text-muted border-border",
-  settled: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  overdue: "bg-down/15 text-down border-down/30",
+  soon: "bg-warn/15 text-warn border-warn/30",
+  normal: "bg-surface text-muted border-border",
+  settled: "bg-up/15 text-up border-up/30",
 };
 
 export const personKey = (name?: string) => (name ?? "").trim().toLowerCase();

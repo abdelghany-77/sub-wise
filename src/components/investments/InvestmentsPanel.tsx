@@ -378,8 +378,8 @@ export function InvestmentsPanel() {
           />
 
           {/* 4-Tab Segmented Bar + Search */}
-          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border pb-2.5">
-            <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-card border border-border overflow-x-auto max-w-full">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-border pb-3">
+            <div className="inline-flex items-center gap-1 segmented-bar overflow-x-auto max-w-full">
               {tabs.map((tabItem) => {
                 const Icon = tabItem.icon;
                 return (
@@ -389,7 +389,9 @@ export function InvestmentsPanel() {
                     onClick={() => setTab(tabItem.id)}
                     className={cn(
                       "px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-semibold whitespace-nowrap transition-colors inline-flex items-center gap-1.5",
-                      tab === tabItem.id ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
+                      tab === tabItem.id
+                        ? "bg-accent text-on-accent"
+                        : "text-muted hover:text-ink hover:bg-card/60",
                     )}
                   >
                     <Icon size={13} />

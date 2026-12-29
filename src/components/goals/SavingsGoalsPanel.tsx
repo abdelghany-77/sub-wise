@@ -235,11 +235,11 @@ export function SavingsGoalsPanel() {
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2.5 sm:gap-x-4">
             <div className="min-w-0">
               <p className="text-[11px] text-muted flex items-center gap-1">
-                <Banknote size={12} className="text-emerald-400" /> {tr("Saved", "المدّخر")}
+                <Banknote size={12} className="text-up" /> {tr("Saved", "المدّخر")}
               </p>
               <p
                 className={cn(
-                  "text-sm sm:text-base font-bold text-emerald-400 font-mono tabular-nums ltr-nums break-words leading-snug",
+                  "text-sm sm:text-base font-bold text-up font-mono tabular-nums ltr-nums break-words leading-snug",
                   blur,
                 )}
               >
@@ -248,7 +248,7 @@ export function SavingsGoalsPanel() {
             </div>
             <div className="min-w-0">
               <p className="text-[11px] text-muted flex items-center gap-1">
-                <Target size={12} className="text-blue-400" /> {tr("Target", "المستهدف")}
+                <Target size={12} className="text-accent" /> {tr("Target", "المستهدف")}
               </p>
               <p
                 className={cn(
@@ -261,16 +261,16 @@ export function SavingsGoalsPanel() {
             </div>
             <div className="min-w-0 col-span-2 sm:col-span-1">
               <p className="text-[11px] text-muted flex items-center gap-1">
-                <Check size={12} className="text-violet-400" /> {tr("Completed", "المكتمل")}
+                <Check size={12} className="text-info" /> {tr("Completed", "المكتمل")}
               </p>
               <p className="text-sm sm:text-base font-bold text-ink font-mono ltr-nums">
                 {completedCount}
-                <span className="text-muted/60 font-normal"> / {savingsGoals.length}</span>
+                <span className="text-muted font-normal"> / {savingsGoals.length}</span>
               </p>
             </div>
           </div>
           <div
-            className="h-1.5 rounded-full bg-ink/[0.04] overflow-hidden"
+            className="h-1.5 rounded-full bg-surface overflow-hidden"
             role="progressbar"
             aria-valuenow={Math.round(Math.min(totalPct, 100))}
             aria-valuemin={0}
@@ -278,7 +278,7 @@ export function SavingsGoalsPanel() {
             aria-label={tr("Overall savings progress", "التقدم الإجمالي في الادخار")}
           >
             <div
-              className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+              className="h-full rounded-full bg-up transition-all duration-500"
               style={{ width: `${Math.min(totalPct, 100)}%` }}
             />
           </div>
@@ -295,8 +295,8 @@ export function SavingsGoalsPanel() {
 
       {savingsGoals.length === 0 ? (
         <Card className="text-center py-10 sm:py-12">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/10 flex items-center justify-center mb-3">
-            <PiggyBank size={22} className="text-emerald-400" />
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-up/12 border border-up/25 flex items-center justify-center mb-3">
+            <PiggyBank size={22} className="text-up" />
           </div>
           <p className="text-sm font-medium text-ink/85">
             {tr("No savings goals yet", "لا توجد أهداف ادخار بعد")}

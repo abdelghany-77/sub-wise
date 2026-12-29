@@ -39,12 +39,12 @@ export const MONTH_START_DAYS = Array.from({ length: 31 }, (_, i) => {
 });
 
 export const TINTS = {
-  blue: "bg-blue-500/15 text-blue-400",
-  violet: "bg-violet-500/15 text-violet-400",
-  amber: "bg-amber-500/15 text-amber-400",
-  sky: "bg-sky-500/15 text-sky-400",
-  emerald: "bg-emerald-500/15 text-emerald-400",
-  rose: "bg-rose-500/15 text-rose-400",
+  blue: "bg-accent/12 text-accent border border-accent/25",
+  violet: "bg-info/12 text-info border border-info/25",
+  amber: "bg-warn/12 text-warn border border-warn/25",
+  sky: "bg-info/12 text-info border border-info/25",
+  emerald: "bg-up/12 text-up border border-up/25",
+  rose: "bg-down/12 text-down border border-down/25",
 } as const;
 
 export function formatShortDate(dateStr: string): string {
@@ -113,15 +113,17 @@ export function Switch({
       aria-labelledby={labelledBy}
       onClick={onChange}
       className={cn(
-        "relative w-11 h-6 rounded-full flex-shrink-0 transition-colors duration-200",
-        "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
-        checked ? "bg-blue-600" : "bg-ink/[0.08] hover:bg-ink/[0.06]",
+        "relative w-11 h-6 rounded-full flex-shrink-0 transition-colors duration-200 border",
+        "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-card",
+        checked
+          ? "bg-accent border-accent"
+          : "bg-surface border-border-strong hover:bg-card-elevated",
       )}
     >
       <span
         className={cn(
-          "absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow-md transition-transform duration-200",
-          checked && "translate-x-5",
+          "absolute top-0.5 start-0.5 w-[18px] h-[18px] rounded-full bg-white shadow-sm transition-transform duration-200",
+          checked && "ltr:translate-x-5 rtl:-translate-x-5",
         )}
       />
     </button>
@@ -145,11 +147,11 @@ export function ActionTile({
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-center gap-3 p-3.5 rounded-xl text-left bg-ink/[0.04] border border-border hover:bg-ink/[0.06] hover:border-border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50"
+      className="group flex items-center gap-3 p-3.5 rounded-xl text-start bg-surface border border-border hover:bg-card-elevated hover:border-border-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
     >
       <div
         className={cn(
-          "w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-105",
+          "w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors",
           TINTS[tint],
         )}
       >

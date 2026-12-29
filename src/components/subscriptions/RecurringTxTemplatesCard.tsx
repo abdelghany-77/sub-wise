@@ -23,7 +23,7 @@ export function RecurringTxTemplatesCard({
     <Card padding="sm" className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center flex-shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-accent/12 text-accent flex items-center justify-center flex-shrink-0">
             <Repeat size={14} />
           </div>
           <div className="min-w-0">
@@ -75,7 +75,7 @@ export function RecurringTxTemplatesCard({
                 <span
                   className={cn(
                     "text-xs sm:text-sm font-bold font-mono tabular-nums ltr-nums",
-                    tx.type === "income" ? "text-emerald-400" : "text-ink",
+                    tx.type === "income" ? "text-up" : "text-ink",
                     blur,
                   )}
                 >
@@ -85,7 +85,7 @@ export function RecurringTxTemplatesCard({
                 <button
                   type="button"
                   onClick={() => onStop(tx.id)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition-colors"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-lg text-[11px] font-semibold bg-down/12 hover:bg-down/20 text-down border border-down/25 transition-colors"
                   title={tr(
                     "Stop auto-repeating this transaction",
                     "إيقاف تكرار هذه المعاملة تلقائياً",

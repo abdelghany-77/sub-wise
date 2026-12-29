@@ -126,11 +126,15 @@ export function OnboardingFlow() {
     }
   };
 
-  const themes: Array<{ id: ThemeMode; label: string }> = [
-    { id: "system", label: tr("System", "النظام") },
-    { id: "light", label: tr("Light", "فاتح") },
-    { id: "dark", label: tr("Dark", "داكن") },
-    { id: "amoled", label: tr("AMOLED", "أسود") },
+  const themes: Array<{ id: ThemeMode; label: string; swatch: string }> = [
+    {
+      id: "system",
+      label: tr("System", "النظام"),
+      swatch: "linear-gradient(135deg,#f5f6f8 50%,#090b0e 50%)",
+    },
+    { id: "light", label: tr("Light", "فاتح"), swatch: "#f5f6f8" },
+    { id: "dark", label: tr("Dark", "داكن"), swatch: "#090b0e" },
+    { id: "amoled", label: tr("AMOLED", "أسود"), swatch: "#000000" },
   ];
 
   const presetIcon = (type: AccountType) =>
@@ -174,7 +178,7 @@ export function OnboardingFlow() {
           ))}
         </div>
 
-        <Card className="space-y-5 p-5 sm:p-6">
+        <Card className="space-y-5 p-5 sm:p-6 shadow-modal">
           {step === 0 && (
             <div className="space-y-4">
               <div className="space-y-1.5">
@@ -196,7 +200,7 @@ export function OnboardingFlow() {
                         "min-h-[44px] rounded-xl border text-xs font-semibold transition-colors",
                         lang === opt.id
                           ? "bg-accent text-on-accent border-accent"
-                          : "bg-bg text-ink border-border hover:border-accent/50",
+                          : "bg-surface text-ink border-border hover:border-border-strong",
                       )}
                     >
                       {opt.label}
@@ -218,13 +222,18 @@ export function OnboardingFlow() {
                         type="button"
                         onClick={() => updateSettings({ theme: tOpt.id })}
                         className={cn(
-                          "min-h-[42px] rounded-xl border text-xs font-semibold transition-colors",
+                          "min-h-[46px] px-2.5 rounded-xl border text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2",
                           active
-                            ? "bg-accent text-on-accent border-accent"
-                            : "bg-bg text-ink border-border hover:border-accent/50",
+                            ? "bg-accent/12 text-accent border-accent/45"
+                            : "bg-surface text-ink border-border hover:border-border-strong",
                         )}
                       >
-                        {tOpt.label}
+                        <span
+                          aria-hidden="true"
+                          className="w-3.5 h-3.5 rounded-full border border-border-strong flex-shrink-0"
+                          style={{ background: tOpt.swatch }}
+                        />
+                        <span>{tOpt.label}</span>
                       </button>
                     );
                   })}
@@ -236,7 +245,7 @@ export function OnboardingFlow() {
                   type="button"
                   data-testid="onboarding-demo-btn"
                   onClick={() => loadDemoData()}
-                  className="w-full min-h-[44px] rounded-xl bg-ink/[0.04] hover:bg-ink/[0.08] border border-border text-xs font-semibold text-accent inline-flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[44px] rounded-xl bg-surface hover:bg-card-elevated border border-border hover:border-border-strong text-xs font-semibold text-accent inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <Sparkles size={15} />
                   <span>{tr("Explore with sample data", "تصفّح ببيانات تجريبية")}</span>

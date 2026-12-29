@@ -28,7 +28,7 @@ export function getDueBadge(
   if (plan.status === "completed") {
     return {
       label: tr("✓ Paid Off", "✓ مسدّد بالكامل"),
-      tone: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
+      tone: "bg-up/15 text-up border-up/30",
       isOverdue: false,
       urgent: false,
       isPaidThisCycle: true,
@@ -43,7 +43,7 @@ export function getDueBadge(
   if (days < 0) {
     return {
       label: tr(`Unpaid · Overdue ${Math.abs(days)}d`, `غير مدفوع · متأخر ${Math.abs(days)} يوم`),
-      tone: "bg-rose-500/20 text-rose-300 border-rose-500/35",
+      tone: "bg-down/15 text-down border-down/30",
       isOverdue: true,
       urgent: true,
       isPaidThisCycle: false,
@@ -52,7 +52,7 @@ export function getDueBadge(
   if (days === 0) {
     return {
       label: tr("Unpaid · Due today", "غير مدفوع · مستحق اليوم"),
-      tone: "bg-amber-500/20 text-amber-300 border-amber-500/35",
+      tone: "bg-warn/15 text-warn border-warn/30",
       isOverdue: false,
       urgent: true,
       isPaidThisCycle: false,
@@ -64,7 +64,7 @@ export function getDueBadge(
         `✓ Paid · ${formatDueDate(plan.lastPaidDate, lang)}`,
         `✓ مدفوع · ${formatDueDate(plan.lastPaidDate, lang)}`,
       ),
-      tone: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
+      tone: "bg-up/15 text-up border-up/30",
       isOverdue: false,
       urgent: false,
       isPaidThisCycle: true,
@@ -73,7 +73,7 @@ export function getDueBadge(
   if (days <= 7) {
     return {
       label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} أيام`),
-      tone: "bg-amber-500/15 text-amber-300 border-amber-500/25",
+      tone: "bg-warn/12 text-warn border-warn/25",
       isOverdue: false,
       urgent: days <= 2,
       isPaidThisCycle: false,
@@ -81,7 +81,7 @@ export function getDueBadge(
   }
   return {
     label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} يوم`),
-    tone: "bg-ink/[0.04] text-muted border-border",
+    tone: "bg-surface text-muted border-border",
     isOverdue: false,
     urgent: false,
     isPaidThisCycle: false,

@@ -84,8 +84,8 @@ export function DataSettingsSection({
                 className={cn(
                   "px-2 py-0.5 rounded-full text-[10px] font-bold border",
                   backupNeeded
-                    ? "bg-amber-500/20 text-amber-300 border-amber-500/30"
-                    : "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+                    ? "bg-warn/15 text-warn border-warn/30"
+                    : "bg-up/15 text-up border-up/30",
                 )}
               >
                 {backupNeeded
@@ -196,7 +196,7 @@ export function DataSettingsSection({
               <span className="text-[11px] font-medium text-muted block">
                 {tr("Frequency", "التكرار")}
               </span>
-              <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+              <div className="grid grid-cols-2 gap-1.5 segmented-bar">
                 {(["daily", "weekly"] as const).map((freq) => (
                   <button
                     key={freq}
@@ -218,7 +218,7 @@ export function DataSettingsSection({
               <span className="text-[11px] font-medium text-muted block">
                 {tr("Keep last backups", "الاحتفاظ بآخر نسخ")}
               </span>
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+              <div className="grid grid-cols-3 gap-1.5 segmented-bar">
                 {[3, 5, 10].map((count) => (
                   <button
                     key={count}
@@ -242,13 +242,13 @@ export function DataSettingsSection({
 
       <Card
         padding="sm"
-        className="border-rose-500/25 bg-rose-500/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        className="border-down/30 bg-down/[0.04] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
         <SectionHeader
           icon={Trash2}
           tint="rose"
           title={tr("Danger zone", "منطقة الخطر")}
-          titleClassName="text-rose-400"
+          titleClassName="text-down"
           description={tr(
             "Permanently erase all accounts, transactions and settings on this device",
             "مسح جميع الحسابات والمعاملات والإعدادات نهائياً من هذا الجهاز",

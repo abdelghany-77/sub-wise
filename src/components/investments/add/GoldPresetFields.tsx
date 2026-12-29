@@ -82,19 +82,16 @@ export function GoldPresetFields({
                 type="button"
                 onClick={() => onApplyGoldFormSelection(preset.id)}
                 className={cn(
-                  "p-2.5 rounded-xl border text-left transition-all min-h-[64px] flex flex-col justify-between",
+                  "p-2.5 rounded-xl border text-start transition-colors min-h-[64px] flex flex-col justify-between",
                   active
-                    ? "bg-amber-500/15 border-amber-400/50 text-ink shadow-sm"
-                    : "bg-ink/[0.04] border-border text-muted hover:bg-ink/[0.06] hover:text-ink",
+                    ? "bg-warn/15 border-warn/45 text-ink"
+                    : "bg-surface border-border text-muted hover:border-border-strong hover:text-ink",
                 )}
               >
                 <span className="text-xs font-bold leading-tight truncate">{preset.labelAr}</span>
                 <span className="text-[10px] text-muted truncate">{preset.labelEn}</span>
                 <span
-                  className={cn(
-                    "text-[10px] font-mono mt-1",
-                    active ? "text-amber-300" : "text-muted",
-                  )}
+                  className={cn("text-[10px] font-mono mt-1", active ? "text-warn" : "text-muted")}
                 >
                   {preset.shortSpec}
                 </span>
@@ -132,10 +129,10 @@ export function GoldPresetFields({
                     );
                   }}
                   className={cn(
-                    "min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-mono font-semibold transition-all",
+                    "min-h-[38px] px-2 py-1.5 rounded-lg border text-xs font-mono font-semibold transition-colors",
                     active
-                      ? "bg-amber-500/20 border-amber-400/55 text-amber-200"
-                      : "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
+                      ? "bg-warn/15 border-warn/45 text-warn"
+                      : "bg-surface border-border text-muted hover:text-ink hover:border-border-strong",
                   )}
                 >
                   {w.label}
@@ -211,9 +208,9 @@ export function GoldPresetFields({
             onRefresh={onRefreshGold}
           />
         ) : (
-          <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 space-y-1.5">
+          <div className="p-3 rounded-xl bg-warn/10 border border-warn/30 space-y-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-warn flex items-center gap-1.5">
                 {probingPrice ? (
                   <>
                     <Loader2 size={13} className="animate-spin" />
@@ -221,12 +218,12 @@ export function GoldPresetFields({
                   </>
                 ) : liveHintPrice !== null ? (
                   <>
-                    <Check size={14} className="text-emerald-400" />
+                    <Check size={14} className="text-up" />
                     Live Price Auto-Detected (السعر الحالي تلقائياً)
                   </>
                 ) : (
                   <>
-                    <AlertCircle size={14} className="text-rose-300" />
+                    <AlertCircle size={14} className="text-down" />
                     Live price not loaded
                   </>
                 )}
@@ -235,7 +232,7 @@ export function GoldPresetFields({
                 type="button"
                 onClick={onRefreshGold}
                 disabled={probingPrice}
-                className="text-[11px] text-amber-200/80 hover:text-amber-100 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-ink/[0.04]"
+                className="text-[11px] text-warn hover:opacity-80 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-surface border border-border"
               >
                 <RefreshCw size={11} className={cn(probingPrice && "animate-spin")} />
                 Refresh
@@ -261,7 +258,7 @@ export function GoldPresetFields({
                     <p className="text-[10px] text-muted">
                       Per {goldPreset.isBullionBar ? `${barWeightGrams}g Bar` : goldPreset.labelEn}
                     </p>
-                    <p className="font-mono font-bold text-amber-200 tabular-nums">
+                    <p className="font-mono font-bold text-warn tabular-nums">
                       {formatCurrency(goldMetrics.liveUnitPriceEgp, "EGP")}
                     </p>
                   </div>
@@ -269,14 +266,14 @@ export function GoldPresetFields({
                 {mode === "holding" && goldMetrics.liveTotalValueEgp !== null && (
                   <div>
                     <p className="text-[10px] text-muted">Total ({goldMetrics.totalGrams}g)</p>
-                    <p className="font-mono font-extrabold text-emerald-300 tabular-nums">
+                    <p className="font-mono font-extrabold text-up tabular-nums">
                       {formatCurrency(goldMetrics.liveTotalValueEgp, "EGP")}
                     </p>
                   </div>
                 )}
               </div>
             ) : priceFetchError ? (
-              <p className="text-[11px] text-amber-200/80">{priceFetchError}</p>
+              <p className="text-[11px] text-warn">{priceFetchError}</p>
             ) : null}
           </div>
         ))}

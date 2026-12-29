@@ -50,14 +50,14 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
       title={tr(`Created ${formatDate(iou.createdAt)}`, `أُنشئ في ${formatDate(iou.createdAt)}`)}
       className={cn(
         "glass-card p-3.5 sm:p-4 flex flex-col gap-3 transition-colors duration-150 animate-fade-in",
-        "hover:border-ink/20",
+        "hover:border-border-strong",
         isSettled
-          ? "opacity-70 hover:opacity-100 border-emerald-500/20"
+          ? "opacity-75 hover:opacity-100 border-up/25"
           : due?.tone === "overdue"
-            ? "border-rose-500/30"
+            ? "border-down/35"
             : isLent
               ? "border-border"
-              : "border-rose-500/20",
+              : "border-down/25",
       )}
     >
       <div className="flex items-start gap-2.5">
@@ -65,9 +65,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
           aria-hidden="true"
           className={cn(
             "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-sm font-bold border",
-            isLent
-              ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
-              : "bg-rose-500/15 text-rose-300 border-rose-500/30",
+            isLent ? "bg-up/12 text-up border-up/25" : "bg-down/12 text-down border-down/25",
           )}
         >
           {initial}
@@ -79,9 +77,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
             <span
               className={cn(
                 "px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wide border flex-shrink-0",
-                isLent
-                  ? "bg-emerald-500/10 text-emerald-300 border-emerald-500/25"
-                  : "bg-rose-500/10 text-rose-300 border-rose-500/25",
+                isLent ? "bg-up/12 text-up border-up/25" : "bg-down/12 text-down border-down/25",
               )}
             >
               {isLent ? tr("Lent", "أقرضت") : tr("Borrowed", "اقترضت")}
@@ -89,9 +85,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
             <span
               className={cn(
                 "px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wide border flex-shrink-0",
-                isSettled
-                  ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/35"
-                  : "bg-amber-500/20 text-amber-300 border-amber-400/35",
+                isSettled ? "bg-up/15 text-up border-up/30" : "bg-warn/15 text-warn border-warn/30",
               )}
             >
               {isSettled ? tr("✓ Paid / Settled", "✓ مسدّد") : tr("● Unpaid", "● معلّق")}
@@ -112,7 +106,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
           <p
             className={cn(
               "text-sm sm:text-[15px] font-bold font-mono tabular-nums ltr-nums",
-              isLent ? "text-emerald-400" : "text-rose-400",
+              isLent ? "text-up" : "text-down",
               blur,
             )}
           >
@@ -130,13 +124,13 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
 
       {hasPartial && (
         <div className="space-y-1">
-          <div className="h-1 rounded-full bg-ink/[0.04] overflow-hidden">
+          <div className="h-1.5 rounded-full bg-surface overflow-hidden">
             <div
-              className="h-full rounded-full bg-emerald-400 transition-all"
+              className="h-full rounded-full bg-up transition-all"
               style={{ width: `${settledPct}%` }}
             />
           </div>
-          <p className="text-[10px] text-emerald-300/80 font-mono">
+          <p className="text-[10px] text-up font-mono">
             <span className="ltr-nums">{settledPct}%</span> {tr("partially settled", "مسدّد جزئياً")}
           </p>
         </div>
@@ -180,8 +174,8 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
                   `تسوية الدين مع ${iou.personName}`,
                 )}
                 className={cn(
-                  "px-2.5 min-h-[36px] rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 active:bg-indigo-500/35 text-indigo-200 border border-indigo-400/35 text-xs font-semibold flex items-center gap-1 transition-all",
-                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60",
+                  "px-2.5 min-h-[36px] rounded-lg bg-accent/12 hover:bg-accent hover:text-on-accent text-accent border border-accent/30 text-xs font-semibold flex items-center gap-1 transition-colors",
+                  FOCUS_RING,
                 )}
               >
                 <CheckCircle2 size={13} aria-hidden="true" />
@@ -196,7 +190,7 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
                 )}
                 title={tr("Edit IOU", "تعديل الدين")}
                 className={cn(
-                  "w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:bg-ink/[0.06] hover:text-ink transition-colors",
+                  "w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:bg-card-elevated hover:text-ink transition-colors",
                   FOCUS_RING,
                 )}
               >
@@ -210,8 +204,8 @@ export function IouRowCard({ iou, account, blur, onSettle, onEdit, onDelete }: I
             aria-label={tr(`Delete IOU with ${iou.personName}`, `حذف الدين مع ${iou.personName}`)}
             title={tr("Delete record", "حذف السجل")}
             className={cn(
-              "w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:bg-rose-500/15 hover:text-rose-400 active:bg-rose-500/25 transition-colors",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/60",
+              "w-9 h-9 flex items-center justify-center rounded-lg text-muted hover:bg-down/15 hover:text-down transition-colors",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-down/50",
             )}
           >
             <Trash2 size={15} aria-hidden="true" />

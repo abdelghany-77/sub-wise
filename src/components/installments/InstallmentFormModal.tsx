@@ -103,8 +103,8 @@ export function InstallmentFormModal({
                 className={cn(
                   "px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-colors",
                   provider === p
-                    ? "bg-violet-500/25 border-violet-400/40 text-violet-200"
-                    : "bg-ink/[0.04] border-border text-muted hover:text-ink",
+                    ? "bg-accent/15 border-accent/40 text-accent"
+                    : "bg-surface border-border text-muted hover:text-ink",
                 )}
               >
                 {p}
@@ -153,11 +153,11 @@ export function InstallmentFormModal({
         </div>
 
         {previewTotal > 0 && (
-          <div className="px-3 py-2 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-between text-xs">
-            <span className="text-violet-200/80">
+          <div className="px-3 py-2 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-between text-xs">
+            <span className="text-accent font-medium">
               {tr("Total Plan Value", "إجمالي قيمة الخطة")}
             </span>
-            <span className="font-mono font-bold text-violet-200 ltr-nums">
+            <span className="font-mono font-bold text-ink ltr-nums">
               {formatCurrency(
                 previewTotal,
                 getAccountBalanceCurrency(accounts.find((a) => a.id === accountId)),
@@ -210,11 +210,7 @@ export function InstallmentFormModal({
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button
-            type="submit"
-            disabled={accounts.length === 0}
-            className="bg-violet-600 hover:bg-violet-500 text-white"
-          >
+          <Button type="submit" disabled={accounts.length === 0}>
             {editingPlan
               ? tr("Save Changes", "حفظ التعديلات")
               : tr("Add Installment", "إضافة القسط")}

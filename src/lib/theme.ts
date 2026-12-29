@@ -5,8 +5,8 @@ import type { ThemeMode } from "../store/types";
 export type ResolvedTheme = "light" | "dark" | "amoled";
 
 const THEME_BG: Record<ResolvedTheme, string> = {
-  light: "#f8fafc",
-  dark: "#0b0f17",
+  light: "#f5f6f8",
+  dark: "#090b0e",
   amoled: "#000000",
 };
 

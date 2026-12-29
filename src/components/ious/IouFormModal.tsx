@@ -65,12 +65,7 @@ export function IouFormModal({
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button
-            type="submit"
-            form="iou-form"
-            disabled={accounts.length === 0}
-            className="bg-indigo-600 hover:bg-indigo-500 text-white"
-          >
+          <Button type="submit" form="iou-form" disabled={accounts.length === 0}>
             {editingIou ? tr("Save Changes", "حفظ التعديلات") : tr("Save Record", "حفظ السجل")}
           </Button>
         </div>
@@ -80,16 +75,18 @@ export function IouFormModal({
         <div
           role="group"
           aria-label={tr("IOU type", "نوع الدين")}
-          className="grid grid-cols-2 gap-2 bg-ink/[0.04] p-1 rounded-xl"
+          className="grid grid-cols-2 gap-1.5 segmented-bar"
         >
           <button
             type="button"
             aria-pressed={type === "lent"}
             onClick={() => setType("lent")}
             className={cn(
-              "py-2.5 rounded-lg text-xs font-semibold transition-all",
+              "py-2.5 rounded-lg text-xs font-semibold transition-colors",
               FOCUS_RING,
-              type === "lent" ? "bg-emerald-600 text-white shadow-md" : "text-muted hover:text-ink",
+              type === "lent"
+                ? "bg-up/15 text-up border border-up/35"
+                : "text-muted hover:text-ink border border-transparent",
             )}
           >
             {tr("I Lent Money", "أقرضت مالاً")}
@@ -99,11 +96,11 @@ export function IouFormModal({
             aria-pressed={type === "borrowed"}
             onClick={() => setType("borrowed")}
             className={cn(
-              "py-2.5 rounded-lg text-xs font-semibold transition-all",
+              "py-2.5 rounded-lg text-xs font-semibold transition-colors",
               FOCUS_RING,
               type === "borrowed"
-                ? "bg-rose-600 text-white shadow-md"
-                : "text-muted hover:text-ink",
+                ? "bg-down/15 text-down border border-down/35"
+                : "text-muted hover:text-ink border border-transparent",
             )}
           >
             {tr("I Borrowed Money", "اقترضت مالاً")}
@@ -165,7 +162,7 @@ export function IouFormModal({
             {tr("Linked Account", "الحساب المرتبط")}
           </label>
           {accounts.length === 0 ? (
-            <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+            <p className="text-xs text-warn bg-warn/12 border border-warn/25 rounded-xl px-3 py-2">
               {tr("Add an account first to record an IOU.", "أضف حساباً أولاً لتتمكن من تسجيل دين.")}
             </p>
           ) : (
@@ -205,7 +202,7 @@ export function IouFormModal({
               type="checkbox"
               checked={deductFromAccount}
               onChange={(e) => setDeductFromAccount(e.target.checked)}
-              className="mt-0.5 rounded border-border bg-ink/[0.08] text-indigo-600 focus:ring-indigo-500"
+              className="mt-0.5 rounded border-border bg-surface text-accent focus:ring-accent/50"
             />
             <span className="text-xs text-muted">
               {type === "lent"

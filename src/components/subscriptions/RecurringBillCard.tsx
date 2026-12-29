@@ -61,12 +61,12 @@ export function RecurringBillCard({
         isPaused
           ? "border-border opacity-65"
           : due.isPaidThisCycle
-            ? "border-emerald-500/25"
+            ? "border-up/30"
             : due.isOverdue
-              ? "border-rose-500/30"
+              ? "border-down/35"
               : due.urgent
-                ? "border-amber-500/25"
-                : "hover:border-ink/20",
+                ? "border-warn/30"
+                : "hover:border-border-strong",
       )}
     >
       <div className="flex items-start gap-3">
@@ -74,12 +74,12 @@ export function RecurringBillCard({
           className={cn(
             "w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 border",
             isPaused
-              ? "bg-ink/[0.04] text-muted border-border"
+              ? "bg-surface text-muted border-border"
               : isIncome
-                ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+                ? "bg-up/12 text-up border-up/25"
                 : due.isOverdue
-                  ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
-                  : "bg-blue-500/15 text-blue-400 border-blue-500/25",
+                  ? "bg-down/12 text-down border-down/25"
+                  : "bg-accent/12 text-accent border-accent/25",
           )}
         >
           {isIncome ? (
@@ -111,7 +111,7 @@ export function RecurringBillCard({
           <p
             className={cn(
               "text-base sm:text-lg font-bold tabular-nums ltr-nums leading-tight",
-              isPaused ? "text-muted" : isIncome ? "text-emerald-300" : "text-ink",
+              isPaused ? "text-muted" : isIncome ? "text-up" : "text-ink",
               blur,
             )}
           >
@@ -166,12 +166,12 @@ export function RecurringBillCard({
                   )
             }
             className={cn(
-              "inline-flex h-9 sm:h-8 items-center justify-center rounded-lg border px-2.5 gap-1.5 text-xs font-semibold whitespace-nowrap transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
+              "inline-flex h-9 sm:h-8 items-center justify-center rounded-lg border px-2.5 gap-1.5 text-xs font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
               isPaused
-                ? "opacity-40 cursor-not-allowed bg-ink/[0.04] text-muted border-border"
+                ? "opacity-40 cursor-not-allowed bg-surface text-muted border-border"
                 : due.isPaidThisCycle
-                  ? "bg-ink/[0.04] hover:bg-ink/[0.06] text-muted hover:text-ink border-border"
-                  : "bg-blue-600/20 hover:bg-blue-600/35 text-blue-300 border-blue-500/35",
+                  ? "bg-surface hover:bg-card-elevated text-muted hover:text-ink border-border"
+                  : "bg-accent/12 hover:bg-accent hover:text-on-accent text-accent border-accent/30",
             )}
           >
             <CheckCircle2 size={14} className="flex-shrink-0" />
@@ -191,7 +191,7 @@ export function RecurringBillCard({
             title={t("common.edit")}
             className={cn(
               ICON_BTN,
-              "bg-ink/[0.04] hover:bg-ink/[0.06] text-muted hover:text-ink border-border",
+              "bg-surface hover:bg-card-elevated text-muted hover:text-ink border-border",
             )}
           >
             <Pencil size={14} />
@@ -209,8 +209,8 @@ export function RecurringBillCard({
             className={cn(
               ICON_BTN,
               isPaused
-                ? "bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border-amber-500/30"
-                : "bg-ink/[0.04] hover:bg-ink/[0.06] text-muted hover:text-ink border-border",
+                ? "bg-warn/15 hover:bg-warn/25 text-warn border-warn/30"
+                : "bg-surface hover:bg-card-elevated text-muted hover:text-ink border-border",
             )}
           >
             {isPaused ? <Play size={14} /> : <Pause size={14} />}
@@ -223,7 +223,7 @@ export function RecurringBillCard({
             title={t("common.delete")}
             className={cn(
               ICON_BTN,
-              "bg-ink/[0.04] hover:bg-rose-500/20 text-muted hover:text-rose-400 border-border",
+              "bg-surface hover:bg-down/15 text-muted hover:text-down border-border",
             )}
           >
             <Trash2 size={14} />

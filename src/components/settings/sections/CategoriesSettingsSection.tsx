@@ -90,19 +90,19 @@ export function CategoriesSettingsSection({
           {customCategories.map((c) => (
             <span
               key={c.id}
-              className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-full text-xs bg-ink/[0.04] border border-border text-ink/85"
+              className="inline-flex items-center gap-1.5 ps-2.5 pe-1.5 py-1 rounded-full text-xs bg-surface border border-border text-ink"
             >
               <span
                 className="w-2 h-2 rounded-full flex-shrink-0"
                 style={{ backgroundColor: c.color }}
               />
               <span>{c.name}</span>
-              <span className="text-[10px] text-muted/60 capitalize">({c.type})</span>
+              <span className="text-[10px] text-muted capitalize">({c.type})</span>
               <button
                 type="button"
                 onClick={() => onDeleteCategory(c.id)}
                 aria-label={`Delete category ${c.name}`}
-                className="p-0.5 rounded-full text-muted hover:text-rose-400 hover:bg-rose-500/15 transition-colors"
+                className="p-0.5 rounded-full text-muted hover:text-down hover:bg-down/15 transition-colors"
               >
                 <X size={12} />
               </button>

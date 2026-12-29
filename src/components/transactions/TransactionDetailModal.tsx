@@ -74,7 +74,7 @@ function AccountChip({
   return (
     <div
       className={cn(
-        "flex-1 min-w-0 rounded-xl bg-ink/[0.04] border border-border px-3 py-2",
+        "flex-1 min-w-0 rounded-xl bg-surface border border-border px-3 py-2",
         align === "end" && "text-end",
       )}
     >
@@ -242,27 +242,16 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-md animate-fade-in pointer-events-none" />
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] animate-fade-in pointer-events-none" />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-label={tr(`Transaction details: ${title}`, `تفاصيل المعاملة: ${title}`)}
-        className="relative z-10 w-full sm:max-w-md max-h-[92dvh] flex flex-col overflow-hidden bg-card border border-border shadow-2xl shadow-black/60 rounded-t-3xl sm:rounded-3xl animate-slide-up"
+        className="relative z-10 w-full sm:max-w-md max-h-[92dvh] flex flex-col overflow-hidden bg-card border border-border shadow-modal rounded-t-[24px] sm:rounded-card-lg animate-slide-up"
       >
         {/* Hero */}
-        <div className="relative px-5 pt-5 pb-5 flex-shrink-0 overflow-hidden">
-          <div
-            className={cn(
-              "absolute inset-0 bg-gradient-to-b pointer-events-none",
-              meta.heroGradient,
-            )}
-          />
-          <div
-            className="absolute -top-16 left-1/2 -translate-x-1/2 w-56 h-56 rounded-full blur-3xl opacity-25 pointer-events-none"
-            style={{ backgroundColor: meta.hex }}
-          />
-
+        <div className="relative px-5 pt-5 pb-5 flex-shrink-0 overflow-hidden bg-surface border-b border-border">
           <div className="relative flex items-start justify-between">
             <span
               className={cn(
@@ -279,7 +268,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
               ref={closeButtonRef}
               onClick={onClose}
               aria-label={t("common.close")}
-              className="w-10 h-10 flex items-center justify-center rounded-xl text-muted hover:text-ink bg-ink/[0.04] hover:bg-ink/[0.06] transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-xl text-muted hover:text-ink bg-card hover:bg-card-elevated border border-border transition-colors"
             >
               <X size={18} />
             </button>
@@ -287,8 +276,8 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
 
           <div className="relative flex flex-col items-center text-center mt-1">
             <div
-              className="w-14 h-14 rounded-2xl flex items-center justify-center ring-1 ring-border shadow-lg"
-              style={{ backgroundColor: `${catColor}26`, color: catColor }}
+              className="w-14 h-14 rounded-2xl flex items-center justify-center border border-border"
+              style={{ backgroundColor: `${catColor}1f`, color: catColor }}
             >
               <CategoryIcon size={26} />
             </div>
@@ -305,7 +294,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             {hasCrossCurrencyCredit && tx.toAmount !== undefined && (
               <p
                 className={cn(
-                  "text-xs font-mono text-sky-300/90 mt-1 ltr-nums",
+                  "text-xs font-mono text-info mt-1 ltr-nums",
                   privacyMode && "privacy-blur",
                 )}
               >
@@ -330,8 +319,8 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             />
             {toAcc ? (
               <>
-                <div className="w-7 h-7 rounded-full bg-sky-500/15 border border-sky-500/25 flex items-center justify-center flex-shrink-0">
-                  <ArrowRight size={13} className={cn("text-sky-400", isRtl && "rotate-180")} />
+                <div className="w-7 h-7 rounded-full bg-info/12 border border-info/25 flex items-center justify-center flex-shrink-0">
+                  <ArrowRight size={13} className={cn("text-info", isRtl && "rotate-180")} />
                 </div>
                 <AccountChip
                   account={toAcc}
@@ -343,7 +332,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             ) : null}
           </div>
 
-          <div className="rounded-2xl bg-ink/[0.04] border border-border px-4 divide-y divide-border">
+          <div className="rounded-2xl bg-surface border border-border px-4 divide-y divide-border">
             <DetailRow icon={<Tag size={13} />} label={tr("Category", "الفئة")}>
               <span
                 className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] max-w-[200px]"
@@ -382,7 +371,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             </DetailRow>
             {tx.isRecurring && (
               <DetailRow icon={<Repeat size={13} />} label={tr("Recurring", "متكررة")}>
-                <span className="text-blue-300">
+                <span className="text-accent">
                   {freqLabel(tx.recurrenceFrequency)}
                   {tx.recurrenceEndDate
                     ? ` · ${tr("until", "حتى")} ${formatFullDate(tx.recurrenceEndDate)}`
@@ -392,21 +381,19 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             )}
             {tx.parentRecurringId && !tx.isRecurring && (
               <DetailRow icon={<Repeat size={13} />} label={tr("Source", "المصدر")}>
-                <span className="text-blue-300">
+                <span className="text-accent">
                   {tr("Auto-generated (recurring)", "مسجلة تلقائياً (متكررة)")}
                 </span>
               </DetailRow>
             )}
             {tx.isIou && (
               <DetailRow icon={<Users2 size={13} />} label={tr("Linked to", "مرتبطة بـ")}>
-                <span className="text-amber-300">{tr("IOU record", "سجل دين / سلفة")}</span>
+                <span className="text-warn">{tr("IOU record", "سجل دين / سلفة")}</span>
               </DetailRow>
             )}
             {tx.isReconciliation && (
               <DetailRow icon={<Scale size={13} />} label={tr("Type", "النوع")}>
-                <span className="text-violet-300">
-                  {tr("Balance reconciliation", "مطابقة رصيد")}
-                </span>
+                <span className="text-info">{tr("Balance reconciliation", "مطابقة رصيد")}</span>
               </DetailRow>
             )}
             <DetailRow icon={<Hash size={13} />} label={tr("Reference", "المرجع")}>
@@ -417,7 +404,7 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
               >
                 #{reference}
                 {copied ? (
-                  <Check size={12} className="text-emerald-400" />
+                  <Check size={12} className="text-up" />
                 ) : (
                   <Copy size={12} className="text-muted/60" />
                 )}
@@ -441,26 +428,20 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
         </div>
 
         {/* Footer actions */}
-        <div className="px-5 py-4 border-t border-border flex-shrink-0 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4 bg-bg">
+        <div className="px-5 py-4 border-t border-border flex-shrink-0 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-4 bg-surface">
           {mode === "confirmDelete" ? (
             <div className="space-y-3 animate-fade-in">
-              <p className="text-xs text-rose-300/90 text-center">
+              <p className="text-xs text-down text-center">
                 {tr(
                   `Delete this transaction? The balance of the linked account${toAcc ? "s" : ""} will be reversed.`,
                   "هل تريد حذف هذه المعاملة؟ سيتم عكس أثرها على رصيد الحساب المرتبط.",
                 )}
               </p>
               <div className="flex gap-2.5">
-                <button
-                  onClick={() => setMode("view")}
-                  className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-ink/[0.04] hover:bg-ink/[0.06] text-sm font-semibold text-ink/85 border border-border transition-colors"
-                >
+                <button onClick={() => setMode("view")} className="flex-1 btn-ghost text-sm">
                   {tr("Keep", "إبقاء")}
                 </button>
-                <button
-                  onClick={handleDelete}
-                  className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white shadow-lg shadow-rose-900/40 transition-colors flex items-center justify-center gap-2"
-                >
+                <button onClick={handleDelete} className="flex-1 btn-danger text-sm">
                   <Trash2 size={15} />
                   {t("common.delete")}
                 </button>
@@ -468,24 +449,18 @@ export function TransactionDetailModal({ transaction, onClose }: Props) {
             </div>
           ) : (
             <div className="flex gap-2.5">
-              <button
-                onClick={() => setMode("edit")}
-                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-sm font-semibold text-white shadow-lg shadow-blue-900/40 transition-colors flex items-center justify-center gap-2"
-              >
+              <button onClick={() => setMode("edit")} className="flex-1 btn-primary text-sm">
                 <Pencil size={15} />
                 {t("common.edit")}
               </button>
-              <button
-                onClick={handleDuplicate}
-                className="flex-1 min-h-[44px] py-2.5 rounded-xl bg-ink/[0.04] hover:bg-ink/[0.06] text-sm font-semibold text-ink/85 border border-border transition-colors flex items-center justify-center gap-2"
-              >
+              <button onClick={handleDuplicate} className="flex-1 btn-ghost text-sm">
                 <Copy size={15} />
                 {tr("Duplicate", "تكرار")}
               </button>
               <button
                 onClick={() => setMode("confirmDelete")}
                 aria-label={tr("Delete transaction", "حذف المعاملة")}
-                className="min-h-[44px] min-w-[44px] px-3.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition-colors flex items-center justify-center"
+                className="min-h-[44px] min-w-[44px] px-3.5 rounded-xl bg-down/12 hover:bg-down/20 text-down border border-down/30 transition-colors flex items-center justify-center"
               >
                 <Trash2 size={16} />
               </button>

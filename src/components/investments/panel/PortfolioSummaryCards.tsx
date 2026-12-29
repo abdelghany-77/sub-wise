@@ -115,7 +115,7 @@ export function PortfolioSummaryCards({
         <div className="flex items-center gap-1.5 flex-wrap ms-auto">
           {/* Risk Switcher */}
           <div
-            className="inline-flex p-0.5 rounded-lg bg-bg border border-border"
+            className="inline-flex p-0.5 rounded-lg bg-surface border border-border"
             role="group"
             aria-label={tr("Risk profile", "مستوى المخاطرة")}
           >
@@ -137,7 +137,7 @@ export function PortfolioSummaryCards({
           </div>
 
           {/* Currency Switch */}
-          <div className="inline-flex p-0.5 rounded-lg bg-bg border border-border" dir="ltr">
+          <div className="inline-flex p-0.5 rounded-lg bg-surface border border-border" dir="ltr">
             {(["EGP", "USD"] as const).map((c) => (
               <button
                 key={c}
@@ -297,7 +297,7 @@ export function PortfolioSummaryCards({
               )}
               {groupTotals.gold.count > 0 && (
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <span className="w-2 h-2 rounded-full bg-warn" />
                   <span>{tr("Gold", "ذهب")}</span>
                   <strong className="text-ink ltr-nums">
                     {groupTotals.gold.pctOfTotal.toFixed(0)}%
@@ -334,7 +334,7 @@ export function PortfolioSummaryCards({
             )}
           </div>
 
-          <div className="h-1.5 rounded-full bg-bg overflow-hidden flex">
+          <div className="h-1.5 rounded-full bg-surface overflow-hidden flex">
             {groupTotals.stocks.pctOfTotal > 0 && (
               <div
                 className="h-full bg-accent"
@@ -343,7 +343,7 @@ export function PortfolioSummaryCards({
             )}
             {groupTotals.gold.pctOfTotal > 0 && (
               <div
-                className="h-full bg-amber-500"
+                className="h-full bg-warn"
                 style={{ width: `${groupTotals.gold.pctOfTotal}%` }}
               />
             )}

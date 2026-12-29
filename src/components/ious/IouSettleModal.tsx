@@ -46,9 +46,9 @@ export function IouSettleModal({
             {t("common.cancel")}
           </Button>
           <Button
+            variant="income"
             onClick={onSubmit}
             disabled={!resolvedSettleAccountId || !settleAmountValid}
-            className="bg-emerald-600 hover:bg-emerald-500 text-white"
           >
             {settlingIou && settleAmountValid && parsedSettleAmount < settlingIou.amount - 0.001
               ? tr("Record Partial Payment", "تسجيل دفعة جزئية")
@@ -71,8 +71,8 @@ export function IouSettleModal({
                 className={cn(
                   "flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5",
                   settlingIou.type === "lent"
-                    ? "bg-emerald-500/10 border-emerald-500/25"
-                    : "bg-rose-500/10 border-rose-500/25",
+                    ? "bg-up/12 border-up/25"
+                    : "bg-down/12 border-down/25",
                 )}
               >
                 <div className="min-w-0">
@@ -88,7 +88,7 @@ export function IouSettleModal({
                 <span
                   className={cn(
                     "font-mono font-bold tabular-nums ltr-nums text-sm flex-shrink-0",
-                    settlingIou.type === "lent" ? "text-emerald-400" : "text-rose-400",
+                    settlingIou.type === "lent" ? "text-up" : "text-down",
                     blur,
                   )}
                 >
@@ -104,7 +104,7 @@ export function IouSettleModal({
                   <button
                     type="button"
                     onClick={() => setSettleAmountInput(String(settlingIou.amount))}
-                    className="text-[11px] font-semibold text-blue-400 hover:text-blue-300"
+                    className="text-[11px] font-semibold text-accent hover:underline"
                   >
                     {tr("Full amount", "المبلغ بالكامل")}
                   </button>
@@ -122,7 +122,7 @@ export function IouSettleModal({
                   className="input-base font-mono font-bold"
                 />
                 {!settleAmountValid && (
-                  <p className="text-[11px] text-rose-400 mt-1">
+                  <p className="text-[11px] text-down mt-1">
                     {tr("Enter an amount between 0.01 and", "أدخل مبلغاً بين 0.01 و")}{" "}
                     <span className="ltr-nums">
                       {formatCurrency(settlingIou.amount, settleCur)}
@@ -131,7 +131,7 @@ export function IouSettleModal({
                   </p>
                 )}
                 {settleAmountValid && remainingAfter > 0 && (
-                  <p className="text-[11px] text-amber-300/90 mt-1">
+                  <p className="text-[11px] text-warn mt-1">
                     {tr(
                       "Partial payment — remaining balance will be",
                       "دفعة جزئية — الرصيد المتبقي سيكون",

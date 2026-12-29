@@ -179,17 +179,17 @@ export function InstallmentsPanel() {
   return (
     <div className="space-y-3">
       {/* KPI Strip */}
-      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+      <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-3 gap-3">
         <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
           <div className="flex items-center justify-between gap-1">
             <span className="text-xs text-muted font-medium truncate">
               {tr("Monthly / mo", "القسط الشهري")}
             </span>
-            <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
+            <CalendarClock size={14} className="text-warn flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-amber-300 leading-snug",
+              "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-warn leading-snug",
               blur,
             )}
           >
@@ -202,11 +202,11 @@ export function InstallmentsPanel() {
             <span className="text-xs text-muted font-medium truncate">
               {tr("Remaining", "المتبقي")}
             </span>
-            <Wallet size={14} className="text-rose-400 flex-shrink-0" />
+            <Wallet size={14} className="text-down flex-shrink-0" />
           </div>
           <p
             className={cn(
-              "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-rose-300 leading-snug",
+              "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-down leading-snug",
               blur,
             )}
           >
@@ -219,7 +219,7 @@ export function InstallmentsPanel() {
             <span className="text-xs text-muted font-medium truncate">
               {tr("Active Plans", "خطط نشطة")}
             </span>
-            <Layers size={14} className="text-violet-400 flex-shrink-0" />
+            <Layers size={14} className="text-accent flex-shrink-0" />
           </div>
           <p className="text-lg sm:text-xl font-bold text-ink leading-snug">
             <span className="tabular-nums ltr-nums">{stats.activeCount}</span>
@@ -237,7 +237,7 @@ export function InstallmentsPanel() {
         <div
           role="group"
           aria-label={tr("Filter installments by status", "تصفية الأقساط حسب الحالة")}
-          className="inline-flex items-center gap-0.5 bg-ink/[0.04] p-0.5 rounded-xl border border-border"
+          className="inline-flex items-center gap-0.5 segmented-bar"
         >
           {(
             [
@@ -252,10 +252,10 @@ export function InstallmentsPanel() {
               aria-pressed={statusFilter === key}
               onClick={() => setStatusFilter(key)}
               className={cn(
-                "px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-semibold transition-all",
+                "px-3 py-1.5 min-h-[34px] rounded-lg text-xs font-semibold transition-colors",
                 statusFilter === key
-                  ? "bg-violet-600 text-white shadow-sm"
-                  : "text-muted hover:text-ink hover:bg-ink/[0.06]",
+                  ? "bg-accent text-on-accent"
+                  : "text-muted hover:text-ink hover:bg-card/60",
               )}
             >
               {label}
@@ -263,12 +263,7 @@ export function InstallmentsPanel() {
           ))}
         </div>
 
-        <Button
-          size="sm"
-          icon={<Plus size={15} />}
-          onClick={openAdd}
-          className="bg-violet-600 hover:bg-violet-500 text-white shadow-lg shadow-violet-900/30 min-h-[38px]"
-        >
+        <Button size="sm" icon={<Plus size={15} />} onClick={openAdd} className="min-h-[38px]">
           {tr("Add Installment", "إضافة قسط")}
         </Button>
       </div>
@@ -276,7 +271,7 @@ export function InstallmentsPanel() {
       {/* List */}
       {filtered.length === 0 ? (
         <Card className="text-center !py-10">
-          <Sparkles size={30} className="mx-auto text-violet-400/40 mb-2" />
+          <Sparkles size={30} className="mx-auto text-accent/50 mb-2" />
           <h3 className="text-sm font-semibold text-ink">
             {installments.length === 0
               ? tr("No installment plans yet", "لا توجد خطط تقسيط بعد")
@@ -289,12 +284,7 @@ export function InstallmentsPanel() {
             )}
           </p>
           {installments.length === 0 && (
-            <Button
-              size="sm"
-              icon={<Plus size={14} />}
-              onClick={openAdd}
-              className="bg-violet-600 hover:bg-violet-500 text-white mx-auto"
-            >
+            <Button size="sm" icon={<Plus size={14} />} onClick={openAdd} className="mx-auto">
               {tr("Add first installment", "إضافة أول قسط")}
             </Button>
           )}

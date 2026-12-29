@@ -28,7 +28,7 @@ export function QuickFillBar({ accounts, customCategories, onApply }: QuickFillB
 
   return (
     <div className="space-y-1">
-      <div className="flex items-center gap-1.5 bg-ink/[0.04] border border-border rounded-xl px-2.5 py-1.5">
+      <div className="flex items-center gap-1.5 bg-surface border border-border rounded-xl px-2.5 py-1.5">
         <Sparkles size={14} className="text-accent flex-shrink-0" />
         <input
           type="text"
@@ -56,7 +56,7 @@ export function QuickFillBar({ accounts, customCategories, onApply }: QuickFillB
         </button>
       </div>
       {noMatch && (
-        <p className="text-[11px] text-amber-300 px-1">
+        <p className="text-[11px] text-warn px-1">
           {tr(
             "Include an amount and description, e.g. lunch 120 cash.",
             "أضف مبلغاً ووصفاً، مثل: غداء 120 كاش.",

@@ -123,7 +123,7 @@ export function DashboardAnalyticsHub({
         <div
           role="tablist"
           aria-label={tr("Financial Analytics", "التحليلات المالية")}
-          className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-bg border border-border max-w-full overflow-x-auto"
+          className="inline-flex items-center gap-0.5 segmented-bar max-w-full overflow-x-auto"
         >
           {showNetWorth && (
             <button
@@ -329,8 +329,8 @@ export function DashboardAnalyticsHub({
             )}
 
             <div className="grid grid-cols-3 gap-2 text-xs">
-              <div className="px-2.5 py-2 rounded-xl bg-bg border border-border">
-                <span className="text-[10px] text-muted block">
+              <div className="px-3 py-2.5 rounded-xl bg-surface border border-border">
+                <span className="text-[10.5px] text-muted block">
                   {tr(`In ${horizonDays}d`, `بعد ${horizonDays} يوم`)}
                 </span>
                 <MoneyValue
@@ -342,8 +342,8 @@ export function DashboardAnalyticsHub({
                   className={cn("font-bold", forecast.endBalance >= 0 ? "text-ink" : "text-down")}
                 />
               </div>
-              <div className="px-2.5 py-2 rounded-xl bg-bg border border-border">
-                <span className="text-[10px] text-muted block">
+              <div className="px-3 py-2.5 rounded-xl bg-surface border border-border">
+                <span className="text-[10.5px] text-muted block">
                   {tr("Scheduled In", "دخل متوقع")}
                 </span>
                 <MoneyValue
@@ -356,8 +356,8 @@ export function DashboardAnalyticsHub({
                   className="font-bold text-up"
                 />
               </div>
-              <div className="px-2.5 py-2 rounded-xl bg-bg border border-border">
-                <span className="text-[10px] text-muted block">
+              <div className="px-3 py-2.5 rounded-xl bg-surface border border-border">
+                <span className="text-[10.5px] text-muted block">
                   {tr("Scheduled Out", "التزامات")}
                 </span>
                 <MoneyValue

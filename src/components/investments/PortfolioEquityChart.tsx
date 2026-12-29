@@ -173,7 +173,7 @@ export function PortfolioEquityChart({
                 showGold ? "text-ink" : "text-muted/50 line-through",
               )}
             >
-              <span className="w-2.5 h-0.5 rounded-full bg-amber-400 inline-block" />
+              <span className="w-2.5 h-0.5 rounded-full bg-warn inline-block" />
               <span>{tr("Gold 24K", "ذهب 24")}</span>
               <span className="tabular-nums ltr-nums text-muted">
                 (

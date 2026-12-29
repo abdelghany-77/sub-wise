@@ -123,7 +123,7 @@ export function GoalContributeModal({
               <button
                 type="button"
                 onClick={() => onAmountChange(String(contributeSuggestion))}
-                className="px-2.5 py-1 rounded-full text-xs border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+                className="px-2.5 py-1 rounded-full text-xs border border-up/30 bg-up/12 text-up hover:bg-up/20 transition-colors"
               >
                 {tr("Monthly need", "الاحتياج الشهري")} ·{" "}
                 <span className="ltr-nums">{contributeSuggestion.toLocaleString("en-US")}</span>
@@ -134,7 +134,7 @@ export function GoalContributeModal({
                 key={a}
                 type="button"
                 onClick={() => onAmountChange(String(a))}
-                className="px-2.5 py-1 rounded-full text-xs border border-border bg-ink/[0.04] text-muted hover:bg-ink/[0.06] transition-colors ltr-nums"
+                className="chip-idle min-h-[30px] ltr-nums"
               >
                 {a.toLocaleString("en-US")}
               </button>
@@ -143,7 +143,7 @@ export function GoalContributeModal({
               <button
                 type="button"
                 onClick={() => onAmountChange(String(contributeRemaining))}
-                className="px-2.5 py-1 rounded-full text-xs border border-border bg-ink/[0.04] text-muted hover:bg-ink/[0.06] transition-colors"
+                className="chip-idle min-h-[30px]"
               >
                 {tr("Fill remaining", "إكمال المتبقي")}
               </button>

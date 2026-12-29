@@ -28,10 +28,10 @@ export function RecurrenceFieldsSection({
         type="button"
         onClick={onToggleRecurring}
         className={cn(
-          "flex items-center gap-2 text-xs font-medium px-3 py-2 min-h-[38px] rounded-xl transition-all border",
+          "flex items-center gap-2 text-xs font-semibold px-3 py-2 min-h-[38px] rounded-xl transition-colors border",
           isRecurring
-            ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
-            : "bg-ink/[0.04] text-muted hover:text-ink/85 border-border",
+            ? "bg-accent/15 text-accent border-accent/35"
+            : "bg-surface text-muted hover:text-ink border-border hover:border-border-strong",
         )}
       >
         <Repeat size={13} />
@@ -39,7 +39,7 @@ export function RecurrenceFieldsSection({
       </button>
 
       {isRecurring && (
-        <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 mt-2 p-3 bg-ink/[0.04] border border-border rounded-xl">
+        <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 mt-2 p-3 bg-surface border border-border rounded-xl">
           <div>
             <label className="label-base text-[10px]">{tr("Frequency", "التكرار")}</label>
             <select

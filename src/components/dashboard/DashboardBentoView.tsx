@@ -213,25 +213,61 @@ export function DashboardBentoView({ onNavigate }: Props) {
     visibleSet.has("insights");
 
   return (
-    <div className="space-y-3.5">
-      {/* Ultra-compact Single-Line Command Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0 flex-wrap">
-          <h2 className="text-sm font-bold text-ink tracking-tight">
-            {tr("Financial Command Center", "نظرة عامة تنفيذية")}
-          </h2>
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-card border border-border text-[11px] text-muted ltr-nums">
-            <Calendar size={11} className="text-accent" />
-            <span>{cycle.cycleLabel}</span>
-          </span>
+    <div className="space-y-4">
+      {/* Compact Command Header */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 min-w-0 flex-wrap">
+            <h2 className="text-sm font-bold text-ink tracking-tight truncate">
+              {tr("Financial Command Center", "نظرة عامة تنفيذية")}
+            </h2>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface border border-border text-[11px] font-medium text-muted ltr-nums flex-shrink-0">
+              <Calendar size={11} className="text-accent" />
+              <span>{cycle.cycleLabel}</span>
+            </span>
 
-          {isDemoData && (
-            <span className="inline-flex items-center gap-1.5 ps-2.5 pe-1 py-0.5 rounded-lg bg-accent/10 border border-accent/30 text-[11px] text-ink font-medium">
-              <span>{t("demo.title")}</span>
+            {isDemoData && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 ps-2.5 pe-1 py-0.5 rounded-full bg-accent/10 border border-accent/25 text-[11px] text-ink font-medium">
+                <span>{t("demo.title")}</span>
+                <button
+                  type="button"
+                  onClick={() => setConfirmStartFresh(true)}
+                  className="px-2 py-0.5 rounded-full bg-accent text-on-accent text-[10px] font-semibold inline-flex items-center gap-1 hover:bg-accent/90 transition-colors"
+                >
+                  <RotateCcw size={10} />
+                  <span>{t("demo.startFresh")}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={dismissDemoMode}
+                  aria-label={t("demo.dismiss")}
+                  className="w-5 h-5 rounded-full hover:bg-card text-muted hover:text-ink flex items-center justify-center transition-colors"
+                >
+                  <X size={11} />
+                </button>
+              </span>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShowCustomize(true)}
+            aria-label={t("dashboard.customizeTitle")}
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 min-h-[34px] rounded-xl bg-surface border border-border hover:bg-card-elevated hover:border-border-strong text-xs font-semibold text-muted hover:text-ink transition-colors flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+          >
+            <SlidersHorizontal size={13} />
+            <span className="hidden xs:inline">{t("common.customize")}</span>
+          </button>
+        </div>
+
+        {isDemoData && (
+          <div className="sm:hidden flex items-center justify-between gap-2 ps-3 pe-1.5 py-1 rounded-xl bg-accent/10 border border-accent/25 text-[11px] text-ink font-medium">
+            <span className="truncate">{t("demo.title")}</span>
+            <div className="flex items-center gap-1 flex-shrink-0">
               <button
                 type="button"
                 onClick={() => setConfirmStartFresh(true)}
-                className="px-2 py-0.5 rounded-md bg-accent text-on-accent text-[10px] font-semibold inline-flex items-center gap-1 hover:opacity-90 transition-opacity"
+                className="px-2 py-0.5 rounded-lg bg-accent text-on-accent text-[10px] font-semibold inline-flex items-center gap-1 hover:bg-accent/90 transition-colors"
               >
                 <RotateCcw size={10} />
                 <span>{t("demo.startFresh")}</span>
@@ -240,23 +276,13 @@ export function DashboardBentoView({ onNavigate }: Props) {
                 type="button"
                 onClick={dismissDemoMode}
                 aria-label={t("demo.dismiss")}
-                className="w-5 h-5 rounded-md hover:bg-card text-muted hover:text-ink flex items-center justify-center transition-colors"
+                className="w-6 h-6 rounded-lg hover:bg-card text-muted hover:text-ink flex items-center justify-center transition-colors"
               >
-                <X size={11} />
+                <X size={12} />
               </button>
-            </span>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowCustomize(true)}
-          aria-label={t("dashboard.customizeTitle")}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[32px] rounded-lg bg-card border border-border hover:border-accent/50 text-[11px] font-semibold text-muted hover:text-ink transition-colors ms-auto"
-        >
-          <SlidersHorizontal size={12} />
-          <span className="hidden xs:inline">{t("common.customize")}</span>
-        </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Row 1: 4-Tile Executive KPI Strip */}
@@ -290,7 +316,7 @@ export function DashboardBentoView({ onNavigate }: Props) {
 
       {/* Row 2: Zero-Scroll Tabbed Workspace Grid */}
       {(hasAnalytics || hasFeed) && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           {hasAnalytics && (
             <div
               className={hasFeed ? "lg:col-span-7 xl:col-span-8 min-w-0" : "lg:col-span-12 min-w-0"}

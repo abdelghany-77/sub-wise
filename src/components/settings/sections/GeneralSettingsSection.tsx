@@ -41,7 +41,7 @@ export function DisplayLanguageCard({
       {/* Theme Switcher */}
       <div className="space-y-1.5">
         <label className="block text-xs font-medium text-muted">{tr("Theme", "المظهر")}</label>
-        <div className="grid grid-cols-4 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+        <div className="grid grid-cols-4 gap-1.5 segmented-bar">
           {(
             [
               { id: "system", label: tr("System", "النظام") },
@@ -57,8 +57,10 @@ export function DisplayLanguageCard({
                 type="button"
                 onClick={() => updateSettings({ theme: opt.id })}
                 className={cn(
-                  "py-2 rounded-lg text-xs font-semibold transition-all",
-                  active ? "bg-accent text-on-accent shadow-sm" : "text-muted hover:text-ink",
+                  "py-2 rounded-lg text-xs font-semibold transition-colors",
+                  active
+                    ? "bg-accent text-on-accent"
+                    : "text-muted hover:text-ink hover:bg-card/60",
                 )}
               >
                 {opt.label}
@@ -73,13 +75,15 @@ export function DisplayLanguageCard({
         <label className="block text-xs font-medium text-muted">
           {tr("App Language", "لغة التطبيق")}
         </label>
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+        <div className="grid grid-cols-2 gap-1.5 segmented-bar">
           <button
             type="button"
             onClick={() => updateSettings({ language: "en" })}
             className={cn(
-              "py-2 rounded-lg text-xs font-semibold transition-all",
-              lang === "en" ? "bg-blue-600 text-white shadow-sm" : "text-muted hover:text-ink",
+              "py-2 rounded-lg text-xs font-semibold transition-colors",
+              lang === "en"
+                ? "bg-accent text-on-accent"
+                : "text-muted hover:text-ink hover:bg-card/60",
             )}
           >
             English (LTR)
@@ -88,8 +92,10 @@ export function DisplayLanguageCard({
             type="button"
             onClick={() => updateSettings({ language: "ar" })}
             className={cn(
-              "py-2 rounded-lg text-xs font-semibold transition-all",
-              lang === "ar" ? "bg-blue-600 text-white shadow-sm" : "text-muted hover:text-ink",
+              "py-2 rounded-lg text-xs font-semibold transition-colors",
+              lang === "ar"
+                ? "bg-accent text-on-accent"
+                : "text-muted hover:text-ink hover:bg-card/60",
             )}
           >
             العربية (RTL)
@@ -100,15 +106,15 @@ export function DisplayLanguageCard({
       {/* Numerals Switcher */}
       <div className="space-y-1.5">
         <label className="block text-xs font-medium text-muted">{tr("Numerals", "الأرقام")}</label>
-        <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+        <div className="grid grid-cols-2 gap-1.5 segmented-bar">
           <button
             type="button"
             onClick={() => updateSettings({ numerals: "latin" })}
             className={cn(
-              "py-2 rounded-lg text-xs font-semibold transition-all ltr-nums",
+              "py-2 rounded-lg text-xs font-semibold transition-colors ltr-nums",
               (settings.numerals ?? "latin") === "latin"
-                ? "bg-accent text-on-accent shadow-sm"
-                : "text-muted hover:text-ink",
+                ? "bg-accent text-on-accent"
+                : "text-muted hover:text-ink hover:bg-card/60",
             )}
           >
             {tr("123 (Latin)", "123 (إنجليزية)")}
@@ -117,10 +123,10 @@ export function DisplayLanguageCard({
             type="button"
             onClick={() => updateSettings({ numerals: "arabic" })}
             className={cn(
-              "py-2 rounded-lg text-xs font-semibold transition-all",
+              "py-2 rounded-lg text-xs font-semibold transition-colors",
               settings.numerals === "arabic"
-                ? "bg-accent text-on-accent shadow-sm"
-                : "text-muted hover:text-ink",
+                ? "bg-accent text-on-accent"
+                : "text-muted hover:text-ink hover:bg-card/60",
             )}
           >
             {tr("١٢٣ (Arabic)", "١٢٣ (عربية)")}
@@ -141,7 +147,7 @@ export function DisplayLanguageCard({
       />
       <div className="pt-1 flex items-center justify-between text-xs text-muted border-t border-border">
         <span>{tr("Base reporting currency", "العملة الأساسية للتقارير")}</span>
-        <span className="px-2 py-0.5 rounded-md bg-blue-500/15 text-blue-300 font-mono font-bold border border-blue-500/25">
+        <span className="px-2 py-0.5 rounded-md bg-accent/12 text-accent font-mono font-bold border border-accent/25">
           EGP
         </span>
       </div>
@@ -249,17 +255,17 @@ export function FinancialCycleCard({
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-        <div className="sm:col-span-1 p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div className="sm:col-span-1 p-3 rounded-xl bg-accent/10 border border-accent/25">
           <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider font-semibold text-muted">
-            <Sparkles size={12} className="text-blue-400" aria-hidden="true" />
+            <Sparkles size={12} className="text-accent" aria-hidden="true" />
             {tr("Active cycle", "الدورة الحالية")}
           </span>
-          <span className="block mt-1 font-mono font-bold text-blue-300 text-sm">
+          <span className="block mt-1 font-mono font-bold text-accent text-sm">
             {currentCycle.cycleLabel}
           </span>
         </div>
-        <div className="p-3 rounded-xl bg-ink/[0.04] border border-border">
+        <div className="p-3 rounded-xl bg-surface border border-border">
           <span className="block text-[10px] uppercase tracking-wider font-semibold text-muted">
             {tr("Cycle progress", "تقدّم الدورة")}
           </span>
@@ -270,13 +276,13 @@ export function FinancialCycleCard({
             )}
           </span>
         </div>
-        <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+        <div className="p-3 rounded-xl bg-up/10 border border-up/25">
           <span className="block text-[10px] uppercase tracking-wider font-semibold text-muted">
             {tr("Next payday", "الدورة القادمة")}
           </span>
-          <span className="block mt-1 font-mono font-bold text-emerald-400 text-sm">
+          <span className="block mt-1 font-mono font-bold text-up text-sm">
             {formatShortDate(currentCycle.nextPaydayDate)}
-            <span className="ms-1.5 text-[11px] font-semibold text-emerald-400/70">
+            <span className="ms-1.5 text-[11px] font-semibold opacity-80">
               {currentCycle.daysUntilPayday === 0
                 ? tr("today", "اليوم")
                 : tr(
@@ -322,20 +328,16 @@ export function NotificationsCard({
           className={cn(
             "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border",
             permStatus === "granted"
-              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+              ? "bg-up/12 text-up border-up/25"
               : permStatus === "denied"
-                ? "bg-rose-500/10 text-rose-400 border-rose-500/20"
-                : "bg-amber-500/10 text-amber-400 border-amber-500/20",
+                ? "bg-down/12 text-down border-down/25"
+                : "bg-warn/12 text-warn border-warn/25",
           )}
         >
           <span
             className={cn(
               "w-1.5 h-1.5 rounded-full",
-              permStatus === "granted"
-                ? "bg-emerald-400"
-                : permStatus === "denied"
-                  ? "bg-rose-400"
-                  : "bg-amber-400",
+              permStatus === "granted" ? "bg-up" : permStatus === "denied" ? "bg-down" : "bg-warn",
             )}
           />
           {permStatus === "granted"
@@ -346,7 +348,7 @@ export function NotificationsCard({
         </span>
       </div>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-ink/[0.04] border border-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-surface border border-border">
         <div className="min-w-0">
           <p id="notif-toggle-label" className="text-sm font-semibold text-ink">
             {tr("1-Day-Prior Bill Due Alerts", "تنبيه الفواتير قبل الموعد بيوم")}

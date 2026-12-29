@@ -118,8 +118,8 @@ export function FixedIncomeDecisionSection({
             ))}
           </ul>
         </div>
-        <div className="p-3.5 rounded-xl bg-bg border border-border">
-          <h4 className="text-xs font-semibold text-amber-700 dark:text-amber-300 mb-2 flex items-center gap-1.5">
+        <div className="p-3.5 rounded-xl bg-surface border border-border">
+          <h4 className="text-xs font-semibold text-warn mb-2 flex items-center gap-1.5">
             <AlertTriangle size={14} /> {tr("Watchouts", "نقاط تستدعي الانتباه")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted">

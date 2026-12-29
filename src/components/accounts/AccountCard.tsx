@@ -65,12 +65,14 @@ export function SummaryTile({
   amount,
   tone,
   icon,
+  iconBg = "bg-accent/12 text-accent border-accent/25",
   privacyMode,
 }: {
   label: string;
   amount: number;
   tone: string;
   icon: ReactNode;
+  iconBg?: string;
   privacyMode: boolean;
 }) {
   return (
@@ -85,7 +87,12 @@ export function SummaryTile({
           className="font-bold text-ink"
         />
       </div>
-      <div className="w-9 h-9 rounded-xl bg-ink/[0.04] border border-border flex items-center justify-center flex-shrink-0 text-muted">
+      <div
+        className={cn(
+          "w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0",
+          iconBg,
+        )}
+      >
         {icon}
       </div>
     </div>
@@ -128,20 +135,16 @@ export function AccountCard({
   return (
     <li
       className={cn(
-        "group relative rounded-2xl p-3.5 sm:p-4 overflow-hidden transition-all duration-300 motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-xl flex flex-col gap-2.5 border border-white/15 bg-gradient-to-tr",
+        "group relative rounded-card p-4 overflow-hidden transition-colors duration-150 flex flex-col gap-3 border border-white/12 bg-gradient-to-br",
         theme.gradient,
       )}
-      style={{
-        boxShadow: `0 8px 24px -10px ${theme.glow}`,
-      }}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.22),transparent_60%)] pointer-events-none" />
-      <div className="absolute -bottom-10 -end-10 w-40 h-40 rounded-full bg-white/[0.03] pointer-events-none blur-xl" />
+      <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.12)_0%,transparent_48%)] pointer-events-none" />
 
       <div className="relative z-10 flex items-center justify-between gap-2">
         <ContactlessChip chipColor={theme.chipColor} />
 
-        <div className="flex items-center bg-black/40 backdrop-blur-md rounded-xl p-0.5 border border-white/15 shadow-sm opacity-100 sm:opacity-60 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
+        <div className="flex items-center bg-black/35 rounded-xl p-0.5 border border-white/15 opacity-100 sm:opacity-75 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity">
           <button
             type="button"
             onClick={() => onReconcile(account)}
@@ -163,7 +166,7 @@ export function AccountCard({
           <button
             type="button"
             onClick={() => onDelete(account.id)}
-            className={cn(ICON_BTN, "hover:bg-rose-500/25 hover:text-rose-300")}
+            className={cn(ICON_BTN, "hover:bg-black/40 hover:text-white")}
             title={tr("Delete account", "حذف الحساب")}
             aria-label={tr(`Delete ${account.name}`, `حذف ${account.name}`)}
           >
@@ -174,10 +177,7 @@ export function AccountCard({
 
       <div className="relative z-10 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
-          <h3
-            className="text-sm font-semibold text-white truncate drop-shadow"
-            title={account.name}
-          >
+          <h3 className="text-sm font-semibold text-white truncate" title={account.name}>
             {account.name}
           </h3>
           <span
@@ -190,7 +190,7 @@ export function AccountCard({
             <span>{translateAccountType(account.type, lang)}</span>
           </span>
         </div>
-        <span className="font-mono text-xs tracking-[0.15em] text-white/70 drop-shadow block truncate ltr-nums">
+        <span className="font-mono text-xs tracking-[0.15em] text-white/70 block truncate ltr-nums mt-0.5">
           {account.accountNumberMasked || "•••• ••••"}
         </span>
       </div>
@@ -207,7 +207,7 @@ export function AccountCard({
           {account.unitBalance !== undefined && account.assetType !== "standard" && (
             <span
               className={cn(
-                "text-[11px] text-amber-200/90 font-mono ltr-nums block mt-0.5",
+                "text-[11px] text-white/80 font-mono ltr-nums block mt-0.5",
                 privacyMode && "privacy-blur",
               )}
             >
@@ -219,10 +219,8 @@ export function AccountCard({
 
         <div
           className={cn(
-            "inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full border backdrop-blur-md ms-auto ltr-nums",
-            netFlow >= 0
-              ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/40"
-              : "bg-rose-500/25 text-rose-200 border-rose-400/40",
+            "inline-flex items-center gap-1 text-[11px] font-mono font-bold px-2 py-0.5 rounded-full border ms-auto ltr-nums bg-black/30",
+            netFlow >= 0 ? "text-white border-white/25" : "text-white/90 border-white/20",
             privacyMode && "privacy-blur",
           )}
           title={tr("Net flow in the last 30 days", "صافي التدفق آخر 30 يوم")}
@@ -255,9 +253,9 @@ export function AccountCard({
             aria-valuemax={100}
             aria-valuenow={Math.round(share)}
           >
-            <div className="h-full rounded-full bg-white/70" style={{ width: `${share}%` }} />
+            <div className="h-full rounded-full bg-white/80" style={{ width: `${share}%` }} />
           </div>
-          <span className="text-[10px] font-medium text-white/70 tabular-nums ltr-nums whitespace-nowrap">
+          <span className="text-[10px] font-medium text-white/75 tabular-nums ltr-nums whitespace-nowrap">
             {share.toFixed(share >= 10 || share === 0 ? 0 : 1)}% {tr("of assets", "من الأصول")}
           </span>
         </div>

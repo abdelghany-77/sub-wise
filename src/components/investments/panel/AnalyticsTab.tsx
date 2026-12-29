@@ -218,16 +218,13 @@ export function AnalyticsTab({
                 {overweight.map((e) => (
                   <div
                     key={e.holding.id}
-                    className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30"
+                    className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-warn/10 border border-warn/30"
                   >
-                    <span className="text-amber-800 dark:text-amber-200 flex items-center gap-1.5 font-medium">
-                      <AlertTriangle
-                        size={13}
-                        className="text-amber-600 dark:text-amber-400 flex-shrink-0"
-                      />
+                    <span className="text-warn flex items-center gap-1.5 font-medium">
+                      <AlertTriangle size={13} className="text-warn flex-shrink-0" />
                       {e.holding.name} ({e.holding.symbol})
                     </span>
-                    <span className="font-bold text-amber-700 dark:text-amber-300 tabular-nums ltr-nums">
+                    <span className="font-bold text-warn tabular-nums ltr-nums">
                       {e.weightPct.toFixed(1)}%
                     </span>
                   </div>
@@ -421,7 +418,7 @@ export function AnalyticsTab({
         {goldFx && (
           <div className="p-3 rounded-xl bg-bg border border-border space-y-1.5 text-xs">
             <p className="font-semibold text-ink flex items-center gap-1.5">
-              <Coins size={13} className="text-amber-600 dark:text-amber-400" />
+              <Coins size={13} className="text-warn" />
               {tr("Live FX & Gold Reference", "مرجع الدولار والذهب المباشر")}
             </p>
             <div className="grid grid-cols-2 gap-2 text-[11px] text-muted tabular-nums ltr-nums">

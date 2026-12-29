@@ -86,12 +86,12 @@ export function BudgetFormModal({
         />
 
         <div className="pt-2 border-t border-border">
-          <label className="flex items-start gap-3 p-3 rounded-xl bg-ink/[0.04] hover:bg-ink/[0.06] border border-border cursor-pointer transition-colors">
+          <label className="flex items-start gap-3 p-3 rounded-xl bg-surface hover:bg-card-elevated border border-border cursor-pointer transition-colors">
             <input
               type="checkbox"
               checked={form.deductFromNetWorth}
               onChange={(e) => setForm({ ...form, deductFromNetWorth: e.target.checked })}
-              className="mt-1 w-4 h-4 rounded border-border bg-ink/[0.08] text-blue-500 focus:ring-blue-500/50"
+              className="mt-1 w-4 h-4 rounded border-border bg-bg text-accent focus:ring-accent/50"
             />
             <div className="flex-1 text-xs">
               <span className="font-semibold text-ink block">

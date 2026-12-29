@@ -182,7 +182,7 @@ export function HoldingsTab({
                 subtitle: tr("Bars, Coins & Karats", "سبائك وجنيهات وعيارات"),
                 items: separatedSections.gold,
                 subtotal: groupTotals.gold,
-                icon: <Coins size={15} className="text-amber-600 dark:text-amber-400" />,
+                icon: <Coins size={15} className="text-warn" />,
                 extraMeta:
                   groupTotals.gold.totalGrams > 0
                     ? tr(

@@ -219,30 +219,33 @@ export function AccountsPanel() {
           label={tr("Total Account Balance", "إجمالي رصيد الحسابات")}
           amount={totalAssets}
           tone="text-muted"
-          icon={<Wallet size={16} className="text-blue-400" />}
+          icon={<Wallet size={18} />}
+          iconBg="bg-accent/12 text-accent border-accent/25"
           privacyMode={privacyMode}
         />
         <SummaryTile
           label={tr("Liquid Cash & Cards", "النقد والبطاقات الجارية")}
           amount={breakdown.liquidCash}
-          tone="text-blue-300/85"
-          icon={<CreditCard size={16} className="text-sky-400" />}
+          tone="text-muted"
+          icon={<CreditCard size={18} />}
+          iconBg="bg-info/12 text-info border-info/25"
           privacyMode={privacyMode}
         />
         <SummaryTile
           label={tr("Savings & Investments", "الادخار والاستثمار")}
           amount={breakdown.hardAssets}
-          tone="text-emerald-300/85"
-          icon={<PiggyBank size={16} className="text-emerald-400" />}
+          tone="text-muted"
+          icon={<PiggyBank size={18} />}
+          iconBg="bg-up/12 text-up border-up/25"
           privacyMode={privacyMode}
         />
       </div>
 
       {/* Warning if any account/budget uses a currency without an exchange rate */}
       {breakdown.unpricedCurrencies && breakdown.unpricedCurrencies.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-warn/12 border border-warn/30 text-xs text-warn">
           <div className="flex items-center gap-2 min-w-0">
-            <AlertTriangle size={14} className="text-amber-400 flex-shrink-0" />
+            <AlertTriangle size={14} className="text-warn flex-shrink-0" />
             <span>
               {tr("Missing exchange rate for", "سعر الصرف غير متوفر لعملة")}{" "}
               <strong className="font-mono ltr-nums">
@@ -307,18 +310,13 @@ export function AccountsPanel() {
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setTypeFilter(key)}
-                className={cn(
-                  "flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
-                  isActive
-                    ? "bg-blue-500/20 border-blue-500/40 text-blue-200"
-                    : "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
-                )}
+                className={cn("flex-shrink-0", isActive ? "chip-active" : "chip-idle")}
               >
                 {key === "all" ? tr("All", "الكل") : translateAccountType(key, lang)}
                 <span
                   className={cn(
                     "text-[10px] tabular-nums ltr-nums",
-                    isActive ? "text-blue-200/80" : "text-muted",
+                    isActive ? "text-accent/80" : "text-muted",
                   )}
                 >
                   {count}

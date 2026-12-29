@@ -211,7 +211,7 @@ export function SmsImportSheet({ isOpen, onClose }: SmsImportSheetProps) {
                             {SMS_SOURCE_LABELS[item.source][lang]}
                           </span>
                           {isDup && (
-                            <span className="px-1.5 py-0.5 rounded bg-amber-500/15 text-[10px] font-semibold text-amber-300">
+                            <span className="px-1.5 py-0.5 rounded bg-warn/15 text-[10px] font-semibold text-warn">
                               {tr("Duplicate", "مكرر")}
                             </span>
                           )}

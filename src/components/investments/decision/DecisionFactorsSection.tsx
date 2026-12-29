@@ -12,8 +12,8 @@ export function DecisionFactorsSection({ analysis, tr }: DecisionFactorsSectionP
     <>
       {/* 4. WHY THIS DECISION? (Bullish vs Bearish Checklist) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div className="p-3.5 rounded-xl bg-ink/[0.04] border border-border">
-          <h4 className="text-xs font-semibold text-emerald-300 mb-2 flex items-center gap-1.5">
+        <div className="p-3.5 rounded-xl bg-surface border border-border">
+          <h4 className="text-xs font-semibold text-up mb-2 flex items-center gap-1.5">
             <CheckCircle2 size={14} /> {tr("Positive / Bullish Signals", "إشارات إيجابية / صعودية")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted leading-relaxed">
@@ -22,8 +22,8 @@ export function DecisionFactorsSection({ analysis, tr }: DecisionFactorsSectionP
             ))}
           </ul>
         </div>
-        <div className="p-3.5 rounded-xl bg-ink/[0.04] border border-border">
-          <h4 className="text-xs font-semibold text-rose-300 mb-2 flex items-center gap-1.5">
+        <div className="p-3.5 rounded-xl bg-surface border border-border">
+          <h4 className="text-xs font-semibold text-down mb-2 flex items-center gap-1.5">
             <ShieldAlert size={14} /> {tr("Cautions & Risk Signals", "تنبيهات وإشارات المخاطرة")}
           </h4>
           <ul className="space-y-1.5 text-xs text-muted leading-relaxed">

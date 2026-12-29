@@ -453,18 +453,18 @@ export function SettingsPanel({ initialTab = "general" }: { initialTab?: TabId }
                 aria-controls={`settings-panel-${id}`}
                 onClick={() => setActiveTab(id)}
                 className={cn(
-                  "flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold whitespace-nowrap flex-shrink-0 md:flex-shrink md:w-full transition-all",
-                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50",
+                  "relative flex items-center gap-2 px-3.5 py-2 min-h-[42px] rounded-xl text-sm font-semibold whitespace-nowrap flex-shrink-0 md:flex-shrink md:w-full transition-colors border",
+                  "focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
                   selected
-                    ? "bg-ink/[0.08] text-ink border border-border shadow-sm"
-                    : "text-muted border border-transparent hover:text-ink/85 hover:bg-ink/[0.06]",
+                    ? "bg-accent/12 text-accent border-accent/25"
+                    : "text-muted border-transparent hover:text-ink hover:bg-card",
                 )}
               >
                 <Icon size={15} aria-hidden="true" />
                 <span>{localizedLabel || label}</span>
                 {id === "data" && backupNeeded && (
                   <span
-                    className="ms-auto w-2 h-2 rounded-full bg-amber-400"
+                    className="ms-auto w-2 h-2 rounded-full bg-warn"
                     title={tr("Backup recommended", "يُنصح بأخذ نسخة احتياطية")}
                   />
                 )}

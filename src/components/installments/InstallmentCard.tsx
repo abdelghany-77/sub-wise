@@ -37,14 +37,14 @@ export function InstallmentCard({
   return (
     <div
       className={cn(
-        "glass-card rounded-2xl p-3.5 flex flex-col gap-3 border transition-colors",
+        "glass-card rounded-card p-3.5 sm:p-4 flex flex-col gap-3 border transition-colors",
         isDone
-          ? "border-emerald-500/20 opacity-75"
+          ? "border-up/30 opacity-80"
           : due.isOverdue
-            ? "border-rose-500/35 bg-rose-500/[0.04]"
+            ? "border-down/35"
             : due.urgent
-              ? "border-amber-500/30"
-              : "border-border hover:border-ink/20",
+              ? "border-warn/30"
+              : "border-border hover:border-border-strong",
       )}
     >
       <div className="flex items-start justify-between gap-2.5">
@@ -52,7 +52,7 @@ export function InstallmentCard({
           <div className="flex items-center gap-1.5 flex-wrap">
             <h4 className="text-sm font-semibold text-ink truncate">{plan.name}</h4>
             {plan.provider && (
-              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-violet-500/15 text-violet-300 border border-violet-500/25 flex-shrink-0">
+              <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide bg-info/12 text-info border border-info/25 flex-shrink-0">
                 {plan.provider}
               </span>
             )}
@@ -94,11 +94,11 @@ export function InstallmentCard({
           </span>
           <span className="text-muted font-mono ltr-nums">{Math.round(pct)}%</span>
         </div>
-        <div className="h-1.5 rounded-full bg-ink/[0.04] overflow-hidden">
+        <div className="h-1.5 rounded-full bg-surface overflow-hidden">
           <div
             className={cn(
               "h-full rounded-full transition-all duration-500",
-              isDone ? "bg-emerald-500" : "bg-violet-500",
+              isDone ? "bg-up" : "bg-accent",
             )}
             style={{ width: `${pct}%` }}
           />
@@ -130,10 +130,10 @@ export function InstallmentCard({
               type="button"
               onClick={() => onPay(plan.id)}
               className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg text-xs font-semibold border transition-all active:scale-95",
+                "inline-flex items-center gap-1.5 px-2.5 min-h-[36px] rounded-lg text-xs font-semibold border transition-colors",
                 due.isPaidThisCycle
-                  ? "bg-ink/[0.04] hover:bg-ink/[0.06] text-muted hover:text-ink border-border"
-                  : "bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border-violet-400/35",
+                  ? "bg-surface hover:bg-card-elevated text-muted hover:text-ink border-border"
+                  : "bg-accent/12 hover:bg-accent hover:text-on-accent text-accent border-accent/30",
               )}
             >
               <CheckCircle2 size={14} />
@@ -148,7 +148,7 @@ export function InstallmentCard({
             type="button"
             onClick={() => onEdit(plan)}
             aria-label={tr(`Edit ${plan.name}`, `تعديل ${plan.name}`)}
-            className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-ink/[0.04] hover:bg-ink/[0.06] text-muted hover:text-ink border border-border transition-colors"
+            className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-surface hover:bg-card-elevated text-muted hover:text-ink border border-border transition-colors"
           >
             <Pencil size={14} />
           </button>
@@ -156,7 +156,7 @@ export function InstallmentCard({
             type="button"
             onClick={() => onDelete(plan)}
             aria-label={tr(`Delete ${plan.name}`, `حذف ${plan.name}`)}
-            className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-ink/[0.04] hover:bg-rose-500/20 text-muted hover:text-rose-400 border border-border transition-colors"
+            className="w-9 h-9 sm:w-8 sm:h-8 inline-flex items-center justify-center rounded-lg bg-surface hover:bg-down/15 text-muted hover:text-down border border-border transition-colors"
           >
             <Trash2 size={14} />
           </button>

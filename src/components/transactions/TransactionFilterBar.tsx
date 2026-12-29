@@ -107,15 +107,17 @@ export function TransactionFilterBar({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
-          <div className="grid grid-cols-4 sm:flex bg-bg border border-border rounded-xl p-1 gap-1 min-w-0">
+          <div className="grid grid-cols-4 sm:flex bg-surface border border-border rounded-xl p-1 gap-1 min-w-0">
             {typeTabs.map((t) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => onFilterTypeChange(t.id)}
                 className={cn(
-                  "min-h-[38px] px-1.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors truncate",
-                  filterType === t.id ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
+                  "min-h-[36px] px-1.5 sm:px-3 py-1 rounded-lg text-xs font-semibold transition-colors truncate",
+                  filterType === t.id
+                    ? "bg-accent text-on-accent"
+                    : "text-muted hover:text-ink hover:bg-card/60",
                 )}
               >
                 {t.label}
@@ -129,10 +131,10 @@ export function TransactionFilterBar({
               onClick={onToggleFilters}
               aria-expanded={showFilters}
               className={cn(
-                "flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold border transition-colors",
+                "flex-1 sm:flex-none min-h-[42px] flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold border transition-colors",
                 showFilters || activeFilterCount > 0
-                  ? "bg-accent/15 border-accent text-accent"
-                  : "bg-bg border-border text-muted hover:text-ink hover:border-accent/50",
+                  ? "bg-accent/12 border-accent/40 text-accent"
+                  : "bg-surface border-border text-muted hover:text-ink hover:border-border-strong",
               )}
             >
               <SlidersHorizontal size={14} />
@@ -149,7 +151,7 @@ export function TransactionFilterBar({
               onClick={onExportCSV}
               title={tr("Export filtered transactions to CSV", "تصدير المعاملات المصفاة كملف CSV")}
               aria-label={tr("Export CSV", "تصدير CSV")}
-              className="flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold bg-bg border border-border text-muted hover:text-ink hover:border-accent/50 transition-colors"
+              className="flex-1 sm:flex-none min-h-[42px] flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-semibold bg-surface border border-border text-muted hover:text-ink hover:border-border-strong transition-colors"
             >
               <Download size={14} />
               <span>CSV</span>
@@ -235,7 +237,7 @@ export function TransactionFilterBar({
               </select>
               <button
                 onClick={onToggleSortDir}
-                className="px-3 py-2 rounded-xl text-muted hover:text-ink bg-ink/[0.04] hover:bg-ink/[0.06] border border-border text-xs font-medium whitespace-nowrap"
+                className="px-3 py-2 min-h-[44px] rounded-xl text-muted hover:text-ink bg-surface hover:bg-card-elevated border border-border text-xs font-medium whitespace-nowrap transition-colors"
                 aria-label={
                   sortDir === "asc"
                     ? tr("Sort ascending", "ترتيب تصاعدي")
@@ -276,7 +278,7 @@ export function TransactionFilterBar({
               <button
                 key={id}
                 onClick={() => onApplyPreset(id)}
-                className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-ink/[0.04] hover:bg-ink/[0.06] border border-border text-muted hover:text-ink transition-colors"
+                className="chip-idle min-h-[30px] text-[11px]"
               >
                 {label}
               </button>
@@ -284,7 +286,7 @@ export function TransactionFilterBar({
             {hasAnyFilter && (
               <button
                 onClick={onResetFilters}
-                className="ms-auto inline-flex items-center gap-1 text-[11px] font-semibold text-rose-300 hover:text-rose-200"
+                className="ms-auto inline-flex items-center gap-1 text-[11px] font-semibold text-down hover:opacity-80 transition-opacity"
               >
                 <RotateCcw size={12} />
                 {tr("Reset all", "إعادة ضبط")}

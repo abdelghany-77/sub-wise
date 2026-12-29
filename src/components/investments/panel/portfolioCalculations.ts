@@ -463,7 +463,7 @@ export function buildRadarAlerts(
           symbol: eh.holding.symbol,
           name: eh.holding.name,
           badge: tr("Overweight", "تركّز مرتفع"),
-          badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+          badgeClass: "bg-warn/15 text-warn border-warn/30",
           reason: tr(
             `Represents ${eh.weightPct.toFixed(1)}% of portfolio (above ${maxSingleAssetPct}% cap).`,
             `يمثّل ${eh.weightPct.toFixed(1)}% من المحفظة (أعلى من حد ${maxSingleAssetPct}%).`,

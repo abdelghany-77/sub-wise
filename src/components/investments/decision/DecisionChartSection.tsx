@@ -59,7 +59,7 @@ export function DecisionChartSection({
               onClick={() => onChangeChartRange(r)}
               className={cn(
                 "px-2.5 py-1 rounded-md text-[11px] font-semibold font-mono transition-colors",
-                chartRange === r ? "bg-blue-600 text-white" : "text-muted hover:text-ink",
+                chartRange === r ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
               )}
             >
               {r}

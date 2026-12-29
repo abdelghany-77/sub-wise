@@ -196,7 +196,7 @@ export function BudgetsPanel() {
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-muted min-w-0 truncate">
-          <span className="text-blue-300 font-medium font-mono ltr-nums">{cycle.cycleLabel}</span> ·{" "}
+          <span className="text-accent font-semibold font-mono ltr-nums">{cycle.cycleLabel}</span> ·{" "}
           {tr(
             `${cycle.remainingDays} ${cycle.remainingDays === 1 ? "day" : "days"} left`,
             `متبقي ${cycle.remainingDays} ${cycle.remainingDays === 1 ? "يوم" : "أيام"}`,
@@ -214,7 +214,7 @@ export function BudgetsPanel() {
         className="!p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center flex-shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-accent/12 text-accent flex items-center justify-center flex-shrink-0">
             <Target size={15} />
           </div>
           <div className="min-w-0">
@@ -252,13 +252,8 @@ export function BudgetsPanel() {
             aria-label={tr("Monthly spending ceiling in EGP", "سقف الإنفاق الشهري بالجنيه")}
             className="input-base text-xs py-1.5 px-2.5 w-32 font-mono font-bold ltr-nums"
           />
-          <Button
-            type="submit"
-            size="sm"
-            variant="ghost"
-            className="border-blue-500/30 text-blue-300"
-          >
-            {targetSaved ? <Check size={14} className="text-emerald-400" /> : tr("Set", "حفظ")}
+          <Button type="submit" size="sm" variant="secondary">
+            {targetSaved ? <Check size={14} className="text-up" /> : tr("Set", "حفظ")}
           </Button>
         </form>
       </Card>
@@ -295,7 +290,7 @@ export function BudgetsPanel() {
               <p
                 className={cn(
                   "text-sm sm:text-base font-bold font-mono tabular-nums ltr-nums break-words leading-snug",
-                  totalLeft < 0 ? "text-rose-400" : "text-emerald-400",
+                  totalLeft < 0 ? "text-down" : "text-up",
                   blur,
                 )}
               >
@@ -307,12 +302,12 @@ export function BudgetsPanel() {
               <p
                 className={cn(
                   "text-sm sm:text-base font-bold font-mono flex items-center gap-1.5",
-                  overBudgetCount > 0 ? "text-rose-400" : "text-ink",
+                  overBudgetCount > 0 ? "text-down" : "text-ink",
                 )}
               >
                 {overBudgetCount > 0 && <AlertTriangle size={14} />}
                 <span className="ltr-nums">{overBudgetCount}</span>
-                <span className="text-[11px] font-normal text-muted/60">
+                <span className="text-[11px] font-normal text-muted">
                   {tr(`of ${rows.length}`, `من ${rows.length}`)}
                 </span>
               </p>
@@ -320,7 +315,7 @@ export function BudgetsPanel() {
           </div>
 
           <div
-            className="h-1.5 rounded-full bg-ink/[0.04] overflow-hidden"
+            className="h-1.5 rounded-full bg-surface overflow-hidden"
             role="progressbar"
             aria-valuenow={Math.round(Math.min(totalPct, 100))}
             aria-valuemin={0}
@@ -339,8 +334,8 @@ export function BudgetsPanel() {
           {(totalDeductedFromNetWorth > 0 || hasMixedCurrencies) && (
             <div className="flex flex-col gap-1 text-[11px] text-muted">
               {totalDeductedFromNetWorth > 0 && (
-                <p className="flex items-center gap-1.5 text-blue-300">
-                  <Coins size={12} className="text-blue-400 flex-shrink-0" />
+                <p className="flex items-center gap-1.5 text-accent">
+                  <Coins size={12} className="text-accent flex-shrink-0" />
                   <span>
                     <strong className={cn("ltr-nums", blur || undefined)}>
                       {formatCurrency(totalDeductedFromNetWorth, primaryCurrency)}
@@ -395,10 +390,8 @@ export function BudgetsPanel() {
                 aria-pressed={sortBy === o.key}
                 onClick={() => setSortBy(o.key)}
                 className={cn(
-                  "px-2.5 py-1 rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40",
-                  sortBy === o.key
-                    ? "bg-blue-500/20 border-blue-500/30 text-blue-300"
-                    : "bg-ink/[0.04] border-border text-muted hover:text-ink/85 hover:bg-ink/[0.06]",
+                  "min-h-[30px] text-xs",
+                  sortBy === o.key ? "chip-active" : "chip-idle",
                 )}
               >
                 {o.label}

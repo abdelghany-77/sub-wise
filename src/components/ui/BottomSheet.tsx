@@ -148,7 +148,7 @@ export function BottomSheet({
       }}
     >
       <div
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in"
+        className="absolute inset-0 bg-black/60 backdrop-blur-[2px] animate-fade-in"
         onClick={onClose}
       />
 
@@ -162,8 +162,8 @@ export function BottomSheet({
           transition: isDragging ? "none" : "transform 180ms ease-out",
         }}
         className={cn(
-          "relative z-10 w-full bg-card border-t border-border shadow-2xl animate-slide-up flex flex-col",
-          "h-auto max-h-[92dvh] rounded-t-3xl md:border md:rounded-2xl md:max-h-[90vh]",
+          "relative z-10 w-full bg-card border-t border-border shadow-modal animate-slide-up flex flex-col",
+          "h-auto max-h-[92dvh] rounded-t-[24px] md:border md:rounded-card-lg md:max-h-[90vh]",
           size === "sm" && "md:max-w-md",
           size === "md" && "md:max-w-2xl",
           size === "lg" && "md:max-w-4xl",
@@ -177,15 +177,15 @@ export function BottomSheet({
           className="touch-none select-none flex-shrink-0"
         >
           <div className="md:hidden flex justify-center pt-2.5 pb-1">
-            <span className="w-10 h-1 rounded-full bg-ink/20" />
+            <span className="w-10 h-1 rounded-full bg-border-strong" />
           </div>
-          <div className="flex items-center justify-between gap-2 px-5 sm:px-6 pt-2 pb-3.5 md:py-4 border-b border-border">
+          <div className="flex items-center justify-between gap-2 px-5 sm:px-6 pt-2 pb-3.5 md:py-4 border-b border-border bg-surface/60 md:rounded-t-card-lg">
             <h2 className="text-base sm:text-lg font-semibold text-ink truncate">{title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label={closeLabel}
-              className="min-h-[40px] min-w-[40px] -me-2 flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-ink/[0.06] transition-all flex-shrink-0"
+              className="min-h-[40px] min-w-[40px] -me-2 flex items-center justify-center rounded-xl text-muted hover:text-ink hover:bg-card-elevated transition-colors flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             >
               <X size={18} />
             </button>

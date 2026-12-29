@@ -34,12 +34,12 @@ export function describeDays(
   if (days < 0)
     return {
       text: tr(`Overdue ${Math.abs(days)}d`, `متأخر ${Math.abs(days)} يوم`),
-      tone: "bg-rose-500/15 text-rose-400 border-rose-500/25",
+      tone: "bg-down/12 text-down border-down/25",
     };
   if (days === 0)
     return {
       text: tr("Due today", "مستحق اليوم"),
-      tone: "bg-amber-500/15 text-amber-400 border-amber-500/25",
+      tone: "bg-warn/12 text-warn border-warn/25",
     };
   const monthsLeft = Math.round(days / DAYS_PER_MONTH);
   const text =
@@ -49,8 +49,6 @@ export function describeDays(
   return {
     text,
     tone:
-      days <= 30
-        ? "bg-amber-500/15 text-amber-400 border-amber-500/25"
-        : "bg-ink/[0.04] text-muted border-border",
+      days <= 30 ? "bg-warn/12 text-warn border-warn/25" : "bg-surface text-muted border-border",
   };
 }

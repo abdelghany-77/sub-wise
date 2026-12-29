@@ -54,19 +54,19 @@ interface IouSummaryRowProps {
 
 export function IouSummaryRow({ totalLent, totalBorrowed, net, blur }: IouSummaryRowProps) {
   const { tr } = useT();
-  const netTone = net > 0 ? "text-emerald-400" : net < 0 ? "text-rose-400" : "text-muted";
+  const netTone = net > 0 ? "text-up" : net < 0 ? "text-down" : "text-muted";
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
       <Kpi
         label={tr("Lent", "أقرضت")}
         hint={tr("others owe you", "لك عند الآخرين")}
         icon={<ArrowUpRight size={14} />}
-        iconClass="bg-emerald-500/20 text-emerald-400"
-        borderClass="border-emerald-500/20"
+        iconClass="bg-up/12 text-up border border-up/25"
+        borderClass="border-up/25"
         title={tr("Pending money others owe you", "المبالغ المعلقة التي لك عند الآخرين")}
       >
-        <span className={cn("text-emerald-400 ltr-nums", blur)}>
+        <span className={cn("text-up ltr-nums", blur)}>
           {totalLent > 0 && "+"}
           <MoneyValue value={totalLent} />
         </span>
@@ -75,11 +75,11 @@ export function IouSummaryRow({ totalLent, totalBorrowed, net, blur }: IouSummar
         label={tr("Borrowed", "اقترضت")}
         hint={tr("you owe", "عليك للآخرين")}
         icon={<ArrowDownLeft size={14} />}
-        iconClass="bg-rose-500/20 text-rose-400"
-        borderClass="border-rose-500/20"
+        iconClass="bg-down/12 text-down border border-down/25"
+        borderClass="border-down/25"
         title={tr("Pending money you owe others", "المبالغ المعلقة التي عليك للآخرين")}
       >
-        <span className={cn("text-rose-400 ltr-nums", blur)}>
+        <span className={cn("text-down ltr-nums", blur)}>
           {totalBorrowed > 0 && "-"}
           <MoneyValue value={totalBorrowed} />
         </span>
@@ -87,7 +87,7 @@ export function IouSummaryRow({ totalLent, totalBorrowed, net, blur }: IouSummar
       <Kpi
         label={tr("Net", "الصافي")}
         icon={<Scale size={14} />}
-        iconClass="bg-blue-500/20 text-blue-400"
+        iconClass="bg-accent/12 text-accent border border-accent/25"
         className="col-span-2 sm:col-span-1"
         title={tr(
           "Net position = lent − borrowed (pending only)",

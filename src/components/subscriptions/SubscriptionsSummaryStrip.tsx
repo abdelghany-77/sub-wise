@@ -24,17 +24,17 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
   const netPositive = stats.net >= 0;
 
   return (
-    <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+    <div className="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3">
       <Card padding="sm" className="!p-3.5 min-w-0 space-y-1">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs text-muted font-medium truncate">
             {tr("Outflow / mo", "مصروف شهري")}
           </span>
-          <TrendingDown size={14} className="text-rose-400 flex-shrink-0" />
+          <TrendingDown size={14} className="text-down flex-shrink-0" />
         </div>
         <p
           className={cn(
-            "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-rose-300 leading-snug",
+            "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-down leading-snug",
             blur,
           )}
         >
@@ -54,11 +54,11 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
           <span className="text-xs text-muted font-medium truncate">
             {tr("Inflow / mo", "دخل شهري")}
           </span>
-          <TrendingUp size={14} className="text-emerald-400 flex-shrink-0" />
+          <TrendingUp size={14} className="text-up flex-shrink-0" />
         </div>
         <p
           className={cn(
-            "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-emerald-300 leading-snug",
+            "text-lg sm:text-xl font-bold tabular-nums ltr-nums text-up leading-snug",
             blur,
           )}
         >
@@ -77,12 +77,12 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
           <span className="text-xs text-muted font-medium truncate">
             {tr("Net / mo", "الصافي الشهري")}
           </span>
-          <Scale size={14} className="text-muted flex-shrink-0" />
+          <Scale size={14} className="text-accent flex-shrink-0" />
         </div>
         <p
           className={cn(
             "text-lg sm:text-xl font-bold tabular-nums ltr-nums leading-snug",
-            netPositive ? "text-emerald-300" : "text-rose-300",
+            netPositive ? "text-up" : "text-down",
             blur,
           )}
         >
@@ -99,17 +99,17 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
         className={cn(
           "!p-3.5 min-w-0 space-y-1",
           stats.overdueCount > 0
-            ? "border-rose-500/25"
+            ? "border-down/35"
             : stats.dueSoonCount > 0
-              ? "border-amber-500/20"
+              ? "border-warn/30"
               : "",
         )}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium truncate text-amber-300/90">
+          <span className="text-xs font-medium truncate text-warn">
             {tr("Due ≤ 7 days", "خلال 7 أيام")}
           </span>
-          <CalendarClock size={14} className="text-amber-400 flex-shrink-0" />
+          <CalendarClock size={14} className="text-warn flex-shrink-0" />
         </div>
         <p className="text-lg sm:text-xl font-bold text-ink break-words leading-snug">
           <span className="tabular-nums ltr-nums">{stats.dueSoonCount}</span>
@@ -118,7 +118,7 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
             {tr(`bill${stats.dueSoonCount === 1 ? "" : "s"}`, "فاتورة")}
           </span>
           {stats.overdueCount > 0 && (
-            <span className="text-xs text-rose-300 font-semibold">
+            <span className="text-xs text-down font-semibold">
               {" "}
               · {tr(`${stats.overdueCount} overdue`, `${stats.overdueCount} متأخرة`)}
             </span>
@@ -126,7 +126,7 @@ export function SubscriptionsSummaryStrip({ stats, blur }: SubscriptionsSummaryS
         </p>
         <p
           className={cn(
-            "text-[13px] font-semibold text-amber-300/90 ltr-nums break-words leading-snug",
+            "text-[13px] font-semibold text-warn ltr-nums break-words leading-snug",
             blur,
           )}
         >

@@ -2,29 +2,39 @@ import { useEffect, useState } from "react";
 
 export interface ThemeColors {
   bg: string;
+  surface: string;
   card: string;
+  cardElevated: string;
   border: string;
+  borderStrong: string;
   text: string;
   muted: string;
   accent: string;
   onAccent: string;
   up: string;
   down: string;
+  warn: string;
+  info: string;
   amber: string;
   sky: string;
 }
 
 const FALLBACK_COLORS: ThemeColors = {
-  bg: "#0b0f17",
-  card: "#141b29",
-  border: "#232c3f",
-  text: "#f1f5f9",
-  muted: "#94a3b8",
-  accent: "#60a5fa",
-  onAccent: "#0b0f17",
-  up: "#34d399",
-  down: "#fb7185",
-  amber: "#f59e0b",
+  bg: "#090b0e",
+  surface: "#101318",
+  card: "#141820",
+  cardElevated: "#1b212c",
+  border: "#232a36",
+  borderStrong: "#313b4c",
+  text: "#f4f6f9",
+  muted: "#919bae",
+  accent: "#5b8def",
+  onAccent: "#070b12",
+  up: "#22c58b",
+  down: "#f2667d",
+  warn: "#f0b429",
+  info: "#38bdf8",
+  amber: "#f0b429",
   sky: "#38bdf8",
 };
 
@@ -37,18 +47,25 @@ function readThemeColors(): ThemeColors {
     const val = styles.getPropertyValue(name).trim();
     return val || fallback;
   };
+  const warn = pick("--warn", FALLBACK_COLORS.warn);
+  const info = pick("--info", FALLBACK_COLORS.info);
   return {
     bg: pick("--bg", FALLBACK_COLORS.bg),
+    surface: pick("--surface", FALLBACK_COLORS.surface),
     card: pick("--card", FALLBACK_COLORS.card),
+    cardElevated: pick("--card-elevated", FALLBACK_COLORS.cardElevated),
     border: pick("--border", FALLBACK_COLORS.border),
+    borderStrong: pick("--border-strong", FALLBACK_COLORS.borderStrong),
     text: pick("--text", FALLBACK_COLORS.text),
     muted: pick("--muted", FALLBACK_COLORS.muted),
     accent: pick("--accent", FALLBACK_COLORS.accent),
     onAccent: pick("--on-accent", FALLBACK_COLORS.onAccent),
     up: pick("--up", FALLBACK_COLORS.up),
     down: pick("--down", FALLBACK_COLORS.down),
-    amber: FALLBACK_COLORS.amber,
-    sky: FALLBACK_COLORS.sky,
+    warn,
+    info,
+    amber: warn,
+    sky: info,
   };
 }
 

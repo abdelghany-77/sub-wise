@@ -12,22 +12,22 @@ export interface BudgetFormState {
 
 export const TONES: Record<Tone, { stroke: string; text: string; bar: string; badge: string }> = {
   ok: {
-    stroke: "stroke-emerald-400",
-    text: "text-emerald-400",
-    bar: "bg-emerald-500",
-    badge: "bg-emerald-500/15 text-emerald-400 border-emerald-500/25",
+    stroke: "stroke-up",
+    text: "text-up",
+    bar: "bg-up",
+    badge: "bg-up/12 text-up border-up/25",
   },
   warn: {
-    stroke: "stroke-amber-400",
-    text: "text-amber-400",
-    bar: "bg-amber-500",
-    badge: "bg-amber-500/15 text-amber-400 border-amber-500/25",
+    stroke: "stroke-warn",
+    text: "text-warn",
+    bar: "bg-warn",
+    badge: "bg-warn/12 text-warn border-warn/25",
   },
   over: {
-    stroke: "stroke-rose-400",
-    text: "text-rose-400",
-    bar: "bg-rose-500",
-    badge: "bg-rose-500/15 text-rose-400 border-rose-500/25",
+    stroke: "stroke-down",
+    text: "text-down",
+    bar: "bg-down",
+    badge: "bg-down/12 text-down border-down/25",
   },
 };
 

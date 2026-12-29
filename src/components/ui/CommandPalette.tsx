@@ -223,7 +223,7 @@ export function CommandPalette({
         id: "act-add",
         title: tr("Add New Transaction", "إضافة معاملة جديدة"),
         subtitle: tr("Create an income, expense, or transfer", "تسجيل دخل أو مصروف أو تحويل"),
-        icon: <Plus size={16} className="text-blue-400" />,
+        icon: <Plus size={16} className="text-accent" />,
         action: () => {
           onClose();
           onOpenAddModal();
@@ -242,9 +242,9 @@ export function CommandPalette({
               "إخفاء جميع الأرقام المالية في التطبيق",
             ),
         icon: privacyMode ? (
-          <Eye size={16} className="text-blue-400" />
+          <Eye size={16} className="text-accent" />
         ) : (
-          <EyeOff size={16} className="text-blue-400" />
+          <EyeOff size={16} className="text-accent" />
         ),
         action: () => {
           togglePrivacyMode();
@@ -259,7 +259,7 @@ export function CommandPalette({
         id: "act-lock",
         title: tr("Lock App Now", "قفل التطبيق الآن"),
         subtitle: tr("Require PIN to access Walleteer", "طلب الرمز أو البصمة للدخول"),
-        icon: <Lock size={16} className="text-amber-400" />,
+        icon: <Lock size={16} className="text-warn" />,
         action: () => {
           onClose();
           onLockApp();
@@ -286,7 +286,7 @@ export function CommandPalette({
           title: a.name,
           subtitle: a.type.replace("_", " "),
           amountText: `${a.balance < 0 ? "-" : ""}${formatCurrency(a.balance, cur)}`,
-          icon: <CreditCard size={16} className="text-blue-400" />,
+          icon: <CreditCard size={16} className="text-accent" />,
           action: () => onNavigate("accounts"),
           category: "Accounts",
         });
@@ -313,11 +313,11 @@ export function CommandPalette({
           amountText: formatCurrency(tx.amount, cur),
           icon:
             tx.type === "income" ? (
-              <ArrowDownLeft size={16} className="text-emerald-400" />
+              <ArrowDownLeft size={16} className="text-up" />
             ) : tx.type === "expense" ? (
-              <ArrowUpRight size={16} className="text-rose-400" />
+              <ArrowUpRight size={16} className="text-down" />
             ) : (
-              <ArrowLeftRight size={16} className="text-sky-400" />
+              <ArrowLeftRight size={16} className="text-info" />
             ),
           action: () => onNavigate("transactions"),
           category: "Transactions",
@@ -334,7 +334,7 @@ export function CommandPalette({
           title: b.name,
           subtitle: `Due ${formatDate(b.nextDueDate)} · ${b.frequency}`,
           amountText: formatCurrency(b.amount, cur),
-          icon: <CalendarClock size={16} className="text-amber-400" />,
+          icon: <CalendarClock size={16} className="text-warn" />,
           action: () => onNavigate("commitments"),
           category: "Bills",
         });
@@ -354,7 +354,7 @@ export function CommandPalette({
           title: inst.name,
           subtitle: `${inst.paidMonths}/${inst.totalMonths} paid${inst.provider ? ` · ${inst.provider}` : ""}`,
           amountText: `${formatCurrency(inst.monthlyAmount, cur)}/mo`,
-          icon: <Layers size={16} className="text-indigo-400" />,
+          icon: <Layers size={16} className="text-info" />,
           action: () => onNavigate("commitments"),
           category: "Installments",
         });
@@ -373,7 +373,7 @@ export function CommandPalette({
           title: i.personName,
           subtitle: `${i.type === "lent" ? "Owed to you" : "You owe"} · ${i.status}`,
           amountText: formatCurrency(i.amount, cur),
-          icon: <Users size={16} className="text-emerald-400" />,
+          icon: <Users size={16} className="text-up" />,
           action: () => onNavigate("ious"),
           category: "IOUs",
         });
@@ -388,7 +388,7 @@ export function CommandPalette({
           title: g.name,
           subtitle: `Savings Goal`,
           amountText: `${formatCurrency(g.currentAmount, g.currency)} / ${formatCurrency(g.targetAmount, g.currency)}`,
-          icon: <Target size={16} className="text-teal-400" />,
+          icon: <Target size={16} className="text-up" />,
           action: () => onNavigate("goals"),
           category: "Goals",
         });
@@ -510,14 +510,14 @@ export function CommandPalette({
     <div className="fixed inset-0 z-[100] flex items-start justify-center p-3 sm:p-6 md:p-20 pt-[calc(1rem+env(safe-area-inset-top))]">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-bg/80 transition-opacity animate-fade-in"
+        className="fixed inset-0 bg-black/60 backdrop-blur-[2px] transition-opacity animate-fade-in"
         onClick={onClose}
       />
 
       {/* Palette Modal */}
-      <div className="relative w-full max-w-xl bg-card border border-border rounded-card shadow-2xl overflow-hidden z-10 animate-slide-up flex flex-col max-h-[82dvh]">
+      <div className="relative w-full max-w-xl bg-card border border-border rounded-card-lg shadow-modal overflow-hidden z-10 animate-slide-up flex flex-col max-h-[82dvh]">
         {/* Search input header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-bg/40">
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-border bg-surface">
           <Search size={18} className="text-muted flex-shrink-0" />
           <input
             ref={inputRef}
@@ -539,7 +539,7 @@ export function CommandPalette({
               type="button"
               onClick={() => setQuery("")}
               aria-label="Clear search"
-              className="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-ink/[0.06]"
+              className="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-card-elevated"
             >
               <X size={14} />
             </button>
@@ -551,7 +551,7 @@ export function CommandPalette({
           >
             {tr("Done", "تم")}
           </button>
-          <span className="hidden sm:inline-block text-[10px] text-muted/60 border border-border px-1.5 py-0.5 rounded font-mono">
+          <span className="hidden sm:inline-block text-[10px] text-muted border border-border bg-card px-1.5 py-0.5 rounded font-mono">
             ESC
           </span>
         </div>
@@ -576,16 +576,18 @@ export function CommandPalette({
                     onClose();
                   }}
                   onMouseEnter={() => setSelectedIndex(index)}
-                  className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 min-h-[48px] rounded-xl text-start transition-all duration-150 ${
+                  className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 min-h-[48px] rounded-xl text-start transition-colors duration-150 ${
                     isSelected
-                      ? "bg-blue-500/20 text-ink border border-blue-500/30"
-                      : "text-muted hover:bg-ink/[0.06] border border-transparent"
+                      ? "bg-accent/12 text-ink border border-accent/30"
+                      : "text-muted hover:bg-surface border border-transparent"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        isSelected ? "bg-blue-500/30 text-ink" : "bg-ink/[0.04] text-muted"
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 border ${
+                        isSelected
+                          ? "bg-accent/15 border-accent/30 text-accent"
+                          : "bg-surface border-border text-muted"
                       }`}
                     >
                       {item.icon}
@@ -608,7 +610,7 @@ export function CommandPalette({
                       )}
                     </div>
                   </div>
-                  <span className="text-[10px] text-muted/60 font-medium uppercase tracking-wider px-2 py-0.5 rounded bg-ink/[0.04] flex-shrink-0">
+                  <span className="text-[10px] text-muted font-medium uppercase tracking-wider px-2 py-0.5 rounded-md bg-surface border border-border flex-shrink-0">
                     {item.category}
                   </span>
                 </button>
@@ -618,25 +620,25 @@ export function CommandPalette({
         </div>
 
         {/* Footer shortcuts */}
-        <div className="hidden sm:flex px-4 py-2.5 border-t border-border bg-ink/[0.04] items-center justify-between text-[11px] text-muted">
+        <div className="hidden sm:flex px-4 py-2.5 border-t border-border bg-surface items-center justify-between text-[11px] text-muted">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
-              <kbd className="bg-ink/[0.08] px-1.5 py-0.5 rounded text-[10px] font-mono text-muted">
+              <kbd className="bg-card border border-border px-1.5 py-0.5 rounded text-[10px] font-mono text-muted">
                 ↑
               </kbd>
-              <kbd className="bg-ink/[0.08] px-1.5 py-0.5 rounded text-[10px] font-mono text-muted">
+              <kbd className="bg-card border border-border px-1.5 py-0.5 rounded text-[10px] font-mono text-muted">
                 ↓
               </kbd>{" "}
               to navigate
             </span>
             <span className="flex items-center gap-1">
-              <kbd className="bg-ink/[0.08] px-1.5 py-0.5 rounded text-[10px] font-mono text-muted">
+              <kbd className="bg-card border border-border px-1.5 py-0.5 rounded text-[10px] font-mono text-muted">
                 ↵
               </kbd>{" "}
               to select
             </span>
           </div>
-          <span className="text-blue-400 font-medium">Walleteer Command</span>
+          <span className="text-accent font-semibold">Walleteer Command</span>
         </div>
       </div>
     </div>

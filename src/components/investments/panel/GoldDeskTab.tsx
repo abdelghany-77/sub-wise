@@ -148,7 +148,7 @@ export function GoldDeskTab({
           <Card
             key={item.label}
             padding="sm"
-            className={cn("!p-3.5 space-y-1", item.highlight && "border-amber-500/40")}
+            className={cn("!p-3.5 space-y-1", item.highlight && "border-warn/40")}
           >
             <p className="text-[11px] font-semibold text-muted">{item.label}</p>
             <p className="text-lg font-extrabold text-ink ltr-nums tabular-nums">
@@ -204,7 +204,7 @@ export function GoldDeskTab({
         <Card className="lg:col-span-5 !p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-ink flex items-center gap-1.5">
-              <Coins size={15} className="text-amber-600 dark:text-amber-400" />
+              <Coins size={15} className="text-warn" />
               <span>{tr("Your Gold Vault", "خزنة الذهب الخاصة بك")}</span>
             </h3>
             <Button type="button" size="sm" onClick={onAddGold} icon={<Plus size={14} />}>
@@ -262,7 +262,7 @@ export function GoldDeskTab({
               <span className="text-[11px] text-muted block">
                 {tr("Pure 24K Eq.", "صافي عيار 24")}
               </span>
-              <p className="text-base font-bold text-amber-700 dark:text-amber-300 ltr-nums tabular-nums mt-0.5">
+              <p className="text-base font-bold text-warn ltr-nums tabular-nums mt-0.5">
                 {vaultStats.pure24kGrams.toFixed(2)}{" "}
                 <span className="text-xs font-normal text-muted">{isRtl ? "جم" : "g"}</span>
               </p>

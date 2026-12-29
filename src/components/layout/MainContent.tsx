@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, Suspense, lazy } from "react";
-import { Eye, EyeOff, Plus, Lock, Languages, RefreshCw } from "lucide-react";
+import { Eye, EyeOff, Plus, Lock, Languages, RefreshCw, Search } from "lucide-react";
 import { BrandLogo } from "../ui/BrandLogo";
 import { PageSkeleton } from "../ui/Skeleton";
 import { usePullToRefresh } from "../../hooks/usePullToRefresh";
@@ -108,7 +108,7 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
   }, []);
 
   return (
-    <main ref={mainRef} className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-bg">
+    <main ref={mainRef} className="flex-1 overflow-y-auto min-h-0 min-w-0 bg-bg scroll-pt-20">
       {/* Pull-to-refresh indicator */}
       {canPullRefresh && (pullDistance > 8 || refreshing) && (
         <div
@@ -116,7 +116,7 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
           className="flex items-center justify-center overflow-hidden transition-all"
           style={{ height: refreshing ? 44 : Math.min(56, pullDistance) }}
         >
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-border text-xs font-medium text-muted">
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-card border border-border text-xs font-medium text-muted shadow-card">
             <RefreshCw
               size={13}
               className={refreshing ? "animate-spin text-accent" : "text-accent"}
@@ -127,9 +127,9 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
           </span>
         </div>
       )}
-      {/* Flat sticky top bar with 1px border */}
-      <header className="sticky top-0 z-20 bg-bg border-b border-border px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.5rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+      {/* Translucent sticky header with 1px hairline */}
+      <header className="sticky top-0 z-20 bg-bg/85 backdrop-blur-md border-b border-border px-3 sm:px-6 lg:px-8 pt-[env(safe-area-inset-top)] h-[calc(3.5rem+env(safe-area-inset-top))] sm:h-16 sm:pt-0 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="md:hidden flex items-center flex-shrink-0">
             <BrandLogo className="w-8 h-8 rounded-lg border border-border" />
           </div>
@@ -138,14 +138,34 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
           </h1>
         </div>
 
-        {/* Right Toolbar — 44px min touch targets, clean at 360px */}
+        {/* Right Toolbar — 44px min touch targets, discoverable Command Search */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
-          {/* Primary Quick-Add Button (accent fill, 44px min height) */}
+          {/* Command Palette Trigger */}
+          <button
+            type="button"
+            onClick={() => setIsCommandOpen(true)}
+            aria-label={tr("Open command search", "فتح البحث السريع")}
+            title={tr("Search (Ctrl+K)", "بحث (Ctrl+K)")}
+            className="inline-flex items-center justify-center lg:justify-between gap-2 min-h-[40px] min-w-[40px] lg:min-w-[180px] lg:px-3 rounded-xl bg-surface hover:bg-card-elevated border border-border hover:border-border-strong text-muted hover:text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+          >
+            <span className="inline-flex items-center gap-2 text-xs">
+              <Search size={15} />
+              <span className="hidden lg:inline">{tr("Search...", "بحث...")}</span>
+            </span>
+            <kbd
+              dir="ltr"
+              className="hidden lg:inline-block text-[10px] font-semibold text-muted bg-card border border-border px-1.5 py-0.5 rounded"
+            >
+              ⌘K
+            </kbd>
+          </button>
+
+          {/* Primary Quick-Add Button */}
           <button
             type="button"
             onClick={onOpenQuickAdd}
             aria-label={t("nav.addTransaction")}
-            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] sm:min-w-0 px-2.5 sm:px-4 rounded-xl bg-accent hover:bg-accent/90 text-on-accent text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-1.5 min-h-[40px] min-w-[40px] sm:min-w-0 px-2.5 sm:px-3.5 rounded-xl bg-accent hover:bg-accent/90 active:opacity-90 text-on-accent text-xs sm:text-[13px] font-semibold transition-colors whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
             <Plus size={16} strokeWidth={2.5} />
             <span className="hidden sm:inline">{t("nav.addTransaction")}</span>
@@ -157,7 +177,7 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
               onClick={onLockApp}
               aria-label={t("nav.lockApp")}
               title={t("nav.lockApp")}
-              className="min-h-[44px] min-w-[44px] rounded-xl bg-card border border-border text-muted hover:text-ink hover:border-accent/50 transition-colors flex items-center justify-center"
+              className="min-h-[40px] min-w-[40px] rounded-xl bg-surface border border-border text-muted hover:text-ink hover:bg-card-elevated hover:border-border-strong transition-colors flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             >
               <Lock size={15} />
             </button>
@@ -169,7 +189,7 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
             onClick={() => updateSettings({ language: lang === "ar" ? "en" : "ar" })}
             aria-label={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
             title={lang === "ar" ? "Switch to English" : "التبديل إلى العربية"}
-            className="min-h-[44px] min-w-[44px] rounded-xl bg-card hover:border-accent/50 border border-border text-accent transition-colors inline-flex items-center justify-center"
+            className="min-h-[40px] min-w-[40px] rounded-xl bg-surface hover:bg-card-elevated border border-border hover:border-border-strong text-accent transition-colors inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
             <Languages size={16} />
           </button>
@@ -181,10 +201,10 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
             aria-label={privacyMode ? t("nav.showAmounts") : t("nav.hideAmounts")}
             aria-pressed={privacyMode ? "true" : "false"}
             title={privacyMode ? t("nav.showAmounts") : t("nav.hideAmounts")}
-            className={`min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center border transition-colors duration-150 ${
+            className={`min-h-[40px] min-w-[40px] rounded-xl flex items-center justify-center border transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
               privacyMode
                 ? "bg-accent text-on-accent border-accent"
-                : "bg-card text-muted hover:text-ink border-border hover:border-accent/50"
+                : "bg-surface text-muted hover:text-ink border-border hover:bg-card-elevated hover:border-border-strong"
             }`}
           >
             {privacyMode ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -193,7 +213,7 @@ export function MainContent({ page, onChangePage, onOpenQuickAdd, onLockApp }: P
       </header>
 
       {/* Main Page Content */}
-      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-7 py-3 sm:py-4 space-y-4 pb-24 md:pb-6">
+      <div className="max-w-[1400px] mx-auto px-3 sm:px-6 lg:px-7 py-4 sm:py-5 space-y-4 pb-24 md:pb-6">
         <Suspense fallback={<PageSkeleton />}>
           <div key={page} className="animate-page-in">
             {page === "dashboard" && <DashboardBentoView onNavigate={onChangePage} />}

@@ -24,7 +24,7 @@ export function Select({ label, error, options, className, id: propId, ...props 
           className={cn(
             "input-base appearance-none pe-9 cursor-pointer truncate",
             "[&>option]:bg-card [&>option]:text-ink",
-            error && "border-down/60",
+            error && "border-down focus:ring-down/30 focus:border-down",
             className,
           )}
           {...props}
@@ -68,7 +68,12 @@ export function Input({ label, error, icon, className, id: propId, ...props }: I
         )}
         <input
           id={inputId}
-          className={cn("input-base", icon && "ps-10", error && "border-down/60", className)}
+          className={cn(
+            "input-base",
+            icon && "ps-10",
+            error && "border-down focus:ring-down/30 focus:border-down",
+            className,
+          )}
           {...props}
         />
       </div>

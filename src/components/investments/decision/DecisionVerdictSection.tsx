@@ -66,7 +66,7 @@ export function DecisionVerdictSection({
               {getVolatilityLabel(analysis.metrics.volatilityTier, tr)}
             </span>{" "}
             · {tr("Profile:", "النمط:")}{" "}
-            <span className="text-blue-300 font-medium">{getProfileLabel(riskProfile, tr)}</span>
+            <span className="text-accent font-medium">{getProfileLabel(riskProfile, tr)}</span>
           </div>
         </div>
 
@@ -86,11 +86,11 @@ export function DecisionVerdictSection({
               {analysis.buyZone[0]} – {analysis.buyZone[1]}
             </span>
           </div>
-          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 min-w-0">
-            <span className="text-[10px] text-amber-700 dark:text-amber-300 block">
+          <div className="p-2.5 rounded-xl bg-warn/10 border border-warn/25 min-w-0">
+            <span className="text-[10px] text-warn block">
               {tr("Take-Profit Targets", "أهداف جني الأرباح")}
             </span>
-            <span className="text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-300 tabular-nums ltr-nums break-words">
+            <span className="text-xs sm:text-sm font-bold text-warn tabular-nums ltr-nums break-words">
               T1 {analysis.target1} · T2 {analysis.target2}
             </span>
           </div>
@@ -110,10 +110,10 @@ export function DecisionVerdictSection({
               className={cn(
                 "text-xs sm:text-sm font-bold font-mono tabular-nums ltr-nums",
                 analysis.riskRewardRatio >= 2
-                  ? "text-emerald-400"
+                  ? "text-up"
                   : analysis.riskRewardRatio >= 1.2
-                    ? "text-sky-300"
-                    : "text-rose-400",
+                    ? "text-info"
+                    : "text-down",
               )}
             >
               1 : {analysis.riskRewardRatio.toFixed(2)}{" "}
@@ -194,7 +194,7 @@ export function DecisionVerdictSection({
             <p
               className={cn(
                 "text-sm font-bold font-mono mt-0.5 tabular-nums ltr-nums break-words",
-                unrealizedPnlNative >= 0 ? "text-emerald-400" : "text-rose-400",
+                unrealizedPnlNative >= 0 ? "text-up" : "text-down",
                 blur,
               )}
             >
@@ -204,7 +204,7 @@ export function DecisionVerdictSection({
             <p
               className={cn(
                 "text-[10px] font-mono tabular-nums ltr-nums break-words",
-                unrealizedPnlPct >= 0 ? "text-emerald-400/80" : "text-rose-400/80",
+                unrealizedPnlPct >= 0 ? "text-up" : "text-down",
               )}
             >
               {unrealizedPnlPct >= 0 ? "+" : ""}

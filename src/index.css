@@ -6,29 +6,42 @@
   :root,
   [data-theme="dark"] {
     color-scheme: dark;
-    /* Midnight Pro design tokens */
-    --bg-rgb: 11 15 23;
-    --card-rgb: 20 27 41;
-    --border-rgb: 35 44 63;
-    --text-rgb: 241 245 249;
-    --muted-rgb: 148 163 184;
-    --accent-rgb: 96 165 250;
-    --on-accent-rgb: 11 15 23;
-    --up-rgb: 52 211 153;
-    --down-rgb: 251 113 133;
+    /* Sovereign Ledger — Dark (Default) */
+    --bg-rgb: 9 11 14;
+    --surface-rgb: 16 19 24;
+    --card-rgb: 20 24 32;
+    --card-elevated-rgb: 27 33 44;
+    --border-rgb: 35 42 54;
+    --border-strong-rgb: 49 59 76;
+    --text-rgb: 244 246 249;
+    --muted-rgb: 145 155 174;
+    --accent-rgb: 91 141 239;
+    --on-accent-rgb: 7 11 18;
+    --up-rgb: 34 197 139;
+    --down-rgb: 242 102 125;
+    --warn-rgb: 240 180 41;
+    --info-rgb: 56 189 248;
 
-    --bg: #0b0f17;
-    --card: #141b29;
-    --border: #232c3f;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #60a5fa;
-    --on-accent: #0b0f17;
-    --up: #34d399;
-    --down: #fb7185;
+    --bg: #090b0e;
+    --surface: #101318;
+    --card: #141820;
+    --card-elevated: #1b212c;
+    --border: #232a36;
+    --border-strong: #313b4c;
+    --text: #f4f6f9;
+    --muted: #919bae;
+    --accent: #5b8def;
+    --on-accent: #070b12;
+    --up: #22c58b;
+    --down: #f2667d;
+    --warn: #f0b429;
+    --info: #38bdf8;
+    --shadow-card: none;
+    --shadow-modal: 0 24px 60px -12px rgba(0, 0, 0, 0.65);
+
     --radius: 16px;
     --radius-sm: 12px;
-    --radius-lg: 24px;
+    --radius-lg: 22px;
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
@@ -38,48 +51,74 @@
 
   [data-theme="light"] {
     color-scheme: light;
-    --bg-rgb: 248 250 252;
+    /* Sovereign Ledger — Warm Alabaster Light */
+    --bg-rgb: 245 246 248;
+    --surface-rgb: 236 239 243;
     --card-rgb: 255 255 255;
-    --border-rgb: 226 232 240;
-    --text-rgb: 15 23 42;
-    --muted-rgb: 100 116 139;
-    --accent-rgb: 37 99 235;
+    --card-elevated-rgb: 248 250 252;
+    --border-rgb: 226 230 238;
+    --border-strong-rgb: 203 210 223;
+    --text-rgb: 17 22 34;
+    --muted-rgb: 85 96 114;
+    --accent-rgb: 37 88 212;
     --on-accent-rgb: 255 255 255;
-    --up-rgb: 5 150 105;
-    --down-rgb: 225 29 72;
+    --up-rgb: 5 131 90;
+    --down-rgb: 200 35 66;
+    --warn-rgb: 180 105 14;
+    --info-rgb: 3 105 161;
 
-    --bg: #f8fafc;
+    --bg: #f5f6f8;
+    --surface: #eceff3;
     --card: #ffffff;
-    --border: #e2e8f0;
-    --text: #0f172a;
-    --muted: #64748b;
-    --accent: #2563eb;
+    --card-elevated: #f8fafc;
+    --border: #e2e6ee;
+    --border-strong: #cbd2df;
+    --text: #111622;
+    --muted: #556072;
+    --accent: #2558d4;
     --on-accent: #ffffff;
-    --up: #059669;
-    --down: #e11d48;
+    --up: #05835a;
+    --down: #c82342;
+    --warn: #b4690e;
+    --info: #0369a1;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 1px rgba(15, 23, 42, 0.03);
+    --shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
   }
 
   [data-theme="amoled"] {
     color-scheme: dark;
+    /* Sovereign Ledger — Pure AMOLED */
     --bg-rgb: 0 0 0;
-    --card-rgb: 10 10 12;
-    --border-rgb: 28 28 32;
-    --text-rgb: 241 245 249;
-    --muted-rgb: 148 163 184;
-    --accent-rgb: 96 165 250;
+    --surface-rgb: 8 10 13;
+    --card-rgb: 13 16 21;
+    --card-elevated-rgb: 20 25 34;
+    --border-rgb: 30 36 48;
+    --border-strong-rgb: 45 54 71;
+    --text-rgb: 245 247 250;
+    --muted-rgb: 148 160 181;
+    --accent-rgb: 107 155 255;
     --on-accent-rgb: 0 0 0;
-    --up-rgb: 52 211 153;
+    --up-rgb: 45 212 154;
     --down-rgb: 251 113 133;
+    --warn-rgb: 245 188 56;
+    --info-rgb: 56 189 248;
 
     --bg: #000000;
-    --card: #0a0a0c;
-    --border: #1c1c20;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --accent: #60a5fa;
+    --surface: #080a0d;
+    --card: #0d1015;
+    --card-elevated: #141922;
+    --border: #1e2430;
+    --border-strong: #2d3647;
+    --text: #f5f7fa;
+    --muted: #94a0b5;
+    --accent: #6b9bff;
     --on-accent: #000000;
-    --up: #34d399;
+    --up: #2dd49a;
     --down: #fb7185;
+    --warn: #f5bc38;
+    --info: #38bdf8;
+    --shadow-card: none;
+    --shadow-modal: 0 24px 60px -12px rgba(0, 0, 0, 0.85);
   }
 
   * {
@@ -101,6 +140,10 @@
     overscroll-behavior-y: contain;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  main {
+    scroll-padding-top: 4.5rem;
   }
 
   html[dir="rtl"] *:not(.ltr-nums):not(code):not(kbd) {
@@ -151,6 +194,12 @@
   [role="button"] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
 
   ::-webkit-scrollbar {
@@ -160,34 +209,38 @@
     @apply bg-transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-border rounded-full;
+    @apply bg-border-strong/70 rounded-full;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-muted/50;
+    @apply bg-muted/60;
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    scrollbar-color: var(--border-strong) transparent;
   }
 }
 
 @layer components {
-  /* Flat cards with 1px borders, no gradients or glows */
+  /* Architectural flat cards with 1px hairlines and adaptive light-mode depth */
   .glass-card {
-    @apply bg-card border border-border rounded-card;
+    @apply bg-card border border-border rounded-card shadow-card;
   }
 
   .glass-card-hover {
-    @apply glass-card transition-colors duration-150 hover:border-accent/50;
+    @apply glass-card transition-colors duration-150 hover:border-border-strong;
+  }
+
+  .surface-panel {
+    @apply bg-surface border border-border rounded-card-sm;
   }
 
   .segmented-bar {
-    @apply bg-card border border-border p-1 rounded-xl;
+    @apply bg-surface border border-border p-1 rounded-xl;
   }
 
   .segmented-tab {
-    @apply flex items-center justify-center gap-1.5 px-3 py-2 min-h-[44px] rounded-lg text-xs sm:text-[13px] font-semibold transition-colors duration-150 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50;
+    @apply flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-[38px] sm:min-h-[40px] rounded-lg text-xs sm:text-[13px] font-semibold transition-colors duration-150 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50;
   }
 
   .segmented-tab-active {
@@ -195,46 +248,48 @@
   }
 
   .segmented-tab-idle {
-    @apply text-muted hover:text-ink;
+    @apply text-muted hover:text-ink hover:bg-card/60;
   }
 
   .chip {
-    @apply inline-flex items-center justify-center gap-1.5 px-3 min-h-[36px] rounded-xl text-xs font-semibold border transition-colors duration-150 whitespace-nowrap;
+    @apply inline-flex items-center justify-center gap-1.5 px-3 min-h-[34px] rounded-full text-xs font-semibold border transition-colors duration-150 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
   }
 
   .chip-active {
-    @apply chip bg-accent text-on-accent border-accent;
+    @apply chip bg-accent/15 text-accent border-accent/40;
   }
 
   .chip-idle {
-    @apply chip bg-card text-muted border-border hover:text-ink hover:border-accent/40;
+    @apply chip bg-surface text-muted border-border hover:text-ink hover:border-border-strong;
   }
 
   .btn-primary {
-    @apply bg-accent hover:bg-accent/90 active:bg-accent/80 text-on-accent font-semibold
-           rounded-xl px-4 min-h-[44px] transition-colors duration-150 flex items-center justify-center gap-2;
+    @apply bg-accent hover:bg-accent/90 active:opacity-90 text-on-accent font-semibold
+           rounded-xl px-4 min-h-[44px] transition-colors duration-150 flex items-center justify-center gap-2
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-2 focus-visible:ring-offset-bg;
   }
 
   .btn-secondary {
-    @apply bg-transparent hover:bg-accent/10 active:bg-accent/15 text-accent font-semibold
-           rounded-xl px-4 min-h-[44px] border border-accent transition-colors duration-150 flex items-center justify-center gap-2;
+    @apply bg-accent/10 hover:bg-accent/15 active:opacity-90 text-accent font-semibold
+           rounded-xl px-4 min-h-[44px] border border-accent/35 transition-colors duration-150 flex items-center justify-center gap-2
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50;
   }
 
   .btn-ghost {
-    @apply bg-card hover:border-accent/50 text-ink font-medium
+    @apply bg-surface hover:bg-card-elevated hover:border-border-strong text-ink font-medium
            rounded-xl px-4 min-h-[44px] transition-colors duration-150 flex items-center justify-center gap-2
-           border border-border;
+           border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40;
   }
 
   .btn-danger {
-    @apply bg-down/15 hover:bg-down/25 text-down font-semibold
+    @apply bg-down/12 hover:bg-down/20 text-down font-semibold
            rounded-xl px-4 min-h-[44px] transition-colors duration-150 flex items-center justify-center gap-2
-           border border-down/30;
+           border border-down/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-down/50;
   }
 
   .input-base {
-    @apply w-full bg-bg border border-border rounded-xl px-3.5 py-2.5 min-h-[44px]
-           text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent/40
+    @apply w-full bg-surface border border-border rounded-xl px-3.5 py-2.5 min-h-[44px]
+           text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent/30
            focus:border-accent transition-colors duration-150;
   }
 
@@ -243,19 +298,23 @@
   }
 
   .badge {
-    @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold;
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap;
   }
 
   .badge-income {
-    @apply badge bg-up/15 text-up border border-up/30;
+    @apply badge bg-up/12 text-up border border-up/25;
   }
 
   .badge-expense {
-    @apply badge bg-down/15 text-down border border-down/30;
+    @apply badge bg-down/12 text-down border border-down/25;
   }
 
   .badge-transfer {
-    @apply badge bg-accent/15 text-accent border border-accent/30;
+    @apply badge bg-info/12 text-info border border-info/25;
+  }
+
+  .badge-warn {
+    @apply badge bg-warn/12 text-warn border border-warn/25;
   }
 
   .stat-value {
@@ -272,12 +331,12 @@
   }
 
   .nav-link {
-    @apply flex items-center gap-3 px-3.5 min-h-[44px] rounded-xl text-sm font-medium
-           text-muted hover:text-ink hover:bg-card transition-colors duration-150;
+    @apply flex items-center gap-3 px-3 min-h-[42px] rounded-xl text-sm font-medium
+           text-muted hover:text-ink hover:bg-card/80 transition-colors duration-150;
   }
 
   .nav-link.active {
-    @apply bg-accent text-on-accent font-semibold;
+    @apply bg-accent/12 text-accent border border-accent/25 font-semibold;
   }
 
   /* Privacy blur — applied to all financial values when privacy mode is on */
@@ -322,7 +381,7 @@
   @keyframes slide-up {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
@@ -332,7 +391,7 @@
   @keyframes scale-in {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
     to {
       opacity: 1;
@@ -342,7 +401,7 @@
   @keyframes page-in {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(6px);
     }
     to {
       opacity: 1;
@@ -350,16 +409,16 @@
     }
   }
   .animate-fade-in {
-    animation: fade-in 0.2s ease both;
+    animation: fade-in 0.18s ease both;
   }
   .animate-slide-up {
-    animation: slide-up 0.2s ease both;
+    animation: slide-up 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
   .animate-scale-in {
-    animation: scale-in 0.2s ease both;
+    animation: scale-in 0.18s ease both;
   }
   .animate-page-in {
-    animation: page-in 0.18s ease-out both;
+    animation: page-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .safe-bottom {

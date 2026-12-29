@@ -54,10 +54,10 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number }>> = {
 };
 
 const SEVERITY_CLASS: Record<InsightSeverity, string> = {
-  bad: "bg-down/15 text-down border-down/30",
-  warn: "bg-down/15 text-down border-down/30",
-  good: "bg-up/15 text-up border-up/30",
-  info: "bg-accent/15 text-accent border-accent/30",
+  bad: "bg-down/12 text-down border-down/30",
+  warn: "bg-warn/12 text-warn border-warn/30",
+  good: "bg-up/12 text-up border-up/30",
+  info: "bg-accent/12 text-accent border-accent/30",
 };
 
 interface DashboardActionFeedProps {
@@ -194,7 +194,7 @@ export function DashboardActionFeed({
         <div
           role="tablist"
           aria-label={tr("Activity & Alerts", "النشاط والتنبيهات")}
-          className="inline-flex items-center gap-0.5 p-0.5 rounded-xl bg-bg border border-border"
+          className="inline-flex items-center gap-0.5 segmented-bar"
         >
           {showActivity && (
             <button
@@ -270,7 +270,7 @@ export function DashboardActionFeed({
                   key={tx.id}
                   type="button"
                   onClick={() => setSelectedTx(tx)}
-                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-bg/60 hover:bg-bg border border-transparent hover:border-border transition-colors text-start"
+                  className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-surface/65 hover:bg-card-elevated border border-transparent hover:border-border transition-colors text-start"
                 >
                   <div
                     className="w-8 h-8 rounded-lg flex items-center justify-center border border-border bg-card flex-shrink-0"
@@ -338,7 +338,7 @@ export function DashboardActionFeed({
                       onClick={() =>
                         item.kind === "bill" ? markBillAsPaid(item.id) : payInstallment(item.id)
                       }
-                      className="h-7 px-2 rounded-lg border border-accent/60 text-accent hover:bg-accent/10 text-[10px] font-semibold inline-flex items-center gap-1 flex-shrink-0 transition-colors"
+                      className="h-7 px-2.5 rounded-lg border border-accent/35 bg-accent/12 text-accent hover:bg-accent hover:text-on-accent text-[10.5px] font-semibold inline-flex items-center gap-1 flex-shrink-0 transition-colors"
                     >
                       <CheckCircle2 size={11} />
                       <span>{tr("Pay", "دفع")}</span>

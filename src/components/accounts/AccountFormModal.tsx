@@ -60,9 +60,9 @@ export function AccountFormModal({
         />
 
         {isEditingVault && editingAccount?.assetType && (
-          <div className="px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 space-y-0.5">
+          <div className="px-3 py-2 rounded-xl bg-warn/12 border border-warn/30 text-xs text-warn space-y-0.5">
             <p className="font-semibold">{translateAssetType(editingAccount.assetType, lang)}</p>
-            <p className="text-[11px] text-amber-200/75 font-mono ltr-nums">
+            <p className="text-[11px] opacity-85 font-mono ltr-nums">
               {tr(
                 `Vault units (${editingAccount.unitBalance?.toFixed(2) ?? "—"}) & rate (${editingAccount.exchangeRateToBase ?? "—"} EGP) are preserved on save.`,
                 `يتم الاحتفاظ بوحدات الخزينة (${editingAccount.unitBalance?.toFixed(2) ?? "—"}) وسعر الصرف (${editingAccount.exchangeRateToBase ?? "—"} ج.م) عند الحفظ.`,

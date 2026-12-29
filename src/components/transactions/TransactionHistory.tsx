@@ -368,33 +368,33 @@ export function TransactionHistory() {
             label: tr("Income", "الدخل"),
             value: summary.income,
             sign: "+" as const,
-            icon: <ArrowDownLeft size={15} />,
-            tone: "text-emerald-400 bg-emerald-500/12 border-emerald-500/20",
-            valueTone: "text-emerald-400",
+            icon: <ArrowDownLeft size={16} />,
+            tone: "text-up bg-up/12 border-up/25",
+            valueTone: "text-up",
           },
           {
             key: "expense",
             label: tr("Expenses", "المصاريف"),
             value: summary.expense,
             sign: "-" as const,
-            icon: <ArrowUpRight size={15} />,
-            tone: "text-rose-400 bg-rose-500/12 border-rose-500/20",
-            valueTone: "text-rose-400",
+            icon: <ArrowUpRight size={16} />,
+            tone: "text-down bg-down/12 border-down/25",
+            valueTone: "text-down",
           },
           {
             key: "net",
             label: tr("Net", "الصافي"),
             value: Math.abs(summary.net),
             sign: (summary.net >= 0 ? "+" : "-") as "+" | "-",
-            icon: <Scale size={15} />,
-            tone: "text-blue-400 bg-blue-500/12 border-blue-500/20",
-            valueTone: summary.net >= 0 ? "text-ink" : "text-rose-300",
+            icon: <Scale size={16} />,
+            tone: "text-accent bg-accent/12 border-accent/25",
+            valueTone: summary.net >= 0 ? "text-ink" : "text-down",
           },
         ].map((s) => (
           <div key={s.key} className="glass-card px-4 py-4 flex items-center gap-3 min-w-0">
             <div
               className={cn(
-                "w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0",
+                "w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0",
                 s.tone,
               )}
             >
@@ -464,7 +464,7 @@ export function TransactionHistory() {
             hasAnyFilter ? (
               <button
                 onClick={resetFilters}
-                className="px-3.5 py-2 rounded-xl bg-ink/[0.08] hover:bg-ink/[0.06] text-xs font-semibold text-ink border border-border transition-colors inline-flex items-center gap-1.5"
+                className="btn-ghost min-h-[38px] px-3.5 text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <RotateCcw size={13} />
                 {tr("Reset filters", "إعادة ضبط التصفية")}

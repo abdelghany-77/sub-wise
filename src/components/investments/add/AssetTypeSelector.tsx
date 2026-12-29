@@ -29,13 +29,13 @@ export function AssetTypeSelector({
   return (
     <>
       {/* Mode Switch: Owned vs Watchlist */}
-      <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-ink/[0.04] border border-border">
+      <div className="grid grid-cols-2 gap-1.5 segmented-bar">
         <button
           type="button"
           onClick={() => onSelectMode("holding")}
           className={cn(
-            "min-h-[42px] px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all",
-            mode === "holding" ? "bg-blue-600 text-white shadow-sm" : "text-muted hover:text-ink",
+            "min-h-[40px] px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors",
+            mode === "holding" ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
           )}
         >
           <TrendingUp size={14} />
@@ -46,8 +46,8 @@ export function AssetTypeSelector({
           disabled={assetClass === "fixed_income"}
           onClick={() => onSelectMode("watchlist")}
           className={cn(
-            "min-h-[42px] px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-35",
-            mode === "watchlist" ? "bg-blue-600 text-white shadow-sm" : "text-muted hover:text-ink",
+            "min-h-[40px] px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-35",
+            mode === "watchlist" ? "bg-accent text-on-accent" : "text-muted hover:text-ink",
           )}
         >
           <Eye size={14} />
@@ -69,10 +69,10 @@ export function AssetTypeSelector({
                 disabled={disabled}
                 onClick={() => onSelectAssetClass(cls)}
                 className={cn(
-                  "min-h-[44px] px-2.5 py-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-all disabled:opacity-30",
+                  "min-h-[44px] px-2.5 py-2 rounded-xl border text-xs font-medium flex items-center justify-center gap-1.5 transition-colors disabled:opacity-30",
                   active
-                    ? "bg-blue-500/15 border-blue-500/40 text-ink font-semibold"
-                    : "bg-ink/[0.04] border-border text-muted hover:text-ink hover:bg-ink/[0.06]",
+                    ? "bg-accent/15 border-accent/40 text-ink font-semibold"
+                    : "bg-surface border-border text-muted hover:text-ink hover:border-border-strong",
                 )}
               >
                 <span

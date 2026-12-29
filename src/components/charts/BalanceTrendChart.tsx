@@ -30,7 +30,7 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-card border border-border rounded-xl p-2.5 shadow-lg">
+    <div className="bg-card border border-border rounded-xl p-2.5 shadow-modal">
       <p className="text-muted text-[11px] mb-0.5 ltr-nums">{label}</p>
       <p className="text-ink font-bold text-xs tabular-nums ltr-nums">
         {payload[0].value < 0 ? "-" : ""}

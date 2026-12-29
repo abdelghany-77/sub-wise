@@ -31,15 +31,15 @@ export function WatchlistConvertBanner({
   onSubmit,
 }: WatchlistConvertBannerProps) {
   return (
-    <div className="p-3.5 rounded-xl bg-blue-500/[0.07] border border-blue-500/25 space-y-3">
+    <div className="p-3.5 rounded-xl bg-accent/10 border border-accent/25 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs text-ink/85">
+        <div className="text-xs text-ink">
           <strong className="text-ink">{tr("Watching this asset", "أصل في قائمة المتابعة")}</strong>
           {watchlistItem.targetBuyPrice ? (
             <span className="text-muted">
               {" "}
               · {tr("Your target entry:", "سعر الشراء المستهدف:")}{" "}
-              <span className="font-mono text-blue-300 font-semibold ltr-nums">
+              <span className="font-mono text-accent font-semibold ltr-nums">
                 {formatCurrency(watchlistItem.targetBuyPrice, cur)}
               </span>
             </span>
@@ -109,22 +109,24 @@ export function TradeFormSection({
   onCommitSimulation,
 }: TradeFormSectionProps) {
   return (
-    <div className="p-3.5 rounded-2xl bg-ink/[0.04] border border-border space-y-3">
+    <div className="p-3.5 rounded-2xl bg-surface border border-border space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-xs font-semibold text-ink flex items-center gap-1.5">
-          <Calculator size={14} className="text-blue-400" />
+          <Calculator size={14} className="text-accent" />
           {tr(
             "What-If Decision Simulator (DCA / Partial Trim)",
             "محاكي القرار (شراء تعزيزي / بيع جزئي)",
           )}
         </h4>
-        <div className="flex bg-ink/[0.04] rounded-lg p-0.5 border border-border">
+        <div className="flex bg-card rounded-lg p-0.5 border border-border">
           <button
             type="button"
             onClick={() => onChangeSimAction("buy")}
             className={cn(
-              "px-2.5 py-1 text-[11px] font-semibold rounded-md",
-              simAction === "buy" ? "bg-emerald-600 text-white" : "text-muted hover:text-ink",
+              "px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors",
+              simAction === "buy"
+                ? "bg-up/15 text-up border border-up/30"
+                : "text-muted hover:text-ink border border-transparent",
             )}
           >
             {tr("Simulate Buy", "محاكاة شراء")}
@@ -133,8 +135,10 @@ export function TradeFormSection({
             type="button"
             onClick={() => onChangeSimAction("sell")}
             className={cn(
-              "px-2.5 py-1 text-[11px] font-semibold rounded-md",
-              simAction === "sell" ? "bg-rose-600 text-white" : "text-muted hover:text-ink",
+              "px-2.5 py-1 text-[11px] font-semibold rounded-md transition-colors",
+              simAction === "sell"
+                ? "bg-down/15 text-down border border-down/30"
+                : "text-muted hover:text-ink border border-transparent",
             )}
           >
             {tr("Simulate Sell", "محاكاة بيع")}
@@ -199,7 +203,7 @@ export function TradeFormSection({
               <span
                 className={cn(
                   "font-mono font-bold tabular-nums ltr-nums",
-                  simulation.exceedsCap ? "text-amber-300" : "text-emerald-400",
+                  simulation.exceedsCap ? "text-warn" : "text-up",
                 )}
               >
                 {simulation.newWeight.toFixed(1)}%

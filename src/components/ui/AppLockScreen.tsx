@@ -177,7 +177,7 @@ export function AppLockScreen({
         </div>
 
         {/* Mobile-Ergonomic Numeric Keypad */}
-        <div className="grid grid-cols-3 gap-3.5 w-full max-w-[260px]">
+        <div className="grid grid-cols-3 gap-3 w-full max-w-[264px]">
           {keys.map((k, idx) => {
             if (k === "bio") {
               if (!bioReady) return <div key={`empty-${idx}`} />;
@@ -188,7 +188,7 @@ export function AppLockScreen({
                   onClick={handleBiometricUnlock}
                   disabled={bioBusy}
                   aria-label="Unlock with Biometrics"
-                  className="h-14 rounded-card bg-accent/15 hover:bg-accent/25 active:scale-95 border border-accent/40 flex items-center justify-center text-accent transition-all disabled:opacity-50"
+                  className="h-14 rounded-card bg-accent/12 hover:bg-accent/20 border border-accent/35 flex items-center justify-center text-accent transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
                 >
                   <Fingerprint size={22} />
                 </button>
@@ -201,7 +201,7 @@ export function AppLockScreen({
                   type="button"
                   onClick={handleBackspace}
                   aria-label="Delete digit"
-                  className="h-14 rounded-card bg-card hover:border-accent/50 active:scale-95 border border-border flex items-center justify-center text-muted hover:text-ink transition-all"
+                  className="h-14 rounded-card bg-surface hover:bg-card-elevated hover:border-border-strong border border-border flex items-center justify-center text-muted hover:text-ink transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
                 >
                   <Delete size={20} />
                 </button>
@@ -212,7 +212,7 @@ export function AppLockScreen({
                 key={k}
                 type="button"
                 onClick={() => handleDigit(k)}
-                className="h-14 rounded-card bg-card hover:border-accent/50 active:scale-95 active:bg-accent active:text-on-accent border border-border text-xl font-semibold text-ink tabular-nums transition-all"
+                className="h-14 rounded-card bg-card hover:bg-card-elevated hover:border-border-strong active:bg-accent active:text-on-accent active:border-accent border border-border text-xl font-semibold text-ink tabular-nums transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
               >
                 {k}
               </button>

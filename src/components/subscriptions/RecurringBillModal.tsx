@@ -69,14 +69,16 @@ export function RecurringBillModal({
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-2 bg-ink/[0.04] p-1 rounded-xl">
+        <div className="grid grid-cols-2 gap-1.5 segmented-bar">
           <button
             type="button"
             aria-pressed={type === "expense"}
             onClick={() => onSwitchType("expense")}
             className={cn(
-              "py-2 rounded-lg text-xs font-semibold transition-all",
-              type === "expense" ? "bg-rose-500 text-white shadow-md" : "text-muted hover:text-ink",
+              "py-2 rounded-lg text-xs font-semibold transition-colors",
+              type === "expense"
+                ? "bg-down/15 text-down border border-down/35"
+                : "text-muted hover:text-ink border border-transparent",
             )}
           >
             {tr("Expense / Outflow", "مصروف / فاتورة")}
@@ -86,10 +88,10 @@ export function RecurringBillModal({
             aria-pressed={type === "income"}
             onClick={() => onSwitchType("income")}
             className={cn(
-              "py-2 rounded-lg text-xs font-semibold transition-all",
+              "py-2 rounded-lg text-xs font-semibold transition-colors",
               type === "income"
-                ? "bg-emerald-500 text-white shadow-md"
-                : "text-muted hover:text-ink",
+                ? "bg-up/15 text-up border border-up/35"
+                : "text-muted hover:text-ink border border-transparent",
             )}
           >
             {tr("Income / Salary", "دخل / راتب")}
@@ -180,7 +182,7 @@ export function RecurringBillModal({
         </div>
 
         {accounts.length === 0 && (
-          <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
+          <p className="text-xs text-warn bg-warn/12 border border-warn/25 rounded-lg px-3 py-2">
             {tr(
               "Create an account first, then you can attach recurring bills to it.",
               "أنشئ حساباً أولاً لكي تتمكن من ربط الفواتير المتكررة به.",
@@ -192,11 +194,7 @@ export function RecurringBillModal({
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button
-            type="submit"
-            disabled={accounts.length === 0}
-            className="bg-blue-600 hover:bg-blue-500 text-white"
-          >
+          <Button type="submit" disabled={accounts.length === 0}>
             {editingBill ? tr("Save changes", "حفظ التعديلات") : tr("Add bill", "إضافة الفاتورة")}
           </Button>
         </div>

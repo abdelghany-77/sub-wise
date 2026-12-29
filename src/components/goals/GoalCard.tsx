@@ -49,8 +49,8 @@ function GoalRing({
           className="transition-all duration-500"
         />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold font-mono text-ink/85 ltr-nums">
-        {complete ? <Check size={16} className="text-emerald-400" /> : `${Math.floor(clamped)}%`}
+      <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold font-mono text-ink ltr-nums">
+        {complete ? <Check size={16} className="text-up" /> : `${Math.floor(clamped)}%`}
       </span>
     </div>
   );
@@ -91,7 +91,7 @@ export function GoalCard({
     <div
       className={cn(
         "glass-card-hover group p-3 flex flex-col gap-2.5",
-        isComplete && "!border-emerald-500/30",
+        isComplete && "!border-up/35",
       )}
     >
       <div className="flex items-center gap-3">
@@ -140,7 +140,7 @@ export function GoalCard({
             type="button"
             aria-label={tr(`Edit ${g.name}`, `تعديل ${g.name}`)}
             onClick={() => onEdit(g)}
-            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted sm:text-muted/60 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-muted transition-all"
+            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-accent hover:bg-accent/12 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors"
           >
             <Pencil size={14} />
           </button>
@@ -148,7 +148,7 @@ export function GoalCard({
             type="button"
             aria-label={tr(`Delete ${g.name}`, `حذف ${g.name}`)}
             onClick={() => onDelete(g.id)}
-            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted sm:text-muted/60 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-muted transition-all"
+            className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-down hover:bg-down/12 focus:outline-none focus-visible:ring-2 focus-visible:ring-down/40 transition-colors"
           >
             <Trash2 size={14} />
           </button>
@@ -158,7 +158,7 @@ export function GoalCard({
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5 min-w-0 text-[11px]">
           {isComplete ? (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border bg-emerald-500/15 text-emerald-400 border-emerald-500/25 font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border bg-up/12 text-up border-up/25 font-medium">
               <Check size={11} /> {tr("Goal reached", "اكتمل الهدف")}
             </span>
           ) : (
@@ -198,7 +198,7 @@ export function GoalCard({
             type="button"
             onClick={() => onContribute(g)}
             aria-label={tr(`Contribute to ${g.name}`, `إضافة مبلغ إلى ${g.name}`)}
-            className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg border border-border bg-ink/[0.04] hover:bg-ink/[0.06] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 transition-all"
+            className="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-card-elevated focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors"
             style={{ color: g.color }}
           >
             <Plus size={13} /> {tr("Add funds", "إضافة مبلغ")}

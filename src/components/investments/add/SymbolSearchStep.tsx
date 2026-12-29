@@ -97,7 +97,7 @@ export function SymbolSearchStep({
           {searching && (
             <Loader2
               size={15}
-              className="animate-spin text-blue-400 absolute end-3 top-1/2 -translate-y-1/2"
+              className="animate-spin text-accent absolute end-3 top-1/2 -translate-y-1/2"
             />
           )}
         </div>
@@ -146,7 +146,7 @@ export function SymbolSearchStep({
       )}
 
       {searchError && (
-        <p className="text-[11px] text-amber-300/90 flex items-center gap-1.5">
+        <p className="text-[11px] text-warn flex items-center gap-1.5">
           <AlertCircle size={13} className="flex-shrink-0" />
           <span>{searchError}</span>
         </p>
@@ -187,12 +187,12 @@ export function SymbolSearchStep({
 
       {/* Live Market Price Auto-Banner */}
       {probingPrice ? (
-        <div className="flex items-center gap-2 text-xs text-blue-300 pt-1">
+        <div className="flex items-center gap-2 text-xs text-accent pt-1">
           <Loader2 size={13} className="animate-spin" />
           <span>Fetching live market price...</span>
         </div>
       ) : liveHintPrice !== null ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-up/12 border border-up/25 text-xs text-up">
           <span className="inline-flex items-center gap-1.5">
             <Check size={14} />
             Live price auto-applied (no need to type price)
@@ -208,7 +208,7 @@ export function SymbolSearchStep({
           </span>
         </div>
       ) : priceFetchError ? (
-        <p className="text-[11px] text-amber-300/90 flex items-center gap-1.5">
+        <p className="text-[11px] text-warn flex items-center gap-1.5">
           <AlertCircle size={13} className="flex-shrink-0" />
           <span>{priceFetchError}</span>
         </p>

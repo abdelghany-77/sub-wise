@@ -22,10 +22,10 @@ export const formatDueDate = (dateStr: string, lang: "en" | "ar") => {
 };
 
 export const ICON_BTN =
-  "inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg border transition-all active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50";
+  "inline-flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-lg border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
 
 export const CHIP_BASE =
-  "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50";
+  "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
 
 export interface DueInfo {
   label: string;
@@ -51,7 +51,7 @@ export function getDueInfo(
   if (status === "paused") {
     return {
       label: tr("Paused", "متوقف"),
-      badgeClass: "bg-ink/[0.04] text-muted border-border",
+      badgeClass: "bg-surface text-muted border-border",
       days,
       urgent: false,
       isOverdue: false,
@@ -68,7 +68,7 @@ export function getDueInfo(
   if (days < 0) {
     return {
       label: tr(`Unpaid · Overdue ${Math.abs(days)}d`, `غير مدفوع · متأخر ${Math.abs(days)} يوم`),
-      badgeClass: "bg-rose-500/20 text-rose-300 border-rose-500/35",
+      badgeClass: "bg-down/15 text-down border-down/30",
       days,
       urgent: true,
       isOverdue: true,
@@ -78,7 +78,7 @@ export function getDueInfo(
   if (days === 0) {
     return {
       label: tr("Unpaid · Due today", "غير مدفوع · مستحق اليوم"),
-      badgeClass: "bg-amber-500/20 text-amber-300 border-amber-500/35",
+      badgeClass: "bg-warn/15 text-warn border-warn/30",
       days,
       urgent: true,
       isOverdue: false,
@@ -88,7 +88,7 @@ export function getDueInfo(
   if (days === 1) {
     return {
       label: tr("Unpaid · Tomorrow", "غير مدفوع · غداً"),
-      badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+      badgeClass: "bg-warn/12 text-warn border-warn/25",
       days,
       urgent: true,
       isOverdue: false,
@@ -98,7 +98,7 @@ export function getDueInfo(
   if (isPaidThisCycle && lastPaidDate) {
     return {
       label: `${isIncome ? tr("✓ Received", "✓ تم الاستلام") : tr("✓ Paid", "✓ مدفوع")} · ${formatDueDate(lastPaidDate, lang)}`,
-      badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/35",
+      badgeClass: "bg-up/15 text-up border-up/30",
       days,
       urgent: false,
       isOverdue: false,
@@ -108,7 +108,7 @@ export function getDueInfo(
   if (days <= 7) {
     return {
       label: tr(`Unpaid · Due in ${days}d`, `غير مدفوع · خلال ${days} أيام`),
-      badgeClass: "bg-amber-500/15 text-amber-300 border-amber-500/25",
+      badgeClass: "bg-warn/12 text-warn border-warn/25",
       days,
       urgent: false,
       isOverdue: false,
@@ -117,7 +117,7 @@ export function getDueInfo(
   }
   return {
     label: tr(`Unpaid · In ${days}d`, `غير مدفوع · خلال ${days} يوم`),
-    badgeClass: "bg-ink/[0.04] text-muted border-border",
+    badgeClass: "bg-surface text-muted border-border",
     days,
     urgent: false,
     isOverdue: false,

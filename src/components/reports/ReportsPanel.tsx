@@ -272,7 +272,7 @@ export function ReportsPanel() {
     <div className="space-y-4">
       {/* Unified Period Control Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 glass-card px-3.5 py-2.5">
-        <div className="flex items-center gap-1.5 flex-wrap">
+        <div className="inline-flex items-center gap-1 segmented-bar flex-wrap">
           <button
             type="button"
             onClick={() => {
@@ -280,10 +280,10 @@ export function ReportsPanel() {
               setMonthOffset(0);
             }}
             className={cn(
-              "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all",
+              "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
               periodMode === "30d"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "text-muted hover:text-ink hover:bg-ink/[0.06]",
+                ? "bg-accent text-on-accent"
+                : "text-muted hover:text-ink hover:bg-card/60",
             )}
           >
             {tr("Last 30 Days", "آخر 30 يوماً")}
@@ -295,10 +295,10 @@ export function ReportsPanel() {
               setMonthOffset(0);
             }}
             className={cn(
-              "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all",
+              "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
               periodMode === "calendar"
-                ? "bg-blue-600 text-white shadow-sm"
-                : "text-muted hover:text-ink hover:bg-ink/[0.06]",
+                ? "bg-accent text-on-accent"
+                : "text-muted hover:text-ink hover:bg-card/60",
             )}
           >
             {tr("Monthly", "شهري")}
@@ -311,10 +311,10 @@ export function ReportsPanel() {
                 setMonthOffset(0);
               }}
               className={cn(
-                "px-3 py-1.5 rounded-xl text-xs font-semibold transition-all",
+                "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors",
                 periodMode === "cycle"
-                  ? "bg-blue-600 text-white shadow-sm"
-                  : "text-muted hover:text-ink hover:bg-ink/[0.06]",
+                  ? "bg-accent text-on-accent"
+                  : "text-muted hover:text-ink hover:bg-card/60",
               )}
             >
               {tr("Payday Cycle", "دورة الراتب")}
@@ -347,8 +347,8 @@ export function ReportsPanel() {
               </button>
             </>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-ink/[0.04] border border-border text-xs font-mono text-muted">
-              <Calendar size={12} className="text-blue-400" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border text-xs font-mono text-muted">
+              <Calendar size={12} className="text-accent" />
               {tr(`Rolling 30d (${stats.txCount} records)`, `آخر 30 يوم (${stats.txCount} حركة)`)}
             </span>
           )}
@@ -417,14 +417,14 @@ export function ReportsPanel() {
                 {tr(`${fixedShare}% fixed`, `${fixedShare}% ثابت`)}
               </span>
             </div>
-            <div className="h-2.5 w-full rounded-full bg-ink/[0.04] overflow-hidden flex">
+            <div className="h-2.5 w-full rounded-full bg-surface overflow-hidden flex">
               <div
-                className="h-full bg-blue-500 transition-all duration-500"
+                className="h-full bg-accent transition-all duration-500"
                 style={{ width: `${fixedShare}%` }}
                 title={tr("Fixed & Essential Bills", "المصاريف والفواتير الثابتة")}
               />
               <div
-                className="h-full bg-amber-400/85 transition-all duration-500"
+                className="h-full bg-warn transition-all duration-500"
                 style={{
                   width: `${stats.expenses > 0 ? 100 - fixedShare : 0}%`,
                 }}
@@ -433,16 +433,16 @@ export function ReportsPanel() {
             </div>
             <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] mt-2 text-muted">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-blue-500" />
+                <span className="w-2 h-2 rounded-full bg-accent" />
                 {tr("Fixed:", "ثابت:")}{" "}
-                <strong className={cn("font-mono text-ink/85 ltr-nums", blur)}>
+                <strong className={cn("font-mono text-ink ltr-nums", blur)}>
                   {formatCurrency(stats.fixedExpenses, defCur)}
                 </strong>
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-amber-400" />
+                <span className="w-2 h-2 rounded-full bg-warn" />
                 {tr("Variable:", "متغير:")}{" "}
-                <strong className={cn("font-mono text-ink/85 ltr-nums", blur)}>
+                <strong className={cn("font-mono text-ink ltr-nums", blur)}>
                   {formatCurrency(stats.variableExpenses, defCur)}
                 </strong>
               </span>
@@ -452,7 +452,7 @@ export function ReportsPanel() {
           <div className="border-t border-border pt-3.5 flex-1 flex flex-col">
             <div className="flex items-center justify-between mb-2.5">
               <h3 className="text-sm font-semibold text-ink flex items-center gap-1.5">
-                <Flame size={14} className="text-rose-400" />
+                <Flame size={14} className="text-down" />
                 {tr("Largest Expenses", "أكبر المصاريف")}
               </h3>
               <span className="text-[11px] text-muted">
@@ -499,7 +499,7 @@ export function ReportsPanel() {
                         </div>
                         <span
                           className={cn(
-                            "text-xs font-bold font-mono text-rose-400 whitespace-nowrap tabular-nums ltr-nums",
+                            "text-xs font-bold font-mono text-down whitespace-nowrap tabular-nums ltr-nums",
                             blur,
                           )}
                         >

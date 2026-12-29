@@ -51,7 +51,7 @@ export function ReconcileBalanceModal({
           )}
         </p>
 
-        <div className="bg-ink/[0.04] px-3 py-2 rounded-xl border border-border flex items-center justify-between gap-2 text-xs font-mono">
+        <div className="bg-surface px-3 py-2.5 rounded-xl border border-border flex items-center justify-between gap-2 text-xs font-mono">
           <span className="text-muted font-sans">{tr("Recorded Balance", "الرصيد المسجل")}</span>
           <span
             className={cn("font-bold text-ink ltr-nums break-words", privacyMode && "privacy-blur")}
@@ -74,12 +74,14 @@ export function ReconcileBalanceModal({
         />
 
         {reconcileDiff !== null && (
-          <div className="px-3 py-2 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between gap-2 text-xs">
-            <span className="text-blue-300">{tr("Adjustment Difference", "فرق التسوية")}</span>
+          <div className="px-3 py-2.5 rounded-xl bg-accent/10 border border-accent/25 flex items-center justify-between gap-2 text-xs">
+            <span className="text-accent font-medium">
+              {tr("Adjustment Difference", "فرق التسوية")}
+            </span>
             <span
               className={cn(
                 "font-mono font-bold ltr-nums",
-                reconcileDiff >= 0 ? "text-emerald-400" : "text-rose-400",
+                reconcileDiff >= 0 ? "text-up" : "text-down",
               )}
             >
               {reconcileDiff >= 0 ? "+" : "-"}

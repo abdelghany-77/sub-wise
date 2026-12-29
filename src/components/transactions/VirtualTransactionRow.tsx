@@ -46,7 +46,7 @@ export function VirtualTransactionRow({
       <div data-index={index} ref={measureElement} style={style}>
         <div
           className={cn(
-            "flex items-center justify-between px-4 py-1.5 bg-ink/[0.04] border-y border-border",
+            "flex items-center justify-between px-4 py-1.5 bg-surface border-y border-border",
             index === 0 && "border-t-0",
           )}
         >
@@ -59,12 +59,8 @@ export function VirtualTransactionRow({
           </span>
           <span
             className={cn(
-              "text-[11px] font-mono tabular-nums ltr-nums",
-              row.net > 0
-                ? "text-emerald-400/80"
-                : row.net < 0
-                  ? "text-rose-400/80"
-                  : "text-muted/60",
+              "text-[11px] font-mono tabular-nums ltr-nums font-semibold",
+              row.net > 0 ? "text-up" : row.net < 0 ? "text-down" : "text-muted",
               privacyMode && "privacy-blur",
             )}
           >
@@ -107,7 +103,7 @@ export function VirtualTransactionRow({
       >
         <button
           onClick={() => onSelectTx(tx)}
-          className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-start hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06] focus:outline-none transition-colors group"
+          className="w-full flex items-center gap-3 px-3 sm:px-4 py-2.5 text-start hover:bg-card-elevated/60 focus-visible:bg-card-elevated/60 focus:outline-none transition-colors group"
           aria-label={tr(
             `View details for ${tx.note || tx.category}`,
             `عرض تفاصيل ${tx.note || displayCat}`,
@@ -126,7 +122,7 @@ export function VirtualTransactionRow({
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <p className="text-[13px] font-semibold text-ink truncate">{tx.note || displayCat}</p>
-              {tx.isRecurring && <Repeat size={11} className="text-blue-400 flex-shrink-0" />}
+              {tx.isRecurring && <Repeat size={11} className="text-accent flex-shrink-0" />}
             </div>
             <p className="text-[11px] text-muted truncate">
               <span style={{ color: catColor }} className="opacity-90">
@@ -135,7 +131,7 @@ export function VirtualTransactionRow({
               <span className="mx-1 text-muted/60">•</span>
               {fromAcc?.name ?? tr("Account", "حساب")}
               {toAcc && (
-                <span className="text-sky-400">
+                <span className="text-info">
                   {" "}
                   {isRtl ? "←" : "→"} {toAcc.name}
                 </span>
@@ -173,7 +169,7 @@ export function VirtualTransactionRow({
             {hasCrossCredit && tx.toAmount !== undefined && (
               <p
                 className={cn(
-                  "text-[11px] text-sky-300/80 ltr-nums whitespace-nowrap mt-0.5",
+                  "text-[11px] text-info ltr-nums whitespace-nowrap mt-0.5",
                   privacyMode && "privacy-blur",
                 )}
               >

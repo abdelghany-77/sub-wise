@@ -142,11 +142,7 @@ export function DecisionLotsSection({
               <span
                 className={cn(
                   "font-semibold",
-                  lot.type === "buy"
-                    ? "text-emerald-400"
-                    : lot.type === "sell"
-                      ? "text-rose-400"
-                      : "text-amber-300",
+                  lot.type === "buy" ? "text-up" : lot.type === "sell" ? "text-down" : "text-warn",
                 )}
               >
                 {getLotTypeLabel(lot.type, tr)}

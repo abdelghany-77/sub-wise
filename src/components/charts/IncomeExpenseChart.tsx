@@ -25,7 +25,7 @@ interface CustomTooltipProps {
 function CustomTooltip({ active, payload, label }: CustomTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-card border border-border rounded-xl p-3 shadow-lg">
+    <div className="bg-card border border-border rounded-xl p-3 shadow-modal">
       <p className="text-muted text-xs mb-1.5">{label}</p>
       {payload.map((p) => (
         <p

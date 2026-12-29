@@ -86,8 +86,8 @@ export function BudgetCard({
   return (
     <div
       className={cn(
-        "glass-card-hover group p-3 rounded-xl flex items-center gap-3",
-        isOver && "!border-rose-500/30",
+        "glass-card-hover group p-3 rounded-card flex items-center gap-3",
+        isOver && "!border-down/35",
       )}
     >
       <BudgetRing
@@ -109,7 +109,7 @@ export function BudgetCard({
           {b.deductFromNetWorth && (
             <span
               title={tr("Auto-deducts from Net Worth", "يُخصم تلقائياً من صافي الثروة")}
-              className="flex-shrink-0 text-blue-400"
+              className="flex-shrink-0 text-accent"
             >
               <Coins
                 size={12}
@@ -121,7 +121,7 @@ export function BudgetCard({
         <p
           className={cn(
             "text-sm font-bold font-mono mt-0.5 break-words leading-snug",
-            missingRate ? "text-amber-300" : isOver ? "text-rose-400" : "text-ink/85",
+            missingRate ? "text-warn" : isOver ? "text-down" : "text-ink",
             blur,
           )}
         >
@@ -168,7 +168,7 @@ export function BudgetCard({
           type="button"
           aria-label={tr(`Edit ${displayCat} budget`, `تعديل ميزانية ${displayCat}`)}
           onClick={() => onEdit(b)}
-          className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted sm:text-muted/60 hover:text-blue-400 hover:bg-blue-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 sm:group-hover:text-muted transition-all"
+          className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-accent hover:bg-accent/12 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 transition-colors"
         >
           <Pencil size={14} />
         </button>
@@ -176,7 +176,7 @@ export function BudgetCard({
           type="button"
           aria-label={tr(`Delete ${displayCat} budget`, `حذف ميزانية ${displayCat}`)}
           onClick={() => onDelete(b.id)}
-          className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted sm:text-muted/60 hover:text-rose-400 hover:bg-rose-500/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500/40 sm:group-hover:text-muted transition-all"
+          className="h-10 w-10 sm:h-8 sm:w-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-down hover:bg-down/12 focus:outline-none focus-visible:ring-2 focus-visible:ring-down/40 transition-colors"
         >
           <Trash2 size={14} />
         </button>

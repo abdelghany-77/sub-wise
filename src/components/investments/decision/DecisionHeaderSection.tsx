@@ -89,7 +89,7 @@ export function DecisionHeaderSection({
               <span
                 className={cn(
                   "text-xs font-mono font-bold tabular-nums inline-flex items-center gap-0.5 ltr-nums",
-                  changePercent >= 0 ? "text-emerald-400" : "text-rose-400",
+                  changePercent >= 0 ? "text-up" : "text-down",
                 )}
               >
                 {changePercent >= 0 ? <TrendingUp size={13} /> : <TrendingDown size={13} />}
@@ -131,7 +131,7 @@ export function DecisionHeaderSection({
             size="sm"
             variant="ghost"
             onClick={onOpenDelete}
-            className="min-h-[38px] text-rose-400 hover:bg-rose-500/15"
+            className="min-h-[38px] text-down hover:bg-down/15"
             aria-label={tr("Delete asset", "حذف الأصل")}
           >
             <Trash2 size={14} />
@@ -140,8 +140,8 @@ export function DecisionHeaderSection({
       </div>
 
       {errMsg && (
-        <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200 flex items-center gap-2">
-          <AlertTriangle size={14} className="flex-shrink-0 text-amber-400" />
+        <div className="p-3 rounded-xl bg-warn/12 border border-warn/30 text-xs text-warn flex items-center gap-2">
+          <AlertTriangle size={14} className="flex-shrink-0 text-warn" />
           <span>
             {tr(
               `Live feed notice: ${errMsg}. Showing latest saved/manual price.`,

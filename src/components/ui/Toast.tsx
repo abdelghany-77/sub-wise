@@ -5,27 +5,27 @@ import type { Toast as ToastType } from "../../store/useToastStore";
 
 const TOAST_STYLES: Record<
   ToastType["type"],
-  { border: string; icon: React.ReactNode; color: string }
+  { border: string; iconWrap: string; icon: React.ReactNode }
 > = {
   success: {
-    border: "border-up/40",
-    icon: <CheckCircle2 size={18} />,
-    color: "text-up",
+    border: "border-up/35",
+    iconWrap: "bg-up/12 text-up border-up/25",
+    icon: <CheckCircle2 size={16} />,
   },
   error: {
-    border: "border-down/40",
-    icon: <XCircle size={18} />,
-    color: "text-down",
+    border: "border-down/35",
+    iconWrap: "bg-down/12 text-down border-down/25",
+    icon: <XCircle size={16} />,
   },
   warning: {
-    border: "border-down/40",
-    icon: <AlertTriangle size={18} />,
-    color: "text-down",
+    border: "border-warn/35",
+    iconWrap: "bg-warn/12 text-warn border-warn/25",
+    icon: <AlertTriangle size={16} />,
   },
   info: {
-    border: "border-accent/40",
-    icon: <Info size={18} />,
-    color: "text-accent",
+    border: "border-accent/35",
+    iconWrap: "bg-accent/12 text-accent border-accent/25",
+    icon: <Info size={16} />,
   },
 };
 
@@ -35,9 +35,13 @@ function ToastItem({ toast }: { toast: ToastType }) {
 
   return (
     <div
-      className={`bg-card ${style.border} border rounded-card p-3.5 pe-10 animate-slide-up relative flex items-start gap-3 max-w-sm w-full`}
+      className={`bg-card ${style.border} border rounded-card shadow-modal p-3.5 pe-10 animate-slide-up relative flex items-start gap-3 max-w-sm w-full`}
     >
-      <span className={`${style.color} flex-shrink-0 mt-0.5`}>{style.icon}</span>
+      <span
+        className={`w-7 h-7 rounded-lg border flex items-center justify-center flex-shrink-0 ${style.iconWrap}`}
+      >
+        {style.icon}
+      </span>
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="text-sm text-ink leading-relaxed">{toast.message}</p>
         {toast.action && (
@@ -55,7 +59,7 @@ function ToastItem({ toast }: { toast: ToastType }) {
       </div>
       <button
         onClick={() => removeToast(toast.id)}
-        className="absolute top-2.5 end-2.5 p-1 rounded-lg text-muted hover:text-ink hover:bg-bg transition-colors"
+        className="absolute top-2.5 end-2.5 p-1 rounded-lg text-muted hover:text-ink hover:bg-card-elevated transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
         aria-label="Dismiss notification"
       >
         <X size={14} />
