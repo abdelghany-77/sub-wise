@@ -40,7 +40,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showInvestmentsOnDashboard: true,
   theme: "dark",
   haptics: true,
-  onboardingCompleted: false,
+  onboardingCompleted: true,
   numerals: "latin",
   dashboardLayout: DEFAULT_DASHBOARD_LAYOUT,
   autoBackup: {

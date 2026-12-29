@@ -31,11 +31,6 @@ const AddTransactionModal = lazy(() =>
     default: m.AddTransactionModal,
   })),
 );
-const OnboardingFlow = lazy(() =>
-  import("./components/onboarding/OnboardingFlow").then((m) => ({
-    default: m.OnboardingFlow,
-  })),
-);
 
 const VALID_PAGES: Page[] = [
   "dashboard",
@@ -65,7 +60,6 @@ function AppContent() {
   const dateFormat = useStore((s) => s.settings.dateFormat);
   const numerals = useStore((s) => s.settings.numerals ?? "latin");
   const theme = useStore((s) => s.settings.theme ?? "dark");
-  const onboardingCompleted = useStore((s) => s.settings.onboardingCompleted === true);
 
   const [showQuickAdd, setShowQuickAdd] = useState(false);
   const [isLocked, setIsLocked] = useState<boolean>(() => Boolean(pinHash));
@@ -357,29 +351,6 @@ function AppContent() {
     return (
       <div className="min-h-[100dvh] bg-bg">
         <PageSkeleton />
-      </div>
-    );
-  }
-
-  if (!onboardingCompleted) {
-    return (
-      <div className="min-h-[100dvh] bg-bg text-ink font-sans antialiased">
-        <Suspense fallback={<PageSkeleton />}>
-          <OnboardingFlow />
-        </Suspense>
-        {isLocked && pinHash && (
-          <AppLockScreen
-            expectedHash={pinHash}
-            biometricCredentialId={biometricCredentialId}
-            onVerifyPin={keyringPinMode ? unlockWithPin : undefined}
-            onVerifyBiometric={
-              keyringPinMode && biometricCredentialId ? unlockWithBiometric : undefined
-            }
-            onPinVerified={handleLegacyPinUpgrade}
-            onUnlock={() => setIsLocked(false)}
-          />
-        )}
-        <ToastContainer />
       </div>
     );
   }
